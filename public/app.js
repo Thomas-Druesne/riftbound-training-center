@@ -242,7 +242,7 @@ function cardFace(c) {
     c.might != null ? h('div', { class: 'fm' }, '⚔ ' + c.might) : null);
   const parts = [frame];
   if (c.img) {
-    const img = h('img', { src: c.img, alt: c.name, loading: 'lazy', draggable: 'false', referrerpolicy: 'no-referrer' });
+    const img = h('img', { src: c.img, alt: c.name, loading: 'lazy', decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer' });
     img.onerror = () => img.remove();
     parts.push(img);
   }
@@ -883,6 +883,7 @@ function renderGame() {
     // reorder children minimally
     want.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
     while (box.children.length > want.length) box.lastChild.remove();
+    box.style.setProperty('--n', Math.max(1, want.length)); // battlefield units shrink to fit on one row
   };
   fill('chain', v.chain || []);
   for (const p of ['p1', 'p2']) {

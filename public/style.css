@@ -138,7 +138,7 @@ body::before { content: ''; position: fixed; inset: 0; background:
 
 /* ---------- card ---------- */
 .card { position: relative; width: var(--cw); height: var(--ch); border-radius: var(--r); flex: none; touch-action: none; }
-.card .in { position: absolute; inset: 0; border-radius: var(--r); transition: transform .5s var(--ease), box-shadow .45s var(--ease), filter .45s ease; transform-origin: 50% 50%; will-change: transform; box-shadow: 0 2px 6px #000c; background: #111; }
+.card .in { position: absolute; inset: 0; border-radius: var(--r); transition: transform .5s var(--ease), box-shadow .45s var(--ease), filter .45s ease; transform-origin: 50% 50%; box-shadow: 0 2px 6px #000c; background: #111; }
 .card .in > * { border-radius: var(--r); }
 .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .frame { position: absolute; inset: 0; padding: 7% 7%; display: flex; flex-direction: column; overflow: hidden; border: 2px solid var(--dc, #667); background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--dc, #667) 45%, #0a1422), #070d16 80%); font-size: calc(var(--cw) * .085); line-height: 1.15; }
@@ -403,9 +403,9 @@ body.in-game .mute.fixed { display: none; }
    v3 layout: bigger cards, hands tucked at the screen edges,
    battlefield card sitting on the divider, hover zoom
    ========================================================= */
-:root { --cw: 92px; --rcw: 48px; }
-@media (max-height: 1000px) { :root { --cw: 76px; --rcw: 40px; } }
-@media (max-height: 820px) { :root { --cw: 62px; --rcw: 34px; } }
+:root { --cw: 106px; --rcw: 52px; }
+@media (max-height: 1000px) { :root { --cw: 88px; --rcw: 44px; } }
+@media (max-height: 820px) { :root { --cw: 72px; --rcw: 38px; } }
 .z-runes .row, .pz-runeDeck, .pz-banish { --cw: var(--rcw); }
 .z-runes .row { min-height: calc(var(--rcw) * 1.396 + 28px); padding-top: 20px; padding-bottom: 6px; }
 .pz-runeDeck .slot, .pz-banish .slot { min-height: calc(var(--rcw) * 1.396 + 28px); padding-top: 20px; padding-bottom: 6px; }
@@ -428,9 +428,9 @@ body.in-game .mute.fixed { display: none; }
 .hand.op .card .in { transform: translateY(-62%); }
 /* my hand: cards rise from the bottom edge, fully up on hover */
 .handwrap.mine { height: 76px; }
-.hand.mine { --cw: 118px; height: 76px; align-items: flex-start; margin: 0; }
-@media (max-height: 1000px) { .hand.mine { --cw: 104px; } }
-@media (max-height: 820px) { .hand.mine { --cw: 88px; } .handwrap.mine, .hand.mine { height: 62px; } }
+.hand.mine { --cw: 140px; height: 76px; align-items: flex-start; margin: 0; }
+@media (max-height: 1000px) { .hand.mine { --cw: 124px; } }
+@media (max-height: 820px) { .hand.mine { --cw: 104px; } .handwrap.mine, .hand.mine { height: 62px; } }
 .hand.mine .card { margin: 0 calc(var(--cw) * -0.12); transform-origin: 50% 100%; }
 .hand.mine:hover .card { margin: 0 calc(var(--cw) * -0.04); }
 .hand.mine .card .in { transform: translateY(6px); }
@@ -451,10 +451,11 @@ body.in-game .mute.fixed { display: none; }
 /* hover zoom: big readable copy of the hovered card */
 .zoom { position: fixed; z-index: 85; pointer-events: none; opacity: 0; transform: scale(.92); transition: opacity .18s ease, transform .25s var(--ease); }
 .zoom.show { opacity: 1; transform: none; }
-.zoom .card { --cw: 290px; }
-.zoom .card.landscape { --cw: 230px; }
+.zoom .card { --cw: 370px; }
+.zoom .card.landscape { --cw: 300px; }
 .zoom .card .in { box-shadow: 0 24px 60px #000, 0 0 0 1px #f5c84b88; }
-@media (max-height: 820px) { .zoom .card { --cw: 240px; } }
+@media (max-height: 1000px) { .zoom .card { --cw: 330px; } .zoom .card.landscape { --cw: 270px; } }
+@media (max-height: 820px) { .zoom .card { --cw: 290px; } .zoom .card.landscape { --cw: 240px; } }
 
 /* title spacing, smaller logo */
 .logo-img { width: min(560px, 52vw); }
@@ -490,14 +491,14 @@ select option { background: #0b1828; color: var(--txt); }
 .pg-cards .card.toss:hover { transform: translateY(14px) rotate(-3deg) scale(.97); }
 
 /* hands: clearly visible without hovering, overlapping the rune row a little */
-.handwrap.mine { height: calc(118px * 1.396 * .58); margin-top: -30px; z-index: 8; }
+.handwrap.mine { height: calc(140px * 1.396 * .58); margin-top: -30px; z-index: 8; }
 .hand.mine { height: 100%; }
 .hand.mine .card .in { transform: none; }
 .hand.mine .card:hover .in { transform: translateY(calc(var(--ch) * -0.4)) scale(1.04); }
-@media (max-height: 1000px) { .handwrap.mine { height: calc(104px * 1.396 * .58); margin-top: -26px; } }
-@media (max-height: 820px) { .handwrap.mine { height: calc(88px * 1.396 * .58); margin-top: -20px; } }
+@media (max-height: 1000px) { .handwrap.mine { height: calc(124px * 1.396 * .58); margin-top: -26px; } }
+@media (max-height: 820px) { .handwrap.mine { height: calc(104px * 1.396 * .58); margin-top: -20px; } }
 .board { padding-top: 40px; }
-.hand.op { --cw: 60px; }
+.hand.op { --cw: 66px; }
 .hand.op .card .in { transform: translateY(-38%); }
 
 /* active player's side of the board gets a soft light */
@@ -511,9 +512,9 @@ select option { background: #0b1828; color: var(--txt); }
 .pg-cards .card.toss::after { animation: tossIn .35s var(--ease); }
 @keyframes tossIn { from { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(1.4); } }
 /* hand: ~80% of each card visible, overlapping the rune row */
-.handwrap.mine { height: calc(118px * 1.396 * .8); margin-top: -52px; }
-@media (max-height: 1000px) { .handwrap.mine { height: calc(104px * 1.396 * .8); margin-top: -46px; } }
-@media (max-height: 820px) { .handwrap.mine { height: calc(88px * 1.396 * .8); margin-top: -38px; } }
+.handwrap.mine { height: calc(140px * 1.396 * .8); margin-top: -52px; }
+@media (max-height: 1000px) { .handwrap.mine { height: calc(124px * 1.396 * .8); margin-top: -46px; } }
+@media (max-height: 820px) { .handwrap.mine { height: calc(104px * 1.396 * .8); margin-top: -38px; } }
 .handwrap.mine .hlbl { display: none; }
 .hand.mine .card:hover .in { transform: translateY(calc(var(--ch) * -0.22)) scale(1.04); }
 
@@ -561,9 +562,9 @@ select option { background: #0b1828; color: var(--txt); }
 .ctx .qrow .qn { width: auto; padding: 4px 9px; border: 1px solid var(--line); font: 700 12px var(--f-cond); justify-content: center; }
 .ctx .qrow .qn:hover { border-color: var(--gold); }
 .card.token .in::after { content: 'JETON'; position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font: 700 9px var(--f-cond); letter-spacing: .14em; color: var(--gold2); background: #0a1626d9; padding: 1px 6px; border-radius: 6px; pointer-events: none; }
-.pg-cards .card { --cw: 168px; }
-.pg-cards .card.landscape { --cw: 210px; }
-@media (max-height: 760px) { .pg-cards .card { --cw: 140px; } .pg-cards .card.landscape { --cw: 170px; } }
+/* pre-game cards (battlefield pick, mulligan): as big as the screen allows */
+.pg-cards .card { --cw: clamp(150px, min(30vh, 19vw), 330px); }
+.pg-cards .card.landscape { --cw: clamp(170px, min(32vh, 21vw), 360px); }
 /* the raised hand overlaps the rune reserve: only the hand's cards catch the pointer, the gaps let clicks reach the runes */
 .handwrap.mine, .hand.mine { pointer-events: none; }
 .hand.mine > .card { pointer-events: auto; }
@@ -764,14 +765,14 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .bf .might-sum.me { color: #4da3ff; border-color: #4da3ff66; }
 /* unit cards on a battlefield fit its height (two rows: enemy units above, mine below) */
 .bf { container-type: size; }
-.bf .units { --cw: min(76px, calc((50cqh - 10px) / 1.396)); min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+.bf .units { --cw: max(40px, min(100px, calc((50cqh - 10px) / 1.396), calc((100cqw - clamp(72px, 24cqh, 150px) * 1.396 - 100px - 8px * var(--n, 1)) / var(--n, 1)))); min-height: 0; padding-top: 4px; padding-bottom: 4px; }
 
 .hud .turninfo .yourmove { color: var(--gold2); font-weight: 600; animation: pulseTxt 1.2s ease-in-out infinite alternate; }
 @keyframes pulseTxt { from { opacity: .65; } to { opacity: 1; } }
 
 /* opponent's hand: under the top bar between the die and "Annuler", over the opponent's rune row */
 .handwrap.op { left: 70%; right: auto; top: 4px; transform: translateX(-50%); z-index: 8; }
-.hand.op { --cw: 50px; }
+.hand.op { --cw: 58px; }
 .hand.op .card .in { transform: none; box-shadow: 0 4px 12px #000c; }
 
 /* ===== board v2: one row per player, mirrored, score tracks on the sides ===== */
@@ -813,8 +814,8 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 @media (max-height: 820px) { .track .tpip { width: 24px; height: 24px; font-size: 11px; } .track .tpip.win { width: 28px; height: 28px; } .track .tpip:nth-child(even) { transform: translateX(10px); } }
 .board .handwrap.zone { border: none; background: none; }
 /* battlefield card bigger, on the left of the divider; units keep clear of it */
-.board .bf .bfcard { --cw: clamp(64px, 20cqh, 120px); }
-.board .bf .units[data-z$=":p1"], .board .bf .units[data-z$=":p2"] { padding-left: calc(clamp(64px, 20cqh, 120px) * 1.396 + 70px); }
+.board .bf .bfcard { --cw: clamp(72px, 24cqh, 150px); }
+.board .bf .units[data-z$=":p1"], .board .bf .units[data-z$=":p2"] { padding-left: calc(clamp(72px, 24cqh, 150px) * 1.396 + 70px); }
 
 /* score: only on the tracks beside the board (not in the top bar) */
 .hud .score > button, .hud .score .val, .hud .score .pips { display: none; }
