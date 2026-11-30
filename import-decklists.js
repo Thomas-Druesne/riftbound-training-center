@@ -1,6 +1,7 @@
 // Builds data/decks.json: ONE deck per Legend, named after the Legend, every deck shaped like a tournament deck:
 // 1 Legend + 1 Chosen Champion + 39 main deck cards, a 10-card sideboard, 3 battlefields, 12 runes.
-// Source: competitive lists (official "Top Decks" / "Best-Of" articles, saved as text in data/decklists/).
+// Source: competitive lists saved as text in data/decklists/ (TopDeck.gg standings of the latest big events, official
+// "Top Decks" / "Best-Of" articles), newest first: a Legend takes its list from the newest source that has one.
 // For each Legend the best-placed list with no banned card is taken; when every list has banned cards, the best
 // one is adapted: banned main deck cards become more copies of the deck's own cards (never sideboard cards), a
 // banned Chosen Champion becomes another champion of the Legend, banned battlefields the most played legal ones.
@@ -11,6 +12,7 @@ const fs = require('fs');
 const cards = require('./data/cards.json');
 
 const SOURCES = [
+  { file: 'data/decklists/showdowns-2026-11-29.txt', label: 'Showdowns Budapest et Manila, 28-29 nov. 2026' },
   { file: 'data/decklists/rc-europe-2026-11.txt', label: 'RC Europe, nov. 2026' },
   { file: 'data/decklists/rq-los-angeles-2026-09.txt', label: 'RQ Los Angeles, sept. 2026' },
 ];
@@ -23,8 +25,10 @@ const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[�
 const byName = {}, byId = {};
 for (const c of cards) { byId[c.id] = c; const n = norm(c.name); if (!byName[n] || (byName[n].alt && !c.alt) || (byName[n].supertype === 'Token' && c.supertype !== 'Token')) byName[n] = c; }
 // names used in the articles that differ from the card data
-const ALIAS = { 'kennen, heart of the tempest': 'Yordle, Heart of the Tempest', 'trapping ground': 'Trapping Grounds', "hunter's circle": "Hunters' Circle" };
-const card = name => byName[norm(ALIAS[name.toLowerCase()] || name)] || byName[norm(name.replace(',', ' -'))];
+const ALIAS = { 'kennen, heart of the tempest': 'Yordle, Heart of the Tempest', 'ziggs, hexplosives expert': 'Yordle, Hexplosives Expert', 'trapping ground': 'Trapping Grounds', "hunter's circle": "Hunters' Circle" };
+// Signature spells are stored as 'Icathian Rain, Kai'Sa'; deck sites list them as 'Icathian Rain'
+const sigBase = {}; for (const c of cards) if (c.supertype === 'Signature' && !c.alt && c.name.includes(',')) sigBase[norm(c.name.split(',')[0])] = c;
+const card = name => byName[norm(ALIAS[name.toLowerCase()] || name)] || byName[norm(name.replace(',', ' -'))] || sigBase[norm(name)];
 const banned = new Set(BANNED.map(norm));
 const isBanned = name => banned.has(norm(name));
 const SEC = { 'legend': 'legend', 'champion': 'champion', 'main deck': 'main', 'battlefields': 'battlefields', 'rune pool': 'runes', 'runes': 'runes', 'sideboard': 'side' };

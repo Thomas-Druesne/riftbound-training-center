@@ -139,12 +139,9 @@
   "id": "comp-akali-rogue-assassin",
   "competitive": true,
   "name": "Akali",
-  "source": "Employee 427 (RC Europe, nov. 2026)",
+  "source": "lovestorm - Showdown Manila, 6e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Akali, Rogue Assassin",
-  "banReplaced": [
-   "Stellacorn Herder",
-   "Zhonya's Hourglass"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -160,24 +157,8 @@
    ],
    "main": [
     {
-     "id": "ven-044-166",
-     "n": 3
-    },
-    {
-     "id": "unl-042-219",
-     "n": 3
-    },
-    {
-     "id": "rad-032-167",
-     "n": 3
-    },
-    {
      "id": "ogn-067-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-043-298",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ogn-045-298",
@@ -188,15 +169,31 @@
      "n": 3
     },
     {
-     "id": "sfd-043-221",
+     "id": "ogn-046-298",
      "n": 1
     },
     {
      "id": "ogn-029-298",
+     "n": 3
+    },
+    {
+     "id": "sfd-021-221",
+     "n": 3
+    },
+    {
+     "id": "sfd-051-221",
      "n": 2
     },
     {
+     "id": "unl-022-219",
+     "n": 3
+    },
+    {
      "id": "ogn-039-298",
+     "n": 3
+    },
+    {
+     "id": "sfd-036-221",
      "n": 3
     },
     {
@@ -204,33 +201,33 @@
      "n": 3
     },
     {
-     "id": "unl-003-219",
-     "n": 3
-    },
-    {
-     "id": "ven-028-166",
-     "n": 3
-    },
-    {
      "id": "sfd-045-221",
      "n": 1
+    },
+    {
+     "id": "unl-053-219",
+     "n": 3
     },
     {
      "id": "ven-140-166",
      "n": 3
     },
     {
-     "id": "ven-037-166",
-     "n": 3
+     "id": "sfd-056-221",
+     "n": 1
+    },
+    {
+     "id": "unl-060-219",
+     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "rad-163-167",
+     "id": "ogn-289-298",
      "n": 1
     },
     {
-     "id": "ogn-287-298",
+     "id": "ven-166-166",
      "n": 1
     },
     {
@@ -250,7 +247,15 @@
    ],
    "side": [
     {
+     "id": "sfd-001-221",
+     "n": 1
+    },
+    {
      "id": "ven-038-166",
+     "n": 1
+    },
+    {
+     "id": "ven-003-166",
      "n": 1
     },
     {
@@ -262,23 +267,19 @@
      "n": 1
     },
     {
-     "id": "sfd-057-221",
-     "n": 2
-    },
-    {
-     "id": "sfd-053-221",
+     "id": "rad-041-167",
      "n": 1
     },
     {
-     "id": "unl-022-219",
+     "id": "ven-037-166",
      "n": 1
     },
     {
-     "id": "sfd-014-221",
+     "id": "ogn-034-298",
      "n": 1
     },
     {
-     "id": "sfd-045-221",
+     "id": "ven-031-166",
      "n": 1
     }
    ]
@@ -288,11 +289,9 @@
   "id": "comp-ambessa-matriarch-of-war",
   "competitive": true,
   "name": "Ambessa",
-  "source": "TSS RiftboundTee (RQ Los Angeles, sept. 2026)",
+  "source": "Ron Jasper Bonoan - Showdown Manila, 169e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Ambessa, Matriarch of War",
-  "banReplaced": [
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -312,20 +311,12 @@
      "n": 1
     },
     {
-     "id": "ogn-128-298",
-     "n": 1
-    },
-    {
      "id": "ogn-132-298",
      "n": 2
     },
     {
      "id": "ven-072-166",
-     "n": 2
-    },
-    {
-     "id": "unl-112-219",
-     "n": 3
+     "n": 1
     },
     {
      "id": "ven-134-166",
@@ -340,20 +331,16 @@
      "n": 3
     },
     {
-     "id": "sfd-113-221",
-     "n": 2
-    },
-    {
      "id": "ven-128-166",
-     "n": 2
+     "n": 3
     },
     {
-     "id": "ven-081-166",
-     "n": 2
+     "id": "rad-073-167",
+     "n": 3
     },
     {
      "id": "ogn-136-298",
-     "n": 1
+     "n": 3
     },
     {
      "id": "ogn-154-298",
@@ -380,6 +367,14 @@
      "n": 1
     },
     {
+     "id": "ogn-224-298",
+     "n": 1
+    },
+    {
+     "id": "ven-122-166",
+     "n": 2
+    },
+    {
      "id": "unl-175-219",
      "n": 2
     },
@@ -390,26 +385,26 @@
    ],
    "battlefields": [
     {
+     "id": "ogn-282-298",
+     "n": 1
+    },
+    {
      "id": "ven-163-166",
      "n": 1
     },
     {
      "id": "ven-164-166",
      "n": 1
-    },
-    {
-     "id": "sfd-217-221",
-     "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 8
+     "n": 7
     },
     {
      "id": "ogn-214-298",
-     "n": 4
+     "n": 5
     }
    ],
    "side": [
@@ -418,19 +413,23 @@
      "n": 1
     },
     {
+     "id": "rad-079-167",
+     "n": 1
+    },
+    {
      "id": "ven-085-166",
      "n": 2
+    },
+    {
+     "id": "ven-131-166",
+     "n": 1
     },
     {
      "id": "ven-134-166",
      "n": 1
     },
     {
-     "id": "ven-154-166",
-     "n": 1
-    },
-    {
-     "id": "unl-106-219",
+     "id": "sfd-105-221",
      "n": 2
     },
     {
@@ -439,7 +438,7 @@
     },
     {
      "id": "ogn-224-298",
-     "n": 2
+     "n": 1
     }
    ]
   }
@@ -584,7 +583,7 @@
   "id": "comp-azir-emperor-of-the-sands",
   "competitive": true,
   "name": "Azir",
-  "source": "MICE Squirtle (RQ Los Angeles, sept. 2026)",
+  "source": "Patrizio Spadoni - Showdown Budapest, 34e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Azir, Emperor of the Sands",
   "banReplaced": [],
   "cards": {
@@ -611,7 +610,11 @@
     },
     {
      "id": "unl-042-219",
-     "n": 3
+     "n": 2
+    },
+    {
+     "id": "rad-032-167",
+     "n": 2
     },
     {
      "id": "sfd-042-221",
@@ -634,10 +637,6 @@
      "n": 3
     },
     {
-     "id": "ogn-046-298",
-     "n": 2
-    },
-    {
      "id": "sfd-153-221",
      "n": 3
     },
@@ -656,6 +655,10 @@
     {
      "id": "unl-039-219",
      "n": 3
+    },
+    {
+     "id": "unl-176-219",
+     "n": 1
     }
    ],
    "battlefields": [
@@ -684,12 +687,8 @@
    ],
    "side": [
     {
-     "id": "unl-169-219",
-     "n": 2
-    },
-    {
      "id": "ogn-043-298",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ven-040-166",
@@ -700,12 +699,16 @@
      "n": 2
     },
     {
-     "id": "sfd-032-221",
+     "id": "rad-041-167",
      "n": 1
     },
     {
      "id": "ogn-224-298",
      "n": 2
+    },
+    {
+     "id": "unl-176-219",
+     "n": 1
     }
    ]
   }
@@ -850,7 +853,7 @@
   "id": "comp-diana-scorn-of-the-moon",
   "competitive": true,
   "name": "Diana",
-  "source": "CatL Xemnon (RC Europe, nov. 2026)",
+  "source": "Matteo Scian - Showdown Budapest, 16e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Diana, Scorn of the Moon",
   "banReplaced": [],
   "cards": {
@@ -868,24 +871,32 @@
    ],
    "main": [
     {
+     "id": "unl-131-219",
+     "n": 1
+    },
+    {
      "id": "rad-101-167",
      "n": 1
     },
     {
      "id": "unl-063-219",
-     "n": 1
+     "n": 2
     },
     {
      "id": "sfd-140-221",
      "n": 1
     },
     {
+     "id": "ogs-011-024",
+     "n": 1
+    },
+    {
      "id": "ogn-169-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "sfd-136-221",
-     "n": 2
+     "n": 1
     },
     {
      "id": "unl-080-219",
@@ -900,16 +911,12 @@
      "n": 3
     },
     {
-     "id": "ogn-172-298",
-     "n": 1
-    },
-    {
      "id": "ogn-173-298",
      "n": 3
     },
     {
      "id": "ogn-093-298",
-     "n": 2
+     "n": 1
     },
     {
      "id": "unl-078-219",
@@ -917,11 +924,15 @@
     },
     {
      "id": "unl-128-219",
-     "n": 2
+     "n": 1
     },
     {
      "id": "ogn-095-298",
      "n": 3
+    },
+    {
+     "id": "rad-060-167",
+     "n": 2
     },
     {
      "id": "ogn-199-298",
@@ -942,7 +953,7 @@
      "n": 1
     },
     {
-     "id": "rad-164-167",
+     "id": "sfd-217-221",
      "n": 1
     },
     {
@@ -953,14 +964,18 @@
    "runes": [
     {
      "id": "ogn-166-298",
-     "n": 7
+     "n": 6
     },
     {
      "id": "ogn-089-298",
-     "n": 5
+     "n": 6
     }
    ],
    "side": [
+    {
+     "id": "unl-131-219",
+     "n": 1
+    },
     {
      "id": "rad-101-167",
      "n": 2
@@ -970,15 +985,19 @@
      "n": 1
     },
     {
-     "id": "ven-061-166",
-     "n": 1
-    },
-    {
      "id": "sfd-140-221",
      "n": 1
     },
     {
-     "id": "ogn-105-298",
+     "id": "ogn-169-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-172-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-104-298",
      "n": 1
     },
     {
@@ -986,15 +1005,7 @@
      "n": 1
     },
     {
-     "id": "sfd-145-221",
-     "n": 1
-    },
-    {
-     "id": "ven-104-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-116-298",
+     "id": "rad-060-167",
      "n": 1
     }
    ]
@@ -1004,12 +1015,9 @@
   "id": "comp-draven-glorious-executioner",
   "competitive": true,
   "name": "Draven",
-  "source": "I Missed My Q (RQ Los Angeles, sept. 2026)",
+  "source": "POGOFz - Showdown Budapest, 20e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Draven, Glorious Executioner",
-  "banReplaced": [
-   "Brynhir Thundersong (side)",
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -1025,56 +1033,52 @@
    ],
    "main": [
     {
-     "id": "sfd-003-221",
-     "n": 1
+     "id": "rad-107-167",
+     "n": 3
+    },
+    {
+     "id": "sfd-133-221",
+     "n": 3
     },
     {
      "id": "sfd-139-221",
-     "n": 1
+     "n": 2
     },
     {
      "id": "unl-141-219",
-     "n": 1
+     "n": 3
     },
     {
      "id": "ogn-029-298",
-     "n": 2
+     "n": 1
     },
     {
-     "id": "unl-002-219",
-     "n": 2
+     "id": "ogn-169-298",
+     "n": 3
     },
     {
      "id": "ogn-039-298",
      "n": 3
     },
     {
-     "id": "unl-143-219",
-     "n": 2
-    },
-    {
-     "id": "ogn-012-298",
-     "n": 3
-    },
-    {
      "id": "sfd-128-221",
-     "n": 3
-    },
-    {
-     "id": "unl-028-219",
-     "n": 1
+     "n": 2
     },
     {
      "id": "unl-145-219",
-     "n": 2
+     "n": 3
     },
     {
      "id": "ogn-172-298",
      "n": 3
     },
     {
-     "id": "sfd-025-221",
-     "n": 1
+     "id": "rad-105-167",
+     "n": 2
+    },
+    {
+     "id": "ogn-176-298",
+     "n": 3
     },
     {
      "id": "sfd-186-221",
@@ -1085,66 +1089,65 @@
      "n": 2
     },
     {
-     "id": "ogn-199-298",
-     "n": 3
-    },
-    {
-     "id": "ven-100-166",
-     "n": 3
-    },
-    {
      "id": "unl-150-219",
      "n": 3
     }
    ],
    "battlefields": [
     {
+     "id": "rad-157-167",
+     "n": 1
+    },
+    {
      "id": "ogn-280-298",
      "n": 1
     },
     {
-     "id": "ogn-298-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-217-221",
+     "id": "rad-163-167",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-166-298",
-     "n": 6
+     "n": 8
     },
     {
      "id": "ogn-007-298",
-     "n": 6
+     "n": 4
     }
    ],
    "side": [
     {
-     "id": "ven-003-166",
+     "id": "unl-131-219",
      "n": 3
+    },
+    {
+     "id": "ogn-029-298",
+     "n": 1
     },
     {
      "id": "sfd-021-221",
      "n": 2
     },
     {
-     "id": "ven-102-166",
-     "n": 3
+     "id": "sfd-128-221",
+     "n": 1
     },
     {
      "id": "unl-128-219",
-     "n": 2
+     "n": 3
     }
    ]
   }
  },
  {
-  "id": "legend-rad-139-167",
+  "id": "comp-ekko-boy-who-shattered-time",
+  "competitive": true,
   "name": "Ekko",
-  "generated": true,
+  "source": "Moses Addai - Showdown Budapest, 109e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Ekko, Boy Who Shattered Time",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -1160,128 +1163,143 @@
    ],
    "main": [
     {
-     "id": "rad-140-167",
+     "id": "rad-009-167",
      "n": 2
     },
     {
-     "id": "rad-061-167",
+     "id": "rad-003-167",
      "n": 2
     },
     {
-     "id": "ogn-003-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-013-298",
-     "n": 3
-    },
-    {
-     "id": "sfd-007-221",
-     "n": 3
-    },
-    {
-     "id": "rad-104-167",
-     "n": 3
-    },
-    {
-     "id": "unl-075-219",
-     "n": 3
-    },
-    {
-     "id": "unl-071-219",
-     "n": 3
-    },
-    {
-     "id": "unl-081-219",
-     "n": 3
-    },
-    {
-     "id": "ven-006-166",
-     "n": 3
-    },
-    {
-     "id": "unl-066-219",
+     "id": "sfd-003-221",
      "n": 2
     },
     {
-     "id": "ogn-014-298",
+     "id": "ven-048-166",
      "n": 2
     },
     {
-     "id": "ogn-123-298",
+     "id": "ogn-029-298",
      "n": 2
     },
     {
-     "id": "ven-066-166",
+     "id": "sfd-065-221",
+     "n": 3
+    },
+    {
+     "id": "rad-011-167",
+     "n": 3
+    },
+    {
+     "id": "unl-002-219",
      "n": 2
+    },
+    {
+     "id": "ogn-039-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-012-298",
+     "n": 2
+    },
+    {
+     "id": "sfd-069-221",
+     "n": 3
+    },
+    {
+     "id": "unl-028-219",
+     "n": 2
+    },
+    {
+     "id": "ven-059-166",
+     "n": 2
+    },
+    {
+     "id": "ogn-095-298",
+     "n": 3
+    },
+    {
+     "id": "rad-060-167",
+     "n": 1
+    },
+    {
+     "id": "ogn-116-298",
+     "n": 3
     },
     {
      "id": "ogn-122-298",
      "n": 1
     },
     {
-     "id": "rad-052-167",
+     "id": "ogn-035-298",
+     "n": 1
+    }
+   ],
+   "battlefields": [
+    {
+     "id": "ven-158-166",
      "n": 1
     },
     {
-     "id": "ogn-021-298",
+     "id": "unl-214-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-217-221",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-007-298",
-     "n": 6
+     "n": 7
     },
     {
      "id": "ogn-089-298",
-     "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "sfd-216-221",
-     "n": 1
-    },
-    {
-     "id": "rad-158-167",
-     "n": 1
-    },
-    {
-     "id": "ogn-281-298",
-     "n": 1
+     "n": 5
     }
    ],
    "side": [
     {
-     "id": "sfd-001-221",
+     "id": "rad-003-167",
+     "n": 1
+    },
+    {
+     "id": "ven-003-166",
+     "n": 1
+    },
+    {
+     "id": "ven-061-166",
      "n": 2
     },
     {
-     "id": "sfd-011-221",
+     "id": "rad-021-167",
+     "n": 1
+    },
+    {
+     "id": "ogn-029-298",
+     "n": 1
+    },
+    {
+     "id": "sfd-074-221",
      "n": 2
     },
     {
-     "id": "ven-056-166",
-     "n": 2
+     "id": "ven-059-166",
+     "n": 1
     },
     {
-     "id": "sfd-064-221",
-     "n": 2
-    },
-    {
-     "id": "ogn-083-298",
-     "n": 2
+     "id": "ogn-123-298",
+     "n": 1
     }
    ]
-  },
-  "legendName": "Ekko, Boy Who Shattered Time"
+  }
  },
  {
   "id": "comp-evelynn-agony-s-embrace",
   "competitive": true,
   "name": "Evelynn",
-  "source": "Neizzer (RC Europe, nov. 2026)",
+  "source": "Andre Ryan See - Showdown Manila, 1e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Evelynn, Agony's Embrace",
   "banReplaced": [],
   "cards": {
@@ -1299,16 +1317,8 @@
    ],
    "main": [
     {
-     "id": "rad-101-167",
-     "n": 1
-    },
-    {
-     "id": "unl-147-219",
-     "n": 1
-    },
-    {
      "id": "rad-107-167",
-     "n": 3
+     "n": 2
     },
     {
      "id": "sfd-133-221",
@@ -1316,7 +1326,7 @@
     },
     {
      "id": "sfd-139-221",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-167-298",
@@ -1324,27 +1334,43 @@
     },
     {
      "id": "sfd-149-221",
-     "n": 2
-    },
-    {
-     "id": "sfd-140-221",
-     "n": 2
+     "n": 1
     },
     {
      "id": "ogn-169-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "rad-103-167",
-     "n": 2
+     "n": 3
     },
     {
      "id": "rad-070-167",
+     "n": 3
+    },
+    {
+     "id": "rad-086-167",
      "n": 2
+    },
+    {
+     "id": "rad-095-167",
+     "n": 1
+    },
+    {
+     "id": "sfd-097-221",
+     "n": 2
+    },
+    {
+     "id": "unl-145-219",
+     "n": 3
     },
     {
      "id": "ven-083-166",
      "n": 2
+    },
+    {
+     "id": "unl-120-219",
+     "n": 3
     },
     {
      "id": "unl-128-219",
@@ -1355,20 +1381,12 @@
      "n": 2
     },
     {
-     "id": "ven-104-166",
-     "n": 3
-    },
-    {
-     "id": "ogn-199-298",
+     "id": "rad-106-167",
      "n": 2
-    },
-    {
-     "id": "ven-099-166",
-     "n": 3
     },
     {
      "id": "unl-150-219",
-     "n": 2
+     "n": 3
     }
    ],
    "battlefields": [
@@ -1377,51 +1395,51 @@
      "n": 1
     },
     {
-     "id": "ogn-288-298",
+     "id": "rad-164-167",
      "n": 1
     },
     {
-     "id": "ogn-298-298",
+     "id": "ogn-288-298",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 4
+     "n": 6
     },
     {
      "id": "ogn-166-298",
-     "n": 8
+     "n": 6
     }
    ],
    "side": [
+    {
+     "id": "unl-131-219",
+     "n": 1
+    },
     {
      "id": "rad-101-167",
      "n": 1
     },
     {
-     "id": "unl-147-219",
-     "n": 1
-    },
-    {
-     "id": "unl-103-219",
+     "id": "ven-085-166",
      "n": 2
     },
     {
-     "id": "ven-114-166",
+     "id": "rad-085-167",
      "n": 2
     },
     {
-     "id": "unl-128-219",
+     "id": "sfd-105-221",
      "n": 1
+    },
+    {
+     "id": "rad-083-167",
+     "n": 2
     },
     {
      "id": "ogn-145-298",
-     "n": 2
-    },
-    {
-     "id": "unl-150-219",
      "n": 1
     }
    ]
@@ -1431,7 +1449,7 @@
   "id": "comp-ezreal-prodigal-explorer",
   "competitive": true,
   "name": "Ezreal",
-  "source": "KactusxKing (RQ Los Angeles, sept. 2026)",
+  "source": "QiQu - Showdown Budapest, 51e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Ezreal, Prodigal Explorer",
   "banReplaced": [],
   "cards": {
@@ -1449,10 +1467,6 @@
    ],
    "main": [
     {
-     "id": "ogn-179-298",
-     "n": 1
-    },
-    {
      "id": "sfd-080-221",
      "n": 3
     },
@@ -1465,6 +1479,10 @@
      "n": 3
     },
     {
+     "id": "unl-063-219",
+     "n": 1
+    },
+    {
      "id": "sfd-140-221",
      "n": 3
     },
@@ -1473,15 +1491,15 @@
      "n": 3
     },
     {
+     "id": "sfd-136-221",
+     "n": 1
+    },
+    {
      "id": "ogn-181-298",
      "n": 3
     },
     {
      "id": "ogn-105-298",
-     "n": 1
-    },
-    {
-     "id": "unl-078-219",
      "n": 1
     },
     {
@@ -1505,7 +1523,7 @@
      "n": 2
     },
     {
-     "id": "unl-070-219",
+     "id": "ogn-123-298",
      "n": 1
     },
     {
@@ -1543,35 +1561,35 @@
    ],
    "side": [
     {
-     "id": "ogn-179-298",
-     "n": 1
+     "id": "rad-101-167",
+     "n": 2
     },
     {
      "id": "unl-132-219",
      "n": 1
     },
     {
-     "id": "unl-143-219",
+     "id": "ven-061-166",
      "n": 2
+    },
+    {
+     "id": "sfd-136-221",
+     "n": 1
+    },
+    {
+     "id": "unl-143-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-192-298",
+     "n": 1
     },
     {
      "id": "sfd-074-221",
      "n": 1
     },
     {
-     "id": "ven-102-166",
-     "n": 2
-    },
-    {
-     "id": "ogn-105-298",
-     "n": 1
-    },
-    {
-     "id": "unl-128-219",
-     "n": 1
-    },
-    {
-     "id": "unl-070-219",
+     "id": "unl-078-219",
      "n": 1
     }
    ]
@@ -1581,7 +1599,7 @@
   "id": "comp-fiora-grand-duelist",
   "competitive": true,
   "name": "Fiora",
-  "source": "VVES (RQ Los Angeles, sept. 2026)",
+  "source": "Fredrique Puno - Showdown Manila, 125e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Fiora, Grand Duelist",
   "banReplaced": [],
   "cards": {
@@ -1599,32 +1617,44 @@
    ],
    "main": [
     {
-     "id": "sfd-109-221",
+     "id": "sfd-161-221",
      "n": 3
     },
     {
-     "id": "sfd-095-221",
+     "id": "ogn-207-298",
+     "n": 3
+    },
+    {
+     "id": "unl-161-219",
+     "n": 1
+    },
+    {
+     "id": "rad-081-167",
      "n": 2
     },
     {
-     "id": "unl-118-219",
-     "n": 3
+     "id": "sfd-180-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-132-298",
+     "n": 2
     },
     {
      "id": "ogn-234-298",
-     "n": 2
+     "n": 1
     },
     {
      "id": "ven-134-166",
-     "n": 3
+     "n": 1
     },
     {
-     "id": "unl-097-219",
+     "id": "rad-167-167",
+     "n": 1
+    },
+    {
+     "id": "rad-073-167",
      "n": 2
-    },
-    {
-     "id": "ogn-136-298",
-     "n": 3
     },
     {
      "id": "sfd-097-221",
@@ -1635,33 +1665,53 @@
      "n": 3
     },
     {
-     "id": "unl-120-219",
-     "n": 3
-    },
-    {
-     "id": "unl-179-219",
-     "n": 3
+     "id": "unl-106-219",
+     "n": 1
     },
     {
      "id": "sfd-206-221",
      "n": 3
     },
     {
+     "id": "sfd-105-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-156-298",
+     "n": 1
+    },
+    {
      "id": "unl-173-219",
-     "n": 3
+     "n": 1
+    },
+    {
+     "id": "ogn-224-298",
+     "n": 2
     },
     {
      "id": "unl-158-219",
+     "n": 2
+    },
+    {
+     "id": "rad-075-167",
+     "n": 1
+    },
+    {
+     "id": "unl-175-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-167-221",
      "n": 3
     }
    ],
    "battlefields": [
     {
-     "id": "unl-207-219",
+     "id": "ogn-280-298",
      "n": 1
     },
     {
-     "id": "ven-163-166",
+     "id": "ogn-282-298",
      "n": 1
     },
     {
@@ -1672,16 +1722,20 @@
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 8
+     "n": 7
     },
     {
      "id": "ogn-214-298",
-     "n": 4
+     "n": 5
     }
    ],
    "side": [
     {
-     "id": "ogn-128-298",
+     "id": "sfd-109-221",
+     "n": 2
+    },
+    {
+     "id": "rad-079-167",
      "n": 1
     },
     {
@@ -1689,20 +1743,20 @@
      "n": 2
     },
     {
-     "id": "ogn-133-298",
-     "n": 2
+     "id": "rad-085-167",
+     "n": 1
     },
     {
      "id": "unl-106-219",
      "n": 1
     },
     {
-     "id": "ogn-156-298",
+     "id": "rad-083-167",
      "n": 2
     },
     {
-     "id": "ogn-224-298",
-     "n": 2
+     "id": "ogn-145-298",
+     "n": 1
     }
    ]
   }
@@ -1847,12 +1901,9 @@
   "id": "comp-irelia-blade-dancer",
   "competitive": true,
   "name": "Irelia",
-  "source": "Xeno (RQ Los Angeles, sept. 2026)",
+  "source": "HXN Tats - Showdown Budapest, 2e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Irelia, Blade Dancer",
-  "banReplaced": [
-   "Stellacorn Herder",
-   "Zhonya's Hourglass"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -1868,11 +1919,7 @@
    ],
    "main": [
     {
-     "id": "unl-131-219",
-     "n": 1
-    },
-    {
-     "id": "ven-038-166",
+     "id": "rad-032-167",
      "n": 1
     },
     {
@@ -1881,7 +1928,7 @@
     },
     {
      "id": "ogn-043-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "sfd-196-221",
@@ -1896,7 +1943,15 @@
      "n": 3
     },
     {
-     "id": "ogn-046-298",
+     "id": "sfd-139-221",
+     "n": 2
+    },
+    {
+     "id": "unl-141-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-047-298",
      "n": 3
     },
     {
@@ -1908,32 +1963,28 @@
      "n": 3
     },
     {
-     "id": "ogn-169-298",
-     "n": 1
+     "id": "rad-034-167",
+     "n": 2
     },
     {
-     "id": "sfd-045-221",
-     "n": 1
-    },
-    {
-     "id": "unl-145-219",
+     "id": "rad-042-167",
      "n": 1
     },
     {
      "id": "ogn-173-298",
-     "n": 2
+     "n": 1
     },
     {
      "id": "unl-053-219",
      "n": 3
     },
     {
-     "id": "unl-128-219",
+     "id": "rad-106-167",
      "n": 2
     },
     {
      "id": "ogn-199-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ven-031-166",
@@ -1941,7 +1992,7 @@
     },
     {
      "id": "unl-150-219",
-     "n": 1
+     "n": 2
     }
    ],
    "battlefields": [
@@ -1970,35 +2021,31 @@
    ],
    "side": [
     {
+     "id": "unl-131-219",
+     "n": 1
+    },
+    {
      "id": "ogn-056-298",
-     "n": 2
-    },
-    {
-     "id": "ven-038-166",
-     "n": 1
-    },
-    {
-     "id": "ven-040-166",
-     "n": 1
+     "n": 3
     },
     {
      "id": "sfd-045-221",
      "n": 1
     },
     {
-     "id": "unl-145-219",
+     "id": "rad-042-167",
      "n": 1
     },
     {
-     "id": "ven-102-166",
+     "id": "unl-128-219",
      "n": 2
     },
     {
-     "id": "sfd-145-221",
+     "id": "rad-106-167",
      "n": 1
     },
     {
-     "id": "unl-150-219",
+     "id": "ven-031-166",
      "n": 1
     }
    ]
@@ -2008,7 +2055,7 @@
   "id": "comp-ivern-green-father",
   "competitive": true,
   "name": "Ivern",
-  "source": "Aserty (RQ Los Angeles, sept. 2026)",
+  "source": "Richard Nagy - Showdown Budapest, 127e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Ivern, Green Father",
   "banReplaced": [],
   "cards": {
@@ -2027,7 +2074,7 @@
    "main": [
     {
      "id": "ven-024-166",
-     "n": 2
+     "n": 1
     },
     {
      "id": "ven-044-166",
@@ -2038,12 +2085,8 @@
      "n": 2
     },
     {
-     "id": "ogn-057-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-207-298",
-     "n": 1
+     "id": "ogn-067-298",
+     "n": 2
     },
     {
      "id": "unl-196-219",
@@ -2055,7 +2098,7 @@
     },
     {
      "id": "ogn-058-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "sfd-043-221",
@@ -2063,7 +2106,11 @@
     },
     {
      "id": "ven-132-166",
-     "n": 2
+     "n": 1
+    },
+    {
+     "id": "unl-044-219",
+     "n": 1
     },
     {
      "id": "unl-046-219",
@@ -2071,22 +2118,14 @@
     },
     {
      "id": "unl-033-219",
-     "n": 1
+     "n": 3
     },
     {
-     "id": "ogn-233-298",
+     "id": "ogn-213-298",
      "n": 2
     },
     {
      "id": "unl-051-219",
-     "n": 1
-    },
-    {
-     "id": "sfd-053-221",
-     "n": 1
-    },
-    {
-     "id": "ven-135-166",
      "n": 1
     },
     {
@@ -2096,6 +2135,10 @@
     {
      "id": "sfd-045-221",
      "n": 1
+    },
+    {
+     "id": "rad-134-167",
+     "n": 2
     },
     {
      "id": "ogn-052-298",
@@ -2116,52 +2159,67 @@
      "n": 1
     },
     {
-     "id": "sfd-216-221",
+     "id": "unl-212-219",
      "n": 1
     },
     {
-     "id": "ogn-295-298",
+     "id": "unl-219-219",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-042-298",
-     "n": 6
+     "n": 7
     },
     {
      "id": "ogn-214-298",
-     "n": 6
+     "n": 5
     }
    ],
    "side": [
     {
-     "id": "unl-169-219",
+     "id": "ven-040-166",
      "n": 2
     },
     {
-     "id": "ogn-067-298",
+     "id": "ven-131-166",
+     "n": 2
+    },
+    {
+     "id": "rad-136-167",
      "n": 1
     },
     {
-     "id": "ogn-209-298",
-     "n": 3
+     "id": "ven-132-166",
+     "n": 1
     },
     {
-     "id": "sfd-032-221",
-     "n": 3
+     "id": "unl-044-219",
+     "n": 1
     },
     {
-     "id": "sfd-045-221",
+     "id": "rad-041-167",
+     "n": 1
+    },
+    {
+     "id": "sfd-053-221",
+     "n": 1
+    },
+    {
+     "id": "ven-037-166",
      "n": 1
     }
    ]
   }
  },
  {
-  "id": "legend-rad-155-167",
+  "id": "comp-jarvan-iv-exemplar-of-demacia",
+  "competitive": true,
   "name": "Jarvan IV",
-  "generated": true,
+  "source": "Rodrich Rebollos - Showdown Manila, 75e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Jarvan IV, Exemplar of Demacia",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -2177,122 +2235,141 @@
    ],
    "main": [
     {
+     "id": "sfd-161-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-207-298",
+     "n": 3
+    },
+    {
+     "id": "rad-116-167",
+     "n": 1
+    },
+    {
      "id": "rad-156-167",
-     "n": 2
-    },
-    {
-     "id": "rad-091-167",
-     "n": 2
-    },
-    {
-     "id": "ven-132-166",
      "n": 3
     },
     {
-     "id": "ogn-239-298",
+     "id": "unl-097-219",
+     "n": 2
+    },
+    {
+     "id": "rad-073-167",
      "n": 3
+    },
+    {
+     "id": "ogn-136-298",
+     "n": 2
+    },
+    {
+     "id": "sfd-097-221",
+     "n": 3
+    },
+    {
+     "id": "ogn-155-298",
+     "n": 3
+    },
+    {
+     "id": "ven-083-166",
+     "n": 3
+    },
+    {
+     "id": "unl-120-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-105-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-156-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-163-298",
+     "n": 1
+    },
+    {
+     "id": "unl-158-219",
+     "n": 1
     },
     {
      "id": "rad-075-167",
      "n": 3
     },
     {
-     "id": "unl-100-219",
-     "n": 3
+     "id": "rad-129-167",
+     "n": 2
     },
     {
      "id": "sfd-167-221",
      "n": 3
     },
     {
-     "id": "rad-026-167",
-     "n": 3
-    },
+     "id": "unl-176-219",
+     "n": 1
+    }
+   ],
+   "battlefields": [
     {
-     "id": "ogn-226-298",
-     "n": 3
-    },
-    {
-     "id": "ven-128-166",
-     "n": 3
-    },
-    {
-     "id": "ogn-134-298",
-     "n": 2
-    },
-    {
-     "id": "rad-006-167",
-     "n": 2
-    },
-    {
-     "id": "ogn-206-298",
-     "n": 2
-    },
-    {
-     "id": "rad-079-167",
-     "n": 2
-    },
-    {
-     "id": "rad-135-167",
+     "id": "rad-163-167",
      "n": 1
     },
     {
-     "id": "rad-120-167",
+     "id": "ogn-282-298",
      "n": 1
     },
     {
-     "id": "ogn-152-298",
+     "id": "sfd-213-221",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 6
+     "n": 7
     },
     {
      "id": "ogn-214-298",
-     "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "ogn-280-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-275-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-217-221",
-     "n": 1
+     "n": 5
     }
    ],
    "side": [
     {
-     "id": "sfd-117-221",
+     "id": "sfd-109-221",
+     "n": 1
+    },
+    {
+     "id": "rad-116-167",
+     "n": 1
+    },
+    {
+     "id": "ven-085-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-113-221",
      "n": 2
     },
     {
-     "id": "sfd-151-221",
+     "id": "unl-120-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-105-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-224-298",
      "n": 2
     },
     {
-     "id": "ogn-207-298",
-     "n": 2
-    },
-    {
-     "id": "ogn-127-298",
-     "n": 2
-    },
-    {
-     "id": "sfd-163-221",
-     "n": 2
+     "id": "ogn-145-298",
+     "n": 1
     }
    ]
-  },
-  "legendName": "Jarvan IV, Exemplar of Demacia"
+  }
  },
  {
   "id": "comp-jax-grandmaster-at-arms",
@@ -2432,11 +2509,9 @@
   "id": "comp-jayce-defender-of-tomorrow",
   "competitive": true,
   "name": "Jayce",
-  "source": "Pjax91 (RC Europe, nov. 2026)",
+  "source": "JSTR kanister - Showdown Budapest, 26e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Jayce, Defender of Tomorrow",
-  "banReplaced": [
-   "Dazzling Aurora"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -2452,12 +2527,8 @@
    ],
    "main": [
     {
-     "id": "rad-079-167",
-     "n": 3
-    },
-    {
-     "id": "sfd-080-221",
-     "n": 3
+     "id": "ven-150-166",
+     "n": 2
     },
     {
      "id": "ogn-138-298",
@@ -2465,6 +2536,10 @@
     },
     {
      "id": "ven-056-166",
+     "n": 1
+    },
+    {
+     "id": "ven-048-166",
      "n": 3
     },
     {
@@ -2472,23 +2547,27 @@
      "n": 3
     },
     {
-     "id": "unl-118-219",
+     "id": "ogn-131-298",
      "n": 3
     },
     {
-     "id": "ogn-133-298",
-     "n": 3
+     "id": "unl-118-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-098-298",
+     "n": 2
     },
     {
      "id": "ogn-099-298",
+     "n": 1
+    },
+    {
+     "id": "unl-104-219",
      "n": 3
     },
     {
-     "id": "unl-088-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-134-298",
+     "id": "ogn-140-298",
      "n": 3
     },
     {
@@ -2496,27 +2575,31 @@
      "n": 3
     },
     {
-     "id": "ogn-114-298",
+     "id": "sfd-087-221",
      "n": 1
     },
     {
-     "id": "unl-106-219",
-     "n": 3
+     "id": "ogn-104-298",
+     "n": 2
     },
     {
      "id": "ogn-156-298",
      "n": 1
     },
     {
-     "id": "ven-066-166",
+     "id": "sfd-106-221",
      "n": 1
+    },
+    {
+     "id": "ven-066-166",
+     "n": 3
+    },
+    {
+     "id": "rad-060-167",
+     "n": 3
     }
    ],
    "battlefields": [
-    {
-     "id": "ven-157-166",
-     "n": 1
-    },
     {
      "id": "sfd-209-221",
      "n": 1
@@ -2524,37 +2607,49 @@
     {
      "id": "ogn-287-298",
      "n": 1
+    },
+    {
+     "id": "sfd-219-221",
+     "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 7
+     "n": 6
     },
     {
      "id": "ogn-089-298",
-     "n": 5
+     "n": 6
     }
    ],
    "side": [
     {
-     "id": "unl-073-219",
-     "n": 2
-    },
-    {
-     "id": "unl-103-219",
-     "n": 3
-    },
-    {
-     "id": "sfd-077-221",
-     "n": 2
-    },
-    {
-     "id": "ogn-156-298",
+     "id": "ogn-099-298",
      "n": 1
     },
     {
-     "id": "unl-069-219",
+     "id": "ven-053-166",
+     "n": 2
+    },
+    {
+     "id": "ogn-114-298",
+     "n": 1
+    },
+    {
+     "id": "sfd-088-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-156-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-122-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-145-298",
      "n": 2
     }
    ]
@@ -2564,7 +2659,7 @@
   "id": "comp-jhin-virtuoso",
   "competitive": true,
   "name": "Jhin",
-  "source": "Jibbs (RQ Los Angeles, sept. 2026)",
+  "source": "Kevin Puzon - Showdown Manila, 25e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Jhin, Virtuoso",
   "banReplaced": [],
   "cards": {
@@ -2594,7 +2689,7 @@
      "n": 3
     },
     {
-     "id": "unl-061-219",
+     "id": "ogn-085-298",
      "n": 1
     },
     {
@@ -2603,14 +2698,14 @@
     },
     {
      "id": "sfd-021-221",
-     "n": 2
+     "n": 1
     },
     {
      "id": "sfd-065-221",
      "n": 3
     },
     {
-     "id": "sfd-066-221",
+     "id": "ogn-039-298",
      "n": 1
     },
     {
@@ -2624,6 +2719,10 @@
     {
      "id": "sfd-069-221",
      "n": 3
+    },
+    {
+     "id": "ogn-114-298",
+     "n": 1
     },
     {
      "id": "sfd-077-221",
@@ -2847,9 +2946,12 @@
   "legendName": "Jinx, Loose Cannon"
  },
  {
-  "id": "legend-rad-147-167",
+  "id": "comp-k-sante-pride-of-nazumah",
+  "competitive": true,
   "name": "K'Sante",
-  "generated": true,
+  "source": "Luka Markuš - Showdown Budapest, 176e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "K'Sante, Pride of Nazumah",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -2865,47 +2967,11 @@
    ],
    "main": [
     {
-     "id": "rad-148-167",
-     "n": 2
-    },
-    {
-     "id": "rad-045-167",
-     "n": 2
-    },
-    {
-     "id": "ogn-059-298",
+     "id": "ven-038-166",
      "n": 3
     },
     {
-     "id": "unl-117-219",
-     "n": 3
-    },
-    {
-     "id": "ven-076-166",
-     "n": 3
-    },
-    {
-     "id": "ogn-135-298",
-     "n": 3
-    },
-    {
-     "id": "ven-026-166",
-     "n": 3
-    },
-    {
-     "id": "unl-050-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-065-298",
-     "n": 3
-    },
-    {
-     "id": "sfd-035-221",
-     "n": 3
-    },
-    {
-     "id": "ogn-144-298",
+     "id": "unl-042-219",
      "n": 2
     },
     {
@@ -2917,80 +2983,109 @@
      "n": 2
     },
     {
-     "id": "ogn-156-298",
+     "id": "ogn-045-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-058-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-132-298",
      "n": 2
     },
     {
-     "id": "ven-040-166",
+     "id": "unl-036-219",
+     "n": 2
+    },
+    {
+     "id": "rad-071-167",
+     "n": 3
+    },
+    {
+     "id": "rad-148-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-136-298",
+     "n": 3
+    },
+    {
+     "id": "sfd-097-221",
+     "n": 3
+    },
+    {
+     "id": "unl-120-219",
+     "n": 3
+    },
+    {
+     "id": "sfd-105-221",
+     "n": 2
+    },
+    {
+     "id": "unl-053-219",
+     "n": 3
+    }
+   ],
+   "battlefields": [
+    {
+     "id": "unl-207-219",
      "n": 1
     },
     {
-     "id": "sfd-033-221",
+     "id": "ogn-280-298",
      "n": 1
     },
     {
-     "id": "sfd-042-221",
+     "id": "sfd-217-221",
      "n": 1
     }
    ],
    "runes": [
     {
-     "id": "ogn-042-298",
-     "n": 6
-    },
-    {
      "id": "ogn-126-298",
      "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "unl-213-219",
-     "n": 1
     },
     {
-     "id": "rad-160-167",
-     "n": 1
-    },
-    {
-     "id": "ogn-290-298",
-     "n": 1
+     "id": "ogn-042-298",
+     "n": 6
     }
    ],
    "side": [
     {
-     "id": "sfd-117-221",
+     "id": "ven-040-166",
      "n": 2
     },
     {
-     "id": "rad-032-167",
+     "id": "ven-085-166",
      "n": 2
     },
     {
-     "id": "ogn-127-298",
+     "id": "rad-085-167",
      "n": 2
     },
     {
-     "id": "unl-031-219",
-     "n": 2
+     "id": "rad-041-167",
+     "n": 1
     },
     {
-     "id": "rad-025-167",
+     "id": "sfd-045-221",
+     "n": 1
+    },
+    {
+     "id": "rad-083-167",
      "n": 2
     }
    ]
-  },
-  "legendName": "K'Sante, Pride of Nazumah"
+  }
  },
  {
   "id": "comp-kai-sa-daughter-of-the-void",
   "competitive": true,
   "name": "Kai'Sa",
-  "source": "CTCG DZiden (RC Europe, nov. 2026)",
+  "source": "CC Jey - Showdown Budapest, 8e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Kai'Sa, Daughter of the Void",
-  "banReplaced": [
-   "Brynhir Thundersong"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -3007,19 +3102,19 @@
    "main": [
     {
      "id": "sfd-080-221",
-     "n": 1
+     "n": 2
     },
     {
      "id": "rad-003-167",
-     "n": 3
-    },
-    {
-     "id": "ven-003-166",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ogn-029-298",
      "n": 3
+    },
+    {
+     "id": "sfd-021-221",
+     "n": 1
     },
     {
      "id": "ogn-009-298",
@@ -3027,7 +3122,7 @@
     },
     {
      "id": "ogn-087-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-012-298",
@@ -3039,11 +3134,15 @@
     },
     {
      "id": "ogn-105-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-014-298",
      "n": 3
     },
     {
      "id": "ogn-093-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-095-298",
@@ -3051,11 +3150,11 @@
     },
     {
      "id": "ven-066-166",
-     "n": 3
+     "n": 2
     },
     {
      "id": "rad-060-167",
-     "n": 2
+     "n": 3
     },
     {
      "id": "ogn-116-298",
@@ -3064,6 +3163,10 @@
     {
      "id": "ogn-122-298",
      "n": 2
+    },
+    {
+     "id": "ogn-024-298",
+     "n": 1
     }
    ],
    "battlefields": [
@@ -3072,7 +3175,7 @@
      "n": 1
     },
     {
-     "id": "sfd-216-221",
+     "id": "ogn-291-298",
      "n": 1
     },
     {
@@ -3092,10 +3195,6 @@
    ],
    "side": [
     {
-     "id": "sfd-080-221",
-     "n": 1
-    },
-    {
      "id": "ven-003-166",
      "n": 1
     },
@@ -3104,19 +3203,27 @@
      "n": 1
     },
     {
-     "id": "ven-015-166",
-     "n": 3
-    },
-    {
      "id": "sfd-021-221",
-     "n": 2
-    },
-    {
-     "id": "unl-078-219",
      "n": 1
     },
     {
-     "id": "rad-060-167",
+     "id": "ogn-248-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-018-298",
+     "n": 2
+    },
+    {
+     "id": "sfd-074-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-022-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-123-298",
      "n": 1
     }
    ]
@@ -3125,13 +3232,10 @@
  {
   "id": "comp-yordle-heart-of-the-tempest",
   "competitive": true,
-  "name": "Kennen, Heart of the Tempest",
-  "source": "ASC Evansrhim (RC Europe, nov. 2026)",
+  "name": "Kennen",
+  "source": "Lorenzo Dyogi - Showdown Manila, 3e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Yordle, Heart of the Tempest",
-  "banReplaced": [
-   "Nocturne, Horrifying",
-   "Rhasa the Sunderer"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -3147,35 +3251,19 @@
    ],
    "main": [
     {
-     "id": "rad-101-167",
-     "n": 1
+     "id": "unl-147-219",
+     "n": 2
     },
     {
-     "id": "rad-107-167",
-     "n": 3
-    },
-    {
-     "id": "sfd-139-221",
-     "n": 3
+     "id": "sfd-163-221",
+     "n": 2
     },
     {
      "id": "sfd-140-221",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ogn-169-298",
-     "n": 3
-    },
-    {
-     "id": "sfd-136-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-213-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-150-221",
      "n": 2
     },
     {
@@ -3183,49 +3271,65 @@
      "n": 3
     },
     {
-     "id": "ogn-172-298",
-     "n": 1
+     "id": "rad-137-167",
+     "n": 2
     },
     {
-     "id": "rad-105-167",
+     "id": "ogn-181-298",
      "n": 3
     },
     {
      "id": "ogn-173-298",
-     "n": 1
+     "n": 2
     },
     {
-     "id": "ogn-204-298",
+     "id": "unl-179-219",
      "n": 3
     },
     {
-     "id": "unl-128-219",
+     "id": "unl-173-219",
      "n": 2
     },
     {
-     "id": "sfd-145-221",
+     "id": "ogn-216-298",
      "n": 2
+    },
+    {
+     "id": "unl-128-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-145-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-198-298",
+     "n": 1
     },
     {
      "id": "ogn-199-298",
      "n": 3
     },
     {
-     "id": "ogn-185-298",
+     "id": "ogn-186-298",
      "n": 3
     },
     {
      "id": "rad-129-167",
      "n": 3
+    },
+    {
+     "id": "ogn-218-298",
+     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "sfd-212-221",
+     "id": "rad-166-167",
      "n": 1
     },
     {
-     "id": "sfd-221-221",
+     "id": "ogn-287-298",
      "n": 1
     },
     {
@@ -3236,11 +3340,11 @@
    "runes": [
     {
      "id": "ogn-166-298",
-     "n": 9
+     "n": 7
     },
     {
      "id": "ogn-214-298",
-     "n": 3
+     "n": 5
     }
    ],
    "side": [
@@ -3250,184 +3354,42 @@
     },
     {
      "id": "rad-101-167",
+     "n": 2
+    },
+    {
+     "id": "unl-132-219",
      "n": 1
     },
     {
      "id": "ven-131-166",
+     "n": 1
+    },
+    {
+     "id": "ogn-196-298",
+     "n": 1
+    },
+    {
+     "id": "unl-128-219",
+     "n": 1
+    },
+    {
+     "id": "unl-180-219",
+     "n": 1
+    },
+    {
+     "id": "unl-150-219",
      "n": 2
-    },
-    {
-     "id": "sfd-140-221",
-     "n": 1
-    },
-    {
-     "id": "ven-127-166",
-     "n": 1
-    },
-    {
-     "id": "ven-102-166",
-     "n": 2
-    },
-    {
-     "id": "ogn-173-298",
-     "n": 1
-    },
-    {
-     "id": "rad-106-167",
-     "n": 1
     }
    ]
   }
  },
  {
-  "id": "legend-rad-141-167",
-  "name": "Kennen, Hexplosives Expert",
-  "generated": true,
-  "cards": {
-   "legend": [
-    {
-     "id": "rad-141-167",
-     "n": 1
-    }
-   ],
-   "champion": [
-    {
-     "id": "ogn-197-298",
-     "n": 1
-    }
-   ],
-   "main": [
-    {
-     "id": "ogn-197-298",
-     "n": 2
-    },
-    {
-     "id": "unl-018-219",
-     "n": 3
-    },
-    {
-     "id": "sfd-126-221",
-     "n": 3
-    },
-    {
-     "id": "rad-104-167",
-     "n": 3
-    },
-    {
-     "id": "ven-098-166",
-     "n": 3
-    },
-    {
-     "id": "unl-025-219",
-     "n": 3
-    },
-    {
-     "id": "sfd-013-221",
-     "n": 3
-    },
-    {
-     "id": "unl-006-219",
-     "n": 3
-    },
-    {
-     "id": "ven-102-166",
-     "n": 3
-    },
-    {
-     "id": "unl-007-219",
-     "n": 2
-    },
-    {
-     "id": "rad-041-167",
-     "n": 2
-    },
-    {
-     "id": "rad-006-167",
-     "n": 2
-    },
-    {
-     "id": "ogn-173-298",
-     "n": 2
-    },
-    {
-     "id": "rad-097-167",
-     "n": 1
-    },
-    {
-     "id": "unl-136-219",
-     "n": 1
-    },
-    {
-     "id": "sfd-030-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-165-298",
-     "n": 1
-    },
-    {
-     "id": "ven-007-166",
-     "n": 1
-    }
-   ],
-   "runes": [
-    {
-     "id": "ogn-007-298",
-     "n": 6
-    },
-    {
-     "id": "ogn-166-298",
-     "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "ogn-281-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-208-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-289-298",
-     "n": 1
-    }
-   ],
-   "side": [
-    {
-     "id": "unl-131-219",
-     "n": 2
-    },
-    {
-     "id": "sfd-001-221",
-     "n": 2
-    },
-    {
-     "id": "rad-101-167",
-     "n": 2
-    },
-    {
-     "id": "sfd-011-221",
-     "n": 2
-    },
-    {
-     "id": "ogs-011-024",
-     "n": 2
-    }
-   ]
-  },
-  "legendName": "Yordle, Hexplosives Expert"
- },
- {
   "id": "comp-kha-zix-voidreaver",
   "competitive": true,
   "name": "Kha'Zix",
-  "source": "ASC JUN (RC Europe, nov. 2026)",
+  "source": "YBE dwdr - Showdown Budapest, 37e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Kha'Zix, Voidreaver",
-  "banReplaced": [
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -3443,28 +3405,12 @@
    ],
    "main": [
     {
-     "id": "rad-101-167",
-     "n": 1
-    },
-    {
-     "id": "rad-107-167",
-     "n": 1
-    },
-    {
-     "id": "sfd-139-221",
-     "n": 1
-    },
-    {
      "id": "unl-141-219",
      "n": 1
     },
     {
      "id": "sfd-140-221",
-     "n": 3
-    },
-    {
-     "id": "unl-095-219",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ogn-169-298",
@@ -3475,8 +3421,16 @@
      "n": 3
     },
     {
+     "id": "ven-081-166",
+     "n": 1
+    },
+    {
      "id": "sfd-097-221",
      "n": 3
+    },
+    {
+     "id": "unl-145-219",
+     "n": 1
     },
     {
      "id": "ven-083-166",
@@ -3484,11 +3438,15 @@
     },
     {
      "id": "rad-105-167",
-     "n": 3
+     "n": 2
     },
     {
      "id": "unl-120-219",
      "n": 2
+    },
+    {
+     "id": "ogn-173-298",
+     "n": 1
     },
     {
      "id": "ogn-156-298",
@@ -3507,12 +3465,16 @@
      "n": 1
     },
     {
-     "id": "ven-104-166",
+     "id": "rad-106-167",
      "n": 1
     },
     {
      "id": "ogn-185-298",
-     "n": 1
+     "n": 2
+    },
+    {
+     "id": "ven-100-166",
+     "n": 2
     },
     {
      "id": "unl-150-219",
@@ -3529,15 +3491,15 @@
    ],
    "battlefields": [
     {
+     "id": "unl-210-219",
+     "n": 1
+    },
+    {
      "id": "rad-164-167",
      "n": 1
     },
     {
      "id": "ven-164-166",
-     "n": 1
-    },
-    {
-     "id": "sfd-217-221",
      "n": 1
     }
    ],
@@ -3553,28 +3515,28 @@
    ],
    "side": [
     {
+     "id": "unl-131-219",
+     "n": 1
+    },
+    {
      "id": "rad-101-167",
+     "n": 2
+    },
+    {
+     "id": "unl-132-219",
      "n": 1
     },
     {
      "id": "ven-085-166",
-     "n": 2
-    },
-    {
-     "id": "ven-083-166",
      "n": 1
     },
     {
-     "id": "ven-102-166",
+     "id": "sfd-105-221",
      "n": 2
     },
     {
      "id": "ogn-156-298",
      "n": 2
-    },
-    {
-     "id": "sfd-145-221",
-     "n": 1
     },
     {
      "id": "ogn-145-298",
@@ -3587,12 +3549,9 @@
   "id": "comp-leblanc-deceiver",
   "competitive": true,
   "name": "LeBlanc",
-  "source": "keyistyq (RC Europe, nov. 2026)",
+  "source": "MtyAlley Angelo - Showdown Manila, 15e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "LeBlanc, Deceiver",
-  "banReplaced": [
-   "Baited Hook",
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -3608,7 +3567,19 @@
    ],
    "main": [
     {
+     "id": "sfd-161-221",
+     "n": 1
+    },
+    {
      "id": "unl-152-219",
+     "n": 1
+    },
+    {
+     "id": "unl-071-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-209-298",
      "n": 3
     },
     {
@@ -3620,20 +3591,28 @@
      "n": 3
     },
     {
-     "id": "ogn-234-298",
-     "n": 3
+     "id": "ogn-213-298",
+     "n": 2
     },
     {
      "id": "sfd-155-221",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-236-298",
      "n": 3
     },
     {
-     "id": "unl-179-219",
-     "n": 3
+     "id": "ven-135-166",
+     "n": 1
+    },
+    {
+     "id": "ven-126-166",
+     "n": 1
+    },
+    {
+     "id": "unl-200-219",
+     "n": 2
     },
     {
      "id": "unl-067-219",
@@ -3641,19 +3620,23 @@
     },
     {
      "id": "unl-173-219",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-216-298",
      "n": 3
     },
     {
+     "id": "unl-078-219",
+     "n": 1
+    },
+    {
      "id": "ogn-116-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "unl-176-219",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-096-298",
@@ -3666,11 +3649,11 @@
      "n": 1
     },
     {
-     "id": "ogn-297-298",
+     "id": "unl-210-219",
      "n": 1
     },
     {
-     "id": "sfd-217-221",
+     "id": "ogn-297-298",
      "n": 1
     }
    ],
@@ -3686,6 +3669,18 @@
    ],
    "side": [
     {
+     "id": "unl-152-219",
+     "n": 1
+    },
+    {
+     "id": "unl-073-219",
+     "n": 2
+    },
+    {
+     "id": "ven-061-166",
+     "n": 2
+    },
+    {
      "id": "ven-131-166",
      "n": 2
     },
@@ -3694,16 +3689,12 @@
      "n": 1
     },
     {
-     "id": "unl-200-219",
-     "n": 2
+     "id": "ogn-105-298",
+     "n": 1
     },
     {
-     "id": "sfd-074-221",
-     "n": 2
-    },
-    {
-     "id": "ogn-224-298",
-     "n": 3
+     "id": "ogn-123-298",
+     "n": 1
     }
    ]
   }
@@ -3845,9 +3836,12 @@
   "legendName": "Lee Sin, Blind Monk"
  },
  {
-  "id": "legend-ogn-261-298",
+  "id": "comp-leona-radiant-dawn",
+  "competitive": true,
   "name": "Leona",
-  "generated": true,
+  "source": "Kiss Dániel - Showdown Budapest, 396e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Leona, Radiant Dawn",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -3863,43 +3857,27 @@
    ],
    "main": [
     {
-     "id": "ogn-262-298",
+     "id": "unl-042-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-067-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-207-298",
      "n": 2
     },
     {
-     "id": "ogn-238-298",
-     "n": 2
-    },
-    {
-     "id": "sfd-032-221",
+     "id": "ogn-043-298",
      "n": 3
     },
     {
-     "id": "unl-166-219",
+     "id": "ogn-045-298",
      "n": 3
     },
     {
-     "id": "ogn-211-298",
-     "n": 3
-    },
-    {
-     "id": "rad-118-167",
-     "n": 3
-    },
-    {
-     "id": "unl-153-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-225-298",
-     "n": 3
-    },
-    {
-     "id": "unl-036-219",
-     "n": 3
-    },
-    {
-     "id": "ven-128-166",
+     "id": "ogn-058-298",
      "n": 3
     },
     {
@@ -3907,47 +3885,85 @@
      "n": 2
     },
     {
-     "id": "rad-047-167",
-     "n": 2
-    },
-    {
-     "id": "rad-117-167",
-     "n": 2
-    },
-    {
-     "id": "ogn-053-298",
-     "n": 2
-    },
-    {
-     "id": "unl-175-219",
+     "id": "sfd-180-221",
      "n": 1
     },
     {
-     "id": "rad-120-167",
+     "id": "sfd-051-221",
      "n": 1
     },
     {
-     "id": "rad-116-167",
+     "id": "unl-155-219",
      "n": 1
-    }
-   ],
-   "runes": [
-    {
-     "id": "ogn-042-298",
-     "n": 6
     },
     {
-     "id": "ogn-214-298",
-     "n": 6
+     "id": "ogn-213-298",
+     "n": 1
+    },
+    {
+     "id": "rad-041-167",
+     "n": 2
+    },
+    {
+     "id": "rad-133-167",
+     "n": 1
+    },
+    {
+     "id": "ven-135-166",
+     "n": 1
+    },
+    {
+     "id": "ogn-238-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-079-298",
+     "n": 1
+    },
+    {
+     "id": "rad-137-167",
+     "n": 1
+    },
+    {
+     "id": "unl-052-219",
+     "n": 3
+    },
+    {
+     "id": "unl-053-219",
+     "n": 2
+    },
+    {
+     "id": "ogn-241-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-225-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-051-298",
+     "n": 1
+    },
+    {
+     "id": "unl-055-219",
+     "n": 1
+    },
+    {
+     "id": "unl-176-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-262-298",
+     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "ogn-280-298",
+     "id": "unl-206-219",
      "n": 1
     },
     {
-     "id": "ogn-275-298",
+     "id": "ogn-282-298",
      "n": 1
     },
     {
@@ -3955,36 +3971,61 @@
      "n": 1
     }
    ],
+   "runes": [
+    {
+     "id": "ogn-042-298",
+     "n": 7
+    },
+    {
+     "id": "ogn-214-298",
+     "n": 5
+    }
+   ],
    "side": [
     {
-     "id": "ogn-206-298",
+     "id": "ogn-056-298",
+     "n": 1
+    },
+    {
+     "id": "rad-136-167",
+     "n": 1
+    },
+    {
+     "id": "ogn-220-298",
+     "n": 1
+    },
+    {
+     "id": "rad-041-167",
+     "n": 1
+    },
+    {
+     "id": "sfd-053-221",
+     "n": 1
+    },
+    {
+     "id": "rad-028-167",
+     "n": 1
+    },
+    {
+     "id": "ogn-224-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-051-298",
      "n": 2
     },
     {
-     "id": "rad-032-167",
-     "n": 2
-    },
-    {
-     "id": "sfd-151-221",
-     "n": 2
-    },
-    {
-     "id": "ogn-207-298",
-     "n": 2
-    },
-    {
-     "id": "unl-031-219",
-     "n": 2
+     "id": "ogn-072-298",
+     "n": 1
     }
    ]
-  },
-  "legendName": "Leona, Radiant Dawn"
+  }
  },
  {
   "id": "comp-lillia-bashful-bloom",
   "competitive": true,
   "name": "Lillia",
-  "source": "Lks10 (RC Europe, nov. 2026)",
+  "source": "Redik - Showdown Budapest, 5e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Lillia, Bashful Bloom",
   "banReplaced": [],
   "cards": {
@@ -4002,47 +4043,43 @@
    ],
    "main": [
     {
-     "id": "unl-042-219",
-     "n": 1
-    },
-    {
      "id": "rad-032-167",
-     "n": 3
-    },
-    {
-     "id": "ogn-097-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-042-221",
      "n": 2
     },
     {
      "id": "ogn-043-298",
-     "n": 3
+     "n": 2
+    },
+    {
+     "id": "ogn-083-298",
+     "n": 2
     },
     {
      "id": "ogn-045-298",
      "n": 3
     },
     {
-     "id": "sfd-032-221",
-     "n": 1
-    },
-    {
      "id": "ogn-058-298",
      "n": 3
     },
     {
-     "id": "ogn-046-298",
-     "n": 2
+     "id": "unl-074-219",
+     "n": 3
     },
     {
-     "id": "sfd-036-221",
+     "id": "rad-034-167",
+     "n": 3
+    },
+    {
+     "id": "rad-035-167",
      "n": 1
     },
     {
-     "id": "ogn-060-298",
+     "id": "sfd-057-221",
+     "n": 3
+    },
+    {
+     "id": "rad-029-167",
      "n": 3
     },
     {
@@ -4050,24 +4087,24 @@
      "n": 3
     },
     {
+     "id": "unl-053-219",
+     "n": 2
+    },
+    {
      "id": "unl-083-219",
      "n": 3
     },
     {
-     "id": "ogn-093-298",
-     "n": 1
-    },
-    {
-     "id": "unl-069-219",
-     "n": 3
-    },
-    {
      "id": "unl-078-219",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-095-298",
      "n": 3
+    },
+    {
+     "id": "ven-031-166",
+     "n": 1
     }
    ],
    "battlefields": [
@@ -4096,28 +4133,28 @@
    ],
    "side": [
     {
-     "id": "ven-038-166",
-     "n": 1
+     "id": "ven-040-166",
+     "n": 2
     },
     {
      "id": "ven-061-166",
-     "n": 2
+     "n": 1
     },
     {
-     "id": "sfd-032-221",
-     "n": 2
+     "id": "sfd-053-221",
+     "n": 1
+    },
+    {
+     "id": "unl-190-219",
+     "n": 1
     },
     {
      "id": "sfd-045-221",
      "n": 1
     },
     {
-     "id": "sfd-074-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-052-298",
-     "n": 1
+     "id": "ven-037-166",
+     "n": 2
     },
     {
      "id": "ven-031-166",
@@ -4417,14 +4454,166 @@
   "legendName": "Lux, Lady of Luminosity"
  },
  {
+  "id": "comp-master-yi-wuju-bladesman",
+  "competitive": true,
+  "name": "Master Yi, Wuju Bladesman",
+  "source": "TAC LeTequila - Showdown Manila, 13e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Master Yi, Wuju Bladesman",
+  "banReplaced": [],
+  "cards": {
+   "legend": [
+    {
+     "id": "ogs-019-024",
+     "n": 1
+    }
+   ],
+   "champion": [
+    {
+     "id": "unl-113-219",
+     "n": 1
+    }
+   ],
+   "main": [
+    {
+     "id": "unl-192-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-043-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-045-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-058-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-046-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-132-298",
+     "n": 3
+    },
+    {
+     "id": "sfd-051-221",
+     "n": 2
+    },
+    {
+     "id": "sfd-057-221",
+     "n": 2
+    },
+    {
+     "id": "sfd-036-221",
+     "n": 3
+    },
+    {
+     "id": "sfd-045-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-136-298",
+     "n": 2
+    },
+    {
+     "id": "sfd-097-221",
+     "n": 3
+    },
+    {
+     "id": "ven-083-166",
+     "n": 1
+    },
+    {
+     "id": "unl-120-219",
+     "n": 3
+    },
+    {
+     "id": "sfd-105-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-156-298",
+     "n": 1
+    },
+    {
+     "id": "unl-053-219",
+     "n": 3
+    },
+    {
+     "id": "ven-037-166",
+     "n": 1
+    }
+   ],
+   "battlefields": [
+    {
+     "id": "unl-205-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-280-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-295-298",
+     "n": 1
+    }
+   ],
+   "runes": [
+    {
+     "id": "ogn-126-298",
+     "n": 7
+    },
+    {
+     "id": "ogn-042-298",
+     "n": 5
+    }
+   ],
+   "side": [
+    {
+     "id": "ven-085-166",
+     "n": 2
+    },
+    {
+     "id": "sfd-110-221",
+     "n": 1
+    },
+    {
+     "id": "rad-041-167",
+     "n": 1
+    },
+    {
+     "id": "ven-081-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-105-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-156-298",
+     "n": 2
+    },
+    {
+     "id": "ven-037-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-115-221",
+     "n": 1
+    }
+   ]
+  }
+ },
+ {
   "id": "comp-master-yi-wuju-master",
   "competitive": true,
   "name": "Master Yi, Wuju Master",
-  "source": "VinzHS (RQ Los Angeles, sept. 2026)",
+  "source": "Aleksandar Gavric - Showdown Budapest, 120e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Master Yi, Wuju Master",
-  "banReplaced": [
-   "Zhonya's Hourglass"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -4441,19 +4630,15 @@
    "main": [
     {
      "id": "unl-192-219",
-     "n": 3
-    },
-    {
-     "id": "unl-117-219",
-     "n": 1
+     "n": 2
     },
     {
      "id": "unl-042-219",
-     "n": 3
+     "n": 1
     },
     {
      "id": "unl-091-219",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-045-298",
@@ -4464,8 +4649,12 @@
      "n": 3
     },
     {
-     "id": "sfd-043-221",
-     "n": 1
+     "id": "rad-081-167",
+     "n": 2
+    },
+    {
+     "id": "ogn-132-298",
+     "n": 2
     },
     {
      "id": "unl-094-219",
@@ -4473,10 +4662,6 @@
     },
     {
      "id": "unl-095-219",
-     "n": 3
-    },
-    {
-     "id": "unl-034-219",
      "n": 2
     },
     {
@@ -4485,11 +4670,23 @@
     },
     {
      "id": "unl-059-219",
-     "n": 3
+     "n": 2
+    },
+    {
+     "id": "sfd-045-221",
+     "n": 2
     },
     {
      "id": "sfd-097-221",
      "n": 3
+    },
+    {
+     "id": "ven-083-166",
+     "n": 2
+    },
+    {
+     "id": "ogn-156-298",
+     "n": 1
     },
     {
      "id": "unl-053-219",
@@ -4497,7 +4694,7 @@
     },
     {
      "id": "unl-100-219",
-     "n": 1
+     "n": 2
     },
     {
      "id": "unl-040-219",
@@ -4521,183 +4718,37 @@
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 7
+     "n": 6
     },
     {
      "id": "ogn-042-298",
-     "n": 5
+     "n": 6
     }
    ],
    "side": [
     {
-     "id": "ven-040-166",
-     "n": 2
-    },
-    {
-     "id": "sfd-032-221",
-     "n": 2
-    },
-    {
-     "id": "sfd-045-221",
-     "n": 1
-    },
-    {
-     "id": "ven-083-166",
-     "n": 2
-    },
-    {
-     "id": "ogn-156-298",
-     "n": 2
-    },
-    {
-     "id": "ogn-145-298",
-     "n": 1
-    }
-   ]
-  }
- },
- {
-  "id": "comp-master-yi-wuju-bladesman",
-  "competitive": true,
-  "name": "Master Yi, Wuju Bladesman",
-  "source": "SWAGALISK (RQ Los Angeles, sept. 2026)",
-  "legendName": "Master Yi, Wuju Bladesman",
-  "banReplaced": [
-   "Zhonya's Hourglass",
-   "Emperor's Dais",
-   "Star Spring"
-  ],
-  "cards": {
-   "legend": [
-    {
-     "id": "ogs-019-024",
-     "n": 1
-    }
-   ],
-   "champion": [
-    {
-     "id": "unl-113-219",
-     "n": 1
-    }
-   ],
-   "main": [
-    {
-     "id": "ven-038-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-043-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-045-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-058-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-046-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-132-298",
-     "n": 3
-    },
-    {
-     "id": "ven-074-166",
-     "n": 1
-    },
-    {
-     "id": "sfd-036-221",
-     "n": 3
-    },
-    {
-     "id": "ven-081-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-136-298",
-     "n": 3
-    },
-    {
-     "id": "sfd-097-221",
-     "n": 3
-    },
-    {
-     "id": "ven-083-166",
-     "n": 2
-    },
-    {
-     "id": "unl-120-219",
-     "n": 3
-    },
-    {
-     "id": "sfd-105-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-156-298",
-     "n": 3
-    },
-    {
-     "id": "unl-053-219",
-     "n": 3
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "sfd-217-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-298-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-287-298",
-     "n": 1
-    }
-   ],
-   "runes": [
-    {
-     "id": "ogn-126-298",
-     "n": 7
-    },
-    {
-     "id": "ogn-042-298",
-     "n": 5
-    }
-   ],
-   "side": [
-    {
-     "id": "unl-192-219",
+     "id": "unl-042-219",
      "n": 1
     },
     {
      "id": "ven-040-166",
-     "n": 1
+     "n": 3
     },
     {
      "id": "ven-085-166",
+     "n": 1
+    },
+    {
+     "id": "rad-041-167",
+     "n": 1
+    },
+    {
+     "id": "ven-037-166",
      "n": 2
     },
     {
-     "id": "sfd-032-221",
-     "n": 3
-    },
-    {
-     "id": "unl-106-219",
-     "n": 1
-    },
-    {
-     "id": "sfd-105-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-145-298",
-     "n": 1
+     "id": "ven-031-166",
+     "n": 2
     }
    ]
   }
@@ -4706,7 +4757,7 @@
   "id": "comp-mel-soul-s-reflection",
   "competitive": true,
   "name": "Mel",
-  "source": "DSG Alanzq (RQ Los Angeles, sept. 2026)",
+  "source": "69F jeffloldee - Showdown Manila, 52e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Mel, Soul's Reflection",
   "banReplaced": [],
   "cards": {
@@ -4718,34 +4769,34 @@
    ],
    "champion": [
     {
-     "id": "ven-069-166",
+     "id": "ven-110-166",
      "n": 1
     }
    ],
    "main": [
     {
-     "id": "ogn-179-298",
-     "n": 2
-    },
-    {
      "id": "ven-055-166",
      "n": 3
+    },
+    {
+     "id": "sfd-080-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-083-298",
+     "n": 1
     },
     {
      "id": "ven-049-166",
      "n": 3
     },
     {
-     "id": "sfd-140-221",
+     "id": "ogn-169-298",
      "n": 1
     },
     {
-     "id": "ogn-169-298",
-     "n": 2
-    },
-    {
-     "id": "unl-080-219",
-     "n": 3
+     "id": "ogn-087-298",
+     "n": 1
     },
     {
      "id": "ogn-103-298",
@@ -4756,11 +4807,11 @@
      "n": 3
     },
     {
-     "id": "ogn-173-298",
-     "n": 2
+     "id": "ven-059-166",
+     "n": 3
     },
     {
-     "id": "ven-059-166",
+     "id": "ogn-105-298",
      "n": 2
     },
     {
@@ -4769,7 +4820,7 @@
     },
     {
      "id": "unl-128-219",
-     "n": 2
+     "n": 1
     },
     {
      "id": "ogn-095-298",
@@ -4780,8 +4831,8 @@
      "n": 1
     },
     {
-     "id": "ogn-199-298",
-     "n": 3
+     "id": "ogn-116-298",
+     "n": 2
     },
     {
      "id": "ogn-122-298",
@@ -4790,55 +4841,71 @@
     {
      "id": "ogn-185-298",
      "n": 3
+    },
+    {
+     "id": "ven-100-166",
+     "n": 3
+    },
+    {
+     "id": "unl-150-219",
+     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "unl-212-219",
+     "id": "unl-210-219",
      "n": 1
     },
     {
-     "id": "sfd-216-221",
+     "id": "sfd-215-221",
      "n": 1
     },
     {
-     "id": "ogn-289-298",
+     "id": "ven-166-166",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-166-298",
-     "n": 6
+     "n": 5
     },
     {
      "id": "ogn-089-298",
-     "n": 6
+     "n": 7
     }
    ],
    "side": [
+    {
+     "id": "unl-131-219",
+     "n": 1
+    },
+    {
+     "id": "rad-101-167",
+     "n": 2
+    },
+    {
+     "id": "sfd-080-221",
+     "n": 1
+    },
     {
      "id": "ven-061-166",
      "n": 2
     },
     {
-     "id": "sfd-140-221",
+     "id": "ogn-169-298",
+     "n": 1
+    },
+    {
+     "id": "ven-069-166",
      "n": 1
     },
     {
      "id": "sfd-074-221",
-     "n": 2
+     "n": 1
     },
     {
-     "id": "ven-102-166",
-     "n": 2
-    },
-    {
-     "id": "unl-070-219",
-     "n": 2
-    },
-    {
-     "id": "ogn-123-298",
+     "id": "unl-128-219",
      "n": 1
     }
    ]
@@ -4984,12 +5051,9 @@
   "id": "comp-mordekaiser-iron-revenant",
   "competitive": true,
   "name": "Mordekaiser",
-  "source": "QCK Sanan (RC Europe, nov. 2026)",
+  "source": "Papagathangelou Michail - Showdown Budapest, 18e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Mordekaiser, Iron Revenant",
-  "banReplaced": [
-   "Baited Hook",
-   "Brynhir Thundersong (side)"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -5005,35 +5069,47 @@
    ],
    "main": [
     {
-     "id": "rad-003-167",
-     "n": 3
+     "id": "rad-009-167",
+     "n": 1
     },
     {
-     "id": "unl-153-219",
+     "id": "sfd-163-221",
+     "n": 1
+    },
+    {
+     "id": "unl-161-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-021-221",
      "n": 2
     },
     {
-     "id": "ven-022-166",
-     "n": 3
+     "id": "rad-010-167",
+     "n": 1
     },
     {
-     "id": "sfd-165-221",
-     "n": 3
+     "id": "ogn-234-298",
+     "n": 2
     },
     {
      "id": "sfd-155-221",
      "n": 3
     },
     {
-     "id": "ogn-221-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-039-298",
+     "id": "rad-133-167",
      "n": 2
     },
     {
+     "id": "ogn-039-298",
+     "n": 3
+    },
+    {
      "id": "sfd-022-221",
+     "n": 2
+    },
+    {
+     "id": "rad-120-167",
      "n": 2
     },
     {
@@ -5041,33 +5117,49 @@
      "n": 3
     },
     {
-     "id": "ogn-245-298",
-     "n": 3
+     "id": "sfd-029-221",
+     "n": 2
     },
     {
-     "id": "ogn-226-298",
-     "n": 3
+     "id": "unl-024-219",
+     "n": 2
+    },
+    {
+     "id": "unl-179-219",
+     "n": 2
+    },
+    {
+     "id": "unl-173-219",
+     "n": 2
+    },
+    {
+     "id": "ven-137-166",
+     "n": 1
+    },
+    {
+     "id": "ogn-241-298",
+     "n": 1
     },
     {
      "id": "rad-129-167",
      "n": 3
     },
     {
-     "id": "ogn-218-298",
-     "n": 3
+     "id": "unl-025-219",
+     "n": 1
     },
     {
-     "id": "sfd-176-221",
-     "n": 3
+     "id": "unl-176-219",
+     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "rad-166-167",
+     "id": "sfd-212-221",
      "n": 1
     },
     {
-     "id": "ogn-294-298",
+     "id": "rad-166-167",
      "n": 1
     },
     {
@@ -5078,33 +5170,41 @@
    "runes": [
     {
      "id": "ogn-007-298",
-     "n": 4
+     "n": 6
     },
     {
      "id": "ogn-214-298",
-     "n": 8
+     "n": 6
     }
    ],
    "side": [
     {
-     "id": "unl-169-219",
-     "n": 3
+     "id": "sfd-001-221",
+     "n": 2
     },
     {
-     "id": "ven-015-166",
+     "id": "rad-009-167",
+     "n": 1
+    },
+    {
+     "id": "rad-003-167",
      "n": 2
     },
     {
      "id": "ven-131-166",
-     "n": 2
+     "n": 1
+    },
+    {
+     "id": "ogn-029-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-221-298",
+     "n": 1
     },
     {
      "id": "ogn-224-298",
      "n": 2
-    },
-    {
-     "id": "unl-176-219",
-     "n": 1
     }
    ]
   }
@@ -5113,7 +5213,7 @@
   "id": "comp-nasus-curator-of-the-sands",
   "competitive": true,
   "name": "Nasus",
-  "source": "Niguel (RQ Los Angeles, sept. 2026)",
+  "source": "wojtek - Showdown Budapest, 6e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Nasus, Curator of the Sands",
   "banReplaced": [],
   "cards": {
@@ -5131,8 +5231,16 @@
    ],
    "main": [
     {
+     "id": "unl-042-219",
+     "n": 1
+    },
+    {
      "id": "sfd-080-221",
      "n": 3
+    },
+    {
+     "id": "ogn-043-298",
+     "n": 1
     },
     {
      "id": "ogn-045-298",
@@ -5147,7 +5255,7 @@
      "n": 3
     },
     {
-     "id": "ogn-087-298",
+     "id": "rad-029-167",
      "n": 3
     },
     {
@@ -5155,11 +5263,7 @@
      "n": 3
     },
     {
-     "id": "sfd-045-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-103-298",
+     "id": "ogn-104-298",
      "n": 3
     },
     {
@@ -5167,19 +5271,15 @@
      "n": 3
     },
     {
-     "id": "unl-069-219",
+     "id": "ven-043-166",
      "n": 3
     },
     {
-     "id": "unl-084-219",
-     "n": 1
-    },
-    {
-     "id": "ogn-095-298",
+     "id": "ven-066-166",
      "n": 3
     },
     {
-     "id": "ogn-075-298",
+     "id": "rad-060-167",
      "n": 3
     },
     {
@@ -5193,7 +5293,7 @@
    ],
    "battlefields": [
     {
-     "id": "unl-212-219",
+     "id": "sfd-209-221",
      "n": 1
     },
     {
@@ -5201,40 +5301,48 @@
      "n": 1
     },
     {
-     "id": "ogn-295-298",
+     "id": "ogn-287-298",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-042-298",
-     "n": 6
+     "n": 4
     },
     {
      "id": "ogn-089-298",
-     "n": 6
+     "n": 8
     }
    ],
    "side": [
     {
-     "id": "ven-040-166",
+     "id": "ven-061-166",
      "n": 2
     },
     {
-     "id": "ven-061-166",
-     "n": 3
+     "id": "rad-041-167",
+     "n": 1
     },
     {
      "id": "sfd-045-221",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ven-037-166",
      "n": 2
     },
     {
-     "id": "unl-070-219",
-     "n": 2
+     "id": "ven-031-166",
+     "n": 1
+    },
+    {
+     "id": "ogn-123-298",
+     "n": 1
+    },
+    {
+     "id": "unl-060-219",
+     "n": 1
     }
    ]
   }
@@ -5243,7 +5351,7 @@
   "id": "comp-orianna-lady-of-clockwork",
   "competitive": true,
   "name": "Orianna",
-  "source": "CATL LuscoLuna (RC Europe, nov. 2026)",
+  "source": "AKB HAVATITE - Showdown Manila, 51e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Orianna, Lady of Clockwork",
   "banReplaced": [],
   "cards": {
@@ -5261,23 +5369,31 @@
    ],
    "main": [
     {
-     "id": "rad-024-167",
+     "id": "unl-042-219",
+     "n": 1
+    },
+    {
+     "id": "rad-032-167",
      "n": 3
+    },
+    {
+     "id": "sfd-080-221",
+     "n": 2
     },
     {
      "id": "sfd-042-221",
      "n": 3
     },
     {
-     "id": "sfd-081-221",
-     "n": 1
-    },
-    {
      "id": "ogn-043-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "sfd-064-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-083-298",
      "n": 3
     },
     {
@@ -5289,45 +5405,41 @@
      "n": 3
     },
     {
-     "id": "ogn-060-298",
+     "id": "unl-074-219",
      "n": 3
     },
     {
-     "id": "ven-058-166",
-     "n": 3
-    },
-    {
-     "id": "ogn-091-298",
-     "n": 3
-    },
-    {
-     "id": "unl-053-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-105-298",
-     "n": 1
-    },
-    {
-     "id": "unl-069-219",
+     "id": "sfd-057-221",
      "n": 2
     },
     {
-     "id": "unl-078-219",
+     "id": "sfd-045-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-103-298",
      "n": 3
     },
     {
-     "id": "sfd-056-221",
+     "id": "ogn-095-298",
+     "n": 3
+    },
+    {
+     "id": "rad-146-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-116-298",
      "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "sfd-213-221",
+     "id": "unl-205-219",
      "n": 1
     },
     {
-     "id": "sfd-216-221",
+     "id": "sfd-213-221",
      "n": 1
     },
     {
@@ -5338,18 +5450,14 @@
    "runes": [
     {
      "id": "ogn-042-298",
-     "n": 8
+     "n": 7
     },
     {
      "id": "ogn-089-298",
-     "n": 4
+     "n": 5
     }
    ],
    "side": [
-    {
-     "id": "sfd-081-221",
-     "n": 1
-    },
     {
      "id": "ven-040-166",
      "n": 2
@@ -5371,6 +5479,10 @@
      "n": 1
     },
     {
+     "id": "ogn-105-298",
+     "n": 1
+    },
+    {
      "id": "ven-031-166",
      "n": 1
     }
@@ -5381,7 +5493,7 @@
   "id": "comp-ornn-fire-below-the-mountain",
   "competitive": true,
   "name": "Ornn",
-  "source": "EclipseFactor (RC Europe, nov. 2026)",
+  "source": "PoW Kapi - Showdown Budapest, 1e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Ornn, Fire Below the Mountain",
   "banReplaced": [],
   "cards": {
@@ -5398,6 +5510,10 @@
     }
    ],
    "main": [
+    {
+     "id": "sfd-061-221",
+     "n": 2
+    },
     {
      "id": "sfd-042-221",
      "n": 3
@@ -5416,23 +5532,15 @@
     },
     {
      "id": "ogn-045-298",
-     "n": 2
+     "n": 3
     },
     {
      "id": "sfd-051-221",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ogn-060-298",
      "n": 1
-    },
-    {
-     "id": "sfd-045-221",
-     "n": 1
-    },
-    {
-     "id": "rad-042-167",
-     "n": 2
     },
     {
      "id": "ven-058-166",
@@ -5464,7 +5572,7 @@
     },
     {
      "id": "ven-031-166",
-     "n": 2
+     "n": 1
     }
    ],
    "battlefields": [
@@ -5493,10 +5601,6 @@
    ],
    "side": [
     {
-     "id": "sfd-061-221",
-     "n": 2
-    },
-    {
      "id": "ogn-043-298",
      "n": 1
     },
@@ -5505,15 +5609,15 @@
      "n": 3
     },
     {
-     "id": "ogn-045-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-032-221",
+     "id": "ven-061-166",
      "n": 2
     },
     {
-     "id": "rad-041-167",
+     "id": "sfd-032-221",
+     "n": 3
+    },
+    {
+     "id": "ven-031-166",
      "n": 1
     }
    ]
@@ -5523,11 +5627,9 @@
   "id": "comp-poppy-keeper-of-the-hammer",
   "competitive": true,
   "name": "Poppy",
-  "source": "Rowanno1 (RC Europe, nov. 2026)",
+  "source": "Bryan Pocholo Miguel Illana - Showdown Manila, 63e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Poppy, Keeper of the Hammer",
-  "banReplaced": [
-   "Dazzling Aurora"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -5543,113 +5645,149 @@
    ],
    "main": [
     {
-     "id": "sfd-162-221",
-     "n": 3
+     "id": "unl-092-219",
+     "n": 1
     },
     {
-     "id": "ogn-138-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-129-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-209-298",
-     "n": 3
-    },
-    {
-     "id": "unl-118-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-133-298",
+     "id": "rad-081-167",
      "n": 2
     },
     {
-     "id": "ogn-212-298",
+     "id": "unl-162-219",
      "n": 3
     },
     {
-     "id": "ogn-134-298",
+     "id": "ogn-232-298",
      "n": 3
     },
     {
-     "id": "rad-137-167",
+     "id": "ogn-132-298",
+     "n": 1
+    },
+    {
+     "id": "unl-094-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-213-298",
      "n": 2
     },
     {
-     "id": "rad-087-167",
+     "id": "unl-096-219",
      "n": 2
     },
     {
-     "id": "unl-179-219",
+     "id": "ven-134-166",
+     "n": 1
+    },
+    {
+     "id": "unl-204-219",
      "n": 2
     },
     {
-     "id": "ogn-156-298",
+     "id": "ven-135-166",
      "n": 2
     },
     {
-     "id": "unl-173-219",
+     "id": "unl-097-219",
+     "n": 1
+    },
+    {
+     "id": "unl-113-219",
+     "n": 2
+    },
+    {
+     "id": "sfd-097-221",
      "n": 3
     },
     {
-     "id": "unl-180-219",
+     "id": "ven-083-166",
      "n": 2
     },
     {
-     "id": "sfd-168-221",
+     "id": "unl-120-219",
+     "n": 1
+    },
+    {
+     "id": "unl-106-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-224-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-241-298",
+     "n": 1
+    },
+    {
+     "id": "unl-158-219",
      "n": 3
+    },
+    {
+     "id": "rad-129-167",
+     "n": 3
+    },
+    {
+     "id": "unl-176-219",
+     "n": 1
     }
    ],
    "battlefields": [
     {
-     "id": "ogn-287-298",
+     "id": "ogn-279-298",
      "n": 1
     },
     {
-     "id": "sfd-219-221",
+     "id": "rad-164-167",
      "n": 1
     },
     {
-     "id": "ogn-295-298",
+     "id": "ogn-294-298",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 7
+     "n": 8
     },
     {
      "id": "ogn-214-298",
-     "n": 5
+     "n": 4
     }
    ],
    "side": [
     {
-     "id": "rad-124-167",
-     "n": 3
+     "id": "ven-134-166",
+     "n": 1
     },
     {
-     "id": "ven-131-166",
+     "id": "unl-204-219",
      "n": 1
     },
     {
      "id": "unl-120-219",
-     "n": 2
-    },
-    {
-     "id": "unl-106-219",
-     "n": 2
-    },
-    {
-     "id": "unl-179-219",
      "n": 1
     },
     {
-     "id": "ogn-156-298",
+     "id": "unl-106-219",
+     "n": 1
+    },
+    {
+     "id": "rad-083-167",
+     "n": 3
+    },
+    {
+     "id": "unl-107-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-145-298",
+     "n": 1
+    },
+    {
+     "id": "unl-176-219",
      "n": 1
     }
    ]
@@ -5659,7 +5797,7 @@
   "id": "comp-pyke-bloodharbor-ripper",
   "competitive": true,
   "name": "Pyke",
-  "source": "C4lcioSF (RQ Los Angeles, sept. 2026)",
+  "source": "James Feliciano - Showdown Manila, 56e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Pyke, Bloodharbor Ripper",
   "banReplaced": [],
   "cards": {
@@ -5677,23 +5815,19 @@
    ],
    "main": [
     {
+     "id": "rad-001-167",
+     "n": 2
+    },
+    {
      "id": "unl-121-219",
      "n": 3
     },
     {
-     "id": "sfd-013-221",
-     "n": 1
+     "id": "rad-003-167",
+     "n": 3
     },
     {
-     "id": "sfd-003-221",
-     "n": 2
-    },
-    {
-     "id": "ven-003-166",
-     "n": 2
-    },
-    {
-     "id": "ogn-004-298",
+     "id": "sfd-147-221",
      "n": 1
     },
     {
@@ -5705,59 +5839,47 @@
      "n": 3
     },
     {
-     "id": "sfd-021-221",
-     "n": 2
-    },
-    {
      "id": "sfd-140-221",
      "n": 2
     },
     {
      "id": "ogn-169-298",
-     "n": 1
-    },
-    {
-     "id": "ven-101-166",
-     "n": 1
-    },
-    {
-     "id": "sfd-136-221",
-     "n": 1
-    },
-    {
-     "id": "sfd-023-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-040-298",
      "n": 2
     },
     {
-     "id": "unl-006-219",
+     "id": "rad-005-167",
      "n": 1
+    },
+    {
+     "id": "rad-013-167",
+     "n": 2
+    },
+    {
+     "id": "ogn-192-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-181-298",
+     "n": 3
+    },
+    {
+     "id": "ven-012-166",
+     "n": 1
+    },
+    {
+     "id": "rad-014-167",
+     "n": 3
     },
     {
      "id": "unl-128-219",
      "n": 2
     },
     {
-     "id": "sfd-145-221",
-     "n": 2
-    },
-    {
-     "id": "ven-104-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-199-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-185-298",
+     "id": "unl-138-219",
      "n": 3
     },
     {
-     "id": "sfd-130-221",
+     "id": "ogn-186-298",
      "n": 2
     },
     {
@@ -5775,7 +5897,7 @@
      "n": 1
     },
     {
-     "id": "sfd-216-221",
+     "id": "unl-214-219",
      "n": 1
     },
     {
@@ -5795,40 +5917,40 @@
    ],
    "side": [
     {
+     "id": "unl-131-219",
+     "n": 1
+    },
+    {
      "id": "unl-132-219",
      "n": 1
-    },
-    {
-     "id": "unl-147-219",
-     "n": 1
-    },
-    {
-     "id": "ven-015-166",
-     "n": 2
     },
     {
      "id": "sfd-147-221",
      "n": 1
     },
     {
-     "id": "ogn-169-298",
+     "id": "unl-134-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-021-221",
+     "n": 1
+    },
+    {
+     "id": "unl-143-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-192-298",
+     "n": 1
+    },
+    {
+     "id": "ven-017-166",
      "n": 1
     },
     {
      "id": "ven-102-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-172-298",
-     "n": 1
-    },
-    {
-     "id": "unl-007-219",
-     "n": 1
-    },
-    {
-     "id": "ogn-022-298",
-     "n": 1
+     "n": 2
     }
    ]
   }
@@ -5837,7 +5959,7 @@
   "id": "comp-rek-sai-void-burrower",
   "competitive": true,
   "name": "Rek'Sai",
-  "source": "Sinzari (RQ Los Angeles, sept. 2026)",
+  "source": "TD YouJulzz - Showdown Manila, 28e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Rek'Sai, Void Burrower",
   "banReplaced": [],
   "cards": {
@@ -5855,7 +5977,7 @@
    ],
    "main": [
     {
-     "id": "sfd-003-221",
+     "id": "rad-003-167",
      "n": 3
     },
     {
@@ -5867,7 +5989,15 @@
      "n": 3
     },
     {
+     "id": "rad-116-167",
+     "n": 3
+    },
+    {
      "id": "ogn-209-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-210-298",
      "n": 3
     },
     {
@@ -5879,48 +6009,32 @@
      "n": 3
     },
     {
-     "id": "ogn-009-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-213-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-155-221",
-     "n": 2
-    },
-    {
      "id": "ogn-221-298",
-     "n": 1
+     "n": 2
     },
     {
      "id": "unl-002-219",
      "n": 3
     },
     {
-     "id": "unl-003-219",
-     "n": 2
-    },
-    {
-     "id": "ven-128-166",
-     "n": 3
+     "id": "ven-127-166",
+     "n": 1
     },
     {
      "id": "ogn-012-298",
      "n": 3
     },
     {
-     "id": "ven-014-166",
-     "n": 1
+     "id": "rad-014-167",
+     "n": 2
     },
     {
      "id": "sfd-175-221",
-     "n": 1
+     "n": 3
     },
     {
-     "id": "sfd-188-221",
-     "n": 3
+     "id": "sfd-168-221",
+     "n": 1
     }
    ],
    "battlefields": [
@@ -5929,51 +6043,59 @@
      "n": 1
     },
     {
-     "id": "sfd-216-221",
+     "id": "rad-163-167",
      "n": 1
     },
     {
-     "id": "ogn-296-298",
+     "id": "ogn-291-298",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-007-298",
-     "n": 7
+     "n": 6
     },
     {
      "id": "ogn-214-298",
-     "n": 5
+     "n": 6
     }
    ],
    "side": [
     {
-     "id": "ven-003-166",
+     "id": "ven-131-166",
+     "n": 1
+    },
+    {
+     "id": "rad-021-167",
      "n": 1
     },
     {
      "id": "sfd-021-221",
-     "n": 3
-    },
-    {
-     "id": "ogn-212-298",
      "n": 1
     },
     {
-     "id": "ogn-221-298",
+     "id": "ogn-213-298",
+     "n": 1
+    },
+    {
+     "id": "rad-137-167",
+     "n": 1
+    },
+    {
+     "id": "unl-028-219",
      "n": 1
     },
     {
      "id": "ogn-224-298",
-     "n": 1
-    },
-    {
-     "id": "unl-007-219",
      "n": 2
     },
     {
      "id": "ogn-022-298",
+     "n": 1
+    },
+    {
+     "id": "sfd-188-221",
      "n": 1
     }
    ]
@@ -6135,11 +6257,9 @@
   "id": "comp-renekton-butcher-of-the-sands",
   "competitive": true,
   "name": "Renekton",
-  "source": "TheKryptonian (RQ Los Angeles, sept. 2026)",
+  "source": "Ludwig BB - Showdown Budapest, 177e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Renekton, Butcher of the Sands",
-  "banReplaced": [
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -6159,11 +6279,7 @@
      "n": 1
     },
     {
-     "id": "ogn-027-298",
-     "n": 1
-    },
-    {
-     "id": "ven-142-166",
+     "id": "ogn-029-298",
      "n": 1
     },
     {
@@ -6175,7 +6291,7 @@
      "n": 3
     },
     {
-     "id": "unl-021-219",
+     "id": "rad-085-167",
      "n": 1
     },
     {
@@ -6196,15 +6312,19 @@
     },
     {
      "id": "unl-114-219",
-     "n": 2
+     "n": 3
     },
     {
      "id": "ogn-012-298",
      "n": 3
     },
     {
+     "id": "ven-081-166",
+     "n": 1
+    },
+    {
      "id": "ogn-136-298",
-     "n": 2
+     "n": 3
     },
     {
      "id": "sfd-097-221",
@@ -6217,10 +6337,6 @@
     {
      "id": "unl-120-219",
      "n": 3
-    },
-    {
-     "id": "sfd-105-221",
-     "n": 2
     },
     {
      "id": "ogn-156-298",
@@ -6237,11 +6353,11 @@
      "n": 1
     },
     {
-     "id": "sfd-217-221",
+     "id": "ven-162-166",
      "n": 1
     },
     {
-     "id": "ogn-298-298",
+     "id": "sfd-217-221",
      "n": 1
     }
    ],
@@ -6258,11 +6374,15 @@
    "side": [
     {
      "id": "ven-003-166",
+     "n": 2
+    },
+    {
+     "id": "ogn-027-298",
      "n": 1
     },
     {
      "id": "ven-015-166",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ven-085-166",
@@ -6273,16 +6393,12 @@
      "n": 2
     },
     {
-     "id": "unl-106-219",
-     "n": 2
+     "id": "ogn-156-298",
+     "n": 1
     },
     {
      "id": "ogn-022-298",
      "n": 1
-    },
-    {
-     "id": "ogn-145-298",
-     "n": 2
     }
    ]
   }
@@ -6291,13 +6407,9 @@
   "id": "comp-rengar-pridestalker",
   "competitive": true,
   "name": "Rengar",
-  "source": "KZG Rowan (RC Europe, nov. 2026)",
+  "source": "Justin Cu - Showdown Manila, 10e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Rengar, Pridestalker",
-  "banReplaced": [
-   "Brynhir Thundersong (side)",
-   "Emperor's Dais",
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -6313,8 +6425,12 @@
    ],
    "main": [
     {
-     "id": "rad-081-167",
+     "id": "ogn-027-298",
      "n": 1
+    },
+    {
+     "id": "rad-081-167",
+     "n": 3
     },
     {
      "id": "sfd-021-221",
@@ -6322,7 +6438,11 @@
     },
     {
      "id": "ogn-132-298",
-     "n": 3
+     "n": 2
+    },
+    {
+     "id": "sfd-007-221",
+     "n": 1
     },
     {
      "id": "unl-021-219",
@@ -6330,7 +6450,7 @@
     },
     {
      "id": "unl-002-219",
-     "n": 3
+     "n": 2
     },
     {
      "id": "unl-112-219",
@@ -6353,20 +6473,12 @@
      "n": 3
     },
     {
-     "id": "ogn-135-298",
-     "n": 1
-    },
-    {
      "id": "ogn-136-298",
      "n": 3
     },
     {
      "id": "sfd-097-221",
      "n": 3
-    },
-    {
-     "id": "unl-028-219",
-     "n": 1
     },
     {
      "id": "ven-083-166",
@@ -6383,15 +6495,15 @@
    ],
    "battlefields": [
     {
+     "id": "ven-164-166",
+     "n": 1
+    },
+    {
      "id": "sfd-217-221",
      "n": 1
     },
     {
-     "id": "ogn-298-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-287-298",
+     "id": "sfd-218-221",
      "n": 1
     }
    ],
@@ -6407,27 +6519,31 @@
    ],
    "side": [
     {
-     "id": "ven-003-166",
-     "n": 2
-    },
-    {
      "id": "ven-085-166",
-     "n": 3
+     "n": 1
     },
     {
      "id": "sfd-021-221",
      "n": 2
     },
     {
-     "id": "ven-080-166",
-     "n": 1
-    },
-    {
-     "id": "unl-028-219",
+     "id": "ven-081-166",
      "n": 1
     },
     {
      "id": "ven-083-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-105-221",
+     "n": 2
+    },
+    {
+     "id": "rad-083-167",
+     "n": 2
+    },
+    {
+     "id": "unl-184-219",
      "n": 1
     }
    ]
@@ -6437,15 +6553,9 @@
   "id": "comp-riven-the-exile",
   "competitive": true,
   "name": "Riven",
-  "source": "Sonecon (RC Europe, nov. 2026)",
+  "source": "Rey Andrian Perez - Showdown Manila, 4e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Riven, The Exile",
-  "banReplaced": [
-   "Stellacorn Herder",
-   "Zhonya's Hourglass",
-   "Riven, Broken Blade",
-   "Emperor's Dais",
-   "Star Spring"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -6455,21 +6565,21 @@
    ],
    "champion": [
     {
-     "id": "ven-041-166",
+     "id": "rad-114-167",
      "n": 1
     }
    ],
    "main": [
+    {
+     "id": "rad-101-167",
+     "n": 1
+    },
     {
      "id": "ven-044-166",
      "n": 3
     },
     {
      "id": "unl-147-219",
-     "n": 1
-    },
-    {
-     "id": "rad-032-167",
      "n": 1
     },
     {
@@ -6486,19 +6596,19 @@
     },
     {
      "id": "ogn-045-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-058-298",
      "n": 3
     },
     {
-     "id": "ogn-046-298",
-     "n": 1
+     "id": "ogn-169-298",
+     "n": 2
     },
     {
-     "id": "ogn-169-298",
-     "n": 3
+     "id": "sfd-057-221",
+     "n": 1
     },
     {
      "id": "sfd-045-221",
@@ -6510,40 +6620,44 @@
     },
     {
      "id": "rad-105-167",
-     "n": 2
-    },
-    {
-     "id": "unl-053-219",
      "n": 3
     },
     {
-     "id": "unl-128-219",
-     "n": 1
+     "id": "sfd-145-221",
+     "n": 2
     },
     {
-     "id": "sfd-145-221",
+     "id": "rad-106-167",
      "n": 3
     },
     {
      "id": "ogn-199-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ogn-185-298",
      "n": 2
+    },
+    {
+     "id": "ven-031-166",
+     "n": 1
+    },
+    {
+     "id": "unl-150-219",
+     "n": 3
     }
    ],
    "battlefields": [
+    {
+     "id": "sfd-208-221",
+     "n": 1
+    },
     {
      "id": "rad-163-167",
      "n": 1
     },
     {
-     "id": "sfd-217-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-298-298",
+     "id": "rad-165-167",
      "n": 1
     }
    ],
@@ -6559,12 +6673,8 @@
    ],
    "side": [
     {
-     "id": "unl-131-219",
+     "id": "ogn-056-298",
      "n": 1
-    },
-    {
-     "id": "rad-101-167",
-     "n": 2
     },
     {
      "id": "ven-040-166",
@@ -6572,22 +6682,22 @@
     },
     {
      "id": "rad-041-167",
+     "n": 2
+    },
+    {
+     "id": "sfd-057-221",
      "n": 1
     },
     {
-     "id": "ven-102-166",
+     "id": "sfd-045-221",
      "n": 1
     },
     {
-     "id": "ogn-172-298",
-     "n": 1
+     "id": "unl-128-219",
+     "n": 2
     },
     {
-     "id": "rad-105-167",
-     "n": 1
-    },
-    {
-     "id": "unl-150-219",
+     "id": "unl-060-219",
      "n": 1
     }
    ]
@@ -6735,9 +6845,12 @@
   }
  },
  {
-  "id": "legend-rad-151-167",
+  "id": "comp-seraphine-starry-eyed-songstress",
+  "competitive": true,
   "name": "Seraphine",
-  "generated": true,
+  "source": "Robert Keglevic - Showdown Budapest, 100e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Seraphine, Starry-Eyed Songstress",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -6753,71 +6866,93 @@
    ],
    "main": [
     {
-     "id": "rad-152-167",
+     "id": "sfd-080-221",
      "n": 2
     },
     {
-     "id": "rad-065-167",
-     "n": 2
-    },
-    {
-     "id": "unl-152-219",
+     "id": "rad-116-167",
      "n": 3
-    },
-    {
-     "id": "rad-053-167",
-     "n": 3
-    },
-    {
-     "id": "ogn-239-298",
-     "n": 3
-    },
-    {
-     "id": "rad-129-167",
-     "n": 3
-    },
-    {
-     "id": "ogn-107-298",
-     "n": 3
-    },
-    {
-     "id": "ven-055-166",
-     "n": 3
-    },
-    {
-     "id": "rad-136-167",
-     "n": 3
-    },
-    {
-     "id": "unl-162-219",
-     "n": 3
-    },
-    {
-     "id": "sfd-151-221",
-     "n": 2
-    },
-    {
-     "id": "unl-083-219",
-     "n": 2
-    },
-    {
-     "id": "ogn-105-298",
-     "n": 2
     },
     {
      "id": "unl-073-219",
      "n": 2
     },
     {
-     "id": "rad-064-167",
+     "id": "rad-152-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-211-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-212-298",
      "n": 1
     },
     {
-     "id": "ogn-242-298",
+     "id": "ogn-221-298",
+     "n": 2
+    },
+    {
+     "id": "sfd-084-221",
+     "n": 3
+    },
+    {
+     "id": "sfd-069-221",
+     "n": 3
+    },
+    {
+     "id": "rad-134-167",
+     "n": 2
+    },
+    {
+     "id": "rad-127-167",
+     "n": 2
+    },
+    {
+     "id": "unl-165-219",
+     "n": 2
+    },
+    {
+     "id": "unl-069-219",
      "n": 1
     },
     {
-     "id": "rad-071-167",
+     "id": "ogn-095-298",
+     "n": 3
+    },
+    {
+     "id": "rad-060-167",
+     "n": 1
+    },
+    {
+     "id": "ogn-116-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-122-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-123-298",
+     "n": 1
+    },
+    {
+     "id": "sfd-168-221",
+     "n": 3
+    }
+   ],
+   "battlefields": [
+    {
+     "id": "unl-210-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-293-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-294-298",
      "n": 1
     }
    ],
@@ -6831,49 +6966,45 @@
      "n": 6
     }
    ],
-   "battlefields": [
-    {
-     "id": "ogn-290-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-277-298",
-     "n": 1
-    },
-    {
-     "id": "rad-165-167",
-     "n": 1
-    }
-   ],
    "side": [
     {
-     "id": "ogn-206-298",
+     "id": "ogn-209-298",
+     "n": 1
+    },
+    {
+     "id": "ven-061-166",
      "n": 2
     },
     {
-     "id": "ogn-207-298",
+     "id": "rad-125-167",
      "n": 2
     },
     {
-     "id": "unl-071-219",
+     "id": "ven-135-166",
      "n": 2
     },
     {
-     "id": "ven-056-166",
-     "n": 2
+     "id": "ogn-224-298",
+     "n": 1
     },
     {
-     "id": "sfd-064-221",
-     "n": 2
+     "id": "ogn-123-298",
+     "n": 1
+    },
+    {
+     "id": "sfd-160-221",
+     "n": 1
     }
    ]
-  },
-  "legendName": "Seraphine, Starry-Eyed Songstress"
+  }
  },
  {
-  "id": "legend-ogn-269-298",
+  "id": "comp-sett-the-boss",
+  "competitive": true,
   "name": "Sett",
-  "generated": true,
+  "source": "JSTR Batz - Showdown Budapest, 23e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Sett, The Boss",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -6889,133 +7020,133 @@
    ],
    "main": [
     {
+     "id": "ogn-207-298",
+     "n": 3
+    },
+    {
+     "id": "rad-081-167",
+     "n": 1
+    },
+    {
+     "id": "ogn-232-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-132-298",
+     "n": 3
+    },
+    {
+     "id": "ogn-213-298",
+     "n": 1
+    },
+    {
+     "id": "unl-112-219",
+     "n": 3
+    },
+    {
+     "id": "ven-135-166",
+     "n": 1
+    },
+    {
+     "id": "unl-097-219",
+     "n": 3
+    },
+    {
+     "id": "rad-073-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-136-298",
+     "n": 3
+    },
+    {
+     "id": "rad-087-167",
+     "n": 1
+    },
+    {
+     "id": "sfd-097-221",
+     "n": 3
+    },
+    {
+     "id": "ven-083-166",
+     "n": 2
+    },
+    {
      "id": "ogn-270-298",
-     "n": 2
-    },
-    {
-     "id": "ogn-240-298",
-     "n": 2
-    },
-    {
-     "id": "sfd-152-221",
      "n": 3
     },
     {
-     "id": "ogn-222-298",
+     "id": "rad-129-167",
      "n": 3
     },
     {
-     "id": "ogn-125-298",
+     "id": "unl-176-219",
      "n": 3
-    },
+    }
+   ],
+   "battlefields": [
     {
-     "id": "unl-156-219",
-     "n": 3
-    },
-    {
-     "id": "sfd-165-221",
-     "n": 3
-    },
-    {
-     "id": "ogn-216-298",
-     "n": 3
-    },
-    {
-     "id": "rad-136-167",
-     "n": 3
-    },
-    {
-     "id": "ven-079-166",
-     "n": 3
-    },
-    {
-     "id": "unl-173-219",
-     "n": 2
-    },
-    {
-     "id": "sfd-164-221",
-     "n": 2
-    },
-    {
-     "id": "ven-085-166",
-     "n": 2
-    },
-    {
-     "id": "rad-041-167",
-     "n": 2
-    },
-    {
-     "id": "ven-116-166",
+     "id": "ogn-282-298",
      "n": 1
     },
     {
-     "id": "sfd-102-221",
+     "id": "sfd-218-221",
      "n": 1
     },
     {
-     "id": "rad-123-167",
+     "id": "unl-218-219",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 6
+     "n": 7
     },
     {
      "id": "ogn-214-298",
-     "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "ogn-276-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-212-221",
-     "n": 1
-    },
-    {
-     "id": "ogn-281-298",
-     "n": 1
+     "n": 5
     }
    ],
    "side": [
     {
-     "id": "sfd-117-221",
+     "id": "rad-085-167",
+     "n": 1
+    },
+    {
+     "id": "ven-083-166",
+     "n": 1
+    },
+    {
+     "id": "unl-106-219",
      "n": 2
     },
     {
-     "id": "ogn-206-298",
+     "id": "sfd-105-221",
      "n": 2
     },
     {
-     "id": "sfd-151-221",
-     "n": 2
+     "id": "ogn-156-298",
+     "n": 1
     },
     {
-     "id": "ogn-207-298",
-     "n": 2
+     "id": "ogn-224-298",
+     "n": 1
     },
     {
-     "id": "ogn-127-298",
+     "id": "rad-083-167",
      "n": 2
     }
    ]
-  },
-  "legendName": "Sett, The Boss"
+  }
  },
  {
   "id": "comp-shen-eye-of-twilight",
   "competitive": true,
   "name": "Shen",
-  "source": "Lunar (RQ Los Angeles, sept. 2026)",
+  "source": "Maciej Bereza - Showdown Budapest, 240e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Shen, Eye of Twilight",
-  "banReplaced": [
-   "Stellacorn Herder",
-   "Zhonya's Hourglass"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -7025,25 +7156,29 @@
    ],
    "champion": [
     {
-     "id": "ven-138-166",
+     "id": "ven-042-166",
      "n": 1
     }
    ],
    "main": [
     {
-     "id": "ven-044-166",
-     "n": 3
-    },
-    {
      "id": "unl-042-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-057-298",
      "n": 2
     },
     {
+     "id": "ogn-057-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-043-298",
+     "n": 1
+    },
+    {
      "id": "ogn-045-298",
+     "n": 3
+    },
+    {
+     "id": "ven-117-166",
      "n": 3
     },
     {
@@ -7051,24 +7186,24 @@
      "n": 3
     },
     {
-     "id": "unl-161-219",
-     "n": 3
+     "id": "sfd-043-221",
+     "n": 1
     },
     {
      "id": "ogn-232-298",
      "n": 3
     },
     {
-     "id": "sfd-057-221",
-     "n": 2
+     "id": "ogn-213-298",
+     "n": 1
     },
     {
      "id": "ven-134-166",
      "n": 3
     },
     {
-     "id": "ven-126-166",
-     "n": 1
+     "id": "ven-135-166",
+     "n": 3
     },
     {
      "id": "sfd-045-221",
@@ -7080,24 +7215,32 @@
     },
     {
      "id": "ven-148-166",
-     "n": 3
+     "n": 2
     },
     {
      "id": "unl-158-219",
      "n": 3
     },
     {
-     "id": "sfd-056-221",
+     "id": "rad-129-167",
      "n": 3
+    },
+    {
+     "id": "ven-031-166",
+     "n": 1
+    },
+    {
+     "id": "unl-176-219",
+     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "sfd-209-221",
+     "id": "ven-159-166",
      "n": 1
     },
     {
-     "id": "ven-159-166",
+     "id": "rad-164-167",
      "n": 1
     },
     {
@@ -7117,15 +7260,23 @@
    ],
    "side": [
     {
-     "id": "ven-038-166",
-     "n": 2
-    },
-    {
-     "id": "ven-040-166",
+     "id": "unl-169-219",
      "n": 1
     },
     {
+     "id": "ven-040-166",
+     "n": 2
+    },
+    {
      "id": "ven-131-166",
+     "n": 1
+    },
+    {
+     "id": "rad-041-167",
+     "n": 1
+    },
+    {
+     "id": "sfd-045-221",
      "n": 1
     },
     {
@@ -7133,12 +7284,12 @@
      "n": 2
     },
     {
-     "id": "ven-037-166",
-     "n": 2
+     "id": "ven-138-166",
+     "n": 1
     },
     {
-     "id": "ogn-229-298",
-     "n": 2
+     "id": "ven-031-166",
+     "n": 1
     }
    ]
   }
@@ -7437,11 +7588,9 @@
   "id": "comp-vex-gloomist",
   "competitive": true,
   "name": "Vex",
-  "source": "JustSR (RC Europe, nov. 2026)",
+  "source": "Arcturus Gabriel Mendenilla - Showdown Manila, 5e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Vex, Gloomist",
-  "banReplaced": [
-   "Zhonya's Hourglass"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -7457,7 +7606,7 @@
    ],
    "main": [
     {
-     "id": "rad-101-167",
+     "id": "unl-131-219",
      "n": 1
     },
     {
@@ -7466,23 +7615,19 @@
     },
     {
      "id": "unl-042-219",
-     "n": 1
-    },
-    {
-     "id": "unl-147-219",
-     "n": 1
-    },
-    {
-     "id": "rad-107-167",
      "n": 2
     },
     {
-     "id": "ogn-067-298",
-     "n": 1
+     "id": "rad-107-167",
+     "n": 3
     },
     {
      "id": "sfd-133-221",
-     "n": 3
+     "n": 2
+    },
+    {
+     "id": "ogn-043-298",
+     "n": 1
     },
     {
      "id": "ogn-045-298",
@@ -7490,26 +7635,26 @@
     },
     {
      "id": "ogn-058-298",
+     "n": 3
+    },
+    {
+     "id": "unl-141-219",
      "n": 1
     },
     {
-     "id": "sfd-139-221",
-     "n": 1
+     "id": "sfd-051-221",
+     "n": 2
     },
     {
      "id": "ogn-169-298",
      "n": 1
     },
     {
-     "id": "ven-114-166",
+     "id": "sfd-057-221",
      "n": 1
     },
     {
-     "id": "sfd-045-221",
-     "n": 1
-    },
-    {
-     "id": "ven-102-166",
+     "id": "unl-145-219",
      "n": 1
     },
     {
@@ -7517,16 +7662,8 @@
      "n": 1
     },
     {
-     "id": "unl-053-219",
-     "n": 2
-    },
-    {
      "id": "ogn-176-298",
      "n": 3
-    },
-    {
-     "id": "unl-128-219",
-     "n": 1
     },
     {
      "id": "ven-043-166",
@@ -7534,11 +7671,15 @@
     },
     {
      "id": "sfd-145-221",
-     "n": 3
+     "n": 2
     },
     {
      "id": "rad-106-167",
      "n": 2
+    },
+    {
+     "id": "ogn-199-298",
+     "n": 1
     },
     {
      "id": "ven-099-166",
@@ -7571,16 +7712,12 @@
    ],
    "side": [
     {
+     "id": "rad-101-167",
+     "n": 1
+    },
+    {
      "id": "ven-040-166",
-     "n": 1
-    },
-    {
-     "id": "unl-141-219",
-     "n": 1
-    },
-    {
-     "id": "ogn-169-298",
-     "n": 1
+     "n": 2
     },
     {
      "id": "rad-041-167",
@@ -7591,20 +7728,20 @@
      "n": 1
     },
     {
-     "id": "ven-102-166",
-     "n": 1
-    },
-    {
      "id": "unl-128-219",
-     "n": 1
-    },
-    {
-     "id": "ogn-199-298",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ven-037-166",
-     "n": 2
+     "n": 1
+    },
+    {
+     "id": "unl-150-219",
+     "n": 1
+    },
+    {
+     "id": "unl-060-219",
+     "n": 1
     }
    ]
   }
@@ -7613,11 +7750,9 @@
   "id": "comp-vi-piltover-enforcer",
   "competitive": true,
   "name": "Vi",
-  "source": "aydeedee (RQ Los Angeles, sept. 2026)",
+  "source": "Dionne Pascua - Showdown Manila, 53e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Vi, Piltover Enforcer",
-  "banReplaced": [
-   "Brynhir Thundersong"
-  ],
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -7633,11 +7768,7 @@
    ],
    "main": [
     {
-     "id": "sfd-001-221",
-     "n": 2
-    },
-    {
-     "id": "sfd-161-221",
+     "id": "rad-003-167",
      "n": 1
     },
     {
@@ -7646,15 +7777,15 @@
     },
     {
      "id": "sfd-163-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-029-298",
      "n": 2
     },
     {
-     "id": "sfd-021-221",
-     "n": 3
-    },
-    {
      "id": "sfd-007-221",
-     "n": 3
+     "n": 2
     },
     {
      "id": "unl-188-219",
@@ -7669,11 +7800,19 @@
      "n": 3
     },
     {
+     "id": "unl-022-219",
+     "n": 2
+    },
+    {
      "id": "ogn-039-298",
-     "n": 3
+     "n": 2
     },
     {
      "id": "ven-135-166",
+     "n": 2
+    },
+    {
+     "id": "ven-126-166",
      "n": 1
     },
     {
@@ -7681,31 +7820,35 @@
      "n": 2
     },
     {
-     "id": "ven-012-166",
+     "id": "rad-013-167",
      "n": 1
     },
     {
-     "id": "sfd-029-221",
+     "id": "ogn-012-298",
+     "n": 2
+    },
+    {
+     "id": "unl-028-219",
+     "n": 2
+    },
+    {
+     "id": "sfd-025-221",
      "n": 1
     },
     {
      "id": "unl-024-219",
-     "n": 1
-    },
-    {
-     "id": "sfd-026-221",
-     "n": 3
-    },
-    {
-     "id": "unl-173-219",
      "n": 2
     },
     {
-     "id": "ogn-224-298",
+     "id": "ogn-040-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-241-298",
      "n": 1
     },
     {
-     "id": "sfd-159-221",
+     "id": "rad-129-167",
      "n": 3
     }
    ],
@@ -7715,11 +7858,11 @@
      "n": 1
     },
     {
-     "id": "ogn-286-298",
+     "id": "sfd-217-221",
      "n": 1
     },
     {
-     "id": "ogn-298-298",
+     "id": "ogn-295-298",
      "n": 1
     }
    ],
@@ -7735,19 +7878,19 @@
    ],
    "side": [
     {
-     "id": "unl-169-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-029-298",
-     "n": 1
-    },
-    {
-     "id": "ogn-221-298",
+     "id": "rad-003-167",
      "n": 2
     },
     {
-     "id": "ogn-018-298",
+     "id": "ven-131-166",
+     "n": 2
+    },
+    {
+     "id": "sfd-021-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-221-298",
      "n": 2
     },
     {
@@ -7758,9 +7901,12 @@
   }
  },
  {
-  "id": "legend-ogn-265-298",
+  "id": "comp-viktor-herald-of-the-arcane",
+  "competitive": true,
   "name": "Viktor",
-  "generated": true,
+  "source": "Luneil Garcia Bayawa - Showdown Manila, 83e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Viktor, Herald of the Arcane",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -7770,133 +7916,155 @@
    ],
    "champion": [
     {
-     "id": "ogn-117-298",
+     "id": "ogn-246-298",
      "n": 1
     }
    ],
    "main": [
     {
-     "id": "ogn-266-298",
+     "id": "sfd-161-221",
+     "n": 1
+    },
+    {
+     "id": "sfd-080-221",
      "n": 2
     },
     {
-     "id": "ogn-117-298",
-     "n": 2
+     "id": "rad-124-167",
+     "n": 1
     },
     {
      "id": "unl-153-219",
      "n": 3
     },
     {
-     "id": "ogn-107-298",
+     "id": "ogn-209-298",
      "n": 3
     },
     {
-     "id": "rad-136-167",
-     "n": 3
+     "id": "unl-063-219",
+     "n": 2
     },
     {
      "id": "ven-124-166",
+     "n": 2
+    },
+    {
+     "id": "ogn-220-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-213-298",
+     "n": 2
+    },
+    {
+     "id": "rad-119-167",
+     "n": 2
+    },
+    {
+     "id": "ogn-221-298",
      "n": 3
     },
     {
-     "id": "unl-084-219",
+     "id": "ven-135-166",
+     "n": 1
+    },
+    {
+     "id": "ven-127-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-069-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-224-298",
+     "n": 1
+    },
+    {
+     "id": "unl-165-219",
+     "n": 2
+    },
+    {
+     "id": "ogn-105-298",
+     "n": 1
+    },
+    {
+     "id": "unl-078-219",
+     "n": 3
+    },
+    {
+     "id": "ogn-095-298",
      "n": 3
     },
     {
      "id": "ogn-116-298",
-     "n": 3
-    },
-    {
-     "id": "unl-152-219",
-     "n": 3
-    },
-    {
-     "id": "ogs-016-024",
-     "n": 3
-    },
-    {
-     "id": "ven-066-166",
      "n": 2
     },
     {
-     "id": "ogn-123-298",
-     "n": 2
-    },
+     "id": "unl-176-219",
+     "n": 1
+    }
+   ],
+   "battlefields": [
     {
-     "id": "sfd-162-221",
-     "n": 2
-    },
-    {
-     "id": "ogs-015-024",
-     "n": 2
-    },
-    {
-     "id": "unl-175-219",
+     "id": "unl-210-219",
      "n": 1
     },
     {
-     "id": "rad-056-167",
+     "id": "sfd-216-221",
      "n": 1
     },
     {
-     "id": "unl-088-219",
+     "id": "sfd-217-221",
      "n": 1
     }
    ],
    "runes": [
     {
      "id": "ogn-089-298",
-     "n": 6
+     "n": 5
     },
     {
      "id": "ogn-214-298",
-     "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "ven-162-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-288-298",
-     "n": 1
-    },
-    {
-     "id": "sfd-212-221",
-     "n": 1
+     "n": 7
     }
    ],
    "side": [
     {
-     "id": "ogn-206-298",
+     "id": "unl-169-219",
+     "n": 1
+    },
+    {
+     "id": "sfd-080-221",
+     "n": 1
+    },
+    {
+     "id": "ven-061-166",
+     "n": 3
+    },
+    {
+     "id": "ven-131-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-074-221",
      "n": 2
     },
     {
-     "id": "sfd-151-221",
-     "n": 2
-    },
-    {
-     "id": "ogn-207-298",
-     "n": 2
-    },
-    {
-     "id": "unl-071-219",
-     "n": 2
-    },
-    {
-     "id": "ven-056-166",
+     "id": "ogn-224-298",
      "n": 2
     }
    ]
-  },
-  "legendName": "Viktor, Herald of the Arcane"
+  }
  },
  {
-  "id": "legend-ogn-249-298",
+  "id": "comp-volibear-relentless-storm",
+  "competitive": true,
   "name": "Volibear",
-  "generated": true,
+  "source": "VT Herrivols - Showdown Manila, 211e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Volibear, Relentless Storm",
+  "banReplaced": [],
   "cards": {
    "legend": [
     {
@@ -7912,43 +8080,15 @@
    ],
    "main": [
     {
-     "id": "ogn-250-298",
-     "n": 2
+     "id": "rad-079-167",
+     "n": 1
     },
     {
-     "id": "ogn-041-298",
-     "n": 2
-    },
-    {
-     "id": "ven-009-166",
+     "id": "rad-003-167",
      "n": 3
     },
     {
-     "id": "sfd-100-221",
-     "n": 3
-    },
-    {
-     "id": "ogn-135-298",
-     "n": 3
-    },
-    {
-     "id": "rad-011-167",
-     "n": 3
-    },
-    {
-     "id": "unl-108-219",
-     "n": 3
-    },
-    {
-     "id": "ogn-125-298",
-     "n": 3
-    },
-    {
-     "id": "ven-007-166",
-     "n": 3
-    },
-    {
-     "id": "ogn-140-298",
+     "id": "ogn-001-298",
      "n": 3
     },
     {
@@ -7956,78 +8096,113 @@
      "n": 2
     },
     {
-     "id": "unl-110-219",
-     "n": 2
+     "id": "ogn-131-298",
+     "n": 3
     },
     {
-     "id": "unl-091-219",
-     "n": 2
+     "id": "unl-118-219",
+     "n": 3
     },
     {
-     "id": "sfd-001-221",
-     "n": 2
-    },
-    {
-     "id": "rad-084-167",
+     "id": "ogn-029-298",
      "n": 1
     },
     {
-     "id": "sfd-016-221",
+     "id": "unl-104-219",
+     "n": 3
+    },
+    {
+     "id": "ogn-140-298",
+     "n": 2
+    },
+    {
+     "id": "ogn-038-298",
+     "n": 3
+    },
+    {
+     "id": "unl-097-219",
+     "n": 3
+    },
+    {
+     "id": "sfd-014-221",
      "n": 1
     },
     {
-     "id": "sfd-102-221",
+     "id": "rad-087-167",
+     "n": 2
+    },
+    {
+     "id": "unl-120-219",
+     "n": 3
+    },
+    {
+     "id": "rad-092-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-014-298",
+     "n": 3
+    }
+   ],
+   "battlefields": [
+    {
+     "id": "ven-157-166",
+     "n": 1
+    },
+    {
+     "id": "sfd-209-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-287-298",
      "n": 1
     }
    ],
    "runes": [
     {
-     "id": "ogn-007-298",
-     "n": 6
-    },
-    {
      "id": "ogn-126-298",
      "n": 6
-    }
-   ],
-   "battlefields": [
-    {
-     "id": "ogn-286-298",
-     "n": 1
     },
     {
-     "id": "unl-208-219",
-     "n": 1
-    },
-    {
-     "id": "rad-157-167",
-     "n": 1
+     "id": "ogn-007-298",
+     "n": 6
     }
    ],
    "side": [
     {
-     "id": "sfd-117-221",
+     "id": "ogn-128-298",
+     "n": 1
+    },
+    {
+     "id": "ven-085-166",
+     "n": 1
+    },
+    {
+     "id": "ogn-029-298",
+     "n": 1
+    },
+    {
+     "id": "sfd-097-221",
+     "n": 1
+    },
+    {
+     "id": "unl-106-219",
      "n": 2
     },
     {
-     "id": "sfd-011-221",
-     "n": 2
+     "id": "ogn-156-298",
+     "n": 1
     },
     {
-     "id": "ogn-127-298",
-     "n": 2
+     "id": "ogn-022-298",
+     "n": 1
     },
     {
-     "id": "unl-103-219",
-     "n": 2
-    },
-    {
-     "id": "unl-093-219",
+     "id": "ogn-145-298",
      "n": 2
     }
    ]
-  },
-  "legendName": "Volibear, Relentless Storm"
+  }
  },
  {
   "id": "legend-ogn-259-298",
@@ -8169,7 +8344,7 @@
   "id": "comp-zed-master-of-shadows",
   "competitive": true,
   "name": "Zed",
-  "source": "Egoist (RQ Los Angeles, sept. 2026)",
+  "source": "TDG PoroSnax - Showdown Manila, 27e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
   "legendName": "Zed, Master of Shadows",
   "banReplaced": [],
   "cards": {
@@ -8187,39 +8362,39 @@
    ],
    "main": [
     {
-     "id": "unl-147-219",
+     "id": "unl-131-219",
+     "n": 1
+    },
+    {
+     "id": "rad-107-167",
      "n": 2
     },
     {
-     "id": "sfd-003-221",
-     "n": 1
-    },
-    {
-     "id": "ven-003-166",
-     "n": 1
-    },
-    {
-     "id": "ogn-004-298",
-     "n": 1
+     "id": "sfd-133-221",
+     "n": 2
     },
     {
      "id": "ven-144-166",
+     "n": 2
+    },
+    {
+     "id": "sfd-139-221",
      "n": 3
     },
     {
-     "id": "sfd-021-221",
-     "n": 1
-    },
-    {
      "id": "ogn-169-298",
-     "n": 1
+     "n": 2
     },
     {
-     "id": "sfd-136-221",
-     "n": 1
+     "id": "unl-023-219",
+     "n": 3
     },
     {
-     "id": "ogn-039-298",
+     "id": "unl-003-219",
+     "n": 2
+    },
+    {
+     "id": "ogn-012-298",
      "n": 3
     },
     {
@@ -8227,28 +8402,20 @@
      "n": 2
     },
     {
-     "id": "ogn-173-298",
+     "id": "unl-145-219",
      "n": 3
     },
     {
-     "id": "ven-095-166",
-     "n": 2
+     "id": "sfd-029-221",
+     "n": 3
     },
     {
      "id": "unl-128-219",
-     "n": 1
+     "n": 2
     },
     {
      "id": "sfd-145-221",
      "n": 2
-    },
-    {
-     "id": "ogn-198-298",
-     "n": 3
-    },
-    {
-     "id": "ogn-199-298",
-     "n": 3
     },
     {
      "id": "ogn-185-298",
@@ -8261,15 +8428,11 @@
     {
      "id": "unl-150-219",
      "n": 2
-    },
-    {
-     "id": "ogn-036-298",
-     "n": 2
     }
    ],
    "battlefields": [
     {
-     "id": "unl-210-219",
+     "id": "rad-157-167",
      "n": 1
     },
     {
@@ -8293,11 +8456,15 @@
    ],
    "side": [
     {
-     "id": "unl-131-219",
-     "n": 1
+     "id": "sfd-001-221",
+     "n": 2
     },
     {
-     "id": "ven-003-166",
+     "id": "rad-101-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-029-298",
      "n": 1
     },
     {
@@ -8305,23 +8472,157 @@
      "n": 2
     },
     {
+     "id": "sfd-136-221",
+     "n": 1
+    },
+    {
+     "id": "ogn-172-298",
+     "n": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "comp-yordle-hexplosives-expert",
+  "competitive": true,
+  "name": "Ziggs",
+  "source": "Adam Hagara - Showdown Budapest, 169e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "legendName": "Yordle, Hexplosives Expert",
+  "banReplaced": [],
+  "cards": {
+   "legend": [
+    {
+     "id": "rad-141-167",
+     "n": 1
+    }
+   ],
+   "champion": [
+    {
+     "id": "rad-112-167",
+     "n": 1
+    }
+   ],
+   "main": [
+    {
+     "id": "unl-121-219",
+     "n": 3
+    },
+    {
+     "id": "rad-003-167",
+     "n": 2
+    },
+    {
+     "id": "sfd-005-221",
+     "n": 3
+    },
+    {
+     "id": "ogn-029-298",
+     "n": 3
+    },
+    {
+     "id": "sfd-140-221",
+     "n": 2
+    },
+    {
+     "id": "ogn-181-298",
+     "n": 3
+    },
+    {
+     "id": "sfd-023-221",
+     "n": 2
+    },
+    {
+     "id": "rad-012-167",
+     "n": 3
+    },
+    {
+     "id": "ogn-040-298",
+     "n": 3
+    },
+    {
+     "id": "rad-014-167",
+     "n": 3
+    },
+    {
+     "id": "unl-128-219",
+     "n": 2
+    },
+    {
+     "id": "unl-138-219",
+     "n": 2
+    },
+    {
+     "id": "ogn-186-298",
+     "n": 3
+    },
+    {
+     "id": "unl-150-219",
+     "n": 2
+    },
+    {
+     "id": "ogn-024-298",
+     "n": 2
+    },
+    {
+     "id": "ven-106-166",
+     "n": 1
+    }
+   ],
+   "battlefields": [
+    {
+     "id": "unl-212-219",
+     "n": 1
+    },
+    {
+     "id": "ogn-287-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-296-298",
+     "n": 1
+    }
+   ],
+   "runes": [
+    {
+     "id": "ogn-166-298",
+     "n": 5
+    },
+    {
+     "id": "ogn-007-298",
+     "n": 7
+    }
+   ],
+   "side": [
+    {
+     "id": "rad-101-167",
+     "n": 2
+    },
+    {
+     "id": "unl-132-219",
+     "n": 1
+    },
+    {
+     "id": "ven-015-166",
+     "n": 2
+    },
+    {
      "id": "ogn-169-298",
      "n": 1
     },
     {
-     "id": "ven-102-166",
-     "n": 2
-    },
-    {
-     "id": "unl-128-219",
+     "id": "sfd-136-221",
      "n": 1
     },
     {
-     "id": "ogn-022-298",
+     "id": "ogn-192-298",
      "n": 1
     },
     {
-     "id": "ven-100-166",
+     "id": "ogn-036-298",
+     "n": 1
+    },
+    {
+     "id": "ogn-187-298",
      "n": 1
     }
    ]
