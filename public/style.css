@@ -563,7 +563,7 @@ select option { background: #0b1828; color: var(--txt); }
 .ctx .qrow .qn:hover { border-color: var(--gold); }
 .card.token .in::after { content: 'JETON'; position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font: 700 9px var(--f-cond); letter-spacing: .14em; color: var(--gold2); background: #0a1626d9; padding: 1px 6px; border-radius: 6px; pointer-events: none; }
 /* pre-game cards (battlefield pick, mulligan): as big as the screen allows */
-.pg-cards .card { --cw: clamp(150px, min(30vh, 19vw), 330px); }
+.pg-cards .card { --cw: clamp(150px, min(30vh, 15vw), 330px); }
 .pg-cards .card.landscape { --cw: clamp(170px, min(32vh, 21vw), 360px); }
 /* the raised hand overlaps the rune reserve: only the hand's cards catch the pointer, the gaps let clicks reach the runes */
 .handwrap.mine, .hand.mine { pointer-events: none; }
@@ -886,3 +886,14 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 /* BO3: a battlefield already played this match, greyed on the pick screen */
 .pg-cards .card { position: relative; }
 .pg-cards .card .used-tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); padding: 6px 14px; border: 2px solid var(--gold2); border-radius: 4px; background: #02060bd9; color: var(--gold2); font-family: var(--f-title); font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+
+/* choice screens: many cards shrink to stay on one row; if they still wrap, the screen scrolls and the buttons stay pinned at the bottom */
+.pg-cards:has(> .card:nth-child(6)) > .card:not(.landscape) { --cw: clamp(110px, min(30vh, 13.5vw), 330px); }
+.pg-cards:has(> .card:nth-child(7)) > .card:not(.landscape) { --cw: clamp(100px, min(29vh, 11.5vw), 330px); }
+.pg-cards:has(> .card:nth-child(8)) > .card:not(.landscape) { --cw: clamp(100px, min(28vh, 9.6vw), 330px); }
+.pg-cards:has(> .card:nth-child(10)) > .card:not(.landscape) { --cw: clamp(90px, min(26vh, 7.8vw), 330px); }
+.pregame.show { display: flex; overflow-y: auto; overscroll-behavior: contain; }
+.pregame .pg { margin: auto; }
+.pregame .pg-actions { position: sticky; bottom: 0; z-index: 3; margin-top: 18px; padding: 14px 24px 18px; background: linear-gradient(transparent, #02060bf0 35%); }
+.pregame .peek-btn { position: fixed; }
+.pg-cards:has(> .card:nth-child(6)) { gap: 20px; }
