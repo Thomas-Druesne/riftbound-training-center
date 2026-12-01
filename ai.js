@@ -562,7 +562,17 @@ function phaseMain(s, me, level) {
     if (x.plan.bf != null) act.bf = x.plan.bf;
     const eb = x.d.type === 'Unit' ? enemyBfPlay(s, me, x.c) : null;
     if (eb != null) act.to = { bf: eb };
-    if (x.d.type === 'Unit' && x.cost !== FREE && R.kw(x.d.text).accelerate) act.accel = afford(s, me, [{ ...x.d, energy: (x.d.energy || 0) + 1, power: (x.d.power || 0) + 1 }]);
+    // Riven, The Exile: a unit played to a battlefield I control enters ready. Worth it for a [Ganking] unit (it can
+    // attack another battlefield at once) and an [Accelerate] one (ready without paying Accelerate); others stay in
+    // base, free to attack any battlefield next turn (measured: sending every unit there was not better)
+    const rk = x.d.type === 'Unit' && R.kw(x.d.text), riven = rk && (rk.ganking || rk.accelerate) && act.to == null && x.hide == null && (z.legend[0] && G.cd(s, z.legend[0]).name) === 'Riven, The Exile';
+    const held = riven ? s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !noUnitsHere(s, i)) : [];
+    if (held.length) { // the held battlefield where I have the least Might
+      const mineAt = i => s.bfs[i].units[me].reduce((t, u) => t + (isUnit(s, u) ? G.hp(s, u) : 0), 0);
+      act.to = { bf: held.sort((a, b) => mineAt(a) - mineAt(b))[0] };
+    }
+    if (x.d.type === 'Unit' && x.cost !== FREE && R.kw(x.d.text).accelerate && !held.length) act.accel = afford(s, me, [{ ...x.d, energy: (x.d.energy || 0) + 1, power: (x.d.power || 0) + 1 }]);
+    else if (held.length && R.kw(x.d.text).accelerate) act.accel = false;
     return [act];
   }
 }

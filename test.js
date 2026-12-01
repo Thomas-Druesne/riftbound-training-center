@@ -1019,6 +1019,13 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     G2.Z.hand = G2.Z.hand.filter(c => c.iid === 'sg');
     const ra = AI._test.phaseMain(G2.s, G2.P, 'hard');
     assert.ok(ra.some(a => a.type === 'play' && a.iid === 'sg'), 'the AI casts Rampage: ' + JSON.stringify(ra));
+    // AI with Riven, The Exile: an [Accelerate] unit goes to a battlefield it controls and enters ready there for free
+    G2 = sig('Rampage'); const rv = by('Riven, The Exile'); G2.s.cd[rv.id] = rv; G2.Z.legend[0].cid = rv.id; G2.s.bfs[0].ctrl = G2.P; G2.unit('rk', 0);
+    const acc = all.find(c => !c.alt && c.type === 'Unit' && /\[Accelerate\]/.test(c.text || '') && (c.energy || 0) <= 4 && !c.power && !/\[(Hidden|Ambush)\]|When you play me/.test(c.text || ''));
+    G2.s.cd[acc.id] = acc; const ru = { iid: 'ru', cid: acc.id, owner: G2.P, ex: false, dmg: 0, buff: 0 }; G2.Z.hand = [ru]; G2.Z.runes.forEach(r => (r.ex = false));
+    const rp2 = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.type === 'play');
+    assert.ok(rp2 && rp2.to && rp2.to.bf === 0, 'Riven: the unit is played to the battlefield held: ' + JSON.stringify(rp2));
+    assert.equal(g.apply(G2.s, { ...rp2, seat: G2.P }), null); const rf = g.find(G2.s, rp2.iid); assert.equal(rf.zone, 'bf'); assert.ok(!rf.c.ex, 'and enters ready');
   }
   { // Orianna: start of the Main Phase, pay 1 to animate a gear
     const { s, P, O, Z } = legendGame('Orianna, Lady of Clockwork');

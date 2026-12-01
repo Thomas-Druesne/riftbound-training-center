@@ -940,3 +940,11 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .board .z-runes .row { display: grid; grid-template-columns: repeat(6, var(--rcw)); grid-auto-rows: max-content; gap: 6px; align-content: start; justify-content: start; }
 .board .half > .z-base { container-type: inline-size; --bcw: var(--cw); }
 .board .z-base .row { flex-wrap: nowrap; --cw: min(var(--bcw), calc((100cqw - 24px - 8px * (var(--n, 1) - 1)) / var(--n, 1))); }
+
+/* Baron Nashor, stronger entrance: purple lightning before the impact, a white-violet flash, a second shockwave */
+.bx-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 52%, #ffffff 0%, #e2c6ffcc 25%, #8a3dffaa 50%, transparent 75%); opacity: 0; mix-blend-mode: screen; animation: bxFlash .9s ease-out 1.05s forwards; }
+@keyframes bxFlash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+.bx-shock.s2 { border-width: 3px; animation: bxShock 1.3s ease-out 1.2s forwards; }
+.bx-bolt { position: absolute; top: -5%; width: 3px; height: 62%; background: linear-gradient(#fff0, #f2e3ff 30%, #b77cff 70%, #fff0); filter: drop-shadow(0 0 10px #b77cff) drop-shadow(0 0 24px #8a3dff); opacity: 0; transform-origin: top; animation: bxBolt .32s steps(2) var(--d) 2; }
+@keyframes bxBolt { 0% { opacity: 0; transform: scaleY(.3) skewX(var(--k)); } 40% { opacity: 1; transform: scaleY(1) skewX(var(--k)); } 100% { opacity: 0; transform: scaleY(1) skewX(var(--k)); } }
+.baron-fx.fast .bx-flash, .baron-fx.fast .bx-bolt, .baron-fx.fast .bx-shock.s2 { display: none; }
