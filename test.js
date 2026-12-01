@@ -31,6 +31,16 @@ function pregame(s, mull = { p1: [], p2: [] }) {
 }
 const other = p => (p === 'p1' ? 'p2' : 'p1');
 
+{ // AI attacks: when the opponent likely holds a +2 trick, a 3 against their 2 is not sent alone
+  const u = (iid, m, side) => ({ iid, side, m, as: 0, sh: 0, tank: false, backline: false, ready: true, stun: false, dmg: 0 });
+  const mk = () => ({ me: 'p1', op: 'p2', win: 8, score: { p1: 0, p2: 0 }, sc: { p1: [], p2: [] }, drew: { p1: 0, p2: 0 },
+    base: { p1: [u('a', 3, 'p1'), u('b', 2, 'p1')], p2: [] }, bfs: [{ ctrl: 'p2', u: { p1: [], p2: [u('d', 2, 'p2')] } }, { ctrl: 'p1', u: { p1: [u('c', 1, 'p1')], p2: [] } }] });
+  const at0 = mv => mv.filter(x => x.to === 0).map(x => x.iid).sort().join();
+  assert.equal(at0(AI._test.searchAttack(mk(), 'p1')), 'a', 'no trick expected: the 3 alone wins');
+  const m = mk(); m.risk = { p: 0.9, tr: { k: 'buff', n: 2 }, hid: {} };
+  assert.notEqual(at0(AI._test.searchAttack(m, 'p1')), 'a', 'a likely +2 trick: not the 3 alone');
+}
+
 { // BO3 games 2 and 3: no die, the loser of the previous game chooses who starts
   const t = g.newState(); t.seats = { p1: { name: 'A' }, p2: { name: 'B' } }; t.auto = { p1: true, p2: true };
   assert.equal(g.apply(t, { type: 'start', cards, decks: { p1: deck('B1'), p2: deck('B2') }, chooser: 'p2' }), null);

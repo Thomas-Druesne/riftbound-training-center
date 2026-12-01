@@ -66,7 +66,50 @@ function applyTrick(b, att, def, tr) {
   const u = foes.find(x => (tr.k === 'kill' ? tr.max == null || x.m <= tr.max : Math.max(1, x.m) - x.dmg <= tr.n)); if (!u) return false;
   b.u[def].splice(b.u[def].indexOf(u), 1); return true;
 }
+// The trick I should expect from the opponent when I attack them: the most common [Action] / [Reaction] combat spell
+// among the cards I can't see (their hand + deck), affordable with their ready runes. p: the chance their hand holds one.
+// rep: the same on their next turn (all their runes ready), when they attack my battlefields
+function oppTrick(s, me) {
+  const op = other(me), z = s.players[op].zones, ready = G.runesOf(s, op).filter(r => !r.ex).length, total = G.runesOf(s, op).length + 1;
+  const kind = (c, lim = ready, free) => { // lim: the runes they can spend on it
+    const d = G.cd(s, c), k = R.kw(d.text);
+    if (d.type !== 'Spell' || !(k.action || k.reaction || free) || (d.energy || 0) + (d.power || 0) > lim) return null;
+    const t = R.playFx(d).find(e => e.kind === 'target'); if (!t) return null;
+    if (t.op === 'double') return { k: 'buff', n: 'x2' };
+    if ((t.op === 'might' || t.op === 'shield') && typeof t.n === 'number' && t.n > 0 && t.side !== 'enemy') return { k: 'buff', n: t.n };
+    if (t.op === 'might' && typeof t.n === 'number' && t.n < 0) return { k: 'shrink', n: -t.n };
+    if (t.side !== 'friendly' && ['dmg', 'kill', 'stun'].includes(t.op)) return { k: t.op, n: typeof t.n === 'number' ? t.n : 0, max: t.max };
+    return null;
+  };
+  const shown = z.hand.filter(c => c.rev).map(c => kind(c)).filter(Boolean);
+  const pool = [...z.hand.filter(c => !c.rev), ...z.main], k = z.hand.filter(c => !c.rev).length;
+  const common = list => { // the most frequent trick of a list of cards, and how many of them are tricks
+    const count = {}; let n = 0;
+    for (const t of list) if (t) { n++; const key = JSON.stringify(t); count[key] = (count[key] || 0) + 1; }
+    return n ? { n, tr: JSON.parse(Object.keys(count).sort((a, b) => count[b] - count[a])[0]) } : null;
+  };
+  // a face-down card on a battlefield: one of their [Hidden] cards, played for free there (a trick, or a unit joining)
+  const hidKinds = pool.filter(c => R.kw(G.cd(s, c).text).hidden).map(c => G.cd(s, c).type === 'Unit' ? { k: 'unit', n: G.cd(s, c).might || 0 } : kind(c, Infinity, true));
+  const hc = common(hidKinds), hid = {};
+  if (hc) s.bfs.forEach((b, i) => { if ((b.hidden || []).some(c => c.owner === op && s.turn > (c.hidT || 0))) hid[i] = { p: hc.n / hidKinds.length, tr: hc.tr }; });
+  const all = common(pool.map(c => kind(c))), next = common(pool.map(c => kind(c, total)));
+  const base = shown.length ? { p: 1, tr: shown[0] } : all && k ? { p: 1 - (1 - all.n / pool.length) ** k, tr: all.tr } : null;
+  const rep = next && k ? { p: 1 - (1 - next.n / pool.length) ** k, tr: next.tr } : null;
+  return base || rep || Object.keys(hid).length ? { ...(base || { p: 0, tr: null }), hid, rep } : null;
+}
+// the opponent's trick on a fight where I attack them: a pump on their best defender, or a blow on my best attacker
+function applyDefTrick(b, att, def, tr) {
+  const mine = b.u[att].filter(u => !u.stun).sort((x, y) => hpA(y) - hpA(x)), foes = b.u[def].slice().sort((x, y) => hpD(y) - hpD(x));
+  if (tr.k === 'unit') { b.u[def].push({ iid: 'hid', side: def, m: tr.n, as: 0, sh: 0, ready: false, stun: false, dmg: 0 }); return; }
+  if (tr.k === 'buff') { const u = foes[0]; if (u) { if (tr.n === 'x2') u.m *= 2; else u.m += tr.n; } return; }
+  if (tr.k === 'shrink') { if (mine[0]) mine[0].m = Math.max(0, mine[0].m - tr.n); return; }
+  if (tr.k === 'stun') { if (mine[0]) mine[0].stun = true; return; }
+  const u = mine.find(x => (tr.k === 'kill' ? tr.max == null || x.m <= tr.max : Math.max(1, x.m) - x.dmg <= tr.n));
+  if (u) b.u[att].splice(b.u[att].indexOf(u), 1);
+}
 function simFight(m, i, att) {
+  if (m.oppTr && att === m.me && !m.oppTrUsed && (m.oppTrAt == null || m.oppTrAt === i)) { m.oppTrUsed = true; applyDefTrick(m.bfs[i], att, other(att), m.oppTr); }
+  if (m.repTr && att === m.op && !m.repTrUsed && m.bfs[i].u[m.me].length) { m.repTrUsed = true; if (m.repTr.k !== 'unit') applyTrick(m.bfs[i], att, other(att), m.repTr); }
   if (m.tricks && m.tricks.length && att === m.me && !m.trickUsed) { // try my best trick in this fight
     const plain = clone(m); plain.tricks = null; simFightRaw(plain, i, att);
     let best = null;
@@ -135,6 +178,12 @@ function greedyAttack(m, side) {
 
 // Position value for `me` after my turn, looking one turn ahead (opponent holds + best greedy reply, then my hold).
 function evaluate(m, me) {
+  const r = m.risk && m.risk.rep;
+  if (!r || m.repTr) return evaluate0(m, me);
+  const t = clone(m); t.repTr = r.tr;
+  return (1 - r.p) * evaluate0(m, me) + r.p * evaluate0(t, me);
+}
+function evaluate0(m, me) {
   const op = other(me);
   if (m.score[me] >= m.win) return 1e6 + m.score[me];
   const t = clone(m);
@@ -167,7 +216,17 @@ function searchAttack(m, me, top) {
     for (let k = 0, c = code; k < movers.length; k++, c = Math.floor(c / opts)) { const o = c % opts; if (o) moves.push({ iid: movers[k].iid, to: o - 1 }); }
     const t = clone(m);
     applyMoves(t, me, moves);
-    const v = evaluate(t, me) - moves.length * 0.01 + (m.aggro ? 4 * (t.score[me] - m.score[me]) : 0); // prefer fewer moves on ties
+    let v = evaluate(t, me) - moves.length * 0.01 + (m.aggro ? 4 * (t.score[me] - m.score[me]) : 0); // prefer fewer moves on ties
+    // a fight against their units: the expected result when they may hold a trick (attacking with just enough loses)
+    // (the likeliest threat: a trick from hand anywhere, or the face-down card of a battlefield I attack)
+    if (m.risk) {
+      let x = m.risk.tr && moves.some(mv => m.bfs[mv.to].u[m.op].length) ? { p: m.risk.p, tr: m.risk.tr, at: null } : null;
+      for (const mv of moves) { const h = m.risk.hid[mv.to]; if (h && m.bfs[mv.to].u[m.op].length && (!x || h.p > x.p)) x = { ...h, at: mv.to }; }
+      if (x) {
+        const r = clone(m); r.oppTr = x.tr; r.oppTrAt = x.at; applyMoves(r, me, moves);
+        v = (1 - x.p) * v + x.p * (evaluate(r, me) - moves.length * 0.01 + (m.aggro ? 4 * (r.score[me] - m.score[me]) : 0));
+      }
+    }
     if (v > best.v) best = { v, moves };
     if (top && (list.length < top || v > list[list.length - 1].v)) { list.push({ v, moves }); list.sort((a, b) => b.v - a.v); list.length = Math.min(list.length, top); }
   }
@@ -319,7 +378,7 @@ function phaseAttack(s, me, level) {
   if (level === 'easy') {
     moves = m.base[me].filter(u => u.ready && u.m > 0 && Math.random() < 0.45).map(u => ({ iid: u.iid, to: rnd(m.bfs.length) }));
   } else if (PLAN.noAttack) moves = [];
-  else { m.pro = level === 'pro'; m.aggro = !!PLAN.aggro; if (hardish(level) && !SIM) m.tricks = trickList(s, me); moves = level === 'pro' && !SIM ? proAttack(s, me, m) : searchAttack(m, me); }
+  else { m.pro = level === 'pro'; m.aggro = !!PLAN.aggro; if (hardish(level) && !SIM) m.tricks = trickList(s, me); if (hardish(level)) m.risk = oppTrick(s, me); moves = level === 'pro' && !SIM ? proAttack(s, me, m) : searchAttack(m, me); }
   // units that only work at a battlefield ("if / while I'm at a battlefield": Astral Heron...) don't wait in base:
   // they go and hold a battlefield with no enemy units (mine first, then an empty one)
   if (level !== 'easy') {
@@ -347,7 +406,7 @@ function movesToActs(s, me, moves) {
 
 /* ---------------- card evaluation (normal / hard) ---------------- */
 const unitsAll = (s, p) => [...s.players[p].zones.base, ...s.bfs.flatMap(b => b.units[p])].filter(c => isUnit(s, c));
-const COMBAT_OPS = ['might', 'assault', 'shield', 'double', 'tank', 'blink', 'moveTo', 'mark', 'duel', 'stun', 'swap', 'setMight', 'kwTurn', 'swapPlaces'];
+const COMBAT_OPS = ['might', 'assault', 'shield', 'double', 'tank', 'blink', 'moveTo', 'mark', 'duel', 'stun', 'swap', 'setMight', 'kwTurn', 'swapPlaces', 'prevent', 'retreat'];
 // what a unit on the board is worth to its controller: Might, + holding a battlefield alone / controlling it
 function worth(s, c) {
   const f = G.find(s, c.iid); if (!f) return 0;
@@ -367,12 +426,33 @@ function tvMain(s, me, e, id, sim) {
       // damage that doesn't kill is gone at the end of the turn: almost worthless outside combat
       sim.dmg.set(id, (sim.dmg.get(id) || 0) + e.n); return sign * 0.04 * e.n;
     case 'kill': sim.gone.add(id); return sign * w;
-    case 'hand': sim.gone.add(id); return sign * w * (G.cd(s, c).supertype === 'Token' ? 1 : 0.6);
+    case 'hand': sim.gone.add(id); return sign * w * (G.cd(s, c).supertype === 'Token' || (e.banishMax != null && G.hp(s, c) <= e.banishMax) ? 1 : 0.6); // Wind and Ghosts: banished
     case 'deck': sim.gone.add(id); return sign * w * 0.9;
     case 'recall': return f.zone === 'bf' ? sign * (s.bfs[f.bf].units[f.p].length === 1 ? 3 : 0.8) : -0.3;
     case 'ready': return sign < 0 && c.ex ? 1.5 : -0.2;
     case 'attach': return sign < 0 ? 1 + G.hp(s, c) * 0.05 : -1;
-    case 'stun': return sign * 0.3;
+    case 'stun': return sign * (s.showdown && f.zone === 'bf' && f.bf === s.showdown.bf ? 1 + 0.8 * G.hp(s, c) : 0.3); // in this fight: its damage is gone
+    case 'moveTo': { // outside a fight (in one, trickPlan values it): Showstopper, Void Assault, Shadow Dash...
+      if (s.showdown) break;
+      const m = model(s, me), op = other(me), at = f.zone === 'bf' ? f.bf : null;
+      const take = (t, p) => { const from = at != null ? t.bfs[at].u[p] : t.base[p], k = from.findIndex(u => u.iid === id); return k < 0 ? null : from.splice(k, 1)[0]; };
+      let best = sign > 0 ? -0.2 : 0;
+      m.bfs.forEach((b, i) => {
+        if (i === at || noUnitsHere(s, i)) return;
+        const t = clone(m), u = take(t, f.p); if (!u) return;
+        if (f.p === me) { // my unit goes and attacks / conquers: worth it for one that couldn't move there by itself this turn
+          if (at == null && !c.ex) return;
+          if (e.buffFirst && !c.buff) u.m++;
+          t.base[me].push({ ...u, ready: true }); applyMoves(t, me, [{ iid: id, to: i }]);
+          best = Math.max(best, 0.3 * (evaluate(t, me) - evaluate(m, me)));
+        } else if (b.u[me].length) { // an enemy unit dragged where my units are: the fight they win
+          t.bfs[i].u[op].push(u);
+          best = Math.max(best, fightValue(t, i, op, me) - (b.ctrl === me ? 4 : 0));
+        }
+      });
+      return f.p === me && at == null && !c.ex ? 0.3 : best; // a ready unit in base attacks anyway: the buff only
+    }
+    case 'stunOrKill': if (c.st) { sim.gone.add(id); return sign * w; } return sign * 0.3; // Solari Chief
     case 'alpha': { // Alpha Strike: my unit's Might split among enemy units at battlefields, the cheapest kills first
       if (sign > 0) return -1;
       let m = G.hp(s, c), v = 0;
@@ -395,15 +475,23 @@ function kindValue(s, me, e) {
   const op = other(me), mine = e.who !== 'opp', P = mine ? me : op, sg = mine ? 1 : -1;
   const z = s.players[P].zones;
   switch (e.kind) {
+    // "you may ...": worth its best branch (or nothing), minus what it costs; "ai: false" choices are always declined
+    case 'may': {
+      if (e.ai === false) return 0;
+      const pay = e.pay ? 0.5 * ((e.pay.e || 0) + (e.pay.p || []).length) : 0;
+      return Math.max(0, fxValue(s, me, e.fx || [], e.src) - pay, e.elseFx ? fxValue(s, me, e.elseFx, e.src) : 0);
+    }
+    case 'readyRunes': return 0.5 * (e.n || 1);
+    case 'extraTurn': return 8;
     case 'mode': return sg * 1.8 * (e.n || 1);
     case 'readyAny': return sg * 0.6 * e.n;
     case 'draw': return sg * 1.5 * (e.n + (e.per === 'bfCtrl' ? s.bfs.filter(b => b.ctrl === P).length : e.per === 'mighty' ? unitsAll(s, P).filter(c => G.hp(s, c) >= 5).length : 0));
     case 'discard': return -sg * Math.min(e.n, z.hand.length) * 1.1;
     // Sabotage-like: the opponent reveals and loses a card I choose (worth a card when their hand isn't empty)
-    case 'reveal': return e.who === 'opp' && z.hand.length ? 1.1 : 0.3;
+    case 'reveal': return e.who === 'opp' && z.hand.length ? 1.6 : 0.3; // a card for a card, and their whole hand seen
     case 'pick': { // look at the top / dig in the trash and take a card into my hand
       if (!mine || e.then !== 'hand') return 0.3;
-      if (e.from === 'top') return 1.1;
+      if (e.from === 'top') return 1.4;
       const pool = (e.from === 'trash' ? z.trash : e.from === 'banish' ? z.banish : []).filter(c => !(e.filter || {}).hidden || R.kw(G.cd(s, c).text).hidden);
       return pool.length ? 1.3 : 0;
     }
@@ -427,10 +515,34 @@ function kindValue(s, me, e) {
       }
       return v;
     }
+    case 'bulletTime': { // pay X to deal X to every enemy unit at a battlefield: the best battlefield, X the most I can pay
+      const can = G.runesOf(s, me).length - 1;
+      let best = 0;
+      s.bfs.forEach((b, i) => {
+        const en = b.units[op].filter(c => isUnit(s, c)).map(c => ({ c, left: G.lethal(s, c) - (c.dmg || 0) }));
+        if (!en.length) return;
+        const x = Math.min(can, Math.max(...en.map(u => u.left)));
+        const v = en.filter(u => u.left <= x).reduce((t, u) => t + worth(s, u.c), 0) - 0.5 * x;
+        if (v > best) { best = v; e.bestBf = i; }
+      });
+      return best;
+    }
     case 'aoe': { let best = 0; s.bfs.forEach((b, i) => { const v = b.units[op].filter(c => G.lethal(s, c) - (c.dmg || 0) <= e.n).reduce((t, c) => t + worth(s, c), 0); if (v > best) { best = v; e.bestBf = i; } }); return best; }
     case 'counter': return -2;
   }
   return 0;
+}
+// value of a list of effects, each targeted one on its best target (no targets declared: a later prompt asks)
+function fxValue(s, me, fx, src) {
+  let v = 0;
+  for (const f of fx) {
+    const e = { ...f, src };
+    if (e.kind !== 'target') { v += kindValue(s, me, e); continue; }
+    let best = null;
+    for (const id of G.candidates(s, me, e)) { const tv = tvMain(s, me, e, id, { dmg: new Map(), gone: new Set(), mark: null }); if (best == null || tv > best) best = tv; }
+    v += best || 0;
+  }
+  return v;
 }
 // Plan a card's play effects for `me`: total value, the targets to declare, the battlefield to name.
 // 'at the same location' effects: plan once per location and keep the best
@@ -450,10 +562,11 @@ function fxPlan(s, me, d, src, loc) {
     let opts = G.candidates(s, me, e).filter(id => (e.op === 'dmg' && !e.distinct) || !targets.includes(id));
     const locOf = id => { const f = G.find(s, id); return f && (f.zone === 'bf' ? 'bf' + f.bf : 'base:' + f.p); };
     if (e.sameLoc && (loc || targets.length)) opts = opts.filter(id => locOf(id) === (loc || locOf(targets[0])));
-    if (e.op === 'mark' && fx[i + 1] && ['duel', 'swap'].includes(fx[i + 1].op)) { // choose the pair together
+    if (e.op === 'mark' && fx[i + 1] && (['duel', 'swap'].includes(fx[i + 1].op) || fx[i + 1].lessThanMark)) { // choose the pair together
       let best = null;
-      for (const a of opts) for (const b of G.candidates(s, me, { ...fx[i + 1], src })) {
+      for (const a of opts) for (const b of G.candidates(s, me, { ...fx[i + 1], src, lessThanMark: false })) {
         if (a === b) continue;
+        if (fx[i + 1].lessThanMark && G.hp(s, G.find(s, b).c) >= G.hp(s, G.find(s, a).c)) continue; // Public Execution: less Might than mine
         const sm = copy(sim); sm.mark = a;
         const tv = tvMain(s, me, fx[i + 1], b, sm);
         if (!best || tv > best.v) best = { v: tv, ids: [a, b], sm };
@@ -509,7 +622,9 @@ function phaseMain(s, me, level, post) {
     let v = plan.v;
     // [Ambush] (Rengar...): never wasted in base while the opponent has units; kept to jump into a showdown,
     // or played straight onto an enemy battlefield when the card allows it and the fight is won
-    if (d.type === 'Unit' && !fromHid && level !== 'easy' && R.kw(d.text).ambush && unitsAll(s, op).length && enemyBfPlay(s, me, c) == null) continue;
+    // (only while I have units at a battlefield: [Ambush] can't be played anywhere else, it would rot in hand)
+    if (d.type === 'Unit' && !fromHid && level !== 'easy' && R.kw(d.text).ambush && unitsAll(s, op).length && enemyBfPlay(s, me, c) == null
+      && s.bfs.some((b, i) => !noUnitsHere(s, i) && b.units[me].some(u => isUnit(s, u)))) continue;
     // "when you play me to a battlefield" (Blitzcrank, Marai): wait for the attack when I hold no battlefield yet but
     // can take one this turn (the others are played now: onto a held battlefield if any, else in base)
     if (bfUnit(d) && /play me to a battlefield/i.test(d.text || '') && !fromHid && !post && level !== 'easy' && !heldBfs(s, me).length && unitsAll(s, me).some(u => !u.ex && G.hp(s, u) > 0)) continue;
@@ -561,7 +676,7 @@ function phaseMain(s, me, level, post) {
   const first = pick.set.sort((a, b) => a.pri - b.pri || (b.d.energy || 0) - (a.d.energy || 0))[0];
   if (level !== 'pro' || SIM) return actOf(first);
   // pro: the heuristic's card, the other good cards and "go to combat now", each played out on guessed copies
-  const alts = [actOf(first), ...list.filter(y => y !== first && afford(s, me, [y])).slice(0, 3).map(actOf), []];
+  const alts = [actOf(first), ...list.filter(y => y !== first && afford(s, me, [y])).slice(0, 5).map(actOf), []];
   return proMain(s, me, alts);
   function actOf(x) {
     if (x.hide != null) return [{ type: 'hide', iid: x.c.iid, bf: x.hide }];
@@ -619,6 +734,14 @@ function answer(s, me, level) {
     // [Weaponmaster]: no rune spent equipping a unit that can't act this turn (and can be removed before it does)
     const eq = q.fx && (q.fx.fx || []).some(e => e.kind === 'equipBest'), u = eq && q.fx.src && G.find(s, q.fx.src);
     if (eq && level !== 'easy' && u && u.c.ex) return { type: 'resolve', yes: false };
+    // "you may (pay X to) ...": yes when that branch is worth more than its cost / the other branch
+    const f = q.fx;
+    // (only effects the AI can value: an unknown one is taken, as before)
+    const known = e => (e.kind === 'target' ? ['dmg', 'kill', 'stun', 'stunOrKill', 'hand', 'deck', 'recall'].includes(e.op) : ['draw', 'discard', 'token', 'channel', 'buff', 'readyRunes'].includes(e.kind));
+    if (f && f.kind === 'may' && q.ai !== false && level !== 'easy' && [...(f.fx || []), ...(f.elseFx || [])].every(known)) {
+      const yes = fxValue(s, me, f.fx || [], f.src) - (f.pay ? 0.5 * ((f.pay.e || 0) + (f.pay.p || []).length) : 0);
+      return { type: 'resolve', yes: yes > (f.elseFx ? fxValue(s, me, f.elseFx, f.src) : 0) - 0.2 };
+    }
     return { type: 'resolve', yes: q.ai !== false };
   }
   if (q.kind === 'mode') { // value each option: a kill > a card > a body > a buff
@@ -825,6 +948,9 @@ function simFx(t, i, me, e, id) {
     else if (e.op === 'duel') { const a = t.mark; if (!a || a === u) return false; a.dmg += u.m; u.dmg += a.m; }
     else if (e.op === 'swap') { const a = t.mark; if (!a || a === u) return false; [a.m, u.m] = [u.m, a.m]; }
     else if (e.op === 'setMight') u.m = e.n;
+    // Counter Strike / Ki Barrier (prevent), Tactical Retreat (recalled instead of dying): it soaks that much damage
+    // (approximation: a retreated unit is counted as staying)
+    else if (e.op === 'prevent' || e.op === 'retreat') u.dmg -= e.amount || 20;
     else return false;
   }
   for (const p of [me, other(me)]) b.u[p] = b.u[p].filter(x => x.dmg < Math.max(1, x.m));
@@ -918,60 +1044,61 @@ function guess(s, me) {
   shuffle(c.players[me].zones.main);
   return c;
 }
+const HZ = +process.env.HZ || 3, EVW = { sc: 10, near: 2, bf: 2.5, might: 0.6, hand: 0.8, runes: 0.3, ...JSON.parse(process.env.EVW || '{}') };
 function evalState(s, me) {
   const op = other(me);
   if (s.winner) return s.winner === me ? 1000 : -1000;
   const P = s.players, might = p => unitsAll(s, p).reduce((a, c) => a + G.hp(s, c), 0);
   const near = p => Math.max(0, P[p].score - s.winScore + 4) ** 2; // the last points weigh more
-  return 10 * (P[me].score - P[op].score) + 2 * (near(me) - near(op)) + 2.5 * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
-    + 0.6 * (might(me) - might(op)) + 0.8 * (P[me].zones.hand.length - P[op].zones.hand.length) + 0.3 * (G.runesOf(s, me).length - G.runesOf(s, op).length);
+  return EVW.sc * (P[me].score - P[op].score) + EVW.near * (near(me) - near(op)) + EVW.bf * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
+    + EVW.might * (might(me) - might(op)) + EVW.hand * (P[me].zones.hand.length - P[op].zones.hand.length) + EVW.runes * (G.runesOf(s, me).length - G.runesOf(s, op).length);
 }
 // play my turn with a plan, the opponent's turn, then my next turn (both sides 'hard'), and score the result
 // the best few attacks, each played out on guessed copies of the game
-const BUDGET = 2000; // ms of look-ahead per decision at most
+// Each candidate is played out on the same guessed copies of the game (common draws: a fairer comparison), one
+// guess per round, rounds repeated while time allows (a rollout takes ~5 ms: dozens of guesses fit, not a handful)
+const PRO_MS = +process.env.PRO_MS || 700, PRO_MIN = 6, PRO_MAX = 32;
+function proPick(s, me, cands, run) {
+  const t0 = Date.now(), sum = cands.map(() => 0), n = cands.map(() => 0);
+  for (let r = 0; r < PRO_MAX; r++) {
+    const dt = Date.now() - t0;
+    if (r && (dt > 3 * PRO_MS || (r >= PRO_MIN && dt > PRO_MS))) break;
+    const g = guess(s, me);
+    cands.forEach((x, i) => {
+      if (sum[i] === -Infinity) return;
+      const v = run(structuredClone(g), x);
+      if (v == null) sum[i] = -Infinity; else { sum[i] += v; n[i]++; } // null: not legal in the copy
+    });
+  }
+  let best = 0;
+  cands.forEach((_, i) => { if (n[i] && sum[i] / n[i] > sum[best] / (n[best] || 1) + 0.01) best = i; });
+  return cands[best];
+}
 function proAttack(s, me, m) {
   const key = me + '|' + s.turn + '|' + s.rev;
   if (proAttack.key === key) return structuredClone(proAttack.moves); // a copy: the caller consumes what it gets (a peek must not empty the cache)
-  const cands = searchAttack(m, me, 4), seen = new Set(cands.map(x => JSON.stringify(x.moves)));
+  const cands = searchAttack(m, me, 6), seen = new Set(cands.map(x => JSON.stringify(x.moves)));
   const ready = m.base[me].filter(u => u.ready && u.m > 0);
   for (const moves of [greedyAttack(clone(m), me), ...m.bfs.map((b, i) => ready.map(u => ({ iid: u.iid, to: i })))]) {
     const k = JSON.stringify(moves); if (moves.length && !seen.has(k)) { seen.add(k); cands.splice(1, 0, { moves }); }
   }
   if (cands.length < 2) return cands[0] ? cands[0].moves : [];
-  const guesses = Array.from({ length: 5 }, () => guess(s, me)), t0 = Date.now();
-  let best = null;
-  for (const cand of cands) {
-    if (best && Date.now() - t0 > BUDGET) break;
-    let v = 0;
-    for (const g0 of guesses) {
-      const c = structuredClone(g0);
-      for (const a of movesToActs(c, me, cand.moves)) G.apply(c, { ...a, seat: me, p: me });
-      v += rollout(c, me, { turn: c.turn, phase: 4, q: [], main: 99, att: 1 }, PLAN);
-    }
-    v /= guesses.length;
-    if (!best || v > best.v + 0.01) best = { v, moves: cand.moves };
-  }
+  const best = proPick(s, me, cands, (c, cand) => {
+    for (const a of movesToActs(c, me, cand.moves)) G.apply(c, { ...a, seat: me, p: me });
+    return rollout(c, me, { turn: c.turn, phase: 4, q: [], main: 99, att: 1 }, PLAN);
+  });
   proAttack.key = key; proAttack.moves = best.moves;
   return structuredClone(best.moves);
 }
 function proMain(s, me, alts) {
   const key = me + '|' + s.turn + '|' + s.rev;
   if (proMain.key === key) return structuredClone(proMain.acts); // a copy: the caller consumes what it gets (a peek must not empty the cache)
-  const guesses = Array.from({ length: 4 }, () => guess(s, me)), t0 = Date.now();
-  let best = null;
-  for (const acts of alts) {
-    if (best && Date.now() - t0 > BUDGET) break;
-    let v = 0, n = 0;
-    for (const g0 of guesses) {
-      const c = structuredClone(g0);
-      if (acts.length && G.apply(c, { ...acts[0], seat: me, p: me })) { v = -Infinity; break; } // not legal in the copy
-      v += rollout(c, me, { turn: c.turn, phase: acts.length ? 2 : 3, q: [], main: 1, att: 0 }, PLAN); n++;
-    }
-    if (n) v /= n;
-    if (!best || v > best.v + 0.01) best = { v, acts };
-  }
-  proMain.key = key; proMain.acts = best.acts;
-  return structuredClone(best.acts);
+  const best = proPick(s, me, alts, (c, acts) => {
+    if (acts.length && G.apply(c, { ...acts[0], seat: me, p: me })) return null;
+    return rollout(c, me, { turn: c.turn, phase: acts.length ? 2 : 3, q: [], main: 1, att: 0 }, PLAN);
+  });
+  proMain.key = key; proMain.acts = best;
+  return structuredClone(best);
 }
 function rollout(c, me, mem, plan) {
   SIM++;
@@ -979,7 +1106,7 @@ function rollout(c, me, mem, plan) {
 }
 function rolloutRun(c, me, mem, plan) {
   const t0 = c.turn, mems = { [me]: { ...structuredClone(mem), plan, planTurn: t0, sim: true }, [other(me)]: { sim: true } };
-  for (let n = 0; n < 900 && !c.winner && c.turn < t0 + 3; n++) {
+  for (let n = 0; n < 1200 && !c.winner && c.turn < t0 + HZ; n++) {
     let p = c.active, a = nextP(c, p, 'hard', mems[p]);
     if (!a) { p = other(p); a = nextP(c, p, 'hard', mems[p]); }
     if (!a) break;
@@ -991,14 +1118,8 @@ function rolloutRun(c, me, mem, plan) {
 function planTurn(s, me, mem) {
   const key = me + '|' + s.turn + '|' + s.rev; // the server looks once before acting: same position, same plan
   if (planTurn.key === key) { mem.plan = planTurn.plan; mem.planTurn = s.turn; return; }
-  const guesses = Array.from({ length: 6 }, () => guess(s, me)), t0 = Date.now();
-  let best = null;
-  for (const plan of VARIANTS) {
-    if (best && Date.now() - t0 > BUDGET) break;
-    const v = guesses.reduce((a, c) => a + rollout(structuredClone(c), me, mem, plan), 0) / guesses.length;
-    if (!best || v > best.v + 0.01) best = { v, plan };
-  }
-  mem.plan = best.plan; mem.planTurn = s.turn; planTurn.key = key; planTurn.plan = best.plan;
+  const plan = proPick(s, me, VARIANTS, (c, p) => rollout(c, me, mem, p));
+  mem.plan = plan; mem.planTurn = s.turn; planTurn.key = key; planTurn.plan = plan;
 }
 function step(s, me, level, mem) {
   if (s.phase !== 'playing' || s.winner) return null;
