@@ -948,3 +948,23 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .bx-bolt { position: absolute; top: -5%; width: 3px; height: 62%; background: linear-gradient(#fff0, #f2e3ff 30%, #b77cff 70%, #fff0); filter: drop-shadow(0 0 10px #b77cff) drop-shadow(0 0 24px #8a3dff); opacity: 0; transform-origin: top; animation: bxBolt .32s steps(2) var(--d) 2; }
 @keyframes bxBolt { 0% { opacity: 0; transform: scaleY(.3) skewX(var(--k)); } 40% { opacity: 1; transform: scaleY(1) skewX(var(--k)); } 100% { opacity: 0; transform: scaleY(1) skewX(var(--k)); } }
 .baron-fx.fast .bx-flash, .baron-fx.fast .bx-bolt, .baron-fx.fast .bx-shock.s2 { display: none; }
+
+/* active player: the legend and champion frames breathe in bright yellow, slowly and smoothly */
+.board .half.turn .z-legend, .board .half.turn .z-champion { animation: turnGlow 3.6s ease-in-out infinite; }
+@keyframes turnGlow {
+  0%, 100% { border-color: #ffd84d40; box-shadow: 0 0 0 1px #ffd84d1a, 0 0 6px #ffd84d10; }
+  50% { border-color: #ffe066; box-shadow: 0 0 0 1px #ffe066cc, 0 0 22px #ffd84d70, inset 0 0 16px #ffd84d2a; }
+}
+/* battlefields: the same slow breathing in a showdown, and a soft rise-and-fade when conquered (no hard flash) */
+.bf.showdown { animation: bfGlow 3.6s ease-in-out infinite; }
+@keyframes bfGlow {
+  0%, 100% { border-color: #ffd84d66; box-shadow: 0 0 0 1px #ffd84d33, 0 0 10px #ffd84d18; }
+  50% { border-color: #ffe066; box-shadow: 0 0 0 1px #ffe066, 0 0 34px #ffd84d66, inset 0 0 40px #ffd84d22; }
+}
+.flash { animation: flashSoft 2.4s ease-in-out both; }
+@keyframes flashSoft {
+  0% { box-shadow: inset 0 0 0 transparent; background: transparent; }
+  35% { box-shadow: inset 0 0 90px #ffd84d88; background: #ffd84d1c; }
+  100% { box-shadow: inset 0 0 0 transparent; background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .board .half.turn .z-legend, .board .half.turn .z-champion, .bf.showdown, .flash { animation: none; } }

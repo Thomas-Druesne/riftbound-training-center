@@ -1221,7 +1221,7 @@ function renderDiceRoll(P, v) {
 }
 
 function banner(txt) { const b = $('#banner'); b.textContent = txt; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
-function flashBf(i) { const b = $(`[data-bf="${i}"]`); if (!b) return; const f = h('div', { class: 'flash' }); b.append(f); setTimeout(() => f.remove(), 1000); }
+function flashBf(i) { const b = $(`[data-bf="${i}"]`); if (!b) return; const f = h('div', { class: 'flash' }); b.append(f); setTimeout(() => f.remove(), 2400); }
 
 let lastLogLen = 0;
 function renderLog() {
