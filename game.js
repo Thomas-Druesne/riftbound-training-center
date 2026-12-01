@@ -1235,6 +1235,8 @@ function setup(s, a) {
   s.bfPick = { p1: null, p2: null };
   // vs AI the human always calls and rolls; between humans the caller is random
   s.dice = { caller: SEATS.includes(a.caller) ? a.caller : Math.random() < 0.5 ? 'p1' : 'p2', call: null, roll: null, winner: null };
+  // BO3, games 2 and 3: no die, the loser of the previous game chooses who starts
+  if (SEATS.includes(a.chooser)) s.dice.chooser = a.chooser;
   s.first = null; s.active = null;
   s.turn = 0;
   s.history = [];
@@ -1246,13 +1248,18 @@ function setup(s, a) {
   return null;
 }
 
+function toMulligan(s) {
+  for (const p of SEATS) draw(s, p, 4);
+  s.stage = 'mulligan';
+  log(s, 'Mulligan : chaque joueur peut renvoyer jusqu’à 2 cartes de sa main de départ.');
+}
 function afterBfPick(s) {
   if (!s.bfPick.p1 || !s.bfPick.p2) return;
   s.bfs = SEATS.map(p => ({ card: s.bfPick[p] === 'none' ? null : mk(s, s.bfPick[p], p), units: { p1: [], p2: [] }, ctrl: null, hidden: [] }));
   for (const p of SEATS) if (s.bfs[SEATS.indexOf(p)].card) log(s, `${seatName(s, p)} choisit ${name(s, s.bfs[SEATS.indexOf(p)].card)}.`);
   if (s.bfs.some((b, i) => bfName(s, i) === "Aspirant's Climb")) { s.winScore++; log(s, `Aspirant's Climb : il faut ${s.winScore} points pour gagner.`); }
   s.stage = 'dice';
-  log(s, `Qui commence ? ${seatName(s, s.dice.caller)} choisit pair ou impair.`);
+  log(s, s.dice.chooser ? `Qui commence ? ${seatName(s, s.dice.chooser)} a perdu la manche précédente et choisit.` : `Qui commence ? ${seatName(s, s.dice.caller)} choisit pair ou impair.`);
 }
 
 // Start of turn, automatic: Awaken (ready units, gear, runes) -> Beginning (Temporary dies, then hold scores)
@@ -1311,7 +1318,7 @@ function pregame(s, a, who) {
       afterBfPick(s);
       return null;
     case 'callParity':
-      if (s.stage !== 'dice' || who !== s.dice.caller || s.dice.call) return 'Pas maintenant';
+      if (s.stage !== 'dice' || s.dice.chooser || who !== s.dice.caller || s.dice.call) return 'Pas maintenant';
       if (!['pair', 'impair'].includes(a.parity)) return 'pair ou impair';
       s.dice.call = a.parity;
       log(s, `${W} choisit ${a.parity} ; ${seatName(s, other(who))} a donc ${a.parity === 'pair' ? 'impair' : 'pair'}.`);
@@ -1323,9 +1330,14 @@ function pregame(s, a, who) {
       s.dice.winner = (s.dice.call === 'pair') === even ? who : other(who);
       s.first = s.active = s.dice.winner;
       log(s, `🎲 ${W} lance le dé : ${n} (${even ? 'pair' : 'impair'}). ${seatName(s, s.first)} commence !`);
-      for (const p of SEATS) draw(s, p, 4);
-      s.stage = 'mulligan';
-      log(s, 'Mulligan : chaque joueur peut renvoyer jusqu’à 2 cartes de sa main de départ.');
+      toMulligan(s);
+      return null;
+    }
+    case 'chooseFirst': { // BO3: the loser of the previous game starts or lets the other start
+      if (s.stage !== 'dice' || who !== s.dice.chooser || s.first) return 'Pas maintenant';
+      s.first = s.active = s.dice.winner = a.first ? who : other(who);
+      log(s, `${W} choisit ${a.first ? 'de commencer' : `de laisser commencer ${seatName(s, other(who))}`}. ${seatName(s, s.first)} commence !`);
+      toMulligan(s);
       return null;
     }
     case 'mulligan': {

@@ -31,6 +31,18 @@ function pregame(s, mull = { p1: [], p2: [] }) {
 }
 const other = p => (p === 'p1' ? 'p2' : 'p1');
 
+{ // BO3 games 2 and 3: no die, the loser of the previous game chooses who starts
+  const t = g.newState(); t.seats = { p1: { name: 'A' }, p2: { name: 'B' } }; t.auto = { p1: true, p2: true };
+  assert.equal(g.apply(t, { type: 'start', cards, decks: { p1: deck('B1'), p2: deck('B2') }, chooser: 'p2' }), null);
+  for (const p of ['p1', 'p2']) g.apply(t, { type: 'chooseBf', seat: p, cid: t.bfOpts[p][0] });
+  assert.equal(t.stage, 'dice');
+  assert.ok(g.apply(t, { type: 'callParity', seat: t.dice.caller, parity: 'pair' }), 'no die when the loser chooses');
+  assert.ok(g.apply(t, { type: 'chooseFirst', seat: 'p1', first: true }), 'only the loser chooses');
+  assert.deepEqual(AI.next(t, 'p2', 'normal', {}), { type: 'chooseFirst', first: true }, 'the AI chooses to start');
+  assert.equal(g.apply(t, { type: 'chooseFirst', seat: 'p2', first: false }), null);
+  assert.equal(t.first, 'p1', 'the loser let the winner start'); assert.equal(t.stage, 'mulligan');
+}
+
 /* ---- reducer ---- */
 const s = newGame(deck('B1'), deck('B2'), cards);
 s.auto = { p1: true, p2: true };
@@ -534,7 +546,8 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
   /* ---- real cards: hiding, blink vs a declared target, looking at the top of the deck ---- */
   const by = n => all.find(x => x.name === n);
   const mk = () => {
-    const s = newGame(decks[0], decks[1], all);
+    // two generated decks that the decklist updates never touch: the units the blocks below draw stay the same kind
+    const s = newGame(decks.find(d => d.name === 'Ahri'), decks.find(d => d.name === 'Annie'), all);
     pregame(s, { p1: () => [], p2: () => [] });
     for (const n of ['Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker']) s.cd[by(n).id] = by(n);
     for (const p of ['p1', 'p2']) s.players[p].zones.runes.forEach(r => (r.ex = false));
@@ -957,6 +970,26 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.ok(!G2.s.pending && !(G2.s.fxQueue || []).length, 'Faefolk: nothing when leaving');
     assert.equal(g.apply(G2.s, { type: 'move', seat: G2.P, iid: 'ff', to: { bf: 0, side: G2.P }, free: true }), null);
     assert.equal(G2.s.pending && G2.s.pending.card, 'Irresistible Faefolk', 'Faefolk: asks when arriving');
+    // Thousand-Tailed Watcher: every enemy unit gets -3 this turn, to a minimum of 1
+    G2 = sig('Thousand-Tailed Watcher'); const tw = [G2.unit('tw1', 0, G2.O), G2.unit('tw2', 0, G2.O)]; tw[0].tb = 5 - g.hp(G2.s, tw[0]); tw[1].tb = 2 - g.hp(G2.s, tw[1]);
+    cast(G2); while (G2.s.pending) g.apply(G2.s, { type: 'resolve', seat: G2.s.pending.to, yes: true, iids: [] });
+    assert.deepEqual(tw.map(u => g.hp(G2.s, u)), [2, 1], 'Thousand-Tailed Watcher: 5 -> 2, 2 -> 1');
+    for (const v of ['manual', 'bf']) {
+      G2 = sig('Thousand-Tailed Watcher'); const t3 = G2.unit('t3', 0, G2.O); t3.tb = 5 - g.hp(G2.s, t3);
+      if (v === 'manual') G2.s.auto[G2.P] = false; else G2.s.bfs[0].ctrl = G2.P;
+      const err = g.apply(G2.s, { type: 'play', seat: G2.P, iid: 'sg', ...(v === 'bf' ? { to: { bf: 0, side: G2.P } } : {}) }); g.apply(G2.s, { type: 'chainPass', seat: G2.O }); g.apply(G2.s, { type: 'chainResolve', seat: G2.P });
+      while (G2.s.pending) g.apply(G2.s, { type: 'resolve', seat: G2.s.pending.to, yes: true, iids: [] });
+      assert.equal(err, null); assert.equal(g.hp(G2.s, t3), 2, 'Thousand-Tailed Watcher: also ' + v);
+    }
+    // Bellows Breath with [Repeat]: deal 1 to up to three units at the same location, twice
+    for (const tg of [6]) {
+      G2 = sig('Bellows Breath'); const bb = [G2.unit('bb1', 0, G2.O), G2.unit('bb2', 0, G2.O)]; bb.forEach(u => (u.tb = 5 - g.hp(G2.s, u)));
+      const ids = ['bb1', 'bb2', 'bb1', 'bb2', 'bb1', 'bb2'].slice(0, tg);
+      const err = g.apply(G2.s, { type: 'play', seat: G2.P, iid: 'sg', targets: ids, repeat: true }); g.apply(G2.s, { type: 'chainPass', seat: G2.O }); g.apply(G2.s, { type: 'chainResolve', seat: G2.P });
+      assert.equal(err, null); assert.ok(!G2.s.pending, 'Repeat: no prompt when the targets are given');
+      assert.deepEqual(bb.map(u => u.dmg), [2, 2], 'Bellows Breath + Repeat: 1 damage twice to each');
+      assert.ok(G2.s.log.some(l => /avec Repeat/.test(l.msg)), 'Repeat paid');
+    }
   }
   { // Orianna: start of the Main Phase, pay 1 to animate a gear
     const { s, P, O, Z } = legendGame('Orianna, Lady of Clockwork');

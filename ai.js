@@ -479,6 +479,9 @@ function phaseMain(s, me, level) {
     if (d.type === 'Spell' && PLAN.noSpell) continue;
     const plan = fxPlan(s, me, d, c.iid);
     let v = plan.v;
+    // [Ambush] (Rengar...): never wasted in base while the opponent has units; kept to jump into a showdown,
+    // or played straight onto an enemy battlefield when the card allows it and the fight is won
+    if (d.type === 'Unit' && !fromHid && level !== 'easy' && R.kw(d.text).ambush && unitsAll(s, op).length && enemyBfPlay(s, me, c) == null) continue;
     if (d.type === 'Unit') v += bodyValue(d);
     else if (d.type === 'Gear') v += 0.6 + (d.might || 0) * (unitsAll(s, me).length ? 0.5 : 0.2);
     else {
@@ -533,26 +536,32 @@ function phaseMain(s, me, level) {
     if (x.ability != null) return [{ type: 'activate', iid: x.c.iid, k: x.ability, targets: x.plan.targets, ...(x.plan.bf != null ? { bf: x.plan.bf } : {}) }];
     const act = { type: 'play', iid: x.c.iid, targets: x.plan.targets };
     if (x.plan.bf != null) act.bf = x.plan.bf;
-    if (x.d.type === 'Unit' && R.kw(x.d.text).toEnemyBf) {
-      const m = model(s, me);
-      let best = null;
-      s.bfs.forEach((b, i) => {
-        if (!b.units[op].length || b.units[me].length || noUnitsHere(s, i)) return;
-        const t = clone(m); t.bfs[i].u[me].push(unitOf(s, x.c, me));
-        const v = fightValue(t, i, me, me);
-        if (v > 2 && (!best || v > best.v)) best = { v, i };
-      });
-      if (best) act.to = { bf: best.i };
-    }
+    const eb = x.d.type === 'Unit' ? enemyBfPlay(s, me, x.c) : null;
+    if (eb != null) act.to = { bf: eb };
     if (x.d.type === 'Unit' && x.cost !== FREE && R.kw(x.d.text).accelerate) act.accel = afford(s, me, [{ ...x.d, energy: (x.d.energy || 0) + 1, power: (x.d.power || 0) + 1 }]);
     return [act];
   }
+}
+
+// a unit that may be played onto a battlefield held by enemy units (Rengar, Trophy Hunter): the best such fight it wins
+function enemyBfPlay(s, me, c) {
+  if (!R.kw(G.cd(s, c).text).toEnemyBf) return null;
+  const op = other(me), m = model(s, me);
+  let best = null;
+  s.bfs.forEach((b, i) => {
+    if (!b.units[op].length || b.units[me].length || noUnitsHere(s, i)) return;
+    const t = clone(m); t.bfs[i].u[me].push(unitOf(s, c, me));
+    const v = fightValue(t, i, me, me);
+    if (v > 2 && (!best || v > best.v)) best = { v, i };
+  });
+  return best ? best.i : null;
 }
 
 /* ---------------- driver ---------------- */
 // Returns the next action for `me`, or null when it is not the AI's move.
 function pregame(s, me, level) {
   if (s.stage === 'bf' && !s.bfPick[me]) { const o = s.bfOpts[me]; return { type: 'chooseBf', cid: o[rnd(o.length)] }; }
+  if (s.stage === 'dice' && s.dice.chooser) return s.dice.chooser === me && !s.first ? { type: 'chooseFirst', first: true } : null; // BO3: starting is the edge
   if (s.stage === 'dice' && s.dice.caller === me) return s.dice.call ? null : { type: 'callParity', parity: Math.random() < 0.5 ? 'pair' : 'impair' };
   if (s.stage === 'mulligan' && !s.players[me].mullDone) return { type: 'mulligan', iids: mullPick(s, me, level) };
   return null;

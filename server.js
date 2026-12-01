@@ -159,7 +159,9 @@ async function nextGame(r) {
   // a human's auto / manual switch carries over to the next game
   if (r.humanAuto) for (const p of Object.keys(r.humanAuto)) r.humanAuto[p] = !!(prev.auto || {})[p];
   r.state = game.newState(); r.state.seats = seats;
-  if (m.wins.p1 * 2 > m.bo || m.wins.p2 * 2 > m.bo) { m.wins = { p1: 0, p2: 0 }; m.usedBf = { p1: [], p2: [] }; }
+  // BO3, games 2 and 3: the loser of the previous game chooses who starts (a new match rolls the die again)
+  r.chooser = prev.winner ? other(prev.winner) : null;
+  if (m.wins.p1 * 2 > m.bo || m.wins.p2 * 2 > m.bo) { m.wins = { p1: 0, p2: 0 }; m.usedBf = { p1: [], p2: [] }; r.chooser = null; }
   m.game++; m.counted = null; m.ready = {};
   if (r.ai) r.ai.mem = {};
   await startRoom(r);
@@ -168,13 +170,13 @@ async function startRoom(r) {
   await loadCards(false);
   // the AI always plays in auto mode; a human starts in auto mode unless their client asked otherwise
   r.state.auto = { ...(r.humanAuto || {}), ...(r.ai ? { [r.ai.seat]: true } : {}) };
-  const err = game.apply(r.state, { type: 'start', decks: r.decks, cards, caller: r.ai ? other(r.ai.seat) : null, usedBf: r.match.usedBf });
+  const err = game.apply(r.state, { type: 'start', decks: r.decks, cards, caller: r.ai ? other(r.ai.seat) : null, chooser: r.chooser || null, usedBf: r.match.usedBf });
   if (err) throw new Error(err);
   broadcast(r);
   aiTick(r);
 }
 const AI_SPEED = process.env.AI_SPEED != null ? Number(process.env.AI_SPEED) : 1; // tests: 0 = no pause
-const AI_DELAY = { pass: 900, chainPass: 900, chainResolve: 700, resolve: 900, startTurn: 1000, fight: 1100, endTurn: 800, play: 750, move: 550, chooseBf: 1500, callParity: 1400, rollDice: 1200, mulligan: 1800 };
+const AI_DELAY = { pass: 900, chainPass: 900, chainResolve: 700, resolve: 900, startTurn: 1000, fight: 1100, endTurn: 800, play: 750, move: 550, chooseBf: 1500, callParity: 1400, chooseFirst: 1400, rollDice: 1200, mulligan: 1800 };
 // The AI's next action. A bug in the AI must never freeze the game: fall back to the safe move (let the spell
 // resolve, pass, answer the prompt, end the turn).
 // peek: only look (AI.next advances the AI's plan in mem, so a look uses a copy)

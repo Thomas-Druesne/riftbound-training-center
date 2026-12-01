@@ -14,7 +14,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 function human(v, me) {
   const z = v.players[me].zones, top = (v.chain || [])[(v.chain || []).length - 1];
   if (v.stage === 'bf') return v.bfPick && v.bfPick[me] ? null : { type: 'chooseBf', cid: v.bfOpts[me][0] };
-  if (v.stage === 'dice') return v.dice.caller === me && !v.dice.call ? { type: 'callParity', parity: 'pair' } : null;
+  if (v.stage === 'dice') return v.dice.chooser ? (v.dice.chooser === me && !v.first ? { type: 'chooseFirst', first: Math.random() < 0.5 } : null) : v.dice.caller === me && !v.dice.call ? { type: 'callParity', parity: 'pair' } : null;
   if (v.stage === 'mulligan') { const pl = v.players[me]; return pl.mullNew ? { type: 'mullConfirm' } : pl.mullDone ? null : { type: 'mulligan', iids: z.hand.slice(0, 1).map(c => c.iid) }; }
   if (v.pending) {
     const q = v.pending; if (q.to !== me) return null;

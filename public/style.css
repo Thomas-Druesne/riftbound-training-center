@@ -616,7 +616,7 @@ body.dragging-card .handwrap.mine { pointer-events: auto; }
 .bf .bfhidden.op { top: 6px; }
 .bf .bfhidden.me { bottom: 6px; }
 .bf .bfhidden:empty { display: none; }
-.bf .bfhidden .card { --cw: 44px; }
+.bf .bfhidden .card { --cw: 60px; }
 .hud { flex-wrap: nowrap; } .hud > * { flex-shrink: 0; } .hud .grow { flex: 1 1 0; min-width: 0; }
 .hud .pip { width: 8px; height: 8px; } .hud .pips { gap: 4px; margin: 0 2px; } .hud .score { gap: 4px; }
 .hud .btn .kbd { display: none; } .hud .turninfo { min-width: 118px; }
@@ -671,7 +671,7 @@ body.dragging-card .handwrap.mine { pointer-events: auto; }
   padding: 10px 16px; background: #071222f2; border: 1px solid #f5c84b88; border-radius: 8px; box-shadow: 0 10px 40px #000a; max-width: calc(100vw - 32px); flex-wrap: wrap; }
 #aimbar b { color: var(--gold); font-family: var(--f-title); letter-spacing: .04em; }
 .bfhidden.me.drop-ok { outline: 2px dashed var(--gold); outline-offset: 2px; }
-body.dragging-hidden .bf .bfhidden.me:empty { display: flex; width: 44px; height: 62px; border: 2px dashed #f5c84b99; border-radius: 4px; background: #f5c84b14; }
+body.dragging-hidden .bf .bfhidden.me:empty { display: flex; width: 60px; height: 84px; border: 2px dashed #f5c84b99; border-radius: 4px; background: #f5c84b14; }
 body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto; color: var(--gold); font-weight: 900; }
 /* mulligan: the redrawn cards fly in from the deck, flip over, then glow */
 .pg-cards .card.fresh { animation: mullDraw .8s cubic-bezier(.2,.9,.25,1.12) var(--d, 0s) both; }
@@ -765,7 +765,7 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .bf .might-sum.me { color: #4da3ff; border-color: #4da3ff66; }
 /* unit cards on a battlefield fit its height (two rows: enemy units above, mine below) */
 .bf { container-type: size; }
-.bf .units { --cw: max(40px, min(100px, calc((50cqh - 10px) / 1.396), calc((100cqw - clamp(72px, 24cqh, 150px) * 1.396 - 100px - 8px * var(--n, 1)) / var(--n, 1)))); min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+.bf .units { --cw: max(40px, min(100px, calc((50cqh - 10px) / 1.396), calc((100cqw - clamp(72px, 24cqh, 150px) * 1.396 - 100px - var(--hr, 0px) - 8px * var(--n, 1)) / var(--n, 1)))); min-height: 0; padding-top: 4px; padding-bottom: 4px; }
 
 .hud .turninfo .yourmove { color: var(--gold2); font-weight: 600; animation: pulseTxt 1.2s ease-in-out infinite alternate; }
 @keyframes pulseTxt { from { opacity: .65; } to { opacity: 1; } }
@@ -898,3 +898,27 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .pregame .pg-actions { position: sticky; bottom: 0; z-index: 3; margin-top: 18px; padding: 14px 24px 18px; background: linear-gradient(transparent, #02060bf0 35%); }
 .pregame .peek-btn { position: fixed; }
 .pg-cards:has(> .card:nth-child(6)) { gap: 20px; }
+
+/* damage: red spiky burst in the top-right corner; this turn's Might changes: rounded square in the bottom-left corner */
+.card .badge.dmg { top: -6px; right: -6px; left: auto; transform: none; width: 32px; height: 32px; min-width: 0; padding: 0; border: none; border-radius: 0; box-shadow: none;
+  background: radial-gradient(circle at 45% 40%, #ff7a86, #c8102e 60%, #7a0718); color: #fff; font: 800 13px var(--f-cond); text-shadow: 0 1px 2px #000;
+  clip-path: polygon(50% 0%, 61% 18%, 82% 7%, 80% 29%, 100% 36%, 85% 52%, 98% 71%, 76% 74%, 72% 96%, 54% 84%, 36% 100%, 30% 78%, 8% 82%, 16% 61%, 0% 45%, 19% 34%, 12% 12%, 34% 18%); z-index: 4; }
+.card .badge.tmod { bottom: -5px; left: -5px; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 8px; font: 800 13px var(--f-cond); z-index: 4;
+  background: linear-gradient(180deg, #1f7a5a, #0e4a36); border: 2px solid #6fffc4; color: #eafff6; box-shadow: 0 2px 8px #000c; }
+.card .badge.tmod.neg { background: linear-gradient(180deg, #7a1f3a, #4a0e22); border-color: #ff7a9c; color: #ffe3ea; }
+/* hidden cards: bigger, glowing, with "CACHÉE" centred on the side facing the middle of the battlefield */
+.bf .bfhidden { gap: 6px; }
+.bf .bfhidden .card { overflow: visible; }
+.bf .bfhidden .card .in { box-shadow: 0 0 0 2px #b48cff, 0 0 16px #b48cffaa; }
+.bf .bfhidden.op .card .in { box-shadow: 0 0 0 2px #ff6b8a, 0 0 16px #ff6b8aaa; animation: hidPulse 1.6s ease-in-out infinite alternate; }
+@keyframes hidPulse { to { box-shadow: 0 0 0 2px #ff6b8a, 0 0 26px #ff6b8a; } }
+.bf .bfhidden .badge.hid { left: 50%; transform: translateX(-50%); height: 18px; min-width: 0; padding: 0 7px; border-radius: 9px; font: 800 10px var(--f-cond); letter-spacing: .1em; white-space: nowrap; z-index: 4; }
+.bf .bfhidden.op .badge.hid { bottom: -11px; background: #ff6b8a; color: #2a0510; }
+.bf .bfhidden.me .badge.hid { top: -11px; background: #b48cff; color: #12052a; }
+@media (prefers-reduced-motion: reduce) { .bf .bfhidden.op .card .in { animation: none; } }
+/* [Repeat] switch in the cast bar */
+#aimbar .btn.rep { border-color: #b48cff99; color: #d9c8ff; }
+#aimbar .btn.rep.on { border-color: #b48cff; background: #b48cff2e; color: #fff; box-shadow: 0 0 0 1px #b48cff, 0 0 14px #b48cff77; }
+/* room for a hidden card on the right of the unit rows, only on a battlefield that has one */
+.board .bf:has(.bfhidden:not(:empty)) { --hr: 70px; }
+.board .bf .units[data-z$=":p1"], .board .bf .units[data-z$=":p2"] { padding-right: calc(8px + var(--hr, 0px)); }

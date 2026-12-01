@@ -791,7 +791,10 @@ function syncCard(c, faceDown, extraCls, zone) {
   } else if (tok) tok.remove();
   // a face-down card shows nothing about itself (not even to its owner: the opponent may be looking at the screen)
   if (back || c.fd) { if (/hiddencard/.test(extraCls || '')) bd.append(h('span', { class: 'badge hid' }, T('CACHÉE'))); return el; }
-  if (c.dmg) bd.append(h('span', { class: 'badge dmg' }, c.dmg));
+  // damage: a red burst in the top-right corner (healed after a combat it survives, and at end of turn)
+  if (c.dmg) bd.append(h('span', { class: 'badge dmg', title: T('Blessures') + ' : ' + c.dmg }, c.dmg));
+  // Might gained or lost this turn (spells, abilities): a rounded square in the bottom-left corner, already counted in ⚔
+  if (c.tb && !c.fd) bd.append(h('span', { class: 'badge tmod' + (c.tb < 0 ? ' neg' : ''), title: T('Force modifiée ce tour') }, (c.tb > 0 ? '+' : '') + c.tb));
   const eq = eqOn(c);
   if ((c.buff || c.tb || eq.length || (c.m != null && c.m !== data.might)) && data && data.might != null) bd.append(h('span', { class: 'badge might' + (c.role ? ' ' + c.role : '') }, '⚔' + mightShown(c)));
   el.classList.toggle('attacker', c.role === 'a'); el.classList.toggle('defender', c.role === 'd');
@@ -1018,14 +1021,18 @@ function renderPregame() {
       mine ? wait('En attente de l’adversaire…') : null];
   } else if (v.stage === 'dice') {
     const d = v.dice, caller = d.caller === me, otherCall = d.call && (d.call === 'pair' ? 'impair' : 'pair');
-    const sub = !d.call
+    const sub = d.chooser // BO3, games 2 and 3: no die, the loser of the previous game chooses
+      ? (d.chooser === me ? [h('p', {}, `Vous avez perdu la manche précédente : choisissez qui commence. Le second joueur canalise 3 runes à son premier tour au lieu de 2.`),
+        h('div', { class: 'parity' }, h('button', { class: 'btn gold', onclick: () => send({ type: 'chooseFirst', first: true }) }, 'Je commence'), h('button', { class: 'btn', onclick: () => send({ type: 'chooseFirst', first: false }) }, `${pname(op)} commence`))]
+        : [h('p', {}, `${pname(d.chooser)} a perdu la manche précédente et choisit qui commence…`), wait('En attente')])
+      : !d.call
       ? (caller ? [h('p', {}, 'Choisissez pair ou impair : le dé est lancé aussitôt. Si le résultat correspond, vous commencez.'),
         h('div', { class: 'parity' }, h('button', { class: 'btn gold', onclick: () => send({ type: 'callParity', parity: 'pair' }) }, 'Pair'), h('button', { class: 'btn gold', onclick: () => send({ type: 'callParity', parity: 'impair' }) }, 'Impair'))]
         : [h('p', {}, `${pname(d.caller)} choisit pair ou impair…`), wait('En attente')])
       : (caller ? [h('p', {}, `Vous avez « ${d.call} », ${pname(op)} a « ${otherCall} ». Lancez le dé !`), h('button', { class: 'btn gold big', onclick: () => send({ type: 'rollDice' }) }, 'Lancer le dé')]
         : [h('p', {}, `${pname(d.caller)} a choisi « ${d.call} », vous avez « ${otherCall} ».`), wait(`${pname(d.caller)} lance le dé…`)]);
     const die = dieEl(); die.firstChild.classList.add('idle');
-    body = [h('div', { class: 'pg-step' }, 'Étape 2 sur 3'), h('h2', {}, 'Qui commence ?'), die, ...sub];
+    body = [h('div', { class: 'pg-step' }, 'Étape 2 sur 3'), h('h2', {}, 'Qui commence ?'), ...(d.chooser ? [] : [die]), ...sub];
   } else {
     const pl = v.players[me], done = pl.mullDone, hand = pl.zones.hand;
     for (const id of [...S.mull]) if (!hand.some(c => c.iid === id)) S.mull.delete(id);
@@ -1287,16 +1294,18 @@ function targetCount(d) {
 }
 const aimable = L => L && L.bfCard == null && (L.zone === 'base' || L.bf != null) && ['Unit', 'Gear'].includes((cardOf(L.c) || {}).type);
 function playCard(iid, extra = {}) {
-  const n = targetCount(cardOf((locate(iid) || {}).c));
-  if (!n) return send({ type: 'play', iid, ...extra });
-  S.cast = { iid, extra, n, picks: [] };
+  const d = cardOf((locate(iid) || {}).c), n = targetCount(d), rep = !!d && /\[Repeat\]/.test(d.text || '') && !/Choose one/i.test(d.text || '');
+  if (!n && !rep) return send({ type: 'play', iid, ...extra });
+  // [Repeat] spells always open the bar: paying the extra cost is a switch there (the repeat's targets are picked too)
+  S.cast = { iid, extra, n, picks: [], rep: rep && costLabel(d.text, 'Repeat') };
   hideMenu(); renderAim(); drawArrows();
 }
 function aimToggle(id) {
   const c = S.cast, i = c.picks.indexOf(id);
-  if (i >= 0) c.picks.splice(i, 1); else { if (c.picks.length >= c.n) c.picks.shift(); c.picks.push(id); }
+  if (i >= 0) c.picks.splice(i, 1); else { if (c.picks.length >= aimN(c)) c.picks.shift(); c.picks.push(id); }
   renderAim(); drawArrows();
 }
+const aimN = c => (c.extra.repeat ? c.n * 2 : c.n); // a repeated spell takes its targets twice
 function aimEnd(go) {
   const c = S.cast; S.cast = null;
   renderAim(); drawArrows();
@@ -1320,8 +1329,11 @@ function renderAim() {
   for (const [iid, el] of els) { const L = locate(iid); if (aimable(L)) el.classList.add(c.picks.includes(iid) ? 'aimed' : 'aimable'); }
   bar.innerHTML = '';
   bar.append(h('b', {}, `${c.kind === 'activate' ? '⚡' : '🎯'} ${d ? d.name : 'Sort'}`), c.label ? h('i', {}, c.label) : '',
-    h('span', {}, `Cliquez sur ${c.n > 1 ? `jusqu’à ${c.n} cibles` : 'la cible'} sur le plateau (${c.picks.length}/${c.n}).`),
-    h('button', { class: 'btn gold', onclick: () => aimEnd(true) }, c.kind === 'activate' ? 'Activer' : c.picks.length ? 'Lancer' : 'Lancer sans cible'),
+    c.n ? h('span', {}, `Cliquez sur ${aimN(c) > 1 ? `jusqu’à ${aimN(c)} cibles` : 'la cible'} sur le plateau (${c.picks.length}/${aimN(c)}).`) : '',
+    c.rep ? h('button', { class: 'btn rep' + (c.extra.repeat ? ' on' : ''), title: 'Payer le coût Repeat pour lancer l’effet une seconde fois',
+      onclick: () => { c.extra = { ...c.extra, repeat: !c.extra.repeat }; while (c.picks.length > aimN(c)) c.picks.pop(); renderAim(); drawArrows(); } },
+    `${c.extra.repeat ? '☑' : '☐'} ✦ Repeat (+${c.rep})`) : '',
+    h('button', { class: 'btn gold', onclick: () => aimEnd(true) }, c.kind === 'activate' ? 'Activer' : c.picks.length || !c.n ? (c.extra.repeat ? 'Lancer deux fois' : 'Lancer') : 'Lancer sans cible'),
     h('button', { class: 'btn', onclick: () => aimEnd(false) }, 'Annuler'));
 }
 // SVG overlay: one curved arrow per declared target, from the spell on the stack (or the card being cast)
@@ -1490,7 +1502,7 @@ function cardMenu(e, iid) {
     inHand && /as an additional cost to play me/.test(txt) ? (S.v.auto && S.v.auto[S.me]
       ? ['✦ Jouer sans le coût additionnel', () => send({ type: 'play', iid, extra: false })]
       : ['✦ Jouer avec le coût additionnel (payé à la main)', () => send({ type: 'play', iid, extra: true })]) : null,
-    inHand && /\[Repeat\]/.test(txt) ? [`✦ Jouer avec Repeat (payez ${costLabel(txt, 'Repeat')} en plus)`, () => send({ type: 'play', iid, repeat: true })] : null,
+    inHand && /\[Repeat\]/.test(txt) ? [`✦ Jouer avec Repeat (payez ${costLabel(txt, 'Repeat')} en plus)`, () => playCard(iid, { repeat: true })] : null,
     L.zone === 'trash' && mine && c.dfb ? ['✦ Rejouer depuis la défausse (1 puissance)', () => { closeModal(); send({ type: 'play', iid }); }] : null,
     L.zone === 'trash' && mine && /\[Flow\]/.test(txt) ? [`✦ Jouer depuis la défausse (Flow : ${costLabel(txt, 'Flow')})`, () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     onBoard && mine && d && d.type === 'Gear' && /\[Equip\]/.test(txt) ? (c.att ? ['Détacher l’équipement', () => send({ type: 'unequip', iid })]
