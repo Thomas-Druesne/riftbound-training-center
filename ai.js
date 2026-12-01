@@ -983,4 +983,6 @@ function mullPick(s, me, level) {
 }
 
 const mulligan = (s, me, menuLevel) => mullPick(s, me, PROFILE[menuLevel] || menuLevel);
-module.exports = { next, mulligan, PROFILE, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan } };
+// an action of mine was refused: the pro's cached choice for this board must not be replayed
+function forget() { proMain.key = proAttack.key = null; }
+module.exports = { next, mulligan, forget, PROFILE, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan } };

@@ -220,7 +220,7 @@ function aiTick(r) {
     if (!act) return;
     const err = game.apply(r.state, { ...act, seat: r.ai.seat, p: r.ai.seat });
     if (err) {
-      r.ai.mem.q = []; // replan from the current board
+      r.ai.mem.q = []; AI.forget(); // replan from the current board (not the same refused choice again)
       if (++r.ai.errors > 6) { // keeps being refused: take the simplest legal move so the game never hangs
         console.error('AI refused 7x:', JSON.stringify(act), err);
         r.ai.errors = 0; r.ai.mem = {};
