@@ -993,6 +993,27 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       assert.deepEqual(bb.map(u => u.dmg), [2, 2], 'Bellows Breath + Repeat: 1 damage twice to each');
       assert.ok(G2.s.log.some(l => /avec Repeat/.test(l.msg)), 'Repeat paid');
     }
+    // Find Your Center: 2 Energy less when an opponent is within 3 points of victory; an empty rune deck channels
+    // nothing and exhausts nothing more (slice(-0) once exhausted every rune)
+    G2 = sig('Find Your Center'); G2.s.players[G2.O].score = G2.s.winScore - 2; G2.Z.runeDeck = []; G2.Z.runes.forEach(r => (r.ex = false));
+    const fyReady = G2.Z.runes.filter(r => !r.ex).length; cast(G2);
+    assert.ok(G2.s.log.some(l => /Find Your Center \(1 énergie/.test(l.msg)), 'Find Your Center costs 1: ' + G2.s.log.slice(-4).map(l => l.msg).join(' / '));
+    assert.equal(G2.Z.runes.filter(r => !r.ex).length, fyReady - 1, 'only the rune paid is exhausted');
+    G2 = sig('Find Your Center'); cast(G2);
+    assert.ok(G2.s.log.some(l => /Find Your Center \(3 énergie/.test(l.msg)), 'full cost when nobody is close to winning');
+    // Temporal Breach on a unit at Rockfall Path: it can't be played there again, it stays banished
+    G2 = sig('Temporal Breach'); const rp = by('Rockfall Path'); G2.s.cd[rp.id] = rp; G2.s.bfs[0].card = { iid: 'rpk', cid: rp.id, owner: G2.P };
+    G2.unit('tb1', 0, G2.O); cast(G2, ['tb1']);
+    assert.equal(g.find(G2.s, 'tb1').zone, 'banish', 'Temporal Breach at Rockfall Path: banished');
+    // Astral Heron at a battlefield: after the first card of the turn, the next one costs 2 Energy and 2 Power less
+    G2 = sig('Find Your Center'); const her = by('Astral Heron'); G2.s.cd[her.id] = her; G2.s.bfs[0].units[G2.P].push({ iid: 'her', cid: her.id, owner: G2.P, ex: false, dmg: 0, buff: 0 });
+    const fyc = by('Find Your Center'); G2.s.cd[fyc.id] = fyc; G2.Z.hand.push({ iid: 'fy2', cid: fyc.id, owner: G2.P, ex: false });
+    cast(G2); assert.ok(G2.s.heronDisc, 'Astral Heron: discount ready after the first card');
+    assert.equal(g.apply(G2.s, { type: 'play', seat: G2.P, iid: 'fy2' }), null);
+    assert.ok(G2.s.log.some(l => /Find Your Center \(1 énergie/.test(l.msg)), 'second card: 3 - 2 Energy');
+    assert.ok(!G2.s.heronDisc, 'used once');
+    // An Offer You Can't Refuse: a spell (typed as gear in the data) that kills a gear and gives its controller a Gold token
+    assert.deepEqual(require('./rules').playFx({ ...by("An Offer You Can't Refuse"), type: 'Spell' }).map(e => e.op || e.kind), ['kill', 'token']);
     // AI: a fight spell without [Action] / [Reaction] (Rampage) is cast in the main phase, not kept for a showdown
     G2 = sig('Rampage'); const rbig = G2.unit('rbig'); rbig.tb = 6 - g.hp(G2.s, rbig); const rsm = G2.unit('rsm', 0, G2.O); rsm.tb = 2 - g.hp(G2.s, rsm);
     G2.Z.hand = G2.Z.hand.filter(c => c.iid === 'sg');

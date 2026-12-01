@@ -192,7 +192,7 @@ function kill(s, f) {
   f.c.lastHp = cd(s, f.c).type === 'Unit' ? hp(s, f.c) : 0;
   if (cd(s, f.c).type === 'Unit') s.lastKill = { turn: s.turn, e: cd(s, f.c).energy || 0, p: cd(s, f.c).power || 0 };
   const dc = f.c.deathCh; delete f.c.deathCh;
-  if (dc && dc.turn === s.turn) { const k = channel(s, dc.p, 1); s.players[dc.p].zones.runes.slice(-k).forEach(r => (r.ex = true)); if (k) log(s, `${seatName(s, dc.p)} canalise 1 rune épuisée (Siphoning Strike).`); }
+  if (dc && dc.turn === s.turn) { const k = channel(s, dc.p, 1); s.players[dc.p].zones.runes.slice(z0(k)).forEach(r => (r.ex = true)); if (k) log(s, `${seatName(s, dc.p)} canalise 1 rune épuisée (Siphoning Strike).`); }
   f.arr.splice(f.i, 1);
   detach(s, f.c);
   toTrash(s, f.c);
@@ -532,7 +532,7 @@ function runFxLoop(s) {
       for (const c of us.filter(u => !e.tag || (cd(s, u).tags || []).includes(e.tag))) { const n = e.min != null ? Math.max(e.n, Math.min(0, e.min - hp(s, c))) : e.n; c.tb = (c.tb || 0) + n; }
       log(s, `${e.enemy ? `Les unités adverses` : `Les ${e.notSelf ? 'autres ' : ''}unités de ${T}`}${e.here ? ' ici' : ''} gagnent ${e.n > 0 ? '+' : ''}${e.n} force ce tour (${e.card}).`);
     }
-    else if (e.kind === 'channel') { const z = s.players[to].zones, k = channel(s, to, e.n); if (e.ex) z.runes.slice(-k).forEach(r => (r.ex = true)); log(s, `${T} canalise ${k} rune${k > 1 ? 's' : ''}${e.ex ? ' épuisée' + (k > 1 ? 's' : '') : ''} (${e.card}).`); }
+    else if (e.kind === 'channel') { const z = s.players[to].zones, k = channel(s, to, e.n); if (e.ex) z.runes.slice(z0(k)).forEach(r => (r.ex = true)); log(s, `${T} canalise ${k} rune${k > 1 ? 's' : ''}${e.ex ? ' épuisée' + (k > 1 ? 's' : '') : ''} (${e.card}).`); }
     else if (e.kind === 'xp') { if (e.per === 'units') e.n = unitsOf(s, to).length; s.players[to].xp = Math.max(0, (s.players[to].xp || 0) + e.n); log(s, `${T} gagne ${e.n} XP (${e.card}).`); }
     else if (e.kind === 'burn') { const k = burn(s, to, e.n); log(s, `${T} brûle ${k} carte${k > 1 ? 's' : ''} du dessus de son deck (${e.card}).`); }
     else if (e.kind === 'may') {
@@ -559,7 +559,7 @@ function runFxLoop(s) {
     }
     else if (e.kind === 'albus') { // spend any number of buffs: channel 1 exhausted rune per buff
       const us = unitsOf(s, to).filter(c => c.buff > 0); for (const c of us) c.buff = 0;
-      const k = channel(s, to, us.length); s.players[to].zones.runes.slice(-k).forEach(r => (r.ex = true));
+      const k = channel(s, to, us.length); s.players[to].zones.runes.slice(z0(k)).forEach(r => (r.ex = true));
       log(s, `${T} dépense ${us.length} buff${us.length > 1 ? 's' : ''} et canalise ${k} rune${k > 1 ? 's' : ''} épuisée${k > 1 ? 's' : ''} (${e.card}).`);
     }
     else if (e.kind === 'bardMove') { // exhaust the legend, move my base units to an open battlefield
@@ -1015,6 +1015,11 @@ function placeUnit(s, iid, loc, e) {
     const gone = id => (id === iid ? 'gone:' + iid : id);
     for (const x of s.chain || []) if (x.cb) x.cb.targets = (x.cb.targets || []).map(gone);
     for (const k of Object.keys(s.fxPre || {})) s.fxPre[k] = s.fxPre[k].map(gone);
+    // banished, then played again: a battlefield where units can't be played (Rockfall Path) keeps it banished
+    if (loc !== 'base' && bfName(s, loc) === 'Rockfall Path') {
+      if (!isToken(s, c)) s.players[o].zones.banish.unshift(c);
+      log(s, `${N} est banni et ne peut pas être rejoué sur Rockfall Path (${e.card}).`); syncCtrl(s); return;
+    }
   }
   else if (e.ready) c.ex = false;
   c.movedT = s.turn;
@@ -1081,6 +1086,12 @@ function discount(s, p, d, legion) {
   const tm = /Reduce my cost by :rb_energy_(\d+): for each of the following tags among your units — ([^.]+)\./.exec(d.text || '');
   if (tm) { const have = new Set(unitsOf(s, p).flatMap(c => cd(s, c).tags || [])), n = tm[2].split(/,\s*(?:and\s+)?|\s+and\s+/).filter(t => have.has(t.trim())).length; if (n) best = { e: +tm[1] * n, p: [], min: 0 }; }
   for (const sent of (d.text || '').replace(/\([^)]*\)/g, '').split(/(?<=\.)\s*/)) {
+    // Find Your Center: "If an opponent's score is within 3 points of the Victory Score, this costs :rb_energy_2: less."
+    const near = /^\s*(?:\[[^\]]*\]\s*)*If an opponent's score is within (\d+) points? of the Victory Score, (?:this|I) costs? ((?::rb_(?:energy_\d+|rune_\w+):)+) less/i.exec(sent);
+    if (near) {
+      if (s.players[other(p)].score >= s.winScore - +near[1]) { const c = R.parseCost(near[2]), v = { e: c.e, p: c.p, min: 0 }; if (!best || v.e >= best.e) best = v; }
+      continue;
+    }
     const m = /^\s*(?:\[[^\]]*\]\s*)*(?:—\s*)?(?:I|This) costs? ((?::rb_(?:energy_\d+|rune_\w+):)+) less\b(.*)$/i.exec(sent);
     if (!m) continue;
     const lv = /\[Level (\d+)\]/i.exec(sent);
@@ -1180,6 +1191,8 @@ function draw(s, p, n) {
   }
   return got;
 }
+// the last k runes (k = 0: none; slice(-0) would be all of them)
+const z0 = k => (k ? -k : Infinity);
 function channel(s, p, n) {
   const z = s.players[p].zones;
   let k = 0;
@@ -1200,7 +1213,8 @@ function setup(s, a) {
   s.players = { p1: newPlayer(), p2: newPlayer() };
   s.bfs = [];
   const decks = { p1: a.decks.p1, p2: a.decks.p2 || a.decks.p1 };
-  const keep = c => ({ name: c.name, type: /^\s*\[Deploy\]/.test(c.text || '') && c.might == null && c.type === 'Unit' ? 'Gear' : c.type === 'Spell' && c.might != null ? 'Unit' : c.type === 'Spell' && /^\s*:rb_energy_\d+:,\s*:rb_exhaust:/.test(c.text || '') ? 'Gear' : c.type, supertype: c.supertype, energy: c.energy, power: c.power, might: c.might, domain: c.domain, text: c.text, tags: c.tags || [] });
+  // An Offer You Can't Refuse, Improvised Projectile: [Action] spells typed as gear in the card data
+  const keep = c => ({ name: c.name, type: /^\s*\[Deploy\]/.test(c.text || '') && c.might == null && c.type === 'Unit' ? 'Gear' : c.type === 'Spell' && c.might != null ? 'Unit' : c.type === 'Spell' && /^\s*:rb_energy_\d+:,\s*:rb_exhaust:/.test(c.text || '') ? 'Gear' : c.type === 'Gear' && /^\s*\[Action\] \(Play on your turn/.test(c.text || '') ? 'Spell' : c.type, supertype: c.supertype, energy: c.energy, power: c.power, might: c.might, domain: c.domain, text: c.text, tags: c.tags || [] });
   for (const c of Object.values(byId)) if (c.supertype === 'Token' && !c.alt) s.cd[c.id] = keep(c);
   for (const p of SEATS) {
     const d = decks[p];
@@ -1501,6 +1515,9 @@ function playCard(s, who, a, opt = {}) {
       log(s, `Seraphine : ${seatName(s, p)} épuise sa légende et 3 unités, ${d.name} coûte 2 énergie de moins.`);
     }
     if (!opt.free && d.type === 'Spell' && s.spellDisc && s.spellDisc.p === p && s.spellDisc.turn === s.turn) { cost = { ...cost, e: Math.max(0, cost.e - s.spellDisc.n) }; delete s.spellDisc; }
+    // Astral Heron: the card after the first one this turn costs 2 Energy and 2 Power less (per Heron at a battlefield)
+    const hd = s.heronDisc && s.heronDisc.p === p && s.heronDisc.turn === s.turn ? s.heronDisc : null;
+    if (hd && !opt.free) cost = { ...cost, e: Math.max(0, cost.e - 2 * hd.n), p: cost.p.slice(2 * hd.n) };
     if (!plan(cost)) return `Pas assez de runes pour jouer ${d.name} (${costText(cost)}).`;
     const xc = R.extraCost(d.text); // "you may pay ... as an additional cost": paid when it can be, unless declined
     if (xc && a.extra !== false && plan(R.sumCost(cost, xc))) { cost = R.sumCost(cost, xc); paidExtra = true; }
@@ -1516,6 +1533,13 @@ function playCard(s, who, a, opt = {}) {
     if (cand && (ai || a.show !== false)) { show = { iid: cand.iid, m: cd(s, cand).type === 'Unit' ? hp(s, cand) : cd(s, cand).might || 0, p: cd(s, cand).power || 0 }; log(s, `${seatName(s, p)} montre ${name(s, cand)} (Show Off).`); }
   }
   (s.played || (s.played = { p1: 0, p2: 0 }))[p]++;
+  // Astral Heron: "When you play your first card each turn, if I'm at a battlefield, your next card costs
+  // :rb_energy_2::rb_rune_rainbow::rb_rune_rainbow: less." (the discount is used by the second card)
+  if (s.played[p] > 1 && s.heronDisc && s.heronDisc.p === p) { if (s.heronDisc.turn === s.turn) log(s, `${d.name} coûte 2 énergie et 2 puissance de moins (Astral Heron).`); delete s.heronDisc; }
+  if (s.played[p] === 1) {
+    const n = s.bfs.reduce((t, b) => t + b.units[p].filter(u => cd(s, u).name === 'Astral Heron').length, 0);
+    if (n) { s.heronDisc = { p, turn: s.turn, n }; log(s, `Astral Heron : la prochaine carte de ${seatName(s, p)} ce tour coûte ${2 * n} énergie et ${2 * n} puissance de moins.`); }
+  }
   if (d.type === 'Spell') { const sp = (s.spells || (s.spells = {}))[p]; s.spells[p] = { turn: s.turn, n: sp && sp.turn === s.turn ? sp.n + 1 : 1 }; }
   if (c.anvil) delete c.anvil;
   if (ud) { delete s.unitDisc; c.killEnd = s.turn; }
@@ -2057,4 +2081,12 @@ function canRespond(s, p) {
   return mineOnBoard(s, p).some(c => R.abilities(cd(s, c)).some(ab => ab.reaction && !c.ex && !abilityBlocked(s, p, c, ab)));
 }
 
-module.exports = { kwOf, selfStatic, abilityBlocked, abilityCost, canRespond, newState, apply, viewFor, hp, cd, other, runesOf, candidates, lethal, find };
+// what a card costs p right now: printed cost minus its own reductions (Find Your Center...), for the AI's planning
+function costNow(s, p, d) {
+  const base = R.cardCost(d), disc = discount(s, p, d, ((s.played || {})[p] || 0) > 0);
+  if (!disc) return base;
+  const left = base.p.slice();
+  for (const x of disc.p) { const i = left.findIndex(set => !x || !set || set.some(dm => x.includes(dm))); if (i >= 0) left.splice(i, 1); }
+  return { e: Math.max(Math.min(base.e, disc.min), base.e - disc.e), p: left };
+}
+module.exports = { costNow, kwOf, selfStatic, abilityBlocked, abilityCost, canRespond, newState, apply, viewFor, hp, cd, other, runesOf, candidates, lethal, find };

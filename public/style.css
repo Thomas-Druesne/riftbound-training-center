@@ -934,3 +934,9 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .sideboard .sb-n { font-size: 15px; padding: 2px 8px; right: 5px; bottom: 5px; }
 .sideboard > .row { margin-top: 14px; justify-content: flex-end; height: auto; min-height: 0; flex: none; padding: 0; }
 .sideboard > .row .btn { font-size: 16px; padding: 12px 22px; }
+
+/* runes: two rows of 6 (12 at most) so the rune reserve stays narrow; the base keeps one row of units,
+   which shrink when there are many instead of opening a second row that squeezes the other zones */
+.board .z-runes .row { display: grid; grid-template-columns: repeat(6, var(--rcw)); grid-auto-rows: max-content; gap: 6px; align-content: start; justify-content: start; }
+.board .half > .z-base { container-type: inline-size; --bcw: var(--cw); }
+.board .z-base .row { flex-wrap: nowrap; --cw: min(var(--bcw), calc((100cqw - 24px - 8px * (var(--n, 1) - 1)) / var(--n, 1))); }

@@ -171,6 +171,7 @@ Object.assign(CARD_FX, {
   'Shadow Dash': [T('moveTo', { side: 'enemy', toMine: true, dash: true })],
   'Void Assault': [T('moveTo', { side: 'friendly' }), T('moveTo', { side: 'enemy' })],
   'Aspiring Engineer': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Gear'] }, then: 'hand' }],
+  "An Offer You Can't Refuse": [T('kill', { gear: true, side: 'enemy' }), { who: 'opp', kind: 'token', name: 'Gold', n: 1, ex: true }],
   'Card Sharp': [{ who: 'self', kind: 'token', name: 'Gold', n: 1, ex: true }],
   'Factory Recall': [T('hand', { gear: true })],
   'Ivern, Nurturer': [{ who: 'self', kind: 'pick', from: 'top', n: 3, filter: { types: ['Unit'] }, then: 'hand' }],

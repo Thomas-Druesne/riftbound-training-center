@@ -320,6 +320,15 @@ function phaseAttack(s, me, level) {
     moves = m.base[me].filter(u => u.ready && u.m > 0 && Math.random() < 0.45).map(u => ({ iid: u.iid, to: rnd(m.bfs.length) }));
   } else if (PLAN.noAttack) moves = [];
   else { m.pro = level === 'pro'; m.aggro = !!PLAN.aggro; if (hardish(level) && !SIM) m.tricks = trickList(s, me); moves = level === 'pro' && !SIM ? proAttack(s, me, m) : searchAttack(m, me); }
+  // units that only work at a battlefield ("if / while I'm at a battlefield": Astral Heron...) don't wait in base:
+  // they go and hold a battlefield with no enemy units (mine first, then an empty one)
+  if (level !== 'easy') {
+    const safe = s.bfs.map((b, i) => i).filter(i => !s.bfs[i].units[other(me)].some(u => isUnit(s, u))).sort((a, b) => (s.bfs[b].ctrl === me) - (s.bfs[a].ctrl === me));
+    for (const u of s.players[me].zones.base) {
+      if (!safe.length || u.ex || !isUnit(s, u) || moves.some(mv => mv.iid === u.iid) || !/(if|while) I'm at a battlefield/i.test(G.cd(s, u).text || '')) continue;
+      moves = [...moves, { iid: u.iid, to: safe[0] }];
+    }
+  }
   return movesToActs(s, me, moves);
 }
 function movesToActs(s, me, moves) {
@@ -507,7 +516,7 @@ function phaseMain(s, me, level) {
       if (plan.fx.some(e => e.kind === 'target' && e.side !== 'friendly')) v -= (level === 'pro' ? 0.9 : 0.6) + 0.12 * ((d.energy || 0) + (d.power || 0));
       if (v < (level === 'pro' ? 1 : hardish(level) ? 1.2 : 1.5)) continue;
     }
-    cands.push({ c, d, v, plan, cost: fromHid ? FREE : costOf(d), pri: d.type === 'Spell' && plan.targets.some(id => { const f = G.find(s, id); return f && f.p === op; }) ? 0 : d.type === 'Unit' ? 1 : 2 });
+    cands.push({ c, d, v, plan, cost: fromHid ? FREE : G.costNow(s, me, d), pri: d.type === 'Spell' && plan.targets.some(id => { const f = G.find(s, id); return f && f.p === op; }) ? 0 : d.type === 'Unit' ? 1 : 2 });
   }
   // [Hidden]: put it face down now for 1 Power, play it later for free as a Reaction
   if (hidFree.length && level !== 'easy') for (const c of z.hand) {
