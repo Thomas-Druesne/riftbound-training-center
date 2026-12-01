@@ -455,6 +455,15 @@ function tvMain(s, me, e, id, sim) {
       });
       return f.p === me && at == null && !c.ex ? 0.3 : best; // a ready unit in base attacks anyway: the buff only
     }
+    case 'assault': { // K'Sante, before the attack: a ready unit of mine with [Shield] hits as hard
+      if (s.showdown || e.n !== 'shield') break;
+      const sh = G.kwOf(s, c).shield + (c.ts || 0);
+      return sign < 0 && !c.ex && sh > 0 ? 0.4 + 0.6 * sh : -0.2;
+    }
+    case 'attachMark': { // Jax: the detached Equipment (marked first) onto my unit, a ready one first
+      const g = sim.mark && G.find(s, sim.mark); if (!g || sign > 0) return -1;
+      return 0.8 + 0.8 * (G.cd(s, g.c).might || 0) + (c.ex ? 0 : 0.4);
+    }
     case 'kwTurn': { // Miss Fortune: [Ganking] for a ready unit of mine at a battlefield that can take the other one
       if (sign > 0 || s.showdown || f.zone !== 'bf' || c.ex || c.tg || G.kwOf(s, c).ganking) return -0.3;
       const op = other(me);
@@ -494,7 +503,10 @@ function kindValue(s, me, e) {
     case 'mode': return sg * 1.8 * (e.n || 1);
     case 'readyAny': return sg * 0.6 * e.n;
     case 'draw': return sg * 1.5 * (e.n + (e.per === 'bfCtrl' ? s.bfs.filter(b => b.ctrl === P).length : e.per === 'mighty' ? unitsAll(s, P).filter(c => G.hp(s, c) >= 5).length : 0));
-    case 'discard': return -sg * Math.min(e.n, z.hand.length) * 1.1;
+    case 'discard': { // the worst cards go: one I can't pay for a long time costs little (Zed's discard / draw)
+      const runes = s.players[P].zones.runes.length, dead = mine ? z.hand.filter(c => (G.cd(s, c).energy || 0) > runes + 3).length : 0; // (their hand is hidden)
+      return -sg * (Math.min(e.n, dead) * 0.4 + Math.max(0, Math.min(e.n, z.hand.length) - dead) * 1.1);
+    }
     // Sabotage-like: the opponent reveals and loses a card I choose (worth a card when their hand isn't empty)
     case 'reveal': return e.who === 'opp' && z.hand.length ? 1.6 : 0.3; // a card for a card, and their whole hand seen
     case 'pick': { // look at the top / dig in the trash and take a card into my hand
@@ -570,7 +582,7 @@ function fxPlan(s, me, d, src, loc) {
     let opts = G.candidates(s, me, e).filter(id => (e.op === 'dmg' && !e.distinct) || !targets.includes(id));
     const locOf = id => { const f = G.find(s, id); return f && (f.zone === 'bf' ? 'bf' + f.bf : 'base:' + f.p); };
     if (e.sameLoc && (loc || targets.length)) opts = opts.filter(id => locOf(id) === (loc || locOf(targets[0])));
-    if (e.op === 'mark' && fx[i + 1] && (['duel', 'swap'].includes(fx[i + 1].op) || fx[i + 1].lessThanMark)) { // choose the pair together
+    if (e.op === 'mark' && fx[i + 1] && (['duel', 'swap', 'attachMark'].includes(fx[i + 1].op) || fx[i + 1].lessThanMark)) { // choose the pair together
       let best = null;
       for (const a of opts) for (const b of G.candidates(s, me, { ...fx[i + 1], src, lessThanMark: false })) {
         if (a === b) continue;
@@ -922,12 +934,12 @@ function myAbilities(s, me, filter) {
   return out;
 }
 // [Add] abilities usable now for free (no rune spent): what they add, and the card types the resource may pay for
-function manaAbilities(s, me) {
+function manaAbilities(s, me, showdownOnly) {
   const pl = s.players[me], out = [];
   for (const c of [...pl.zones.legend, ...pl.zones.base, ...s.bfs.flatMap(b => b.units[me])]) {
     if (c.ex) continue;
     const d = G.cd(s, c), t = d.text || '';
-    if (/only during showdowns/i.test(t)) continue; // Diana: kept for fights
+    if (/only during showdowns/i.test(t) !== !!showdownOnly) continue; // Diana: for fights only
     for (const ab of R.abilities(d)) {
       const add = ab.fx.length === 1 && ab.fx[0].kind === 'add' && ab.fx[0].cost;
       if (!add || ab.cost.e || ab.cost.p.length || ab.kill || /Banish/.test(ab.text || '') || G.abilityBlocked(s, me, c, ab)) continue;
@@ -969,10 +981,17 @@ function combatTrick(s, me, level, reactionOnly) {
     const r = trickPlan(s, m, i, sd.att, me, x.d, x.c.iid);
     if (r) opts.push({ v: r.v - (x.ab.cost.e + x.ab.cost.p.length) * 0.3 - (x.ab.kill ? 1 : 0), act: { type: 'activate', iid: x.c.iid, k: x.ab.i, targets: r.targets, bf: i } });
   }
-  if (!opts.length) return null;
-  if (level === 'easy') return Math.random() < 0.35 ? opts[rnd(opts.length)].act : null;
+  if (level === 'easy') return opts.length && Math.random() < 0.35 ? opts[rnd(opts.length)].act : null;
   const best = opts.sort((a, b) => b.v - a.v)[0];
-  return best.v - base >= (level === 'pro' ? 0.4 : hardish(level) ? 0.5 : 0.8) ? best.act : null;
+  if (best && best.v - base >= (level === 'pro' ? 0.4 : hardish(level) ? 0.5 : 0.8)) return best.act;
+  // Diana: Energy only for showdowns. Added when it pays for a trick that wins this fight
+  if (!hardish(level) || combatTrick.inner) return null;
+  const dm = manaAbilities(s, me, true)[0]; if (!dm) return null;
+  const pl = s.players[me], pool0 = pl.pool;
+  pl.pool = { ...(pool0 || { e: 0, p: [] }), e: ((pool0 || {}).e || 0) + dm.add.e, p: [...((pool0 || {}).p || []), ...dm.add.p.map(() => 'any')] };
+  combatTrick.inner = true;
+  try { if (combatTrick(s, me, level, reactionOnly)) return { type: 'activate', iid: dm.c.iid, k: dm.ab.i }; } finally { pl.pool = pool0; combatTrick.inner = false; }
+  return null;
 }
 // Apply one effect to the showdown model (battlefield i). Returns false if it can't target that unit.
 function simFx(t, i, me, e, id) {
@@ -981,6 +1000,10 @@ function simFx(t, i, me, e, id) {
   if (e.kind === 'aoeAll') { if (e.scope === 'combat' || e.scope === 'bf') for (const p of e.side === 'enemy' ? [other(me)] : [me, other(me)]) for (const x of b.u[p]) x.dmg += e.n; }
   else if (e.kind === 'bfBuff') { for (const x of b.u[me]) { x.m += e.friendly || 0; x.sh += e.shield || 0; } for (const x of b.u[other(me)]) x.m = Math.max(1, x.m + (e.enemy || 0)); }
   else if (e.kind === 'allMight') for (const x of b.u[me]) x.m += e.n;
+  else if (e.op === 'moveTo' && e.to === 'base') { // Akali: my unit leaves the fight for my base (saved)
+    if (!u || !b.u[me].includes(u)) return false;
+    b.u[me].splice(b.u[me].indexOf(u), 1); t.base[me].push(u);
+  }
   else if (e.op === 'blink' || e.op === 'moveTo') { // a friendly unit from elsewhere joins this fight (or a damaged one comes back fresh)
     if (u && e.op === 'blink') { u.dmg = 0; return true; }
     const src = [...t.base[me], ...t.bfs.flatMap((x, k) => (k === i ? [] : x.u[me]))].find(x => x.iid === id);
@@ -995,7 +1018,7 @@ function simFx(t, i, me, e, id) {
     else if (e.op === 'dmgSplash') { u.dmg += e.n; for (const x of b.u[side]) if (x !== u) x.dmg += e.splash; }
     else if (e.op === 'stun') u.stun = true;
     else if (e.op === 'might') u.m = Math.max(e.min && u.m >= e.min ? e.min : 0, u.m + (e.perEnemy ? e.n * b.u[other(side)].length : e.n));
-    else if (e.op === 'assault') u.as += e.n === 'might' ? u.m : e.n;
+    else if (e.op === 'assault') u.as += e.n === 'might' ? u.m : e.n === 'shield' ? u.sh : e.n; // K'Sante: Assault = Shield
     else if (e.op === 'shield') { u.sh += e.n; if (e.tank) u.tank = true; }
     else if (e.op === 'double') u.m *= 2;
     else if (['kill', 'hand', 'deck', 'recall'].includes(e.op)) { b.u[side].splice(b.u[side].indexOf(u), 1); if (e.op === 'recall') t.base[side].push(u); }
