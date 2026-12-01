@@ -1037,6 +1037,19 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     G2.s.bfs[0].ctrl = G2.P;
     const ahp = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.iid === 'ah');
     assert.ok(ahp && ahp.to && ahp.to.bf === 0, 'Blitzcrank: played onto the battlefield held: ' + JSON.stringify(ahp));
+    // Astral Heron is never played in base: it waits until a battlefield is held, then lands there
+    G2 = sig('Rampage'); const hrd = by('Astral Heron'); G2.s.cd[hrd.id] = hrd; G2.Z.hand = [{ iid: 'hr', cid: hrd.id, owner: G2.P, ex: false }];
+    for (let i = 0; i < 6; i++) G2.Z.runes.push({ iid: 'hc' + i, cid: nine.id, owner: G2.P, ex: false });
+    assert.ok(!AI._test.phaseMain(G2.s, G2.P, 'hard').some(a => a.iid === 'hr'), 'Heron: not played in base');
+    G2.s.bfs[1].ctrl = G2.P;
+    const hrp = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.iid === 'hr');
+    assert.ok(hrp && hrp.to && hrp.to.bf === 1, 'Heron: played onto the battlefield held: ' + JSON.stringify(hrp));
+    // a held battlefield the enemy units in base can take: a new unit lands there, not in base
+    G2 = sig('Rampage'); G2.s.bfs[0].ctrl = G2.P; G2.unit('def', 0); G2.unit('foe', 'base', G2.O); G2.unit('foe2', 'base', G2.O);
+    const plain = all.find(c => !c.alt && c.type === 'Unit' && c.supertype !== 'Token' && c.energy >= 2 && c.energy <= 3 && !c.power && !(c.text || '').trim()); G2.s.cd[plain.id] = plain;
+    G2.Z.hand = [{ iid: 'pl', cid: plain.id, owner: G2.P, ex: false }]; G2.Z.champion = [];
+    const plp = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.iid === 'pl');
+    assert.ok(plp && plp.to && plp.to.bf === 0, 'a threatened battlefield gets the new unit: ' + JSON.stringify(plp));
     // AI with Riven, The Exile: an [Accelerate] unit goes to a battlefield it controls and enters ready there for free
     G2 = sig('Rampage'); const rv = by('Riven, The Exile'); G2.s.cd[rv.id] = rv; G2.Z.legend[0].cid = rv.id; G2.s.bfs[0].ctrl = G2.P; G2.unit('rk', 0);
     const acc = all.find(c => !c.alt && c.type === 'Unit' && /\[Accelerate\]/.test(c.text || '') && (c.energy || 0) <= 4 && !c.power && !/\[(Hidden|Ambush)\]|When you play me/.test(c.text || ''));

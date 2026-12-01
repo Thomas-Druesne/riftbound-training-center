@@ -18,7 +18,7 @@ const clone = m => structuredClone(m);
 /* ---------------- board model for simulation ---------------- */
 function unitOf(s, c, side) {
   const k = G.kwOf(s, c);
-  return { iid: c.iid, side, m: G.hp(s, c), as: k.assault + (c.ta || 0), sh: k.shield + (c.ts || 0), tank: k.tank || !!c.tt, backline: k.backline, ready: !c.ex, stun: !!c.st, dmg: c.dmg || 0 };
+  return { iid: c.iid, side, m: G.hp(s, c), as: k.assault + (c.ta || 0), sh: k.shield + (c.ts || 0), tank: k.tank || !!c.tt, backline: k.backline, ready: !c.ex, stun: !!c.st, dmg: c.dmg || 0, gank: !!(k.ganking || c.tg) };
 }
 const isUnit = (s, c) => G.cd(s, c).type === 'Unit';
 function model(s, me) {
@@ -139,8 +139,10 @@ function applyMoves(m, side, moves) {
   const hit = new Set();
   for (const mv of moves) {
     const i = m.base[side].findIndex(u => u.iid === mv.iid);
-    if (i < 0) continue;
-    const [u] = m.base[side].splice(i, 1);
+    const from = i >= 0 ? m.base[side] : (m.bfs.find(b => b.u[side].some(u => u.iid === mv.iid)) || { u: { [side]: [] } }).u[side]; // [Ganking]: from a battlefield
+    const k = from.findIndex(u => u.iid === mv.iid);
+    if (k < 0) continue;
+    const [u] = from.splice(k, 1);
     u.ready = false;
     m.bfs[mv.to].u[side].push(u);
     hit.add(mv.to);
@@ -206,14 +208,15 @@ function evaluate0(m, me) {
 
 // Hard: try every assignment of up to 7 ready base units to {stay, battlefield 1..n}.
 function searchAttack(m, me, top) {
-  const movers = m.base[me].filter(u => u.ready && u.m > 0).sort((a, b) => hpA(b) - hpA(a)).slice(0, 7);
+  const movers = [...m.base[me], ...m.bfs.flatMap(b => b.u[me].filter(u => u.gank && !b.u[m.op].length))].filter(u => u.ready && u.m > 0).sort((a, b) => hpA(b) - hpA(a)).slice(0, 7);
   const nb = m.bfs.length, opts = nb + 1;
+  const at = movers.map(u => m.bfs.findIndex(x => x.u[me].includes(u))); // -1: in base
   let best = { v: evaluate(m, me), moves: [] };
   const list = [best]; // top: the best few assignments, for the pro's look-ahead
   const total = opts ** movers.length;
   for (let code = 1; code < total; code++) {
     const moves = [];
-    for (let k = 0, c = code; k < movers.length; k++, c = Math.floor(c / opts)) { const o = c % opts; if (o) moves.push({ iid: movers[k].iid, to: o - 1 }); }
+    for (let k = 0, c = code; k < movers.length; k++, c = Math.floor(c / opts)) { const o = c % opts; if (o && at[k] !== o - 1) moves.push({ iid: movers[k].iid, to: o - 1 }); }
     const t = clone(m);
     applyMoves(t, me, moves);
     let v = evaluate(t, me) - moves.length * 0.01 + (m.aggro ? 4 * (t.score[me] - m.score[me]) : 0); // prefer fewer moves on ties
@@ -452,6 +455,11 @@ function tvMain(s, me, e, id, sim) {
       });
       return f.p === me && at == null && !c.ex ? 0.3 : best; // a ready unit in base attacks anyway: the buff only
     }
+    case 'kwTurn': { // Miss Fortune: [Ganking] for a ready unit of mine at a battlefield that can take the other one
+      if (sign > 0 || s.showdown || f.zone !== 'bf' || c.ex || c.tg || G.kwOf(s, c).ganking) return -0.3;
+      const op = other(me);
+      return s.bfs.some((b, i) => i !== f.bf && !noUnitsHere(s, i) && b.ctrl !== me && mightAt(s, i, op) < G.hp(s, c)) ? 2.5 : 0;
+    }
     case 'stunOrKill': if (c.st) { sim.gone.add(id); return sign * w; } return sign * 0.3; // Solari Chief
     case 'alpha': { // Alpha Strike: my unit's Might split among enemy units at battlefields, the cheapest kills first
       if (sign > 0) return -1;
@@ -625,9 +633,9 @@ function phaseMain(s, me, level, post) {
     // (only while I have units at a battlefield: [Ambush] can't be played anywhere else, it would rot in hand)
     if (d.type === 'Unit' && !fromHid && level !== 'easy' && R.kw(d.text).ambush && unitsAll(s, op).length && enemyBfPlay(s, me, c) == null
       && s.bfs.some((b, i) => !noUnitsHere(s, i) && b.units[me].some(u => isUnit(s, u)))) continue;
-    // "when you play me to a battlefield" (Blitzcrank, Marai): wait for the attack when I hold no battlefield yet but
-    // can take one this turn (the others are played now: onto a held battlefield if any, else in base)
-    if (bfUnit(d) && /play me to a battlefield/i.test(d.text || '') && !fromHid && !post && level !== 'easy' && !heldBfs(s, me).length && unitsAll(s, me).some(u => !u.ex && G.hp(s, u) > 0)) continue;
+    // battlefield units (Blitzcrank, Astral Heron, Marai...) are never wasted in base: they wait in hand until I hold
+    // a battlefield (units are played to the base or to a battlefield I control)
+    if (bfUnit(d) && !fromHid && level !== 'easy' && !heldBfs(s, me).length) continue;
     if (d.type === 'Unit') v += bodyValue(d);
     else if (d.type === 'Gear') v += 0.6 + (d.might || 0) * (unitsAll(s, me).length ? 0.5 : 0.2);
     else {
@@ -644,7 +652,7 @@ function phaseMain(s, me, level, post) {
   // [Hidden]: put it face down now for 1 Power, play it later for free as a Reaction
   if (hidFree.length && level !== 'easy') for (const c of z.hand) {
     const d = G.cd(s, c); if (!R.kw(d.text).hidden) continue;
-    const v = 0.5 + 0.5 * (d.type === 'Unit' ? bodyValue(d) : Math.max(1.5, fxPlan(s, me, d, c.iid).v));
+    const v = (level === 'pro' ? 1 : 0.5) + 0.5 * (d.type === 'Unit' ? bodyValue(d) : Math.max(1.5, fxPlan(s, me, d, c.iid).v)); // the pro likes its traps
     cands.push({ c, d, v, plan: { targets: [] }, cost: { e: 0, p: [null] }, hide: hidFree[0], pri: 3 });
   }
   // activated abilities (exhausting a ready unit costs it its attack this turn)
@@ -658,7 +666,9 @@ function phaseMain(s, me, level, post) {
   if (!cands.length) return [];
   // a reaction worth holding (counter or combat trick) when the opponent has units or cards in hand
   const quick = z.hand.map(c => G.cd(s, c)).filter(d => d.type === 'Spell' && R.playFx(d).length && (R.kw(d.text).reaction || (hardish(level) && R.kw(d.text).action && R.playFx(d).some(e => e.kind === 'target' && COMBAT_OPS.includes(e.op)))));
-  const reserve = (unitsAll(s, op).length || s.players[op].zones.hand.length) && quick.length ? quick.sort((a, b) => (a.energy || 0) - (b.energy || 0))[0] : null;
+  // the pro plays like a human who keeps tricks up: the runes for its two cheapest tricks, unless that costs too much
+  const quickS = quick.sort((a, b) => (a.energy || 0) - (b.energy || 0)), engaged = unitsAll(s, op).length || s.players[op].zones.hand.length;
+  const reserve = engaged && quick.length ? quickS[0] : null, reserve2 = engaged && level === 'pro' && quick.length > 1 ? quickS.slice(0, 2) : null;
   const list = cands.sort((a, b) => b.v - a.v).slice(0, 10);
   const best = keep => {
     let r = { v: 0, set: [] };
@@ -666,17 +676,35 @@ function phaseMain(s, me, level, post) {
       const set = list.filter((_, i) => mask & (1 << i));
       const v = set.reduce((a, x) => a + x.v, 0);
       if (v <= r.v || new Set(set.map(x => x.c.iid)).size < set.length || set.filter(x => x.hide != null).length > 1) continue;
-      if (afford(s, me, [...set, ...(keep ? [keep] : [])])) r = { v, set };
+      if (afford(s, me, [...set, ...(keep ? [].concat(keep) : [])])) r = { v, set };
     }
     return r;
   };
   let pick = best(null);
-  if (reserve && !list.some(x => x.d === reserve)) { const kept = best(reserve); if (pick.v - kept.v < 1) pick = kept; }
+  // (one trick kept even at some cost; a second one only when it costs almost nothing: measured, more loses tempo)
+  const margin = level === 'pro' ? 2 : hardish(level) ? 1.5 : 1, kept2 = reserve2 && !list.some(x => reserve2.includes(x.d)) ? best(reserve2) : null;
+  if (kept2 && pick.v - kept2.v < 0.6) pick = kept2;
+  else if (reserve && !list.some(x => x.d === reserve)) { const kept = best(reserve); if (pick.v - kept.v < margin) pick = kept; }
+  // legend / unit [Add] abilities (Darius, Kai'Sa, Ornn, Mordekaiser...): used when the extra resource lets me play more
+  if (level !== 'easy') for (const x of manaAbilities(s, me)) {
+    const pl = s.players[me], pool0 = pl.pool;
+    pl.pool = { ...(pool0 || { e: 0, p: [] }), e: ((pool0 || {}).e || 0) + x.add.e, p: [...((pool0 || {}).p || []), ...x.add.p.map(() => 'any')] };
+    const more = best(reserve && !list.some(y => y.d === reserve) ? reserve : null);
+    pl.pool = pool0;
+    const extra = more.set.filter(y => !pick.set.includes(y));
+    if (more.v > pick.v + 0.5 && extra.every(y => !x.only || x.only.includes(y.d.type))) return [{ type: 'activate', iid: x.c.iid, k: x.ab.i }];
+  }
   if (!pick.set.length) return [];
   const first = pick.set.sort((a, b) => a.pri - b.pri || (b.d.energy || 0) - (a.d.energy || 0))[0];
   if (level !== 'pro' || SIM) return actOf(first);
   // pro: the heuristic's card, the other good cards and "go to combat now", each played out on guessed copies
   const alts = [actOf(first), ...list.filter(y => y !== first && afford(s, me, [y])).slice(0, 5).map(actOf), []];
+  // the same unit the other way: in base rather than on the battlefield, or the reverse (the look-ahead decides)
+  const f0 = alts[0][0], held = heldBfs(s, me);
+  if (f0 && f0.type === 'play' && first.d.type === 'Unit' && !first.fromHid && !bfUnit(first.d) && held.length && !(f0.to && !held.includes(f0.to.bf))) {
+    const { to, ...rest } = f0;
+    alts.splice(1, 0, [to ? rest : { ...f0, to: { bf: held[0] } }]);
+  }
   return proMain(s, me, alts);
   function actOf(x) {
     if (x.hide != null) return [{ type: 'hide', iid: x.c.iid, bf: x.hide }];
@@ -685,24 +713,35 @@ function phaseMain(s, me, level, post) {
     if (x.plan.bf != null) act.bf = x.plan.bf;
     const eb = x.d.type === 'Unit' && !x.fromHid ? enemyBfPlay(s, me, x.c) : null; // a hidden card is played where it lies
     if (eb != null) act.to = { bf: eb };
-    // a battlefield unit goes onto a battlefield I hold (the one where I have the least Might: it needs the help most)
-    const hb = act.to == null && x.hide == null && !x.fromHid && bfUnit(x.d) ? heldBfs(s, me) : [];
-    if (hb.length) { const mt = i => s.bfs[i].units[me].reduce((t, u) => t + (isUnit(s, u) ? G.hp(s, u) : 0), 0); act.to = { bf: hb.sort((a, b) => mt(a) - mt(b))[0] }; }
-    // Riven, The Exile: a unit played to a battlefield I control enters ready. Worth it for a [Ganking] unit (it can
-    // attack another battlefield at once) and an [Accelerate] one (ready without paying Accelerate); others stay in
-    // base, free to attack any battlefield next turn (measured: sending every unit there was not better)
-    const rk = x.d.type === 'Unit' && R.kw(x.d.text), riven = rk && (rk.ganking || rk.accelerate) && act.to == null && x.hide == null && !x.fromHid && (z.legend[0] && G.cd(s, z.legend[0]).name) === 'Riven, The Exile';
-    const held = riven ? s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !noUnitsHere(s, i)) : [];
-    if (held.length) { // the held battlefield where I have the least Might
-      const mineAt = i => s.bfs[i].units[me].reduce((t, u) => t + (isUnit(s, u) ? G.hp(s, u) : 0), 0);
-      act.to = { bf: held.sort((a, b) => mineAt(a) - mineAt(b))[0] };
-    }
-    if (x.d.type === 'Unit' && x.cost !== FREE && R.kw(x.d.text).accelerate && !held.length) act.accel = afford(s, me, [{ ...x.d, energy: (x.d.energy || 0) + 1, power: (x.d.power || 0) + 1 }]);
-    else if (held.length && R.kw(x.d.text).accelerate) act.accel = false;
+    // where the unit lands: straight onto a battlefield I hold (battlefield units, Riven, [Ganking], a threatened
+    // battlefield) or in base
+    const dep = act.to == null && x.hide == null && !x.fromHid ? deployBf(s, me, x.c, x.d, level) : null;
+    if (dep != null) act.to = { bf: dep };
+    const riven = dep != null && legendName(s, me) === 'Riven, The Exile'; // enters ready there: Accelerate not needed
+    if (x.d.type === 'Unit' && x.cost !== FREE && R.kw(x.d.text).accelerate && !riven) act.accel = afford(s, me, [{ ...x.d, energy: (x.d.energy || 0) + 1, power: (x.d.power || 0) + 1 }]);
+    else if (riven && R.kw(x.d.text).accelerate) act.accel = false;
     return [act];
   }
 }
 
+const legendName = (s, p) => { const l = s.players[p].zones.legend[0]; return l ? G.cd(s, l).name : ''; };
+const mightAt = (s, i, p) => s.bfs[i].units[p].reduce((t, u) => t + (isUnit(s, u) ? G.hp(s, u) : 0), 0);
+// A pro doesn't drop every unit in base and walk it over: it lands units straight on the battlefields it holds when
+// that is where they matter. Battlefield units (Blitzcrank, Heron) always; with Riven every unit (it enters ready);
+// a [Ganking] unit (it can still go to the other battlefield); otherwise the held battlefield the enemy can take
+// next turn (their units in base could beat mine there). The rest stays in base, free to attack anywhere.
+function deployBf(s, me, c, d, level) {
+  if (level === 'easy' || d.type !== 'Unit') return null;
+  const held = heldBfs(s, me); if (!held.length) return null;
+  const op = other(me), k = R.kw(d.text);
+  const reach = s.players[op].zones.base.filter(u => isUnit(s, u)).reduce((t, u) => t + G.hp(s, u), 0);
+  const need = i => reach - mightAt(s, i, me); // >= 0: they can take it
+  const order = held.slice().sort((a, b) => need(b) - need(a));
+  if (bfUnit(d) || k.ganking || legendName(s, me) === 'Riven, The Exile') return order[0];
+  // legends that score on holding (Vex, Poppy, Renata, Ivern, LeBlanc...): their battlefields are defended earlier
+  const holdLegend = /When you (?:or an ally )?(?:conquer or )?hold/i.test((s.players[me].zones.legend[0] ? G.cd(s, s.players[me].zones.legend[0]).text : '') || '');
+  return reach > 0 && need(order[0]) >= (holdLegend ? -2 : 0) ? order[0] : null;
+}
 // a unit that may be played onto a battlefield held by enemy units (Rengar, Trophy Hunter): the best such fight it wins
 function enemyBfPlay(s, me, c) {
   if (!R.kw(G.cd(s, c).text).toEnemyBf) return null;
@@ -882,6 +921,22 @@ function myAbilities(s, me, filter) {
   }
   return out;
 }
+// [Add] abilities usable now for free (no rune spent): what they add, and the card types the resource may pay for
+function manaAbilities(s, me) {
+  const pl = s.players[me], out = [];
+  for (const c of [...pl.zones.legend, ...pl.zones.base, ...s.bfs.flatMap(b => b.units[me])]) {
+    if (c.ex) continue;
+    const d = G.cd(s, c), t = d.text || '';
+    if (/only during showdowns/i.test(t)) continue; // Diana: kept for fights
+    for (const ab of R.abilities(d)) {
+      const add = ab.fx.length === 1 && ab.fx[0].kind === 'add' && ab.fx[0].cost;
+      if (!add || ab.cost.e || ab.cost.p.length || ab.kill || /Banish/.test(ab.text || '') || G.abilityBlocked(s, me, c, ab)) continue;
+      const only = /Use only to play spells|Spend this Power only to play spells/i.test(t) ? ['Spell'] : /only to play units or gear/i.test(t) ? ['Unit', 'Gear'] : /only to play units/i.test(t) ? ['Unit'] : /only to play gear/i.test(t) ? ['Gear'] : null;
+      out.push({ c, ab, add, only });
+    }
+  }
+  return out;
+}
 // value of the combat at battlefield i for `me`: enemy Might destroyed - mine, +-4 for who holds the battlefield
 function fightValue(m, i, att, me) {
   const t = clone(m), op = other(me);
@@ -1044,14 +1099,13 @@ function guess(s, me) {
   shuffle(c.players[me].zones.main);
   return c;
 }
-const HZ = +process.env.HZ || 3, EVW = { sc: 10, near: 2, bf: 2.5, might: 0.6, hand: 0.8, runes: 0.3, ...JSON.parse(process.env.EVW || '{}') };
 function evalState(s, me) {
   const op = other(me);
   if (s.winner) return s.winner === me ? 1000 : -1000;
   const P = s.players, might = p => unitsAll(s, p).reduce((a, c) => a + G.hp(s, c), 0);
   const near = p => Math.max(0, P[p].score - s.winScore + 4) ** 2; // the last points weigh more
-  return EVW.sc * (P[me].score - P[op].score) + EVW.near * (near(me) - near(op)) + EVW.bf * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
-    + EVW.might * (might(me) - might(op)) + EVW.hand * (P[me].zones.hand.length - P[op].zones.hand.length) + EVW.runes * (G.runesOf(s, me).length - G.runesOf(s, op).length);
+  return 10 * (P[me].score - P[op].score) + 2 * (near(me) - near(op)) + 2.5 * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
+    + 0.6 * (might(me) - might(op)) + 0.8 * (P[me].zones.hand.length - P[op].zones.hand.length) + 0.3 * (G.runesOf(s, me).length - G.runesOf(s, op).length);
 }
 // play my turn with a plan, the opponent's turn, then my next turn (both sides 'hard'), and score the result
 // the best few attacks, each played out on guessed copies of the game
@@ -1106,7 +1160,7 @@ function rollout(c, me, mem, plan) {
 }
 function rolloutRun(c, me, mem, plan) {
   const t0 = c.turn, mems = { [me]: { ...structuredClone(mem), plan, planTurn: t0, sim: true }, [other(me)]: { sim: true } };
-  for (let n = 0; n < 1200 && !c.winner && c.turn < t0 + HZ; n++) {
+  for (let n = 0; n < 1200 && !c.winner && c.turn < t0 + 3; n++) {
     let p = c.active, a = nextP(c, p, 'hard', mems[p]);
     if (!a) { p = other(p); a = nextP(c, p, 'hard', mems[p]); }
     if (!a) break;
