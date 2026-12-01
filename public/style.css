@@ -922,3 +922,15 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 /* room for a hidden card on the right of the unit rows, only on a battlefield that has one */
 .board .bf:has(.bfhidden:not(:empty)) { --hr: 70px; }
 .board .bf .units[data-z$=":p1"], .board .bf .units[data-z$=":p2"] { padding-right: calc(8px + var(--hr, 0px)); }
+
+/* sideboarding: almost the whole screen, readable cards; each column scrolls on its own */
+.modal .box.sideboard { width: 98vw; max-width: none; height: 96vh; max-height: 96vh; padding: 18px 22px; display: flex; flex-direction: column; overflow: hidden; }
+.sideboard h3 { font-size: 26px; margin: 0 0 4px; }
+.sideboard .sb-help { font-size: 15px; margin: 0 0 12px; }
+.sideboard .sb-cols { flex: 1; min-height: 0; grid-template-columns: 2fr 1fr; grid-template-rows: minmax(0, 1fr); }
+.sideboard .sb-col { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; }
+.sideboard h4 { font-size: 16px; }
+.sideboard .sb-grid { flex: 1; min-height: 0; max-height: none; align-content: flex-start; gap: 12px; --cw: clamp(100px, min(9vw, 16.4vh), 190px); }
+.sideboard .sb-n { font-size: 15px; padding: 2px 8px; right: 5px; bottom: 5px; }
+.sideboard > .row { margin-top: 14px; justify-content: flex-end; height: auto; min-height: 0; flex: none; padding: 0; }
+.sideboard > .row .btn { font-size: 16px; padding: 12px 22px; }

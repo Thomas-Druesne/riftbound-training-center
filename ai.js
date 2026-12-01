@@ -364,6 +364,13 @@ function tvMain(s, me, e, id, sim) {
     case 'ready': return sign < 0 && c.ex ? 1.5 : -0.2;
     case 'attach': return sign < 0 ? 1 + G.hp(s, c) * 0.05 : -1;
     case 'stun': return sign * 0.3;
+    case 'alpha': { // Alpha Strike: my unit's Might split among enemy units at battlefields, the cheapest kills first
+      if (sign > 0) return -1;
+      let m = G.hp(s, c), v = 0;
+      const en = s.bfs.flatMap(b => b.units[other(me)]).filter(u => isUnit(s, u) && !sim.gone.has(u.iid)).map(u => ({ u, left: G.lethal(s, u) - (u.dmg || 0) })).sort((a, b) => a.left - b.left);
+      for (const x of en) if (x.left <= m) { m -= x.left; v += worth(s, x.u); sim.gone.add(x.u.iid); }
+      return v;
+    }
     case 'duel': {
       const a = sim.mark && G.find(s, sim.mark); if (!a) return -1;
       let v = 0;
@@ -383,7 +390,14 @@ function kindValue(s, me, e) {
     case 'readyAny': return sg * 0.6 * e.n;
     case 'draw': return sg * 1.5 * (e.n + (e.per === 'bfCtrl' ? s.bfs.filter(b => b.ctrl === P).length : e.per === 'mighty' ? unitsAll(s, P).filter(c => G.hp(s, c) >= 5).length : 0));
     case 'discard': return -sg * Math.min(e.n, z.hand.length) * 1.1;
-    case 'reveal': return 0.3;
+    // Sabotage-like: the opponent reveals and loses a card I choose (worth a card when their hand isn't empty)
+    case 'reveal': return e.who === 'opp' && z.hand.length ? 1.1 : 0.3;
+    case 'pick': { // look at the top / dig in the trash and take a card into my hand
+      if (!mine || e.then !== 'hand') return 0.3;
+      if (e.from === 'top') return 1.1;
+      const pool = (e.from === 'trash' ? z.trash : e.from === 'banish' ? z.banish : []).filter(c => !(e.filter || {}).hidden || R.kw(G.cd(s, c).text).hidden);
+      return pool.length ? 1.3 : 0;
+    }
     case 'sacrifice': { const us = unitsAll(s, P); return us.length ? -sg * (1 + Math.min(...us.map(c => worth(s, c)))) : 0; }
     case 'token': return e.n * (e.name === 'Mech' ? 3 : e.name === 'Sand Soldier' ? 2 : e.name === 'Gold' ? 1 : 1.3) + (e.ready ? 0.5 : 0);
     case 'channel': return e.n * (s.players[me].zones.runes.length < 9 ? 1.4 : 0.3);
@@ -485,8 +499,9 @@ function phaseMain(s, me, level) {
     if (d.type === 'Unit') v += bodyValue(d);
     else if (d.type === 'Gear') v += 0.6 + (d.might || 0) * (unitsAll(s, me).length ? 0.5 : 0.2);
     else {
-      if (plan.fx.every(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) continue; // combat trick: kept for a showdown
       const k = R.kw(d.text);
+      // a combat trick is kept for a showdown only if it can be played there ([Action] / [Reaction]): Rampage can't
+      if ((k.reaction || k.action) && plan.fx.every(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) continue;
       if ((k.reaction || k.action) && plan.fx.some(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) v -= 1.5;
       // a spell costs a card and its runes: no removal on chaff, no two cards to kill one unit
       if (plan.fx.some(e => e.kind === 'target' && e.side !== 'friendly')) v -= (level === 'pro' ? 0.9 : 0.6) + 0.12 * ((d.energy || 0) + (d.power || 0));
@@ -503,7 +518,7 @@ function phaseMain(s, me, level) {
   // activated abilities (exhausting a ready unit costs it its attack this turn)
   for (const x of myAbilities(s, me)) {
     const plan = fxPlan(s, me, x.d, x.c.iid);
-    if (plan.fx.every(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) continue;
+    if ((x.ab.reaction || x.ab.action) && plan.fx.every(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) continue; // usable in a showdown: kept for it
     let v = plan.v - (x.ab.kill ? worth(s, x.c) : 0) - (x.owner.type === 'Unit' ? 1.5 : 0);
     if (v < (hardish(level) ? 1 : 1.3)) continue;
     cands.push({ c: x.c, d: x.d, v, plan, cost: x.ab.cost, ability: x.ab.i, pri: 2 });
@@ -570,7 +585,12 @@ function pregame(s, me, level) {
 // Answer a prompt aimed at the AI: discard the least useful cards / lose the weakest unit.
 function answer(s, me, level) {
   const q = s.pending;
-  if (q.kind === 'confirm') return { type: 'resolve', yes: q.ai !== false };
+  if (q.kind === 'confirm') {
+    // [Weaponmaster]: no rune spent equipping a unit that can't act this turn (and can be removed before it does)
+    const eq = q.fx && (q.fx.fx || []).some(e => e.kind === 'equipBest'), u = eq && q.fx.src && G.find(s, q.fx.src);
+    if (eq && level !== 'easy' && u && u.c.ex) return { type: 'resolve', yes: false };
+    return { type: 'resolve', yes: q.ai !== false };
+  }
   if (q.kind === 'mode') { // value each option: a kill > a card > a body > a buff
     const val = o => q.fx.opts[o.i].fx.reduce((t, e) => t + (e.kind === 'draw' ? 1.5 * e.n : e.kind === 'token' ? 0.8 * e.n : e.kind === 'pick' ? 1.3
       : e.kind === 'target' && e.op === 'dmg' ? (G.candidates(s, me, { ...e, src: q.fx.src }).some(id => { const f = G.find(s, id); return f && f.p !== me && G.lethal(s, f.c) - (f.c.dmg || 0) <= e.n; }) ? 4 : 0.6)
@@ -656,11 +676,15 @@ function phaseEquip(s, me, level) {
     const plan = R.planCost(pool, null, cost); if (!plan) continue;
     spend(pool, plan); acts.push({ type: 'empower', iid: c.iid });
   }
+  // Equipment goes on a unit that can still act this turn: an exhausted one would waste the runes until it readies
+  // (and the opponent sees it coming, and can remove the unit first)
+  const ready = units.filter(c => !c.ex);
+  if (!ready.length && level !== 'easy') return acts;
   for (const g of z.base.filter(c => !c.att && !c.anim && R.kw(G.cd(s, c).text).equip)) {
     const plan = R.planCost(pool, null, R.kwCost(G.cd(s, g).text, 'Equip') || { e: 0, p: [] });
     if (!plan) continue;
     spend(pool, plan);
-    acts.push({ type: 'equip', iid: g.iid, unit: units[0].iid });
+    acts.push({ type: 'equip', iid: g.iid, unit: (ready[0] || units[0]).iid });
   }
   return acts;
 }

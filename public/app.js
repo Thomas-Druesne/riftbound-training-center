@@ -559,6 +559,7 @@ function openSideboard(v) {
     })));
   function draw() {
     const ok = total(main) === size;
+    const scroll = [...box.querySelectorAll('.sb-grid')].map(g => g.scrollTop); // a click keeps each column where it was
     box.innerHTML = '';
     box.append(h('h3', {}, T('Sideboard')),
       h('p', { class: 'sb-help' }, `${T('Cliquez sur une carte pour la passer de l’autre côté. Le deck doit garder')} ${size} ${T('cartes')}.`),
@@ -570,6 +571,7 @@ function openSideboard(v) {
           try { await api('/api/room/next', { body: { room: S.room, seat: S.seat, main, side } }); S.siding = false; S.endFor = null; if (S.v && S.v.winner) renderEnd(S.v); }
           catch (e) { toast(e.message); }
         } }, T('Lancer la partie'))));
+    box.querySelectorAll('.sb-grid').forEach((g, i) => { g.scrollTop = scroll[i] || 0; });
   }
   draw(); openModal(box);
 }

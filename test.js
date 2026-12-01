@@ -993,6 +993,11 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       assert.deepEqual(bb.map(u => u.dmg), [2, 2], 'Bellows Breath + Repeat: 1 damage twice to each');
       assert.ok(G2.s.log.some(l => /avec Repeat/.test(l.msg)), 'Repeat paid');
     }
+    // AI: a fight spell without [Action] / [Reaction] (Rampage) is cast in the main phase, not kept for a showdown
+    G2 = sig('Rampage'); const rbig = G2.unit('rbig'); rbig.tb = 6 - g.hp(G2.s, rbig); const rsm = G2.unit('rsm', 0, G2.O); rsm.tb = 2 - g.hp(G2.s, rsm);
+    G2.Z.hand = G2.Z.hand.filter(c => c.iid === 'sg');
+    const ra = AI._test.phaseMain(G2.s, G2.P, 'hard');
+    assert.ok(ra.some(a => a.type === 'play' && a.iid === 'sg'), 'the AI casts Rampage: ' + JSON.stringify(ra));
   }
   { // Orianna: start of the Main Phase, pay 1 to animate a gear
     const { s, P, O, Z } = legendGame('Orianna, Lady of Clockwork');
