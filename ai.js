@@ -864,7 +864,7 @@ function evalState(s, me) {
 const BUDGET = 2000; // ms of look-ahead per decision at most
 function proAttack(s, me, m) {
   const key = me + '|' + s.turn + '|' + s.rev;
-  if (proAttack.key === key) return proAttack.moves;
+  if (proAttack.key === key) return structuredClone(proAttack.moves); // a copy: the caller consumes what it gets (a peek must not empty the cache)
   const cands = searchAttack(m, me, 4), seen = new Set(cands.map(x => JSON.stringify(x.moves)));
   const ready = m.base[me].filter(u => u.ready && u.m > 0);
   for (const moves of [greedyAttack(clone(m), me), ...m.bfs.map((b, i) => ready.map(u => ({ iid: u.iid, to: i })))]) {
@@ -885,11 +885,11 @@ function proAttack(s, me, m) {
     if (!best || v > best.v + 0.01) best = { v, moves: cand.moves };
   }
   proAttack.key = key; proAttack.moves = best.moves;
-  return best.moves;
+  return structuredClone(best.moves);
 }
 function proMain(s, me, alts) {
   const key = me + '|' + s.turn + '|' + s.rev;
-  if (proMain.key === key) return proMain.acts;
+  if (proMain.key === key) return structuredClone(proMain.acts); // a copy: the caller consumes what it gets (a peek must not empty the cache)
   const guesses = Array.from({ length: 4 }, () => guess(s, me)), t0 = Date.now();
   let best = null;
   for (const acts of alts) {
@@ -904,7 +904,7 @@ function proMain(s, me, alts) {
     if (!best || v > best.v + 0.01) best = { v, acts };
   }
   proMain.key = key; proMain.acts = best.acts;
-  return best.acts;
+  return structuredClone(best.acts);
 }
 function rollout(c, me, mem, plan) {
   SIM++;

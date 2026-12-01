@@ -523,8 +523,11 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     while (s.stage !== 'main' && steps++ < 20) for (const p of ['p1', 'p2']) { const a = AI.next(s, p, lv[p], mem[p]); if (a) assert.equal(g.apply(s, { ...a, seat: p, p }), null); }
     assert.equal(s.stage, 'main', 'AI completes the pre-game');
     while (!s.winner && s.turn < 60 && steps++ < 5000) {
-      let p = s.active, a = AI.next(s, p, lv[p], mem[p]);
-      if (!a) { p = other(p); a = AI.next(s, p, lv[p], mem[p]); }
+      // like the server: a look at the AI's next move on a copy of its memory first, then the real call
+      // (the look must not change the real choice: the Pro once ended every turn after it)
+      const ask = q => { const peek = AI.next(s, q, lv[q], structuredClone(mem[q])), real = AI.next(s, q, lv[q], mem[q]); if (peek && lv[q] === 'hard') assert.deepEqual(real, peek, 'a peek must not change the AI choice'); return real; };
+      let p = s.active, a = ask(p);
+      if (!a) { p = other(p); a = ask(p); }
       assert.ok(a, 'some AI must always have an action');
       if (g.apply(s, { ...a, seat: p, p })) mem[p].q = [];
     }
