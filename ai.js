@@ -490,7 +490,12 @@ const afford = (s, me, list) => { // can this sequence of cards be paid from run
 };
 // Main phase for normal / hard: every castable card is valued (body + play effects with their best targets);
 // the best affordable set is chosen, keeping mana for a reaction when that costs little. One card per call.
-function phaseMain(s, me, level) {
+// units whose effect needs a battlefield ("play me to a battlefield", "while I'm at a battlefield", tokens "here"):
+// Blitzcrank, Astral Heron, Vex, Royal Guard... They are played onto a battlefield I control, after conquering one
+const BF_UNIT = /When you play me to a battlefield|If you play me to a battlefield|(?:if|while) I'm at a battlefield|When you play me, (?:play|give|deal|stun|move)[^.]* here\b/i;
+const bfUnit = d => d.type === 'Unit' && BF_UNIT.test((d.text || '').replace(/\([^)]*\)/g, ''));
+const heldBfs = (s, me) => s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !noUnitsHere(s, i));
+function phaseMain(s, me, level, post) {
   const z = s.players[me].zones, op = other(me);
   const cands = [], FREE = { e: 0, p: [] };
   const hiddenMine = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !(noUnitsHere(s, i) && G.cd(s, c).type === 'Unit')).map(c => ({ c, i })));
@@ -505,6 +510,9 @@ function phaseMain(s, me, level) {
     // [Ambush] (Rengar...): never wasted in base while the opponent has units; kept to jump into a showdown,
     // or played straight onto an enemy battlefield when the card allows it and the fight is won
     if (d.type === 'Unit' && !fromHid && level !== 'easy' && R.kw(d.text).ambush && unitsAll(s, op).length && enemyBfPlay(s, me, c) == null) continue;
+    // "when you play me to a battlefield" (Blitzcrank, Marai): wait for the attack when I hold no battlefield yet but
+    // can take one this turn (the others are played now: onto a held battlefield if any, else in base)
+    if (bfUnit(d) && /play me to a battlefield/i.test(d.text || '') && !fromHid && !post && level !== 'easy' && !heldBfs(s, me).length && unitsAll(s, me).some(u => !u.ex && G.hp(s, u) > 0)) continue;
     if (d.type === 'Unit') v += bodyValue(d);
     else if (d.type === 'Gear') v += 0.6 + (d.might || 0) * (unitsAll(s, me).length ? 0.5 : 0.2);
     else {
@@ -516,7 +524,7 @@ function phaseMain(s, me, level) {
       if (plan.fx.some(e => e.kind === 'target' && e.side !== 'friendly')) v -= (level === 'pro' ? 0.9 : 0.6) + 0.12 * ((d.energy || 0) + (d.power || 0));
       if (v < (level === 'pro' ? 1 : hardish(level) ? 1.2 : 1.5)) continue;
     }
-    cands.push({ c, d, v, plan, cost: fromHid ? FREE : G.costNow(s, me, d), pri: d.type === 'Spell' && plan.targets.some(id => { const f = G.find(s, id); return f && f.p === op; }) ? 0 : d.type === 'Unit' ? 1 : 2 });
+    cands.push({ c, d, v, plan, fromHid, cost: fromHid ? FREE : G.costNow(s, me, d), pri: d.type === 'Spell' && plan.targets.some(id => { const f = G.find(s, id); return f && f.p === op; }) ? 0 : d.type === 'Unit' ? 1 : 2 });
   }
   // [Hidden]: put it face down now for 1 Power, play it later for free as a Reaction
   if (hidFree.length && level !== 'easy') for (const c of z.hand) {
@@ -560,12 +568,15 @@ function phaseMain(s, me, level) {
     if (x.ability != null) return [{ type: 'activate', iid: x.c.iid, k: x.ability, targets: x.plan.targets, ...(x.plan.bf != null ? { bf: x.plan.bf } : {}) }];
     const act = { type: 'play', iid: x.c.iid, targets: x.plan.targets };
     if (x.plan.bf != null) act.bf = x.plan.bf;
-    const eb = x.d.type === 'Unit' ? enemyBfPlay(s, me, x.c) : null;
+    const eb = x.d.type === 'Unit' && !x.fromHid ? enemyBfPlay(s, me, x.c) : null; // a hidden card is played where it lies
     if (eb != null) act.to = { bf: eb };
+    // a battlefield unit goes onto a battlefield I hold (the one where I have the least Might: it needs the help most)
+    const hb = act.to == null && x.hide == null && !x.fromHid && bfUnit(x.d) ? heldBfs(s, me) : [];
+    if (hb.length) { const mt = i => s.bfs[i].units[me].reduce((t, u) => t + (isUnit(s, u) ? G.hp(s, u) : 0), 0); act.to = { bf: hb.sort((a, b) => mt(a) - mt(b))[0] }; }
     // Riven, The Exile: a unit played to a battlefield I control enters ready. Worth it for a [Ganking] unit (it can
     // attack another battlefield at once) and an [Accelerate] one (ready without paying Accelerate); others stay in
     // base, free to attack any battlefield next turn (measured: sending every unit there was not better)
-    const rk = x.d.type === 'Unit' && R.kw(x.d.text), riven = rk && (rk.ganking || rk.accelerate) && act.to == null && x.hide == null && (z.legend[0] && G.cd(s, z.legend[0]).name) === 'Riven, The Exile';
+    const rk = x.d.type === 'Unit' && R.kw(x.d.text), riven = rk && (rk.ganking || rk.accelerate) && act.to == null && x.hide == null && !x.fromHid && (z.legend[0] && G.cd(s, z.legend[0]).name) === 'Riven, The Exile';
     const held = riven ? s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !noUnitsHere(s, i)) : [];
     if (held.length) { // the held battlefield where I have the least Might
       const mineAt = i => s.bfs[i].units[me].reduce((t, u) => t + (isUnit(s, u) ? G.hp(s, u) : 0), 0);
@@ -651,6 +662,19 @@ function answer(s, me, level) {
     const val = i => s.bfs[i].units[other(me)].filter(c => G.hp(s, c) - (c.dmg || 0) <= q.fx.n).reduce((t, c) => t + G.hp(s, c), 0);
     const pick = level === 'easy' ? q.opts[rnd(q.opts.length)] : q.opts.slice().sort((a, b) => val(b) - val(a))[0];
     return { type: 'resolve', bf: pick };
+  }
+  // Blitzcrank-like pull ("move an enemy unit to here"): drag in the enemy my units there beat the most surely
+  const here = q.kind === 'target' && q.fx.op === 'moveTo' && q.fx.to === 'here' && level !== 'easy' && (() => { const f = q.fx.src && G.find(s, q.fx.src); return f && f.zone === 'bf' ? f.bf : null; })();
+  if (typeof here === 'number') {
+    const m = model(s, me), op = other(me);
+    const val = id => {
+      const t = clone(m), lists = [...t.bfs.map(b => b.u[op]), t.base[op]], from = lists.find(l => l.some(u => u.iid === id));
+      if (!from) return -99;
+      const u = from.splice(from.findIndex(x => x.iid === id), 1)[0]; t.bfs[here].u[op].push(u);
+      return fightValue(t, here, op, me) - 4; // the pulled unit attacks (engine); -4: holding here is already mine
+    };
+    const best = q.opts.map(id => ({ id, v: val(id) })).sort((a, b) => b.v - a.v)[0];
+    return { type: 'resolve', iids: best && best.v > 0.5 ? [best.id] : [] };
   }
   if (q.kind === 'target') {
     const id = chooseTarget(s, me, level, q.fx, q.opts);
@@ -986,7 +1010,7 @@ function step(s, me, level, mem) {
     if (top.cb.by !== me) return top.cb.seen ? null : react(s, me, level, top) || { type: 'chainPass' };
     return top.cb.seen ? { type: 'chainResolve' } : null;
   }
-  if (mem.turn !== s.turn && s.active === me) { mem.turn = s.turn; mem.q = []; mem.phase = 0; mem.pool = null; mem.att = 0; mem.main = 0; }
+  if (mem.turn !== s.turn && s.active === me) { mem.turn = s.turn; mem.q = []; mem.phase = 0; mem.pool = null; mem.att = 0; mem.main = 0; mem.post = 0; }
   // showdown: finish bringing my attackers in, then act with Focus (trick or pass)
   const sd = s.showdown;
   if (sd) {
@@ -1007,6 +1031,8 @@ function step(s, me, level, mem) {
     ] : [() => { const a = phaseMain(s, me, level); if (a.length && ++mem.main < 15) mem.phase--; return a; }]),
     () => phaseEquip(s, me, level),
     () => { const a = phaseAttack(s, me, level); if (a.length && ++mem.att < 3) mem.phase--; return a; },
+    // after the fights: what is left, battlefield units onto the battlefields just conquered first
+    () => { if (level === 'easy') return []; const a = phaseMain(s, me, level, true); if (a.length && ++mem.post < 15) mem.phase--; return a; },
     () => [{ type: 'endTurn' }],
   ];
   while (mem.phase < phases.length) {

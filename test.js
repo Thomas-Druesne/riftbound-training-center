@@ -1019,6 +1019,14 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     G2.Z.hand = G2.Z.hand.filter(c => c.iid === 'sg');
     const ra = AI._test.phaseMain(G2.s, G2.P, 'hard');
     assert.ok(ra.some(a => a.type === 'play' && a.iid === 'sg'), 'the AI casts Rampage: ' + JSON.stringify(ra));
+    // AI: 'when you play me to a battlefield' (Blitzcrank) waits while it can still conquer, then goes onto the battlefield held
+    G2 = sig('Rampage'); const ahd = by('Blitzcrank, Impassive'); G2.s.cd[ahd.id] = ahd; G2.Z.hand = [{ iid: 'ah', cid: ahd.id, owner: G2.P, ex: false }];
+    const nine = all.find(c => c.name === 'Calm Rune'); G2.s.cd[nine.id] = nine; for (let i = 0; i < 6; i++) G2.Z.runes.push({ iid: 'cr' + i, cid: nine.id, owner: G2.P, ex: false });
+    G2.unit('atk'); // a ready unit in base: it can take a battlefield first
+    assert.ok(!AI._test.phaseMain(G2.s, G2.P, 'hard').some(a => a.iid === 'ah'), 'Blitzcrank: not played before the attack');
+    G2.s.bfs[0].ctrl = G2.P;
+    const ahp = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.iid === 'ah');
+    assert.ok(ahp && ahp.to && ahp.to.bf === 0, 'Blitzcrank: played onto the battlefield held: ' + JSON.stringify(ahp));
     // AI with Riven, The Exile: an [Accelerate] unit goes to a battlefield it controls and enters ready there for free
     G2 = sig('Rampage'); const rv = by('Riven, The Exile'); G2.s.cd[rv.id] = rv; G2.Z.legend[0].cid = rv.id; G2.s.bfs[0].ctrl = G2.P; G2.unit('rk', 0);
     const acc = all.find(c => !c.alt && c.type === 'Unit' && /\[Accelerate\]/.test(c.text || '') && (c.energy || 0) <= 4 && !c.power && !/\[(Hidden|Ambush)\]|When you play me/.test(c.text || ''));
