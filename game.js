@@ -1113,6 +1113,13 @@ function discount(s, p, d, legion) {
   }
   return best && (best.e || best.p.length) ? best : null;
 }
+// Hunters' Circle: "For each player, the first unit or gear they play here on their turn costs 1 less."
+// Returns the battlefield index while that discount is still unused, else null.
+function huntAt(s, p, d, k, a, toBf) {
+  const i = d.type === 'Unit' ? toBf : d.type === 'Gear' && k.deploy ? (a.to && a.to.bf != null ? a.to.bf : a.bf) : null;
+  if (i == null || !s.bfs[i] || p !== s.active || bfName(s, i) !== "Hunters' Circle") return null;
+  return (s.bfs[i].hunt || {})[p] === s.turn ? null : i;
+}
 // Pay a cost {e, p:[domains|null]} from the pool then runes. Returns true if paid.
 function pay(s, p, cost) {
   const pl = s.players[p], pool = pl.pool || (pl.pool = newPool());
@@ -1518,6 +1525,7 @@ function playCard(s, who, a, opt = {}) {
     // Astral Heron: the card after the first one this turn costs 2 Energy and 2 Power less (per Heron at a battlefield)
     const hd = s.heronDisc && s.heronDisc.p === p && s.heronDisc.turn === s.turn ? s.heronDisc : null;
     if (hd && !opt.free) cost = { ...cost, e: Math.max(0, cost.e - 2 * hd.n), p: cost.p.slice(2 * hd.n) };
+    if (!opt.free && !fromHidden && huntAt(s, p, d, k, a, toBf) != null) cost = { ...cost, e: Math.max(0, cost.e - 1) };
     if (!plan(cost)) return `Pas assez de runes pour jouer ${d.name} (${costText(cost)}).`;
     const xc = R.extraCost(d.text); // "you may pay ... as an additional cost": paid when it can be, unless declined
     if (xc && a.extra !== false && plan(R.sumCost(cost, xc))) { cost = R.sumCost(cost, xc); paidExtra = true; }
@@ -1575,6 +1583,8 @@ function playCard(s, who, a, opt = {}) {
     deployAt = a.to && a.to.bf != null && s.bfs[a.to.bf] ? a.to.bf : a.bf != null && s.bfs[a.bf] ? a.bf : null;
     if (deployAt == null) { const order = s.bfs.map((b, i) => i).sort((x, y) => (s.bfs[y].ctrl === p) - (s.bfs[x].ctrl === p) || s.bfs[y].units[p].length - s.bfs[x].units[p].length); deployAt = order[0]; }
   }
+  const hc = huntAt(s, p, d, k, a, toBf);
+  if (hc != null) { (s.bfs[hc].hunt || (s.bfs[hc].hunt = {}))[p] = s.turn; if (ai && !fromHidden && !opt.free) log(s, `Hunters' Circle : ${d.name} coûte 1 énergie de moins.`); }
   (deployAt != null ? bgear(s.bfs[deployAt], p) : toBf != null && d.type === 'Unit' ? s.bfs[toBf].units[p] : pl.zones.base).push(c);
   log(s, `✦ ${seatName(s, p)} joue ${d.name}${how}.`);
   if (toBf != null && d.type === 'Unit') arrive(s, toBf, p);
