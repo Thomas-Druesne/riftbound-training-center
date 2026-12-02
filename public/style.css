@@ -993,3 +993,27 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .side .chainbox.center .st-cards .card + .card { margin-left: -78px; }
 .side .chainbox.center .st-cards .card { transition: transform .25s var(--ease); }
 .side .chainbox.center .st-cards .card:hover { transform: translateY(-8px); z-index: 40; }
+
+/* targeting a spell: the same floating panel as the stack, in the middle of the screen, movable by its handle */
+#aimbar { top: 50%; transform: translate(-50%, -50%); flex-direction: column; gap: 10px; min-width: 280px; max-width: min(360px, calc(100vw - 32px));
+  padding: 20px 22px 18px; text-align: center; border: 2px solid var(--gold); border-radius: 14px; flex-wrap: nowrap;
+  animation: chainIn .35s var(--ease), chainGlow 2.4s ease-in-out .35s infinite; }
+#aimbar b { font-size: 17px; }
+#aimbar span { font-size: 15px; line-height: 1.35; }
+#aimbar .btn.gold { min-width: 160px; }
+#aimbar .st-grab { display: grid; place-items: center; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0; border: 1px solid var(--gold3); border-radius: 7px;
+  background: #0a1626; color: var(--gold2); font-size: 16px; line-height: 1; cursor: grab; touch-action: none; transition: background .2s ease, color .2s ease; }
+#aimbar .st-grab:hover { background: #13273d; color: var(--gold); }
+#aimbar .st-grab:active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { #aimbar { animation: none; } }
+
+/* ---------- cleaner board, Riftbound playmat spirit ---------- */
+/* each battlefield shows its own art, faded under the units */
+.bf { isolation: isolate; }
+.bf::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; background: var(--bfart, none) center 42% / 175% auto no-repeat; /* zoomed on the art: the rules text sits at both ends of the card */
+  opacity: .3; -webkit-mask-image: radial-gradient(ellipse 75% 70% at center, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse 75% 70% at center, #000 35%, transparent 100%); transition: opacity .5s ease; }
+.bf.showdown::before { opacity: .42; }
+/* player zones: quiet frames, discreet labels; the cards carry the information */
+.zone { border-color: #1d3a5566; background: linear-gradient(180deg, #0b1b2c55, #07111d55); }
+.zone > .lbl { color: #4a6683; font-size: 9.5px; letter-spacing: .2em; opacity: .85; }
+.zone:hover > .lbl { color: #7f9bb6; }

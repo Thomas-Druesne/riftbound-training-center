@@ -979,6 +979,8 @@ function renderGame() {
   }
   v.bfs.forEach((b, i) => {
     fill(`bfc${i}`, b.card ? [b.card] : []);
+    const bfEl = $(`[data-bf="${i}"]`), art = (cardOf(b.card) || {}).img || ''; // its art fills the battlefield, like a playmat
+    if (bfEl.dataset.art !== art) { bfEl.dataset.art = art; bfEl.style.setProperty('--bfart', art ? `url("${art}")` : 'none'); }
     for (const p of ['p1', 'p2']) fill(`bfh${i}:${p}`, (b.hidden || []).filter(c => c.owner === p), { cls: 'hiddencard' });
     $(`[data-bf="${i}"]`).classList.toggle('showdown', !!(v.showdown && v.showdown.bf === i));
     for (const p of ['p1', 'p2']) {
@@ -1358,8 +1360,8 @@ function renderStack() {
   P.classList.toggle('center', !!top); // a spell waiting on the stack: in the middle of the screen (a showdown alone stays in the side column)
 }
 // the stack panel's handle: drag it anywhere (its centre follows the pointer), double-click to put it back in the middle
-function stackGrab(P) {
-  const g = h('button', { class: 'st-grab', title: 'Déplacer (double-clic : recentrer)', 'aria-label': 'Déplacer la fenêtre de pile' }, '⠿');
+function stackGrab(P, key = 'stackPos', what = 'la fenêtre de pile') {
+  const g = h('button', { class: 'st-grab', title: 'Déplacer (double-clic : recentrer)', 'aria-label': 'Déplacer ' + what }, '⠿');
   g.onpointerdown = e => {
     if (!P.classList.contains('center')) return;
     e.preventDefault(); g.setPointerCapture(e.pointerId);
@@ -1370,9 +1372,9 @@ function stackGrab(P) {
       P.style.left = x + 'px'; P.style.top = y + 'px';
       if (typeof drawArrows === 'function') drawArrows();
     };
-    g.onpointerup = () => { g.onpointermove = g.onpointerup = null; store.set('stackPos', { x: parseFloat(P.style.left), y: parseFloat(P.style.top) }); };
+    g.onpointerup = () => { g.onpointermove = g.onpointerup = null; store.set(key, { x: parseFloat(P.style.left), y: parseFloat(P.style.top) }); };
   };
-  g.ondblclick = () => { store.set('stackPos', null); P.style.left = P.style.top = ''; if (typeof drawArrows === 'function') drawArrows(); };
+  g.ondblclick = () => { store.set(key, null); P.style.left = P.style.top = ''; if (typeof drawArrows === 'function') drawArrows(); };
   return g;
 }
 /* ---------- targets: chosen when a spell is cast, shown as arrows from the stack ---------- */
@@ -1419,7 +1421,10 @@ function renderAim() {
   if (S.cast && (!S.v || !locate(S.cast.iid))) S.cast = null;
   $$('.card.aimable, .card.aimed').forEach(x => x.classList.remove('aimable', 'aimed'));
   if (!S.cast) { if (bar) bar.remove(); return; }
-  if (!bar) { bar = h('div', { id: 'aimbar' }); document.body.append(bar); }
+  if (!bar) { // in the middle of the screen like the stack panel, movable by its handle (position remembered)
+    bar = h('div', { id: 'aimbar', class: 'center' }); document.body.append(bar);
+    const pos = store.get('aimPos'); if (pos) { bar.style.left = Math.min(pos.x, innerWidth - 40) + 'px'; bar.style.top = Math.min(pos.y, innerHeight - 40) + 'px'; }
+  }
   const c = S.cast, d = cardOf(locate(c.iid).c);
   for (const [iid, el] of els) { const L = locate(iid); if (aimable(L)) el.classList.add(c.picks.includes(iid) ? 'aimed' : 'aimable'); }
   bar.innerHTML = '';
@@ -1429,7 +1434,7 @@ function renderAim() {
       onclick: () => { c.extra = { ...c.extra, repeat: !c.extra.repeat }; while (c.picks.length > aimN(c)) c.picks.pop(); renderAim(); drawArrows(); } },
     `${c.extra.repeat ? '☑' : '☐'} ✦ Repeat (+${c.rep})`) : '',
     h('button', { class: 'btn gold', onclick: () => aimEnd(true) }, c.kind === 'activate' ? 'Activer' : c.picks.length || !c.n ? (c.extra.repeat ? 'Lancer deux fois' : 'Lancer') : 'Lancer sans cible'),
-    h('button', { class: 'btn', onclick: () => aimEnd(false) }, 'Annuler'));
+    h('button', { class: 'btn', onclick: () => aimEnd(false) }, 'Annuler'), stackGrab(bar, 'aimPos', 'la fenêtre de ciblage'));
 }
 // SVG overlay: one curved arrow per declared target, from the spell on the stack (or the card being cast)
 function drawArrows() {
