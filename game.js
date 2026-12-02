@@ -190,6 +190,12 @@ function kill(s, f) {
     log(s, `${name(s, f.c)} dépense son buff et est rappelé épuisé au lieu de mourir (Sett).`); return;
   }
   f.c.lastHp = cd(s, f.c).type === 'Unit' ? hp(s, f.c) : 0;
+  if (cd(s, f.c).type === 'Unit' && f.p && ['bf', 'base'].includes(f.zone)) { // "alone": no other friendly unit here, counting units that die with it
+    const loc = f.zone === 'bf' ? f.bf : 'base';
+    if (!s.deadNow || s.deadNow.rev !== s.rev) s.deadNow = { rev: s.rev, at: [] };
+    const others = f.arr.filter(u => u !== f.c && cd(s, u).type === 'Unit').length + s.deadNow.at.filter(x => x.p === f.p && x.loc === loc).length;
+    f.c.diedAlone = others === 0; s.deadNow.at.push({ p: f.p, loc });
+  }
   if (cd(s, f.c).type === 'Unit') s.lastKill = { turn: s.turn, e: cd(s, f.c).energy || 0, p: cd(s, f.c).power || 0 };
   const dc = f.c.deathCh; delete f.c.deathCh;
   if (dc && dc.turn === s.turn) { const k = channel(s, dc.p, 1); s.players[dc.p].zones.runes.slice(z0(k)).forEach(r => (r.ex = true)); if (k) log(s, `${seatName(s, dc.p)} canalise 1 rune épuisée (Siphoning Strike).`); }
@@ -285,7 +291,7 @@ function mayCond(s, p, e) {
     case 'fourTags': { const tags = new Set(unitsOf(s, p).flatMap(c => cd(s, c).tags || [])); return ['Bird', 'Cat', 'Dog', 'Poro'].every(t => tags.has(t)); }
     case 'notShowedOff': return !e.showOff;
     case 'wasMighty': { const f = e.src && find(s, e.src); return !!f && (f.c.lastHp || 0) >= 5; }
-    case 'diedAlone': case 'notAlone': { const n = (e.bfAt != null && s.bfs[e.bfAt] ? s.bfs[e.bfAt].units[p] : s.players[p].zones.base).filter(c => cd(s, c).type === 'Unit').length; return e.cond === 'diedAlone' ? n === 0 : n > 0; }
+    case 'diedAlone': case 'notAlone': { if (e.alone != null) return e.cond === 'diedAlone' ? e.alone : !e.alone; const n = (e.bfAt != null && s.bfs[e.bfAt] ? s.bfs[e.bfAt].units[p] : s.players[p].zones.base).filter(c => cd(s, c).type === 'Unit').length; return e.cond === 'diedAlone' ? n === 0 : n > 0; }
     case 'unitsAny': return unitsOf(s, p).length > 0;
     case 'unitsHereAny': return e.bfAt != null && !!s.bfs[e.bfAt] && SEATS.some(q => s.bfs[e.bfAt].units[q].some(c => cd(s, c).type === 'Unit'));
     case 'playedCard': return ((s.played || {})[p] || 0) > 0;
@@ -307,7 +313,7 @@ function trigger(s, c, ev, p, bf) {
   if (!fx.length) return;
   if (ev === 'move' && bf == null && /When I move to a battlefield/i.test(d.text || '')) return;
   log(s, `↳ ${d.name} (${EV[ev] || ev}) : capacité déclenchée.`);
-  (s.fxQueue || (s.fxQueue = [])).push(...fx.map(e => ({ ...e, by: p, card: d.name, src: c.iid, bfAt: bf })));
+  (s.fxQueue || (s.fxQueue = [])).push(...fx.map(e => ({ ...e, by: p, card: d.name, src: c.iid, bfAt: bf, ...(ev === 'deathknell' && c.diedAlone != null ? { alone: c.diedAlone } : {}) })));
   if (!s.fxRun) runFx(s);
 }
 // Token instances: an official token card when one exists (Recruit, Bird, Sprite, Gold), otherwise a drawn one.

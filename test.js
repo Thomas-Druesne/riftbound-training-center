@@ -1005,6 +1005,20 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       while (G2.s.pending) g.apply(G2.s, { type: 'resolve', seat: G2.s.pending.to, yes: true, iids: [] });
       assert.equal(err, null); assert.equal(g.hp(G2.s, t3), 2, 'Thousand-Tailed Watcher: also ' + v);
     }
+    // Lonely Poro dying together with a friendly unit at the same place didn't die alone: no draw
+    G2 = sig('Thousand-Tailed Watcher'); const lp = by('Lonely Poro'); G2.s.cd[lp.id] = lp;
+    G2.s.bfs[0].units[G2.O].push({ iid: 'lp2', cid: lp.id, owner: G2.O, ex: false, dmg: 1, buff: 0 }); const lpc = G2.s.bfs[0].units[G2.O].slice(-1)[0]; lpc.tb = 3 - g.hp(G2.s, lpc);
+    const lpMate = G2.unit('lpm', 0, G2.O); lpMate.tb = 3 - g.hp(G2.s, lpMate); lpMate.dmg = 1;
+    const ohand = G2.s.players[G2.O].zones.hand.length; G2.s.bfs[0].units[G2.O].reverse(); // the ally is removed first
+    g.apply(G2.s, { type: 'play', seat: G2.P, iid: 'sg' }); g.apply(G2.s, { type: 'chainPass', seat: G2.O }); g.apply(G2.s, { type: 'chainResolve', seat: G2.P });
+    while (G2.s.pending) g.apply(G2.s, { type: 'resolve', seat: G2.s.pending.to, yes: true, iids: [] });
+    assert.ok(g.find(G2.s, 'lp2').zone === 'trash' && g.find(G2.s, 'lpm').zone === 'trash', 'both died');
+    assert.equal(G2.s.players[G2.O].zones.hand.length, ohand, 'Lonely Poro died with an ally: no draw');
+    // the AI doesn't send an enemy unit home (Charm) when nothing of its own can take the battlefield this turn
+    G2 = sig('Charm'); G2.unit('ch0', 0, G2.O);
+    const tvC = () => AI._test.tvMain(G2.s, G2.P, require('./rules').playFx(by('Charm'))[0], 'ch0', { dmg: new Map(), gone: new Set(), mark: null });
+    G2.s.players[G2.P].zones.base.length = 0; assert.ok(tvC() < 0, 'Charm with nothing to follow up: not worth it');
+    G2.unit('chm'); assert.ok(tvC() > 0, 'Charm with a ready unit in base: worth it');
     // Bellows Breath with [Repeat]: deal 1 to up to three units at the same location, twice
     for (const tg of [6]) {
       G2 = sig('Bellows Breath'); const bb = [G2.unit('bb1', 0, G2.O), G2.unit('bb2', 0, G2.O)]; bb.forEach(u => (u.tb = 5 - g.hp(G2.s, u)));

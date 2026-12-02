@@ -463,7 +463,16 @@ function tvMain(s, me, e, id, sim) {
     case 'kill': sim.gone.add(id); return sign * w;
     case 'hand': sim.gone.add(id); return sign * w * (G.cd(s, c).supertype === 'Token' || (e.banishMax != null && G.hp(s, c) <= e.banishMax) ? 1 : 0.6); // Wind and Ghosts: banished
     case 'deck': sim.gone.add(id); return sign * w * 0.9;
-    case 'recall': return f.zone === 'bf' ? sign * (s.bfs[f.bf].units[f.p].length === 1 ? 3 : 0.8) : -0.3;
+    case 'recall': {
+      if (f.zone !== 'bf') return -0.3;
+      if (sign < 0) return -(s.bfs[f.bf].units[f.p].length === 1 ? 3 : 0.8);
+      // an enemy unit sent home only pays if my ready units in base then take the battlefield this turn,
+      // otherwise the opponent walks back in and conquers it again
+      if (s.active !== me || s.showdown) return -0.3;
+      const left = s.bfs[f.bf].units[f.p].filter(u => u !== c && isUnit(s, u)).reduce((a, u) => a + G.hp(s, u), 0);
+      const mine = s.players[me].zones.base.filter(u => isUnit(s, u) && !u.ex && u.noMove !== s.turn).reduce((a, u) => a + G.hp(s, u), 0);
+      return mine > left ? (left ? 1.5 : 3) : -0.3;
+    }
     case 'ready': return sign < 0 && c.ex ? 1.5 : -0.2;
     case 'attach': return sign < 0 ? 1 + G.hp(s, c) * 0.05 : -1;
     case 'stun': return sign * (s.showdown && f.zone === 'bf' && f.bf === s.showdown.bf ? 1 + 0.8 * G.hp(s, c) : 0.3); // in this fight: its damage is gone
@@ -1285,4 +1294,4 @@ function mullPick(s, me, level) {
 const mulligan = (s, me, menuLevel) => mullPick(s, me, PROFILE[menuLevel] || menuLevel);
 // an action of mine was refused: the pro's cached choice for this board must not be replayed
 function forget() { proMain.key = proAttack.key = null; }
-module.exports = { next, mulligan, forget, PROFILE, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan } };
+module.exports = { next, mulligan, forget, PROFILE, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan, tvMain } };
