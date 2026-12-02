@@ -78,7 +78,7 @@ const CARD_FX = {
   'Rampage': [T('mark', { side: 'friendly' }), T('duel', { side: 'enemy' })],
   'Marching Orders': [T('mark', { side: 'friendly' }), T('duel', { side: 'enemy', where: 'bf' })],
   'Clash of Giants': [T('mark'), T('duel')],
-  'Charm': [T('recall', { side: 'enemy', where: 'bf' })],
+  'Charm': [T('recall', { side: 'enemy', anyLoc: true })],
   'Cleave': [T('assault', { n: 3 })],
   'Crescent Strike': [T('dmgSplash', { n: 4, splash: 1, side: 'enemy', where: 'bf' })],
   'Cull the Weak': [{ kind: 'sacrifice', n: 1, who: 'opp' }, { kind: 'sacrifice', n: 1, who: 'self' }],

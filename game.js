@@ -989,6 +989,15 @@ function applyTarget(s, e, iid, p) {
     return;
   }
   else if (e.op === 'attach') { c.att = null; const g = e.src && find(s, e.src); if (g) { g.c.att = c.iid; log(s, `${name(s, g.c)} est attaché à ${N}${src}.`); } return; }
+  else if (e.op === 'recall' && e.anyLoc) { // Charm, "Move an enemy unit.": its base or another battlefield, the caster picks
+    if (!['base', 'bf'].includes(f.zone)) return;
+    const opts = [...(f.zone === 'bf' ? ['base'] : []), ...s.bfs.map((b, i) => i).filter(i => !(f.zone === 'bf' && f.bf === i) && bfName(s, i) !== 'Rockfall Path')];
+    if (opts.length === 1) return placeUnit(s, c.iid, opts[0], e);
+    if (!opts.length) return;
+    s.pending = { kind: 'bf', to: p, n: 1, by: e.by, card: e.card, fx: { ...e, unit: c.iid }, opts };
+    log(s, `${seatName(s, p)} choisit où déplacer ${N} (${e.card}).`);
+    return;
+  }
   else if (e.op === 'hand' || e.op === 'recall') {
     f.arr.splice(f.i, 1);
     if (e.op === 'recall') { s.players[f.p].zones.base.push(c); log(s, `${N} est rappelé dans sa base${src}.`); }
@@ -1545,7 +1554,8 @@ function playCard(s, who, a, opt = {}) {
   // :rb_energy_2::rb_rune_rainbow::rb_rune_rainbow: less." (the discount is used by the second card)
   if (s.played[p] > 1 && s.heronDisc && s.heronDisc.p === p) { if (s.heronDisc.turn === s.turn) log(s, `${d.name} coûte 2 énergie et 2 puissance de moins (Astral Heron).`); delete s.heronDisc; }
   if (s.played[p] === 1) {
-    const n = s.bfs.reduce((t, b) => t + b.units[p].filter(u => cd(s, u).name === 'Astral Heron').length, 0);
+    // a Heron played to a battlefield as the first card counts: it is there when "you play your first card" triggers
+    const n = s.bfs.reduce((t, b) => t + b.units[p].filter(u => cd(s, u).name === 'Astral Heron').length, 0) + (d.name === 'Astral Heron' && toBf != null ? 1 : 0);
     if (n) { s.heronDisc = { p, turn: s.turn, n }; log(s, `Astral Heron : la prochaine carte de ${seatName(s, p)} ce tour coûte ${2 * n} énergie et ${2 * n} puissance de moins.`); }
   }
   if (d.type === 'Spell') { const sp = (s.spells || (s.spells = {}))[p]; s.spells[p] = { turn: s.turn, n: sp && sp.turn === s.turn ? sp.n + 1 : 1 }; }

@@ -827,6 +827,7 @@ function answer(s, me, level) {
     const ids = level === 'easy' ? [] : q.cards.filter(id => { const c = s.players[me].zones.main.find(x => x.iid === id); return c && (G.cd(s, c).energy || 0) > runes + 2; });
     return { type: 'resolve', iids: ids };
   }
+  if (q.kind === 'bf' && q.opts.includes('base')) return { type: 'resolve', bf: 'base' }; // Charm: the enemy unit leaves the battlefield
   if (q.kind === 'bf' && q.fx.kind !== 'aoe') { // where a unit goes / a battlefield buff applies
     const sd = s.showdown, op = other(me);
     const score = i => { const b = s.bfs[i]; return (sd && sd.bf === i ? 6 : 0) + (!b.units[op].length && b.ctrl !== me ? 4 : 0) + (q.fx.kind === 'bfBuff' ? b.units[me].length + b.units[op].length : 0) - (b.units[op].length > b.units[me].length + 1 ? 2 : 0); };

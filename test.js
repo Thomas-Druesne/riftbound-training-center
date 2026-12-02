@@ -1022,6 +1022,17 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.equal(g.apply(G2.s, { type: 'play', seat: G2.P, iid: 'fy2' }), null);
     assert.ok(G2.s.log.some(l => /Find Your Center \(1 énergie/.test(l.msg)), 'second card: 3 - 2 Energy');
     assert.ok(!G2.s.heronDisc, 'used once');
+    // the Heron itself played to a battlefield as the first card of the turn: the next card gets the discount
+    G2 = sig('Find Your Center'); G2.s.cd[her.id] = her; G2.s.bfs[0].ctrl = G2.P; G2.Z.hand.push({ iid: 'her2', cid: her.id, owner: G2.P, ex: false });
+    assert.equal(g.apply(G2.s, { type: 'play', seat: G2.P, iid: 'her2', to: { bf: 0 } }), null);
+    assert.ok(G2.s.heronDisc && G2.s.heronDisc.n === 1, 'Heron played first to a battlefield: discount ready');
+    G2.Z.runes.forEach(r => (r.ex = false)); cast(G2);
+    assert.ok(G2.s.log.some(l => /Find Your Center \(1 énergie/.test(l.msg)), 'card after the Heron: 3 - 2 Energy');
+    // Charm moves an enemy unit where the caster wants: another battlefield or its base
+    G2 = sig('Charm'); G2.unit('ch1', 0, G2.O); cast(G2, ['ch1']);
+    assert.deepEqual(G2.s.pending && G2.s.pending.opts, ['base', 1], 'Charm: base or the other battlefield');
+    assert.equal(g.apply(G2.s, { type: 'resolve', seat: G2.P, bf: 1 }), null);
+    assert.equal(g.find(G2.s, 'ch1').bf, 1, 'Charm: moved to the battlefield chosen');
     // Hunters' Circle: the first unit played there on my turn costs 1 less (Astral Heron, 7, with 6 runes), once per turn
     const hunt = (bf) => { const G3 = sig('Rampage'), hc = by("Hunters' Circle"), hr = by('Astral Heron'), calm = all.find(c => c.name === 'Calm Rune');
       G3.s.cd[hc.id] = hc; G3.s.cd[hr.id] = hr; G3.s.cd[calm.id] = calm; G3.s.bfs[0].card = { iid: 'hck', cid: hc.id, owner: G3.P }; G3.s.bfs[0].ctrl = G3.P;
@@ -1030,7 +1041,7 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     let [G3, hErr] = hunt(0);
     assert.equal(hErr, null, "Hunters' Circle: Heron for 6");
     assert.ok(G3.s.log.some(l => /Hunters' Circle : Astral Heron coûte 1/.test(l.msg)));
-    G3.Z.runes.forEach(r => (r.ex = false)); G3.Z.hand = [{ iid: 'h2', cid: by('Astral Heron').id, owner: G3.P, ex: false }];
+    G3.Z.runes.forEach(r => (r.ex = false)); delete G3.s.heronDisc; G3.Z.hand =[{ iid: 'h2', cid: by('Astral Heron').id, owner: G3.P, ex: false }];
     assert.ok(/Pas assez/.test(g.apply(G3.s, { type: 'play', seat: G3.P, iid: 'h2', to: { bf: 0 } }) || ''), "Hunters' Circle: only the first unit");
     assert.ok(/Pas assez/.test(hunt(null)[1] || ''), "Hunters' Circle: no discount in base");
     // An Offer You Can't Refuse: a spell (typed as gear in the data) that kills a gear and gives its controller a Gold token
