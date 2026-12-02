@@ -471,7 +471,12 @@ function tvMain(s, me, e, id, sim) {
       if (s.active !== me || s.showdown) return -0.3;
       const left = s.bfs[f.bf].units[f.p].filter(u => u !== c && isUnit(s, u)).reduce((a, u) => a + G.hp(s, u), 0);
       const mine = s.players[me].zones.base.filter(u => isUnit(s, u) && !u.ex && u.noMove !== s.turn).reduce((a, u) => a + G.hp(s, u), 0);
-      return mine > left ? (left ? 1.5 : 3) : -0.3;
+      if (mine <= left) return -0.3;
+      // and my attack plan, once the unit is gone, really goes there
+      const m = model(s, me), b = m.bfs[f.bf], k = b.u[f.p].findIndex(u => u.iid === id);
+      if (k < 0) return -0.3;
+      m.base[f.p].push(b.u[f.p].splice(k, 1)[0]);
+      return searchAttack(m, me).some(mv => mv.to === f.bf) ? (left ? 1.5 : 3) : -0.3;
     }
     case 'ready': return sign < 0 && c.ex ? 1.5 : -0.2;
     case 'attach': return sign < 0 ? 1 + G.hp(s, c) * 0.05 : -1;
@@ -1015,7 +1020,9 @@ function combatTrick(s, me, level, reactionOnly) {
     }
     if (d.type !== 'Spell') continue;
     const r = trickPlan(s, m, i, sd.att, me, d, c.iid);
-    if (r) opts.push({ v: r.v - (d.energy || 0) * 0.3 - (d.power || 0) * 0.3, act: { type: 'play', iid: c.iid, targets: r.targets, bf: i } });
+    // the cards it draws count too (Stupefy, Discipline: a small swing plus a card, worth casting in any fight)
+    const draws = R.playFx(d).filter(e => e.kind === 'draw' && e.who !== 'opp' && !e.cond).reduce((a, e) => a + (+e.n || 0), 0);
+    if (r) opts.push({ v: r.v + 0.9 * draws - (d.energy || 0) * 0.3 - (d.power || 0) * 0.3, act: { type: 'play', iid: c.iid, targets: r.targets, bf: i } });
   }
   // [Reaction] / [Action] abilities in the showdown (a unit fighting here can't use one: exhausting it is fine,
   // exhausted units still deal combat damage)
@@ -1138,7 +1145,8 @@ function react(s, me, level, top) {
   const d = G.cd(s, top), cards = quickCards(s, me, true);
   const th = level === 'easy' ? { v: (d.energy || 0) + (d.power || 0), hit: null } : threatOf(s, me, top);
   const tp = d.power || 0, te = d.energy || 0;
-  const counter = cards.find(x => x.d.type === 'Spell' && R.playFx(x.d).some(e => e.kind === 'counter' && !(e.maxE != null && te > e.maxE) && !(e.maxP != null && tp > e.maxP) && !(e.minP != null && tp < e.minP) && !(e.mine && !th.hit)));
+  const aimsMine = (top.cb.targets || []).some(id => { const f = G.find(s, id); return f && f.p === me; }); // Not So Fast: "chooses a friendly unit or gear"
+  const counter = cards.find(x => x.d.type === 'Spell' && R.playFx(x.d).some(e => e.kind === 'counter' && !(e.maxE != null && te > e.maxE) && !(e.maxP != null && tp > e.maxP) && !(e.minP != null && tp < e.minP) && !(e.mine && !aimsMine)));
   if (counter) {
     const go = level === 'easy' ? Math.random() < 0.25 : th.v >= (level === 'pro' ? 1.6 : hardish(level) ? 2 : 2.5);
     if (go) return { type: 'play', iid: counter.c.iid };

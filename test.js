@@ -1144,7 +1144,8 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       assert.deepEqual(AI._test.searchAttack(rm(null), 'p1'), [], 'no threat from the hand: they hold');
     }
     // a held battlefield the enemy units in base can take: a new unit lands there, not in base
-    G2 = sig('Rampage'); G2.s.bfs[0].ctrl = G2.P; G2.unit('def', 0); G2.unit('foe', 'base', G2.O); G2.unit('foe2', 'base', G2.O);
+    G2 = sig('Rampage'); G2.s.bfs[0].ctrl = G2.P; // fixed Might (the units drawn are random): 2 alone loses to 2 + 1, holds with the new unit
+    for (const [id, w, p, m] of [['def', 0, G2.P, 2], ['foe', 'base', G2.O, 2], ['foe2', 'base', G2.O, 1]]) { const u = G2.unit(id, w, p); u.tb = m - g.hp(G2.s, u); }
     const plain = all.find(c => !c.alt && c.type === 'Unit' && c.supertype !== 'Token' && c.energy >= 2 && c.energy <= 3 && !c.power && !(c.text || '').trim()); G2.s.cd[plain.id] = plain;
     G2.Z.hand = [{ iid: 'pl', cid: plain.id, owner: G2.P, ex: false }]; G2.Z.champion = [];
     const plp = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.iid === 'pl');
