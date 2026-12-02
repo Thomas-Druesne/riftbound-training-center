@@ -332,11 +332,12 @@ Object.assign(CARD_FX, {
   'Chakram Dancer': [{ kind: 'allKw', kw: 'shield', n: 1, here: true, notSelf: true }],
   'Iridescent Avian': [], // its ability is in the table of abilities below
 });
+const FROM_HAND = /^\s*If you played this from your hand,\s*/i;
 function playFx(card, ctx = {}) {
   if (CARD_FX[card.name]) return CARD_FX[card.name].map((e, i) => ({ who: 'self', ...e, at: i }));
   const text = card.text || '';
   const lv = /\[Level (\d+)\]/i.exec(text);
-  const key = card.type + '|' + text + '|' + (ctx.legion ? 1 : 0) + '|' + (lv && (ctx.xp || 0) >= +lv[1] ? 1 : 0);
+  const key = card.type + '|' + text + '|' + (ctx.legion ? 1 : 0) + '|' + (lv && (ctx.xp || 0) >= +lv[1] ? 1 : 0) + '|' + (ctx.hand ? 1 : 0);
   if (fxCache.has(key)) return fxCache.get(key);
   // keyword headers with costs ("[Repeat] :rb_energy_1:", "[Flow] ...") are not effects
   const raw = text.replace(/\([^)]*\)/g, '').replace(/\[(Repeat|Flow|Equip|Empower|Deflect|Hidden|Action|Reaction|Accelerate|Ambush|Quick-Draw|Weaponmaster|Deploy|Ganking|Tank|Backline)\](\s*—)?\s*(:rb_(energy_\d+|rune_\w+):)*/gi, ' ');
@@ -347,8 +348,9 @@ function playFx(card, ctx = {}) {
     const l = /^\s*(?:\[[^\]]*\]\s*)*\[Level (\d+)\]/i.exec(x);
     if (l && (ctx.xp || 0) < +l[1]) return false;
     if (/^\s*(?:\[[^\]]*\]\s*)*\[Legion\]/i.test(x) && !ctx.legion) return false;
+    if (FROM_HAND.test(x) && !ctx.hand) return false; // Back Off: no draw when played from hiding
     return true;
-  });
+  }).map(x => x.replace(FROM_HAND, ''));
   const fx = [];
   if (card.type !== 'Spell') {
     if (/(^|[.\]]\s*)\[Vision\]/.test(text.replace(/\([^)]*\)/g, ''))) fx.push({ kind: 'predict', n: 1, who: 'self', at: -1 });

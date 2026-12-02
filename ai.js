@@ -97,6 +97,29 @@ function oppTrick(s, me) {
   const rep = next && k ? { p: 1 - (1 - next.n / pool.length) ** k, tr: next.tr } : null;
   return base || rep || Object.keys(hid).length ? { ...(base || { p: 0, tr: null }), hid, rep } : null;
 }
+// What the opponent's hand adds to their attack next turn (all their runes ready): pumps, removal on my defenders,
+// units that enter ready or with [Accelerate]. Expected Might swing, capped by what their runes pay for; n: cards spent.
+function oppBoost(s, me) {
+  const op = other(me), z = s.players[op].zones, runes = G.runesOf(s, op).length + 1;
+  const val = c => {
+    const d = G.cd(s, c), k = R.kw(d.text), cost = (d.energy || 0) + (d.power || 0);
+    if (d.type === 'Unit') return (k.accelerate || R.entersReady(d)) && d.might && cost + (k.accelerate ? 2 : 0) <= runes ? { v: d.might, cost: cost + (k.accelerate ? 2 : 0) } : null;
+    if (d.type !== 'Spell' || cost > runes) return null;
+    const e = R.playFx(d).find(x => x.kind === 'target'), n = e && typeof e.n === 'number' ? e.n : 0; if (!e) return null;
+    const v = e.op === 'double' ? 4 : ['might', 'assault', 'shield'].includes(e.op) && n > 0 && e.side !== 'enemy' ? n : e.op === 'might' && n < 0 ? -n
+      : e.side === 'friendly' ? 0 : e.op === 'dmg' ? Math.min(n, 5) : e.op === 'kill' ? 4 : e.op === 'stun' ? 3 : 0;
+    return v > 0 ? { v, cost: Math.max(1, cost) } : null;
+  };
+  const shown = z.hand.filter(c => c.rev), pool = [...z.hand.filter(c => !c.rev), ...z.main], k = z.hand.length - shown.length;
+  let left = runes, v = 0, n = 0;
+  for (const x of shown.map(val).filter(Boolean).sort((a, b) => b.v / b.cost - a.v / a.cost)) if (x.cost <= left) { left -= x.cost; v += x.v; n++; }
+  const list = pool.map(val).filter(Boolean);
+  if (list.length && k && left > 0) {
+    const mv = list.reduce((a, x) => a + x.v, 0) / list.length, mc = list.reduce((a, x) => a + x.cost, 0) / list.length;
+    const cnt = Math.min(k * list.length / pool.length, left / mc); v += cnt * mv; n += cnt;
+  }
+  return v >= 1 ? { v: 0.8 * v, n } : null;
+}
 // the opponent's trick on a fight where I attack them: a pump on their best defender, or a blow on my best attacker
 function applyDefTrick(b, att, def, tr) {
   const mine = b.u[att].filter(u => !u.stun).sort((x, y) => hpA(y) - hpA(x)), foes = b.u[def].slice().sort((x, y) => hpD(y) - hpD(x));
@@ -109,6 +132,9 @@ function applyDefTrick(b, att, def, tr) {
 }
 function simFight(m, i, att) {
   if (m.oppTr && att === m.me && !m.oppTrUsed && (m.oppTrAt == null || m.oppTrAt === i)) { m.oppTrUsed = true; applyDefTrick(m.bfs[i], att, other(att), m.oppTr); }
+  if (m.boost && att === m.op && !m.boostUsed && m.bfs[i].u[m.me].length) { // their hand, poured into the fight on my units
+    const u = m.bfs[i].u[att].slice().sort((x, y) => hpA(y) - hpA(x))[0]; if (u) { m.boostUsed = true; u.m += m.boost.v; }
+  }
   if (m.repTr && att === m.op && !m.repTrUsed && m.bfs[i].u[m.me].length) { m.repTrUsed = true; if (m.repTr.k !== 'unit') applyTrick(m.bfs[i], att, other(att), m.repTr); }
   if (m.tricks && m.tricks.length && att === m.me && !m.trickUsed) { // try my best trick in this fight
     const plain = clone(m); plain.tricks = null; simFightRaw(plain, i, att);
@@ -134,7 +160,7 @@ function simFightRaw(m, i, att) {
   else if (b.u[att].length) { m.base[att].push(...b.u[att].splice(0)); b.ctrl = def; }
   else b.ctrl = b.u[def].length ? def : null;
 }
-// moves: [{iid, to: bfIndex}] from base
+// moves: [{iid, to: bfIndex | 'base'}] from base, or from a battlefield ([Ganking], or back to base)
 function applyMoves(m, side, moves) {
   const hit = new Set();
   for (const mv of moves) {
@@ -144,9 +170,11 @@ function applyMoves(m, side, moves) {
     if (k < 0) continue;
     const [u] = from.splice(k, 1);
     u.ready = false;
+    if (mv.to === 'base') { m.base[side].push(u); continue; }
     m.bfs[mv.to].u[side].push(u);
     hit.add(mv.to);
   }
+  for (const b of m.bfs) if (b.ctrl === side && !b.u[side].length) b.ctrl = null; // left empty: control lost
   for (const i of hit) {
     const b = m.bfs[i];
     if (b.u[other(side)].length) simFight(m, i, side);
@@ -181,7 +209,7 @@ function greedyAttack(m, side) {
 // Position value for `me` after my turn, looking one turn ahead (opponent holds + best greedy reply, then my hold).
 function evaluate(m, me) {
   const r = m.risk && m.risk.rep;
-  if (!r || m.repTr) return evaluate0(m, me);
+  if (!r || m.repTr || m.boost) return evaluate0(m, me); // the pro's boost already counts their hand
   const t = clone(m); t.repTr = r.tr;
   return (1 - r.p) * evaluate0(m, me) + r.p * evaluate0(t, me);
 }
@@ -202,29 +230,33 @@ function evaluate0(m, me) {
   if (t.score[op] >= t.win) return -1e6 + t.score[me];
   let ctrl = 0;
   for (const b of t.bfs) { if (b.ctrl === me) { t.score[me]++; ctrl++; } else if (b.ctrl === op) ctrl--; }
-  return 10 * (t.score[me] - t.score[op]) + (t.score[me] >= t.win ? 400 : 0) + 0.6 * (mightOf(t, me) - mightOf(t, op))
+  return 10 * (t.score[me] - t.score[op]) + (t.score[me] >= t.win ? 400 : 0) + (t.boostUsed ? 1.2 * m.boost.n : 0) + 0.6 * (mightOf(t, me) - mightOf(t, op))
     + 0.3 * (allUnits(t, me).length - allUnits(t, op).length) + 1.5 * ctrl + 0.8 * ((m.drew[me] || 0) - (t.drew[op] || 0));
 }
 
 // Hard: try every assignment of up to 7 ready base units to {stay, battlefield 1..n}.
 function searchAttack(m, me, top) {
-  const movers = [...m.base[me], ...m.bfs.flatMap(b => b.u[me].filter(u => u.gank && !b.u[m.op].length))].filter(u => u.ready && u.m > 0).sort((a, b) => hpA(b) - hpA(a)).slice(0, 7);
+  const movers = [...m.base[me], ...m.bfs.flatMap(b => b.u[me].filter(u => (u.gank || m.retreat) && !b.u[m.op].length))].filter(u => u.ready && u.m > 0).sort((a, b) => hpA(b) - hpA(a)).slice(0, 7);
   const nb = m.bfs.length, opts = nb + 1;
   const at = movers.map(u => m.bfs.findIndex(x => x.u[me].includes(u))); // -1: in base
+  // a unit at a battlefield: option 'its own battlefield' means back to base (pro), others need [Ganking]
+  const dest = (k, o) => at[k] < 0 ? o - 1 : o - 1 === at[k] ? (m.retreat ? 'base' : null) : movers[k].gank ? o - 1 : null;
   let best = { v: evaluate(m, me), moves: [] };
   const list = [best]; // top: the best few assignments, for the pro's look-ahead
   const total = opts ** movers.length;
   for (let code = 1; code < total; code++) {
     const moves = [];
-    for (let k = 0, c = code; k < movers.length; k++, c = Math.floor(c / opts)) { const o = c % opts; if (o && at[k] !== o - 1) moves.push({ iid: movers[k].iid, to: o - 1 }); }
+    let bad = false;
+    for (let k = 0, c = code; k < movers.length; k++, c = Math.floor(c / opts)) { const o = c % opts; if (!o) continue; const to = dest(k, o); if (to == null) { bad = true; break; } moves.push({ iid: movers[k].iid, to }); }
+    if (bad) continue;
     const t = clone(m);
     applyMoves(t, me, moves);
     let v = evaluate(t, me) - moves.length * 0.01 + (m.aggro ? 4 * (t.score[me] - m.score[me]) : 0); // prefer fewer moves on ties
     // a fight against their units: the expected result when they may hold a trick (attacking with just enough loses)
     // (the likeliest threat: a trick from hand anywhere, or the face-down card of a battlefield I attack)
     if (m.risk) {
-      let x = m.risk.tr && moves.some(mv => m.bfs[mv.to].u[m.op].length) ? { p: m.risk.p, tr: m.risk.tr, at: null } : null;
-      for (const mv of moves) { const h = m.risk.hid[mv.to]; if (h && m.bfs[mv.to].u[m.op].length && (!x || h.p > x.p)) x = { ...h, at: mv.to }; }
+      let x = m.risk.tr && moves.some(mv => mv.to !== 'base' && m.bfs[mv.to].u[m.op].length) ? { p: m.risk.p, tr: m.risk.tr, at: null } : null;
+      for (const mv of moves) { const h = m.risk.hid[mv.to]; if (h && mv.to !== 'base' && m.bfs[mv.to].u[m.op].length && (!x || h.p > x.p)) x = { ...h, at: mv.to }; }
       if (x) {
         const r = clone(m); r.oppTr = x.tr; r.oppTrAt = x.at; applyMoves(r, me, moves);
         v = (1 - x.p) * v + x.p * (evaluate(r, me) - moves.length * 0.01 + (m.aggro ? 4 * (r.score[me] - m.score[me]) : 0));
@@ -381,7 +413,7 @@ function phaseAttack(s, me, level) {
   if (level === 'easy') {
     moves = m.base[me].filter(u => u.ready && u.m > 0 && Math.random() < 0.45).map(u => ({ iid: u.iid, to: rnd(m.bfs.length) }));
   } else if (PLAN.noAttack) moves = [];
-  else { m.pro = level === 'pro'; m.aggro = !!PLAN.aggro; if (hardish(level) && !SIM) m.tricks = trickList(s, me); if (hardish(level)) m.risk = oppTrick(s, me); moves = level === 'pro' && !SIM ? proAttack(s, me, m) : searchAttack(m, me); }
+  else { m.pro = level === 'pro'; if (m.pro) { m.retreat = true; m.boost = oppBoost(s, me); } m.aggro = !!PLAN.aggro; if (hardish(level) && !SIM) m.tricks = trickList(s, me); if (hardish(level)) m.risk = oppTrick(s, me); moves = level === 'pro' && !SIM ? proAttack(s, me, m) : searchAttack(m, me); }
   // units that only work at a battlefield ("if / while I'm at a battlefield": Astral Heron...) don't wait in base:
   // they go and hold a battlefield with no enemy units (mine first, then an empty one)
   if (level !== 'easy') {
@@ -396,7 +428,7 @@ function phaseAttack(s, me, level) {
 function movesToActs(s, me, moves) {
   const acts = [];
   const byBf = {};
-  for (const mv of moves) (byBf[mv.to] = byBf[mv.to] || []).push(mv.iid);
+  for (const mv of moves) if (mv.to === 'base') acts.push({ type: 'move', iid: mv.iid, to: { zone: 'base', p: me }, quiet: true }); else (byBf[mv.to] = byBf[mv.to] || []).push(mv.iid);
   const contested = i => s.bfs[i].units[other(me)].length > 0;
   const order = Object.keys(byBf).sort((a, b) => contested(a) - contested(b));
   let fights = 0;

@@ -380,7 +380,7 @@ function resolveTop(s) {
   else if (cb.flow || /Banish this\./.test(d.text || '')) { s.players[c.owner].zones.banish.unshift(c); legendTrigger(s, c.owner, 'banishOwn'); }
   else if (cb.recycle) s.players[c.owner].zones.main.push(c); else toTrash(s, c);
   log(s, `${d.name} (${seatName(s, p)}) se résout.`);
-  let fx = R.playFx(d, { legion: cb.legion, xp: s.players[p].xp || 0 });
+  let fx = R.playFx(d, { legion: cb.legion, xp: s.players[p].xp || 0, hand: cb.hand });
   if (cb.apply === false) fx = fx.filter(e => e.who === 'opp');
   else if (cb.repeat) fx = [...fx, ...fx.map(e => ({ ...e, grp: 1 }))];
   (s.fxPre || (s.fxPre = {}))[c.iid] = (cb.targets || []).slice();
@@ -1569,7 +1569,7 @@ function playCard(s, who, a, opt = {}) {
   if (d.type === 'Spell') {
     // spells go on the stack: the opponent may respond with Reactions before it resolves
     const tg = (Array.isArray(a.targets) ? a.targets : []).filter(id => typeof id === 'string' && find(s, id)).slice(0, 4);
-    c.cb = { by: p, seen: false, show, flow: !!flow, recycle: !!opt.recycle, repeat: !!repeat, legion, targets: tg, bf: a.bf, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
+    c.cb = { by: p, seen: false, show, hand: f.zone === 'hand', flow: !!flow, recycle: !!opt.recycle, repeat: !!repeat, legion, targets: tg, bf: a.bf, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
     (s.chain || (s.chain = [])).push(c);
     log(s, `✦ ${seatName(s, p)} lance ${d.name}${how}. ${s.chain.length > 1 ? 'En réponse sur la pile.' : 'Sur la pile : l’adversaire peut réagir.'}`);
     for (const u of mineOnBoard(s, p)) trigger(s, u, 'playSpell', p, null);
@@ -1611,7 +1611,7 @@ function playCard(s, who, a, opt = {}) {
   // what the opponent must decide or reveal (discard, kill one of their units, reveal their hand)
   const bfAt = deployAt != null ? deployAt : toBf != null && (d.type === 'Unit' || fromHidden) ? toBf : null;
   if (deployAt != null) log(s, `${d.name} est déployé sur ${s.bfs[deployAt].card ? name(s, s.bfs[deployAt].card) : 'un champ de bataille'}.`);
-  let fx = R.playFx(d, { legion, xp: pl.xp || 0 });
+  let fx = R.playFx(d, { legion, xp: pl.xp || 0, hand: f.zone === 'hand' });
   if (deployAt != null) fx = [...fx, ...(((R.DEPLOY_FX[d.name] || {}).play) || [])];
   // [Vision] given by another friendly card ("Your Mechs have [Vision]", "Other friendly units have [Vision]")
   if (d.type === 'Unit' && !/\[Vision\]/.test(d.text || '') && mineOnBoard(s, p).some(o => { if (o === c) return false; const t = cd(s, o).text || '', m = /Your ([A-Z][\w']*?)s have \[Vision\]/.exec(t); return /Other friendly units have \[Vision\]/.test(t) || (m && (d.tags || []).includes(m[1])); }))

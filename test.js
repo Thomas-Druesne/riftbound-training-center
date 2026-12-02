@@ -595,6 +595,17 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const f = g.find(s, 'vic');
     assert.ok(f && f.zone === 'bf' && f.bf === 1 && !f.c.dmg, 'Hextech Ray fizzles: the unit was banished and replayed');
   }
+  { // locked zones: the legend never moves, only the legend goes to its zone, runes stay between pool and rune deck
+    const s = mk(), P = s.active, Z = s.players[P].zones, r = Z.runes[0], u = Z.main.find(c => g.cd(s, c).type === 'Unit');
+    Z.legend = [card(s, 'lgz', 'Rengar, Pridestalker', P)];
+    const mvz = (iid, to, free) => g.apply(s, { type: 'move', seat: P, iid, to: { p: P, ...to }, free });
+    assert.ok(/légende reste/.test(mvz('lgz', { zone: 'hand' }, true) || ''), 'the legend stays');
+    assert.ok(/seule la légende/.test(mvz(u.iid, { zone: 'legend' }, true) || ''), 'nothing else in the legend zone');
+    assert.ok(/seules les runes/.test(mvz(u.iid, { zone: 'runes' }, true) || ''), 'no unit in the rune pool');
+    assert.ok(/seules les runes/.test(mvz(u.iid, { zone: 'runeDeck' }, true) || ''), 'no unit in the rune deck');
+    assert.ok(/une rune ne va/.test(mvz(r.iid, { zone: 'trash' }, true) || ''), 'a rune does not go to the trash');
+    assert.equal(mvz(r.iid, { zone: 'runeDeck' }), null, 'a rune goes back to the rune deck');
+  }
   { // look at the top N cards of my deck, recycle some
     const s = mk(), P = s.active, Z = s.players[P].zones, top = Z.main.slice(0, 3).map(c => c.iid);
     assert.equal(g.apply(s, { type: 'look', seat: P, n: 3 }), null);
@@ -1033,6 +1044,13 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.deepEqual(G2.s.pending && G2.s.pending.opts, ['base', 1], 'Charm: base or the other battlefield');
     assert.equal(g.apply(G2.s, { type: 'resolve', seat: G2.P, bf: 1 }), null);
     assert.equal(g.find(G2.s, 'ch1').bf, 1, 'Charm: moved to the battlefield chosen');
+    // Back Off: draws 1 when played from the hand, not from hiding
+    G2 = sig('Back Off'); G2.unit('bo1', 0, G2.O); let hn = G2.Z.hand.length; cast(G2, ['bo1']);
+    assert.equal(G2.Z.hand.length, hn, 'Back Off from hand: -1 played, +1 drawn');
+    G2 = sig('Back Off'); G2.s.bfs[0].ctrl = G2.P; G2.unit('bo0', 0); G2.unit('bo2', 0, G2.O);
+    assert.equal(g.apply(G2.s, { type: 'hide', seat: G2.P, iid: 'sg', bf: 0 }), null); G2.s.turn++; hn = G2.Z.hand.length; cast(G2, ['bo2']);
+    assert.equal(G2.Z.hand.length, hn, 'Back Off from hiding: no draw');
+    assert.ok(g.find(G2.s, 'bo2').c.st, 'Back Off from hiding: still stuns');
     // Hunters' Circle: the first unit played there on my turn costs 1 less (Astral Heron, 7, with 6 runes), once per turn
     const hunt = (bf) => { const G3 = sig('Rampage'), hc = by("Hunters' Circle"), hr = by('Astral Heron'), calm = all.find(c => c.name === 'Calm Rune');
       G3.s.cd[hc.id] = hc; G3.s.cd[hr.id] = hr; G3.s.cd[calm.id] = calm; G3.s.bfs[0].card = { iid: 'hck', cid: hc.id, owner: G3.P }; G3.s.bfs[0].ctrl = G3.P;
@@ -1066,6 +1084,13 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     G2.s.bfs[1].ctrl = G2.P;
     const hrp = AI._test.phaseMain(G2.s, G2.P, 'hard').find(a => a.iid === 'hr');
     assert.ok(hrp && hrp.to && hrp.to.bf === 1, 'Heron: played onto the battlefield held: ' + JSON.stringify(hrp));
+    { // pro: my 5 + 4 at a battlefield, their 8 in base and a hand that pumps it: both units go back to base
+      const U = (iid, side, m) => ({ iid, side, m, as: 0, sh: 0, tank: false, ready: true, stun: false, dmg: 0, gank: false });
+      const rm = boost => ({ me: 'p1', op: 'p2', win: 8, score: { p1: 3, p2: 3 }, sc: { p1: [], p2: [] }, drew: { p1: 0, p2: 0 }, pro: true, retreat: true, boost,
+        base: { p1: [], p2: [U('emp', 'p2', 8)] }, bfs: [{ ctrl: 'p1', u: { p1: [U('vi', 'p1', 5), U('kai', 'p1', 4)], p2: [] } }, { ctrl: null, u: { p1: [], p2: [] } }] });
+      assert.deepEqual(AI._test.searchAttack(rm({ v: 5, n: 2 }), 'p1').map(mv => mv.to), ['base', 'base'], 'pro: back to base before being overrun');
+      assert.deepEqual(AI._test.searchAttack(rm(null), 'p1'), [], 'no threat from the hand: they hold');
+    }
     // a held battlefield the enemy units in base can take: a new unit lands there, not in base
     G2 = sig('Rampage'); G2.s.bfs[0].ctrl = G2.P; G2.unit('def', 0); G2.unit('foe', 'base', G2.O); G2.unit('foe2', 'base', G2.O);
     const plain = all.find(c => !c.alt && c.type === 'Unit' && c.supertype !== 'Token' && c.energy >= 2 && c.energy <= 3 && !c.power && !(c.text || '').trim()); G2.s.cd[plain.id] = plain;
