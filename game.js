@@ -1635,6 +1635,12 @@ function act(s, a, who) {
       if (!dest) return 'zone invalide';
       const c = f.c;
       const toZone = a.to.bf != null ? 'bf' : a.to.zone;
+      // zones locked to a card type, even with Shift: the legend stays put, runes only between pool and rune deck
+      const ty = cd(s, c).type, runeZ = ['runes', 'runeDeck'];
+      if (f.zone === 'legend') return 'Action impossible : la légende reste dans sa zone.';
+      if (toZone === 'legend') return 'Action impossible : seule la légende va dans la zone de légende.';
+      if (runeZ.includes(toZone) && ty !== 'Rune') return 'Action impossible : seules les runes vont dans la réserve de runes et le deck de runes.';
+      if (ty === 'Rune' && !runeZ.includes(toZone)) return 'Action impossible : une rune ne va que dans la réserve de runes ou le deck de runes.';
       // a unit moving between board locations (base <-> battlefield) is a Standard Move (rule 144):
       // on your turn, exhaust a ready unit; battlefield -> battlefield only with [Ganking]. a.free (Shift) bypasses it.
       const boardMove = (f.zone === 'base' || f.zone === 'bf') && (toZone === 'base' || toZone === 'bf') && !(f.zone === toZone && f.bf === a.to.bf);

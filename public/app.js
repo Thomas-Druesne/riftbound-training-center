@@ -1579,14 +1579,14 @@ function cardMenu(e, iid) {
       ['Force −1', () => send({ type: 'counter', iid, key: 'buff', delta: -1 }), '['],
       ['Force +1 ce tour', () => send({ type: 'tbuff', iid, n: 1 })],
       [c.st ? 'Retirer l’étourdissement' : 'Étourdir', () => send({ type: 'stun', iid })]] } : null,
-    { sub: 'Déplacer vers', items: [
-      L.zone !== 'hand' ? ['Main', () => mv(iid, { p: o, zone: 'hand' }), 'H'] : null,
+    L.zone === 'legend' ? null : { sub: 'Déplacer vers', items: [ // the legend never moves; runes only between pool and rune deck
+      L.zone !== 'hand' && !isRune ? ['Main', () => mv(iid, { p: o, zone: 'hand' }), 'H'] : null,
       L.zone !== 'base' && !isRune ? ['Base', () => mv(iid, { p: o, zone: 'base' }), 'B'] : null,
       ...(isRune ? [] : S.v.bfs.map((b, i) => (L.bf === i ? null : [bfName(i), () => mv(iid, { bf: i, side: o }), String(i + 1)]))),
       isRune && L.zone !== 'runes' ? ['Réserve de runes', () => mv(iid, { p: o, zone: 'runes' })] : null,
       '-',
-      ['Défausse', () => mv(iid, { p: o, zone: 'trash', pos: 'top' }), 'Suppr'],
-      ['Bannir', () => mv(iid, { p: o, zone: 'banish', pos: 'top' })],
+      isRune ? null : ['Défausse', () => mv(iid, { p: o, zone: 'trash', pos: 'top' }), 'Suppr'],
+      isRune ? null : ['Bannir', () => mv(iid, { p: o, zone: 'banish', pos: 'top' })],
       isRune ? ['Dessous du deck de runes', () => mv(iid, { p: o, zone: 'runeDeck', pos: 'bottom' })] : ['Dessus du deck', () => mv(iid, { p: o, zone: 'main', pos: 'top' })],
       !isRune ? ['Dessous du deck', () => mv(iid, { p: o, zone: 'main', pos: 'bottom' })] : null] },
     '-',
