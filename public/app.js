@@ -1329,8 +1329,30 @@ function renderStack() {
     else info.append(think(`${pname(sd.focus)} a la main`));
   }
   if (!info.isConnected) P.append(info);
+  if (!P.querySelector('.st-grab')) P.append(stackGrab(P));
   P.classList.toggle('show', !!(top || sd));
+  // centred on the screen, or where the player dragged it last (kept for the next games)
+  const pos = top && store.get('stackPos', null);
+  P.style.left = pos ? pos.x + 'px' : ''; P.style.top = pos ? pos.y + 'px' : '';
   P.classList.toggle('center', !!top); // a spell waiting on the stack: in the middle of the screen (a showdown alone stays in the side column)
+}
+// the stack panel's handle: drag it anywhere (its centre follows the pointer), double-click to put it back in the middle
+function stackGrab(P) {
+  const g = h('button', { class: 'st-grab', title: 'Déplacer (double-clic : recentrer)', 'aria-label': 'Déplacer la fenêtre de pile' }, '⠿');
+  g.onpointerdown = e => {
+    if (!P.classList.contains('center')) return;
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    const r = P.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const clamp = (v, half, max) => Math.max(half, Math.min(max - half, v));
+    g.onpointermove = m => {
+      const x = clamp(m.clientX - dx, r.width / 2, innerWidth), y = clamp(m.clientY - dy, r.height / 2, innerHeight);
+      P.style.left = x + 'px'; P.style.top = y + 'px';
+      if (typeof drawArrows === 'function') drawArrows();
+    };
+    g.onpointerup = () => { g.onpointermove = g.onpointerup = null; store.set('stackPos', { x: parseFloat(P.style.left), y: parseFloat(P.style.top) }); };
+  };
+  g.ondblclick = () => { store.set('stackPos', null); P.style.left = P.style.top = ''; if (typeof drawArrows === 'function') drawArrows(); };
+  return g;
 }
 /* ---------- targets: chosen when a spell is cast, shown as arrows from the stack ---------- */
 const HIDDEN_RE = /\[Hidden\]|(^|\n)Hidden \(/;

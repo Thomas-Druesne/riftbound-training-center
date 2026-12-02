@@ -980,3 +980,16 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 @keyframes chainIn { from { transform: translate(-50%, -50%) scale(.9); } to { transform: translate(-50%, -50%) scale(1); } }
 @keyframes chainGlow { 0%, 100% { box-shadow: 0 18px 60px #000d, 0 0 16px #ffd84d40; } 50% { box-shadow: 0 18px 60px #000d, 0 0 44px #ffd84daa; } }
 @media (prefers-reduced-motion: reduce) { .side .chainbox.center { animation: none; } }
+/* the stack panel's drag handle (top right), only while it floats in the middle of the screen */
+.chainbox .st-grab { display: none; }
+.side .chainbox.center .st-grab { display: grid; place-items: center; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0; border: 1px solid var(--gold3); border-radius: 7px;
+  background: #0a1626; color: var(--gold2); font-size: 16px; line-height: 1; cursor: grab; touch-action: none; transition: background .2s ease, color .2s ease; }
+.side .chainbox.center .st-grab:hover { background: #13273d; color: var(--gold); }
+.side .chainbox.center .st-grab:active { cursor: grabbing; }
+/* several spells on the stack: the panel grows with them, the cards overlap (the last one, on top, resolves first) */
+.side .chainbox.center { width: auto; min-width: 260px; }
+.side .chainbox.center .st-info { max-width: 300px; }
+.side .chainbox.center .st-cards { justify-content: center; padding-top: 6px; }
+.side .chainbox.center .st-cards .card + .card { margin-left: -78px; }
+.side .chainbox.center .st-cards .card { transition: transform .25s var(--ease); }
+.side .chainbox.center .st-cards .card:hover { transform: translateY(-8px); z-index: 40; }

@@ -18,7 +18,7 @@ const clone = m => structuredClone(m);
 /* ---------------- board model for simulation ---------------- */
 function unitOf(s, c, side) {
   const k = G.kwOf(s, c);
-  return { iid: c.iid, side, m: G.hp(s, c), as: k.assault + (c.ta || 0), sh: k.shield + (c.ts || 0), tank: k.tank || !!c.tt, backline: k.backline, ready: !c.ex, stun: !!c.st, dmg: c.dmg || 0, gank: !!(k.ganking || c.tg) };
+  return { iid: c.iid, side, m: G.hp(s, c), as: k.assault + (c.ta || 0), sh: k.shield + (c.ts || 0), tank: k.tank || !!c.tt, backline: k.backline, ready: !c.ex && c.noMove !== s.turn, stun: !!c.st, dmg: c.dmg || 0, gank: !!(k.ganking || c.tg) };
 }
 const isUnit = (s, c) => G.cd(s, c).type === 'Unit';
 function model(s, me) {

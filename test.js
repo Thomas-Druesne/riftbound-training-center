@@ -1048,6 +1048,10 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     G2 = sig('Charm'); const dw = G2.unit('dw1', 0, G2.O); dw.dmg = 1; dw.tb = 1 - g.hp(G2.s, dw);
     g.apply(G2.s, { type: 'roll', seat: G2.P });
     assert.equal(g.find(G2.s, 'dw1').zone, 'trash', 'damage >= Might after a Might loss: dead');
+    // Hunker Down: the unit is readied, can't move this turn, and its caster draws 1
+    G2 = sig('Hunker Down'); const hk = G2.unit('hk1'); hk.ex = true; G2.s.bfs[0].ctrl = G2.P; const hk0 = G2.Z.hand.length; cast(G2, ['hk1']);
+    assert.ok(!hk.ex && G2.Z.hand.length === hk0, 'Hunker Down: readied, drew 1');
+    assert.ok(/ne peut pas se déplacer/.test(g.apply(G2.s, { type: 'move', seat: G2.P, iid: 'hk1', to: { bf: 0, side: G2.P } }) || ''), 'Hunker Down: no move this turn');
     // Back Off: draws 1 when played from the hand, not from hiding
     G2 = sig('Back Off'); G2.unit('bo1', 0, G2.O); let hn = G2.Z.hand.length; cast(G2, ['bo1']);
     assert.equal(G2.Z.hand.length, hn, 'Back Off from hand: -1 played, +1 drawn');

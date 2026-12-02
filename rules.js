@@ -110,6 +110,7 @@ const CARD_FX = {
   'Thrill of the Hunt': [T('blink', { side: 'friendly', to: 'any' })],
   'Temporal Breach': [T('blink', { to: 'same' })],
   'Ride the Wind': [T('moveTo', { side: 'friendly', ready: true })],
+  'Hunker Down': [T('ready', { side: 'friendly', noMove: true }), { kind: 'draw', n: 1 }], // "It can't move this turn."
   'Right of Conquest': [{ kind: 'draw', n: 1, per: 'bfCtrl' }],
   'Scorched Earth': [T('dmg', { n: 5, where: 'bf' })],
   'Show of Strength': [{ kind: 'draw', n: 0, per: 'mighty' }],
