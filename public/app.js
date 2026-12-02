@@ -525,8 +525,29 @@ function connect(room, seat) {
 }
 const isSeated = () => ['p1', 'p2', 'solo'].includes(S.seat);
 async function send(a) {
+  if (a.type === 'play' && a.show === undefined) { const sh = await askShowOff(a.iid); if (sh === null) return; if (sh !== undefined) a = { ...a, show: sh }; }
   try { await api('/api/action', { body: { room: S.room, seat: S.seat, p: S.me, ...a } }); }
   catch (e) { toast(e.message); }
+}
+
+// [Show Off]: the player picks the card to show (iid), shows nothing (false) or cancels the play (null)
+function askShowOff(iid) {
+  const L = locate(iid), d = L && cardOf(L.c), v = S.v;
+  if (!d || !/\[Show Off\]/.test(d.text || '')) return Promise.resolve(undefined);
+  const w = ((/\[Show Off\] (?:a |an )?([^.]*)\./.exec((d.text || '').replace(/\([^)]*\)/g, '')) || [])[1]) || '';
+  const e = /:rb_energy_(\d+): or more/.exec(w);
+  const ok = x => { const xd = cardOf(x); if (!xd || xd.type === 'Legend') return false;
+    return /gear/i.test(w) ? xd.type === 'Gear' : /\[Hidden\]/.test(w) ? /\[Hidden\]/.test(xd.text || '') : /Mech/.test(w) ? (xd.tags || []).includes('Mech') : /unit/i.test(w) ? xd.type === 'Unit' : e ? (xd.energy || 0) >= +e[1] : true; };
+  const me = S.me, z = v.players[me].zones;
+  const cands = [...z.hand.filter(x => x.iid !== iid), ...z.base, ...v.bfs.flatMap(b => [...b.units[me], ...((b.gear || {})[me] || [])])].filter(ok);
+  if (!cands.length) return Promise.resolve(undefined);
+  return new Promise(res => {
+    const done = r => { closeModal(); res(r); };
+    openModal(h('div', { class: 'box showoff' }, h('h3', {}, `${d.name} : Show Off`),
+      h('p', { class: 'sb-help' }, 'Choisissez la carte à montrer (main ou plateau).'),
+      h('div', { class: 'sb-grid' }, cands.map(x => { const el = cardView(cardOf(x)); el.onclick = () => { hideZoom(); done(x.iid); }; return el; })),
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => done(null) }, 'Annuler'), h('button', { class: 'btn', onclick: () => done(false) }, 'Ne rien montrer'))));
+  });
 }
 
 function onState(v) {

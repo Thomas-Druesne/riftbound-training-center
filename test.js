@@ -329,7 +329,7 @@ assert.equal(s.bfs[1].ctrl, 'p2', 'undo restores the combat');
   const real = fs.existsSync('./data/cards.json') ? require('./data/cards.json') : null;
   const get = n => real && real.find(c => c.name === n);
   if (real) {
-    const cs = [...cards, ...['Thrill of the Hunt', 'Challenge', 'Defy', 'Falling Star', 'Cannon Barrage', 'Singularity', 'Hush'].map(get)];
+    const cs = [...cards, ...['Thrill of the Hunt', 'Challenge', 'Defy', 'Falling Star', 'Cannon Barrage', 'Singularity', 'Hush', 'Discipline'].map(get)];
     const setup = () => {
       const t = newGame(deck('B1'), deck('B2'), cs);
       pregame(t, { p1: () => [], p2: () => [] });
@@ -393,6 +393,15 @@ assert.equal(s.bfs[1].ctrl, 'p2', 'undo restores the combat');
     cast(s7, 'p1', 'fs', ['b1']);
     const r7 = AI.next(s7, 'p2', 'normal', {});
     assert.equal(r7.iid, 'th', 'the AI answers with Thrill of the Hunt');
+    // the AI counters (Defy) a pump that would win the opponent the fight, and the game
+    let s8 = setup(); s8.auto = { p2: true }; s8.players.p1.score = s8.winScore - 1;
+    s8.bfs[0].units.p1.push(mkc('a1', 'C', 'p1')); s8.bfs[0].units.p2.push(mkc('b1', 'C', 'p2'));
+    s8.showdown = { bf: 0, att: 'p1', focus: 'p1', passes: 0, fresh: false, last: null };
+    s8.players.p1.zones.hand.push(mkc('dc', 'Discipline', 'p1')); s8.players.p2.zones.hand = [mkc('df', 'Defy', 'p2')];
+    s8.players.p2.pool = { e: 5, p: ['any', 'any'] };
+    cast(s8, 'p1', 'dc', ['a1']);
+    const r8 = AI.next(s8, 'p2', 'pro', {});
+    assert.equal(r8 && r8.iid, 'df', 'the AI counters Discipline with Defy');
   }
 }
 { // abilities, auras, triggers, stack ownership (real card texts)
@@ -777,6 +786,27 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const unit = (id, where = 'base', p = P) => { const z = s.players[p].zones, us = z.main.filter(x => g.cd(s, x).type === 'Unit'), c = us.find(x => !/conquer|move|play me|When|hold/i.test(g.cd(s, x).text || '')) || us[0]; z.main.splice(z.main.indexOf(c), 1); Object.assign(c, { iid: id, ex: false }); (where === 'base' ? z.base : s.bfs[where].units[p]).push(c); return c; };
     return { s, P, O, Z, unit, L: Z.legend[0] };
   };
+  { // The Empyrean with Nasus: Nasus readies runes, the card shown sets the Predict, then draw 2
+    const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
+    for (const n of ['The Empyrean', 'Hush']) s.cd[by(n).id] = by(n);
+    while (Z.runes.length < 10) Z.runes.push({ ...Z.runes[0], iid: 'fx' + Z.runes.length });
+    Z.hand.push({ iid: 'emp', cid: by('The Empyrean').id, owner: P, ex: false }, { iid: 'hsh', cid: by('Hush').id, owner: P, ex: false });
+    const h0 = Z.hand.length;
+    assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'emp' }), null);
+    assert.ok(s.log.some(l => /montre Hush/.test(l.msg)), 'Show Off: the card with the most Power for the Predict');
+    assert.equal(s.pending && s.pending.card, 'Nasus, Curator of the Sands', 'Nasus asks first');
+    g.apply(s, { type: 'resolve', seat: P, yes: true });
+    assert.equal(s.pending && s.pending.kind, 'predict'); assert.equal(s.pending.cards.length, 2, 'Predict 2 (Hush costs 2 Power)');
+    g.apply(s, { type: 'resolve', seat: P, iids: [] });
+    assert.equal(Z.hand.length, h0 - 1 + 2, 'then draw 2');
+    // the player can name the card shown
+    const n2 = legendGame('Nasus, Curator of the Sands'); for (const n of ['The Empyrean', 'Hush']) n2.s.cd[by(n).id] = by(n);
+    while (n2.Z.runes.length < 10) n2.Z.runes.push({ ...n2.Z.runes[0], iid: 'fx' + n2.Z.runes.length });
+    n2.Z.hand.push({ iid: 'emp', cid: by('The Empyrean').id, owner: n2.P, ex: false }, { iid: 'hsh', cid: by('Hush').id, owner: n2.P, ex: false });
+    const other1 = n2.unit('sh1');
+    assert.equal(g.apply(n2.s, { type: 'play', seat: n2.P, iid: 'emp', show: 'sh1' }), null);
+    assert.ok(n2.s.log.some(l => l.msg.includes('montre ' + g.cd(n2.s, other1).name)), 'Show Off: the card chosen');
+  }
   { // Ekko: empower (ability 1), then disempower: the next unit costs 2 Energy + 1 Power less and dies at end of turn
     const { s, P, Z, L } = legendGame('Ekko, Boy Who Shattered Time');
     assert.ok(g.apply(s, { type: 'activate', seat: P, iid: 'lg', k: 1 }), 'disempower needs Empowered');

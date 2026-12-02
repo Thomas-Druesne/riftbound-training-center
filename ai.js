@@ -1119,6 +1119,18 @@ function threatOf(s, me, top) {
       else if (e.op === 'recall' || e.op === 'stun') v += 1;
     } else if (e.who === 'opp' || ['wipe', 'aoeAll', 'aoe'].includes(e.kind)) v += e.kind === 'reveal' ? 1 : Math.max(0, kindValue(s, top.cb.by, e));
   }
+  // in a fight: what the spell swings there (a pump on its unit loses me the battlefield), worse when it wins the game
+  const sd = s.showdown, op = other(me);
+  if (sd && top.cb.by === op) {
+    const m = model(s, me), i = sd.bf, t = clone(m), tg2 = (top.cb.targets || []).slice();
+    let ok = true;
+    for (const e of fx) { if (e.kind === 'target') { const id = tg2.shift(); if (id && !simFx(t, i, op, e, id)) ok = false; } else if (['aoeAll', 'bfBuff', 'allMight'].includes(e.kind)) simFx(t, i, op, e); }
+    if (ok) {
+      const after = clone(t); simFight(after, i, sd.att);
+      const swing = fightValue(m, i, sd.att, me) - fightValue(t, i, sd.att, me);
+      v += Math.max(0, swing) + (after.bfs[i].ctrl === op && s.players[op].score + 1 >= s.winScore ? 50 : 0);
+    }
+  }
   return { v: v + ((d.energy || 0) + (d.power || 0)) * 0.5, hit };
 }
 // The opponent put a card on the stack: counter it, save the unit it aims at, use a combat trick, or let it resolve.

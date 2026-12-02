@@ -1558,8 +1558,10 @@ function playCard(s, who, a, opt = {}) {
   let show = null;
   if (so) {
     const ok = x => { const xd = cd(s, x); return so === 'any' || (so === 'hidden' ? R.kw(xd.text).hidden : so === 'Mech' ? (xd.tags || []).includes('Mech') : so[0] === 'e' ? (xd.energy || 0) >= +so.slice(1) : xd.type === so); };
-    const cand = [...pl.zones.hand.filter(x => x !== c), ...mineOnBoard(s, p).filter(x => cd(s, x).type !== 'Legend')].filter(ok)
-      .sort((x, y) => (cd(s, y).type === 'Unit' ? hp(s, y) : cd(s, y).might || 0) - (cd(s, x).type === 'Unit' ? hp(s, x) : cd(s, x).might || 0) || (cd(s, y).power || 0) - (cd(s, x).power || 0))[0];
+    // the player names the card (a.show = its iid); otherwise the best one for this card: Power when it counts (The Empyrean), else Might
+    const byPow = R.playFx(d).some(e => e.n === 'showPower'), mt = x => (cd(s, x).type === 'Unit' ? hp(s, x) : cd(s, x).might || 0), pw = x => cd(s, x).power || 0;
+    const all = [...pl.zones.hand.filter(x => x !== c), ...mineOnBoard(s, p).filter(x => cd(s, x).type !== 'Legend')].filter(ok);
+    const cand = typeof a.show === 'string' ? all.find(x => x.iid === a.show) : all.sort((x, y) => byPow ? pw(y) - pw(x) || mt(y) - mt(x) : mt(y) - mt(x) || pw(y) - pw(x))[0];
     if (cand && (ai || a.show !== false)) { show = { iid: cand.iid, m: cd(s, cand).type === 'Unit' ? hp(s, cand) : cd(s, cand).might || 0, p: cd(s, cand).power || 0 }; log(s, `${seatName(s, p)} montre ${name(s, cand)} (Show Off).`); }
   }
   (s.played || (s.played = { p1: 0, p2: 0 }))[p]++;
