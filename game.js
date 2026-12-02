@@ -130,9 +130,9 @@ function auraBonus(s, c, d) {
   }
   return n;
 }
-const isToken = (s, c) => cd(s, c).supertype === 'Token';
+const isToken = (s, c) => cd(s, c).supertype === 'Token' || !!c.reflect; // Reflection copies (LeBlanc, Mirror Image) too
 function toTrash(s, c) {
-  if (isToken(s, c) || c.reflect) return; // tokens (and Reflection copies) cease to exist outside the board
+  if (isToken(s, c)) return; // tokens (and Reflection copies) cease to exist outside the board
   Object.assign(c, { ex: false, dmg: 0, buff: 0, tb: 0, ta: 0, ts: 0, tt: false, st: false, fd: false, att: null, emp: false });
   s.players[c.owner].zones.trash.unshift(c);
 }
@@ -429,6 +429,13 @@ function revealWatch(s) {
     for (const c of z.hand) if (c.pub) { c.rev = true; delete c.pub; }
     for (const c of [...z.main, ...z.runeDeck]) { c.rev = false; delete c.pub; }
   }
+}
+// state check: a unit whose damage reaches its Might dies (a Might loss after the damage: Thousand-Tailed Watcher).
+// Seats in auto mode only: a manual player handles their damage counters by hand.
+function deathWatch(s) {
+  let any = false;
+  for (const p of SEATS) if (auto(s, p)) for (const c of unitsOf(s, p)) if ((c.dmg || 0) > 0 && c.dmg >= lethal(s, c)) { const f = find(s, c.iid); if (f) { kill(s, f); any = true; } }
+  if (any) syncCtrl(s);
 }
 function mightyWatch(s) {
   const was = s.mighty || (s.mighty = {});
@@ -1469,7 +1476,7 @@ function apply(s, a) {
   snapshot(s, who);
   const err = act(s, a, who);
   if (err) s.history.pop();
-  else { mightyWatch(s); revealWatch(s); s.rev++; }
+  else { deathWatch(s); mightyWatch(s); revealWatch(s); s.rev++; }
   return err;
 }
 
@@ -1941,6 +1948,7 @@ function act(s, a, who) {
         bf.ctrl = def;
       } else if (D.length) bf.ctrl = def;
       else bf.ctrl = null;
+      syncCtrl(s); // a battlefield lost in the fight: the hidden cards there are discarded
       return null;
     }
     case 'exhaust': {

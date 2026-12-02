@@ -1330,6 +1330,7 @@ function renderStack() {
   }
   if (!info.isConnected) P.append(info);
   P.classList.toggle('show', !!(top || sd));
+  P.classList.toggle('center', !!top); // a spell waiting on the stack: in the middle of the screen (a showdown alone stays in the side column)
 }
 /* ---------- targets: chosen when a spell is cast, shown as arrows from the stack ---------- */
 const HIDDEN_RE = /\[Hidden\]|(^|\n)Hidden \(/;

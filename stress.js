@@ -1,6 +1,8 @@
 // Stress test: a bot plays the human seat in MANUAL mode (pays by hand, readies/channels/draws by hand,
 // resolves its combats by hand, resolves its own spells) against the real AI, on every deck pair.
-// Reports games where nobody can act (stalls), actions the engine keeps refusing, and crashes.
+// Reports games where nobody can act (stalls), actions the engine keeps refusing, crashes, and rule inconsistencies
+// (checked after every action: cards in the wrong zone, lost or duplicated cards, a battlefield held with no unit,
+// fights left unresolved, dead units still on the board, a score past the goal with no winner...).
 // Usage: node stress.js [games per deck=2] [level=normal] [filter on deck name]
 // Env: AUTO=1 both seats in auto mode (human bot also fires random abilities), DUP=1 fail on a card in two places,
 // LEG=1 count legend triggers / abilities, D2=<name> fix the opponent deck, DBG / DBG2 debug output
@@ -80,6 +82,7 @@ function play(d1, d2, humanSeat) {
   g.apply(s, { type: 'start', cards, decks: { [humanSeat]: d1, [ai]: d2 } });
   const mem = { p1: {}, p2: {} }, refused = {};
   let steps = 0, stall = null, lastErr = null;
+  const incoh = {}; let chk = rulesCheck(s, null, null);
   while (!s.winner && s.turn < 40 && steps++ < 6000) {
     const first = s.pending ? s.pending.to : Math.random() < 0.3 ? humanSeat : s.active || 'p1', order = [first, other(first)];
     let acted = false;
@@ -100,6 +103,9 @@ function play(d1, d2, humanSeat) {
         acted = true; // refused: the player chooses again next round
         break;
       }
+      { const r = rulesCheck(s, chk.cnt, chk.score);
+        for (const [k, d] of r.out) if (!incoh[k]) incoh[k] = `${d} | après ${p === ai ? 'IA' : 'humain'} ${a.type}${a.iid ? ' ' + (g.find(s, a.iid) ? g.cd(s, g.find(s, a.iid).c).name : a.iid) : ''} | ${s.log.slice(-3).map(l => l.msg).join(' / ')}`;
+        chk = r.out.some(([k]) => k === 'cartes perdues ou dupliquées') ? { ...r } : r; }
       if (process.env.DUP) { const d = dupIid(s); if (d) return { crash: `doublon ${d} après ${JSON.stringify(a)} (${p === ai ? 'IA' : 'humain'}) | ${s.log.slice(-4).map(l => l.msg).join(' / ')}`, s }; }
       acted = true;
       break;
@@ -107,7 +113,42 @@ function play(d1, d2, humanSeat) {
     if (lastErr) { stall = 'boucle de refus : ' + lastErr; break; }
     if (!acted) { stall = describe(s, humanSeat); break; }
   }
-  return { s, stall, refused, winner: s.winner, turn: s.turn };
+  return { s, stall, refused, winner: s.winner, turn: s.turn, incoh };
+}
+// Game-state checks that hold after any action. Returns [key, detail] pairs; 'rest': nothing waits (stack, showdown, choice).
+function rulesCheck(s, cnt0, prev) {
+  const out = [], cd = c => g.cd(s, c), nm = c => cd(c).name, rest = !(s.chain || []).length && !s.showdown && !s.pending;
+  const bad = (k, d) => out.push([k, d]);
+  const cnt = { p1: 0, p2: 0 }, count = c => { if (cd(c).supertype !== 'Token' && !c.reflect && cnt[c.owner] != null) cnt[c.owner]++; };
+  for (const p of ['p1', 'p2']) {
+    const z = s.players[p].zones;
+    for (const [zn, arr] of Object.entries(z)) for (const c of arr) {
+      count(c);
+      const ty = cd(c).type;
+      if (zn === 'legend' && ty !== 'Legend') bad('zone légende : autre chose qu’une légende', nm(c));
+      if (['runes', 'runeDeck'].includes(zn) && ty !== 'Rune') bad('zone de runes : autre chose qu’une rune', nm(c) + ' en ' + zn);
+      if (ty === 'Rune' && !['runes', 'runeDeck'].includes(zn)) bad('rune hors de ses zones', nm(c) + ' en ' + zn);
+      if ((cd(c).supertype === 'Token' || c.reflect) && ['hand', 'main', 'trash', 'banish', 'runes', 'runeDeck'].includes(zn)) bad('jeton hors du jeu toujours présent', nm(c) + ' en ' + zn);
+      if (['hand', 'main', 'trash', 'banish'].includes(zn) && c.owner !== p) bad('carte dans la zone de l’autre joueur', nm(c) + ' en ' + p + '.' + zn);
+    }
+    if (z.legend.length !== 1) bad('pas exactement une légende', p + ' : ' + z.legend.length);
+    if (s.players[p].score >= s.winScore && !s.winner) bad('objectif atteint sans vainqueur', p + ' ' + s.players[p].score);
+    if (prev && s.players[p].score < prev[p]) bad('score qui baisse', p + ' ' + prev[p] + ' -> ' + s.players[p].score);
+  }
+  s.bfs.forEach((b, i) => {
+    const bn = b.card ? nm(b.card) : 'bf' + i;
+    for (const p of ['p1', 'p2']) for (const c of b.units[p]) { count(c); if (cd(c).type !== 'Unit' && !c.anim) bad('non-unité parmi les unités d’un champ de bataille', nm(c) + ' sur ' + bn); }
+    for (const p of ['p1', 'p2']) for (const c of (b.gear || {})[p] || []) count(c);
+    for (const c of b.hidden || []) { count(c); if (b.ctrl !== c.owner) bad('carte cachée sur un champ de bataille non contrôlé', nm(c) + ' sur ' + bn); }
+    if (b.ctrl && !b.units[b.ctrl].length) bad('champ de bataille contrôlé sans unité', bn);
+    if (!rest || !AUTO) return;
+    const isU = c => cd(c).type === 'Unit';
+    if (b.units.p1.some(isU) && b.units.p2.some(isU)) bad('combat non résolu (unités des deux camps, rien en attente)', bn);
+    for (const p of ['p1', 'p2']) for (const c of b.units[p]) if (isU(c) && (c.dmg || 0) >= g.lethal(s, c) && g.lethal(s, c) > 0) bad('unité morte restée en jeu', nm(c) + ' sur ' + bn);
+  });
+  for (const c of s.chain || []) count(c);
+  for (const p of ['p1', 'p2']) if (cnt0 && cnt[p] !== cnt0[p]) bad('cartes perdues ou dupliquées', `${p} : ${cnt0[p]} -> ${cnt[p]}`);
+  return { out, cnt, score: { p1: s.players.p1.score, p2: s.players.p2.score } };
 }
 function dupIid(s) {
   const seen = new Map();
@@ -125,7 +166,7 @@ function describe(s, hs) {
 }
 
 const list = decks.filter(d => !FILTER || d.name.toLowerCase().includes(FILTER.toLowerCase()));
-const out = { games: 0, stalls: [], crashes: [], refused: {}, wins: { humain: 0, IA: 0, aucun: 0 }, turns: 0, fx: {}, leg: {} };
+const out = { games: 0, incoh: {}, stalls: [], crashes: [], refused: {}, wins: { humain: 0, IA: 0, aucun: 0 }, turns: 0, fx: {}, leg: {} };
 // the log lines that show card interactions really happened
 const FX = [['légendes déclenchées', /\(légende\) : capacité déclenchée/], ['sorts', / lance /], ['contres', /est contré/], ['capacités activées', /^⚡/], ['capacités déclenchées', /capacité déclenchée/], ['choix de cible', /choisit (une cible|le champ|un champ)/]];
 const t0 = Date.now();
@@ -137,6 +178,7 @@ list.forEach((d1, i) => {
     if (r.crash) { out.crashes.push(`${d1.name} vs ${d2.name}: ${r.crash}`); continue; }
     if (r.stall) out.stalls.push(`${d1.name} (humain) vs ${d2.name} (IA): ${r.stall}`);
     for (const [k2, n] of Object.entries(r.refused)) out.refused[k2] = (out.refused[k2] || 0) + n;
+    for (const [k2, d] of Object.entries(r.incoh || {})) { const o = out.incoh[k2] || (out.incoh[k2] = { n: 0, ex: [] }); o.n++; if (o.ex.length < 3) o.ex.push(`${d1.name} vs ${d2.name}: ${d}`); }
     out.wins[r.winner ? (r.winner === hs ? 'humain' : 'IA') : 'aucun']++;
     out.turns += r.turn;
     if (process.env.LOGALL) for (const { msg } of r.s.log) { const m = /✦ .+? (?:joue|lance) (.+?)(?: \(| grâce à| depuis|\.$|\. |,)/.exec(msg); if (m) console.log("PLAY " + m[1]); }
@@ -146,8 +188,10 @@ list.forEach((d1, i) => {
 console.log(`${out.games} parties en ${((Date.now() - t0) / 1000).toFixed(1)} s, ${(out.turns / out.games).toFixed(1)} tours en moyenne. Victoires :`, out.wins);
 console.log('Effets joués :', out.fx);
 if (process.env.LEG) console.log('Légendes / capacités :', Object.entries(out.leg).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n).join(', '));
+console.log(`\nIncohérences de règles (${Object.keys(out.incoh).length} sortes) :`);
+for (const [k, o] of Object.entries(out.incoh).sort((a, b) => b[1].n - a[1].n)) { console.log(` - ${k} : ${o.n} partie${o.n > 1 ? 's' : ''}`); for (const e of o.ex) console.log('     ' + e); }
 console.log(`\nBlocages (${out.stalls.length}) :`); for (const x of out.stalls.slice(0, 15)) console.log(' - ' + x);
 console.log(`\nPlantages (${out.crashes.length}) :`); for (const x of out.crashes.slice(0, 10)) console.log(' - ' + x);
 console.log('\nActions refusées le plus souvent :');
 for (const [k, n] of Object.entries(out.refused).sort((a, b) => b[1] - a[1]).slice(0, 15)) console.log(`  ${n}× ${k}`);
-process.exitCode = out.stalls.length || out.crashes.length ? 1 : 0;
+process.exitCode = out.stalls.length || out.crashes.length || Object.keys(out.incoh).length ? 1 : 0;

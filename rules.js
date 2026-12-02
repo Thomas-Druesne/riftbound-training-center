@@ -556,13 +556,13 @@ function tokensIn(text) {
 }
 // Deathknell effects: draw is handled by kw().deathDraw; tokens here.
 const deathTokens = text => { const m = /\[Deathknell\][^A-Za-z]*([^.]*\.)/.exec(text || ''); return m && !/\bif\b|\bmay\b/i.test(m[1]) ? tokensIn(m[1]) : []; };
-// Tokens with no card in the official data: drawn by the client from this data.
+// Tokens with no card in the official gallery: their art comes from the riftbound.org card database (drawn if it fails).
 const SYNTH_TOKENS = [
-  { id: 'tok-mech', name: 'Mech', might: 3, tags: ['Mech'] },
-  { id: 'tok-sand-soldier', name: 'Sand Soldier', might: 2, tags: ['Sand Soldier'] },
-  { id: 'tok-tentacle', name: 'Tentacle', might: 1, tags: ['Bilgewater'] },
-  { id: 'tok-shadow-clone', name: 'Shadow Clone', might: 0, tags: [] },
-  { id: 'tok-bomb', name: 'Bomb', type: 'Gear', might: null, tags: [] },
+  { id: 'tok-mech', name: 'Mech', might: 3, tags: ['Mech'], img: 'https://riftbound.org/storage/cards/ven/ven-t03.webp' },
+  { id: 'tok-sand-soldier', name: 'Sand Soldier', might: 2, tags: ['Sand Soldier'], img: 'https://riftbound.org/storage/cards/sfd/sfd-t02.webp' },
+  { id: 'tok-tentacle', name: 'Tentacle', might: 1, tags: ['Bilgewater'], img: 'https://riftbound.org/storage/cards/ven/ven-t06.webp' },
+  { id: 'tok-shadow-clone', name: 'Shadow Clone', might: 0, tags: [], img: 'https://riftbound.org/storage/cards/ven/ven-t05.webp' },
+  { id: 'tok-bomb', name: 'Bomb', type: 'Gear', might: null, tags: [], img: 'https://riftbound.org/storage/cards/rad/rad-t02.webp' },
   // fallbacks only: the official Recruit / Bird / Sprite / Gold cards are used when present
   { id: 'tok-recruit', name: 'Recruit', might: 1, tags: [] },
   { id: 'tok-bird', name: 'Bird', might: 1, tags: ['Bird'], text: '[Deflect]' },

@@ -1044,6 +1044,10 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.deepEqual(G2.s.pending && G2.s.pending.opts, ['base', 1], 'Charm: base or the other battlefield');
     assert.equal(g.apply(G2.s, { type: 'resolve', seat: G2.P, bf: 1 }), null);
     assert.equal(g.find(G2.s, 'ch1').bf, 1, 'Charm: moved to the battlefield chosen');
+    // a damaged unit whose Might drops to its damage dies (state check after any action, auto seats)
+    G2 = sig('Charm'); const dw = G2.unit('dw1', 0, G2.O); dw.dmg = 1; dw.tb = 1 - g.hp(G2.s, dw);
+    g.apply(G2.s, { type: 'roll', seat: G2.P });
+    assert.equal(g.find(G2.s, 'dw1').zone, 'trash', 'damage >= Might after a Might loss: dead');
     // Back Off: draws 1 when played from the hand, not from hiding
     G2 = sig('Back Off'); G2.unit('bo1', 0, G2.O); let hn = G2.Z.hand.length; cast(G2, ['bo1']);
     assert.equal(G2.Z.hand.length, hn, 'Back Off from hand: -1 played, +1 drawn');
