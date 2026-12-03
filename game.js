@@ -393,7 +393,7 @@ function resolveTop(s) {
   (s.fxPre || (s.fxPre = {}))[c.iid] = (cb.targets || []).slice();
   if ((cb.targets || []).length) (s.fxDeclared || (s.fxDeclared = {}))[c.iid] = true;
   const sh = cb.show;
-  s.fxQueue = [...fx.map(e => ({ ...e, n: e.n === 'showMight' ? (sh ? sh.m : 0) : e.n === 'showPower' ? (sh ? sh.p : 0) : e.n, by: p, card: d.name, src: c.iid, preBf: cb.bf, showOff: !!sh })), ...(s.fxQueue || [])];
+  s.fxQueue = [...fx.map(e => ({ ...e, n: e.n === 'showMight' ? (sh ? sh.m : 0) : e.n === 'showPower' ? (sh ? sh.p : 0) : e.n, by: p, card: d.name, src: c.iid, preBf: cb.bf, ...(cb.hidBf != null ? { hidBf: cb.hidBf } : {}), showOff: !!sh })), ...(s.fxQueue || [])];
   runFx(s);
   if (s.chain.length) s.chain[s.chain.length - 1].cb.seen = false;
   // stack empty during a showdown: Focus goes to the other player (rule 346)
@@ -503,7 +503,7 @@ function runFxLoop(s) {
       s.pending = { kind: 'target', to, n: 1, by: e.by, card: e.card, fx: e, opts, opt: !!e.opt };
       log(s, `${T} choisit une cible (${e.card}).`);
     } else if (['aoe', 'bfBuff', 'bfRecall', 'foxfire', 'bulletTime', 'bomb'].includes(e.kind)) {
-      const opts = s.bfs.map((b, i) => i).filter(i => e.kind === 'bomb' || (['aoe', 'foxfire', 'bulletTime'].includes(e.kind) ? s.bfs[i].units[other(to)].length : e.mine || e.kind === 'bfRecall' ? s.bfs[i].units[to].length : s.bfs[i].units.p1.length + s.bfs[i].units.p2.length));
+      const opts = s.bfs.map((b, i) => i).filter(i => { const hb = hiddenHere(s, e); return hb == null || i === hb; }).filter(i => e.kind === 'bomb' || (['aoe', 'foxfire', 'bulletTime'].includes(e.kind) ? s.bfs[i].units[other(to)].length : e.mine || e.kind === 'bfRecall' ? s.bfs[i].units[to].length : s.bfs[i].units.p1.length + s.bfs[i].units.p2.length));
       if (!opts.length) continue;
       const pick = opts.includes(e.preBf) ? e.preBf : opts.length === 1 ? opts[0] : null;
       if (pick != null) { bfEffect(s, e, pick, to); continue; }
@@ -825,8 +825,16 @@ function runFxLoop(s) {
 }
 
 // Units (or gear) on the board that a targeted effect of player p may choose
+// a card played from face down only chooses what is at its battlefield, unless its text reaches elsewhere
+// (Tideturner "its location", Evelynn / Resonating Strike "a different location", Demon Shade "an open battlefield")
+function hiddenHere(s, e) {
+  const f = e.hidBf == null && e.src && find(s, e.src), hb = e.hidBf != null ? e.hidBf : f && f.zone === 'hidden' ? f.bf : null;
+  if (hb == null) return null;
+  const c = e.src && find(s, e.src), txt = c ? cd(s, c.c).text || '' : '';
+  return /different location|its location|open battlefield/i.test(txt) ? null : hb;
+}
 function candidates(s, p, e) {
-  const out = [];
+  const out = [], hb = hiddenHere(s, e);
   const take = (c, ctrl, where, bf) => {
     const d = cd(s, c);
     if (c.fd || (e.gear ? d.type !== 'Gear' : d.type !== 'Unit')) return;
@@ -835,6 +843,7 @@ function candidates(s, p, e) {
     if (ctrl !== p && /can't be chosen by enemy spells and abilities/i.test(d.text || '')) return;
     if (e.notSelf && c.iid === e.src) return;
     if (e.self && c.iid !== e.src) return;
+    if (hb != null && !(where === 'bf' && bf === hb)) return; // played from face down: only what is at that battlefield
     if (e.notHere && where === 'bf' && bf === e.bfAt) return;
     if (e.atMark) { const m = s.fxMark && find(s, s.fxMark); if (!m || m.c.iid === c.iid || (m.zone === 'bf' ? where !== 'bf' || bf !== m.bf : where !== 'base' || ctrl !== m.p)) return; }
     if (e.atBf && (e.bfAt == null || where !== 'bf' || bf !== e.bfAt)) return;
@@ -1588,7 +1597,7 @@ function playCard(s, who, a, opt = {}) {
   if (d.type === 'Spell') {
     // spells go on the stack: the opponent may respond with Reactions before it resolves
     const tg = (Array.isArray(a.targets) ? a.targets : []).filter(id => typeof id === 'string' && find(s, id)).slice(0, 4);
-    c.cb = { by: p, seen: false, show, hand: f.zone === 'hand', flow: !!flow, recycle: !!opt.recycle, repeat: !!repeat, legion, targets: tg, bf: a.bf, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
+    c.cb = { by: p, seen: false, show, hand: f.zone === 'hand', flow: !!flow, recycle: !!opt.recycle, repeat: !!repeat, legion, targets: tg, bf: fromHidden ? f.bf : a.bf, hidBf: fromHidden ? f.bf : null, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
     (s.chain || (s.chain = [])).push(c);
     log(s, `✦ ${seatName(s, p)} lance ${d.name}${how}. ${s.chain.length > 1 ? 'En réponse sur la pile.' : 'Sur la pile : l’adversaire peut réagir.'}`);
     for (const u of mineOnBoard(s, p)) trigger(s, u, 'playSpell', p, null);
@@ -1645,7 +1654,7 @@ function playCard(s, who, a, opt = {}) {
   (s.fxPre || (s.fxPre = {}))[c.iid] = (a.targets || []).slice();
   if ((a.targets || []).length) (s.fxDeclared || (s.fxDeclared = {}))[c.iid] = true;
   if (askAccel && c.ex) fx = [{ who: 'self', kind: 'may', text: `Payer Accelerate (${costText(askAccel)}) pour que ${d.name} arrive prêt ?`, pay: askAccel, fx: [{ who: 'self', kind: 'accelReady' }] }, ...fx];
-  s.fxQueue = [...(s.fxQueue || []), ...fx.map(e => ({ ...e, n: show && e.n === 'showMight' ? show.m : show && e.n === 'showPower' ? show.p : e.n, by: p, card: d.name, src: c.iid, bfAt, preBf: a.bf, fromHidden, legion, paidExtra, showOff: !!show }))];
+  s.fxQueue = [...(s.fxQueue || []), ...fx.map(e => ({ ...e, n: show && e.n === 'showMight' ? show.m : show && e.n === 'showPower' ? show.p : e.n, by: p, card: d.name, src: c.iid, bfAt, preBf: a.bf, fromHidden, ...(fromHidden ? { hidBf: toBf } : {}), legion, paidExtra, showOff: !!show }))];
   runFx(s);
   return null;
 }
@@ -1903,7 +1912,7 @@ function act(s, a, who) {
         if (q.kind === 'buff') { if (f.c.iid === q.exclude) return 'Choisissez une autre unité'; buff(s, f.c); }
         else { kill(s, f); syncCtrl(s); }
       }
-      s.pending = null;
+      if (s.pending === q) s.pending = null; // a new prompt opened by the effect (where a moved unit goes) stays
       runFx(s);
       return null;
     }

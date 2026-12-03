@@ -1019,7 +1019,7 @@ function combatTrick(s, me, level, reactionOnly) {
       opts.push({ v: fightValue(t, i, sd.att, me), act: hidBf != null ? { type: 'play', iid: c.iid } : { type: 'play', iid: c.iid, to: { bf: i } } });
       continue;
     }
-    if (d.type !== 'Spell') continue;
+    if (d.type !== 'Spell' || (hidBf != null && hidBf !== i)) continue; // a hidden card only acts at its battlefield
     const r = trickPlan(s, m, i, sd.att, me, d, c.iid);
     // the cards it draws count too (Stupefy, Discipline: a small swing plus a card, worth casting in any fight)
     const draws = R.playFx(d).filter(e => e.kind === 'draw' && e.who !== 'opp' && !e.cond).reduce((a, e) => a + (+e.n || 0), 0);

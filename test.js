@@ -642,6 +642,18 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     while (s.showdown) { const f = s.showdown.focus; assert.equal(g.apply(s, { type: 'pass', seat: f }), null); }
     assert.deepEqual([g.find(s, 'small').zone, g.find(s, 'big').zone], ['bf', 'trash'], 'my unit survives, theirs dies');
   }
+  { // a card played from face down only chooses units at its own battlefield (Switcheroo hidden at 0 can't swap at 1)
+    const s = mk(), P = s.active, O = other(P);
+    s.cd[by('Switcheroo').id] = by('Switcheroo'); s.auto = { p1: true, p2: true }; s.turn = 5;
+    const put = (p, id, bf) => { const z = s.players[p].zones, c = z.main.find(x => g.cd(s, x).type === 'Unit'); z.main.splice(z.main.indexOf(c), 1); c.iid = id; s.bfs[bf].units[p].push(c); };
+    put(P, 'a0', 0); put(O, 'b0', 0); put(P, 'a1', 1); put(O, 'b1', 1);
+    s.bfs[0].hidden = [{ ...card(s, 'sw', 'Switcheroo', P), fd: true, hidT: 1 }];
+    assert.deepEqual(g.candidates(s, P, { ...require('./rules').playFx(by('Switcheroo'))[0], src: 'sw' }).sort(), ['a0', 'b0'], 'only the units at its battlefield');
+    assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sw', targets: ['a1', 'b1'] }), null);
+    g.apply(s, { type: 'chainPass', seat: O }); if (s.chain && s.chain.length) g.apply(s, { type: 'chainResolve', seat: P });
+    assert.equal(s.pending && s.pending.kind, 'target', 'the targets declared elsewhere are refused: asked again');
+    assert.deepEqual(s.pending.opts.sort(), ['a0', 'b0']);
+  }
   { // Tideturner swaps places with a friendly unit; Fizz casts a spell from the trash for free, then recycles it
     const s = mk(), P = s.active, Z = s.players[P].zones;
     for (const n of ['Tideturner', 'Fizz, Trickster', 'Switcheroo']) s.cd[by(n).id] = by(n);
