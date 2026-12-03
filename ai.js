@@ -620,12 +620,14 @@ function fxPlan(s, me, d, src, loc) {
     return locs.map(l => fxPlan(s, me, d, src, l)).sort((a, b) => b.v - a.v)[0] || fxPlan(s, me, d, src, null);
   }
   const sim = { dmg: new Map(), gone: new Set(), mark: null }, targets = [];
-  let v = 0, bf;
+  let v = 0, bf, dfl = 0;
+  // [Deflect] targets cost extra Power: only the ones I can still pay for, and they count as a cost
+  const dc = id => G.deflectCost(s, me, id, src), canPay = n => !!R.planCost(G.runesOf(s, me), s.players[me].pool || { e: 0, p: [] }, R.sumCost(R.cardCost(d), { e: 0, p: Array(n).fill(null) }));
   const copy = x => ({ dmg: new Map(x.dmg), gone: new Set(x.gone), mark: x.mark });
   for (let i = 0; i < fx.length; i++) {
     const e = { ...fx[i], src };
     if (e.kind !== 'target') { v += kindValue(s, me, e); if (e.bestBf != null) bf = e.bestBf; continue; }
-    let opts = G.candidates(s, me, e).filter(id => (e.op === 'dmg' && !e.distinct) || !targets.includes(id));
+    let opts = G.candidates(s, me, e).filter(id => ((e.op === 'dmg' && !e.distinct) || !targets.includes(id)) && (!dc(id) || targets.includes(id) || canPay(dfl + dc(id))));
     const locOf = id => { const f = G.find(s, id); return f && (f.zone === 'bf' ? 'bf' + f.bf : 'base:' + f.p); };
     if (e.sameLoc && (loc || targets.length)) opts = opts.filter(id => locOf(id) === (loc || locOf(targets[0])));
     if (e.op === 'mark' && fx[i + 1] && (['duel', 'swap', 'attachMark'].includes(fx[i + 1].op) || fx[i + 1].lessThanMark)) { // choose the pair together
@@ -634,18 +636,19 @@ function fxPlan(s, me, d, src, loc) {
         if (a === b) continue;
         if (fx[i + 1].lessThanMark && G.hp(s, G.find(s, b).c) >= G.hp(s, G.find(s, a).c)) continue; // Public Execution: less Might than mine
         const sm = copy(sim); sm.mark = a;
-        const tv = tvMain(s, me, fx[i + 1], b, sm);
+        if (dc(b) && !canPay(dfl + dc(b))) continue;
+        const tv = tvMain(s, me, fx[i + 1], b, sm) - 1.2 * dc(b);
         if (!best || tv > best.v) best = { v: tv, ids: [a, b], sm };
       }
       i++;
       if (!best) continue;
-      v += best.v; targets.push(...best.ids); Object.assign(sim, best.sm);
+      v += best.v; for (const id of best.ids) if (!targets.includes(id)) dfl += dc(id); targets.push(...best.ids); Object.assign(sim, best.sm);
       continue;
     }
     let best = null;
-    for (const id of opts) { const sm = copy(sim); const tv = tvMain(s, me, e, id, sm); if (!best || tv > best.v) best = { v: tv, id, sm }; }
+    for (const id of opts) { const sm = copy(sim); const tv = tvMain(s, me, e, id, sm) - (targets.includes(id) ? 0 : 1.2 * dc(id)); if (!best || tv > best.v) best = { v: tv, id, sm }; }
     if (!best || (best.v < 0 && e.opt)) continue;
-    v += best.v; targets.push(best.id); Object.assign(sim, best.sm);
+    v += best.v; if (!targets.includes(best.id)) dfl += dc(best.id); targets.push(best.id); Object.assign(sim, best.sm);
   }
   return { v, targets, bf, fx };
 }
@@ -1089,10 +1092,11 @@ function trickPlan(s, m, i, att, me, d, src) {
   const fx = R.playFx(d);
   if (!fx.length || fx.some(e => ['counter', 'wipe', 'wheel', 'killGearAll'].includes(e.kind))) return null;
   let t = clone(m); const targets = [];
+  const dc = id => G.deflectCost(s, me, id, src), canPay = n => !!R.planCost(G.runesOf(s, me), s.players[me].pool || { e: 0, p: [] }, R.sumCost(R.cardCost(d), { e: 0, p: Array(n).fill(null) }));
   if (fx.length === 2 && fx[0].op === 'mark' && ['duel', 'swap'].includes(fx[1].op)) {
     let best = null;
     for (const a of G.candidates(s, me, { ...fx[0], src })) for (const b of G.candidates(s, me, { ...fx[1], src })) {
-      if (a === b) continue;
+      if (a === b || !canPay(dc(a) + dc(b))) continue;
       const u = clone(t); if (!simFx(u, i, me, fx[0], a) || !simFx(u, i, me, fx[1], b)) continue;
       const v = fightValue(u, i, att, me); if (!best || v > best.v) best = { v, ids: [a, b] };
     }
@@ -1104,6 +1108,7 @@ function trickPlan(s, m, i, att, me, d, src) {
     let best = null;
     for (const id of G.candidates(s, me, e)) {
       if (targets.includes(id) && (e.op !== 'dmg' || e.distinct)) continue;
+      if (!targets.includes(id) && dc(id) && !canPay([...new Set(targets)].reduce((n, x) => n + dc(x), 0) + dc(id))) continue;
       const u = clone(t);
       if (!simFx(u, i, me, e, id)) continue;
       const v = fightValue(u, i, att, me);

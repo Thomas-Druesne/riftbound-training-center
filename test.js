@@ -863,6 +863,42 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       assert.equal(g.find(s, 'ax').c.att, 'm1', 'equipped'); assert.ok(s.log.some(l => /conquiert/.test(l.msg)), 'conquered');
       assert.equal(g.find(s, 'm1').zone, 'base', 'then home');
     }
+    { // [Deflect]: choosing the enemy Irelia costs 1 more Power, paid with the spell, once
+      const { s, P, O, Z } = setup('Hextech Ray', ['Irelia, Fervent']);
+      s.bfs[0].units[O].push({ iid: 'ir', cid: by('Irelia, Fervent').id, owner: O, ex: false, dmg: 0, buff: 0 });
+      const r0 = Z.runes.length;
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['ir'] }), null);
+      assert.equal(r0 - Z.runes.length, 2, 'its own Power + 1 for Deflect recycled at once');
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      assert.equal(r0 - Z.runes.length, 2, 'not paid a second time');
+      assert.ok(s.log.some(l => /Deflect/.test(l.msg)));
+      const { s: s2, P: P2, Z: Z2 } = setup('Hextech Ray', ['Irelia, Fervent']), O2 = other(P2);
+      s2.bfs[0].units[O2].push({ iid: 'ir', cid: by('Irelia, Fervent').id, owner: O2, ex: false, dmg: 0, buff: 0 });
+      Z2.runes.splice(0); s2.players[P2].pool = { e: 1, p: ['any'] };
+      assert.ok(/Deflect/.test(g.apply(s2, { type: 'play', seat: P2, iid: 'sg', targets: ['ir'] }) || ''), 'no Power left for Deflect: refused');
+    }
+    { // Guardian Angel: the equipped unit would die: the Angel dies instead, the unit is healed, exhausted, recalled
+      const { s, P, O } = setup('Hextech Ray', ['Guardian Angel']);
+      const u = { iid: 'gu', cid: s.players[O].zones.main.find(c => g.cd(s, c).type === 'Unit' && (g.cd(s, c).might || 0) <= 3 && (g.cd(s, c).might || 0) > 0).cid, owner: O, ex: false, dmg: 0, buff: 0 };
+      s.bfs[0].units[O].push(u); s.players[O].zones.base.push({ iid: 'ga', cid: by('Guardian Angel').id, owner: O, ex: false, att: 'gu' });
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['gu'] }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      const f = g.find(s, 'gu');
+      assert.equal(f.zone, 'base', 'recalled, alive'); assert.ok(u.ex && !u.dmg, 'exhausted and healed');
+      assert.equal(g.find(s, 'ga').zone, 'trash', 'Guardian Angel died instead');
+    }
+    { // Ravenbloom Student: +1 only when the spell resolves; a countered Discipline gives nothing
+      for (const countered of [true, false]) {
+        const { s, P, O } = setup('Discipline', ['Ravenbloom Student', 'Defy']);
+        const st = { iid: 'rs', cid: by('Ravenbloom Student').id, owner: P, ex: false, dmg: 0, buff: 0 }; s.players[P].zones.base.push(st);
+        s.players[O].zones.hand.push({ iid: 'df', cid: by('Defy').id, owner: O, ex: false });
+        assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['rs'] }), null);
+        if (countered) { assert.equal(g.apply(s, { type: 'play', seat: O, iid: 'df' }), null); g.apply(s, { type: 'chainPass', seat: P }); g.apply(s, { type: 'chainResolve', seat: O }); }
+        else { g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P }); }
+        const plus = s.log.filter(l => /Ravenbloom Student/.test(l.msg)).length;
+        assert.equal(countered ? plus === 0 : plus > 0, true, `Ravenbloom Student ${countered ? 'silent: Discipline countered' : 'triggers when Discipline resolves'}`);
+      }
+    }
   }
   { // Vex, Apathetic at a battlefield: a unit the opponent plays is stunned and can't move this turn
     const { s, P, O, Z } = legendGame('Nasus, Curator of the Sands');

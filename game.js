@@ -181,6 +181,14 @@ function syncCtrl(s) {
 }
 function kill(s, f) {
   if (f.arr) { f.i = f.arr.indexOf(f.c); if (f.i < 0) return; } // f may be stale (earlier deaths in the same effect)
+  // Guardian Angel (equipped): "If I would die, kill Guardian Angel instead. Heal me, exhaust me, and recall me." (mandatory)
+  const ga = f.p && cd(s, f.c).type === 'Unit' && ['bf', 'base'].includes(f.zone) && gearOn(s, f.c).find(g => cd(s, g).name === 'Guardian Angel');
+  if (ga) {
+    const gf = find(s, ga.iid); if (gf) { gf.arr.splice(gf.i, 1); ga.att = null; toTrash(s, ga); }
+    f.arr.splice(f.i, 1); Object.assign(f.c, { dmg: 0, ex: true }); s.players[f.p].zones.base.push(f.c);
+    log(s, `${name(s, f.c)} ne meurt pas : Guardian Angel est détruit à sa place, l’unité est soignée, épuisée et rappelée à la base.`);
+    syncCtrl(s); return;
+  }
   if (f.c.retreat === s.turn && cd(s, f.c).type === 'Unit' && f.p) {
     f.arr.splice(f.i, 1); detach(s, f.c); const by = f.c.retreatBy || 'Tactical Retreat'; Object.assign(f.c, { dmg: 0, ex: true, retreat: null, retreatBy: null }); s.players[f.p].zones.base.push(f.c);
     log(s, `${name(s, f.c)} échappe à la mort : soigné, épuisé et rappelé à la base (${by}).`); return;
@@ -395,6 +403,9 @@ function resolveTop(s) {
   if ((cb.targets || []).length) (s.fxDeclared || (s.fxDeclared = {}))[c.iid] = true;
   const sh = cb.show;
   s.fxQueue = [...fx.map(e => ({ ...e, n: e.n === 'showMight' ? (sh ? sh.m : 0) : e.n === 'showPower' ? (sh ? sh.p : 0) : e.n, by: p, card: d.name, src: c.iid, preBf: cb.bf, ...(cb.hidBf != null ? { hidBf: cb.hidBf } : {}), showOff: !!sh })), ...(s.fxQueue || [])];
+  const run0 = s.fxRun; s.fxRun = true; // the spell's effects first, then its "when you play a spell" triggers
+  if (cb.caster) for (const u of mineOnBoard(s, cb.caster)) trigger(s, u, 'playSpell', cb.caster, null);
+  s.fxRun = run0;
   runFx(s);
   if (s.chain.length) s.chain[s.chain.length - 1].cb.seen = false;
   // stack empty during a showdown: Focus goes to the other player (rule 346)
@@ -491,7 +502,7 @@ function runFxLoop(s) {
       s.chain.pop(); delete t.cb; toTrash(s, t); log(s, `${name(s, t)} est contré (${e.card})${e.silence ? ` : ${seatName(s, s.silence.p)} ne peut plus jouer de sorts ce tour` : ''}.`);
     }
     else if (e.kind === 'target') {
-      let opts = candidates(s, to, e).filter(id => !deflectBlocked(s, to, id) && !(e.op === 'duel' && id === s.fxMark));
+      let opts = candidates(s, to, e).filter(id => !deflectBlocked(s, to, id, e.src) && !(e.op === 'duel' && id === s.fxMark));
       // "different units" / "at the same location": compared with the units this card already chose
       const hit = (s.fxHit || {})[e.src + '#' + (e.grp || 0)];
       if (hit && e.distinct) opts = opts.filter(id => !hit.ids.includes(id));
@@ -888,15 +899,26 @@ function candidates(s, p, e) {
   return out;
 }
 // [Deflect N]: an opponent choosing this permanent must pay N extra Power (any domain)
-function deflectBlocked(s, p, iid) {
-  const f = find(s, iid);
-  const n = f && f.p !== p ? kwOf(s, f.c).deflect : 0;
-  return n ? !R.planCost(runesOf(s, p), s.players[p].pool, { e: 0, p: Array(n).fill(null) }) : false;
+// (Heisho, Shell of the World and "Ignore [Deflect]" (Decree of Insight) waive it)
+function deflectCost(s, p, iid, src) {
+  const f = find(s, iid); if (!f || !f.p || f.p === p || !['bf', 'base'].includes(f.zone)) return 0;
+  const sc = src && find(s, src);
+  if (sc && /Ignore [Deflect]/i.test(cd(s, sc.c).text || '')) return 0;
+  if (f.zone === 'bf' && bfName(s, f.bf) === 'Heisho, Shell of the World') return 0;
+  return kwOf(s, f.c).deflect || 0;
 }
-function payDeflect(s, p, iid) {
-  const f = find(s, iid);
-  const n = f && f.p !== p ? kwOf(s, f.c).deflect : 0;
-  if (n && pay(s, p, { e: 0, p: Array(n).fill(null) })) log(s, `${seatName(s, p)} paie ${n} puissance (Deflect de ${name(s, f.c)}).`);
+const deflPaid = (s, src, iid) => !!(s.deflPaid && (s.deflPaid[src] || []).includes(iid));
+function deflectBlocked(s, p, iid, src) {
+  const n = deflectCost(s, p, iid, src);
+  return n && auto(s, p) && !deflPaid(s, src, iid) ? !R.planCost(runesOf(s, p), s.players[p].pool || newPool(), { e: 0, p: Array(n).fill(null) }) : false;
+}
+// a target chosen as the card resolves pays its Deflect then (declared targets paid it with the card's cost)
+function payDeflect(s, p, iid, src) {
+  const n = deflectCost(s, p, iid, src); if (!n) return;
+  if (deflPaid(s, src, iid)) { s.deflPaid[src] = s.deflPaid[src].filter(x => x !== iid); return; }
+  const N = name(s, find(s, iid).c);
+  if (!auto(s, p)) return log(s, `↳ Deflect de ${N} : ${seatName(s, p)} paie ${n} puissance en plus (à la main).`);
+  if (pay(s, p, { e: 0, p: Array(n).fill(null) })) log(s, `${seatName(s, p)} paie ${n} puissance (Deflect de ${N}).`);
 }
 const locOf = (s, iid) => { const f = find(s, iid); return f ? (f.zone === 'bf' ? 'bf' + f.bf : f.zone === 'base' ? 'base:' + f.p : null) : null; };
 function applyTarget(s, e, iid, p) {
@@ -904,7 +926,7 @@ function applyTarget(s, e, iid, p) {
     const k = e.src + '#' + (e.grp || 0), h = (s.fxHit || (s.fxHit = {}))[k] || (s.fxHit[k] = { ids: [], loc: locOf(s, iid) });
     h.ids.push(iid); (h.locs || (h.locs = [])).push(locOf(s, iid));
   }
-  payDeflect(s, p, iid);
+  payDeflect(s, p, iid, e.src);
   const f = find(s, iid); if (!f) return;
   if (e.src && f.p && f.p !== p) { const k = (s.chose || (s.chose = {}))[p]; s.chose[p] = { turn: s.turn, n: k && k.turn === s.turn ? k.n + 1 : 1 }; }
   else if (e.src && f.p === p && cd(s, f.c).type === 'Unit' && !['kill', 'hand', 'deck'].includes(e.op)) legendTrigger(s, p, 'chooseFriendly', { iid: f.c.iid });
@@ -1560,6 +1582,9 @@ function playCard(s, who, a, opt = {}) {
   const pl = s.players[p], legion = (s.played && s.played[p]) > 0;
   const repN = a.repeat ? Math.min(a.repeat === true ? 1 : Math.max(0, +a.repeat || 0), R.repeatCosts(d.text).length) : 0;
   let paid = null, accel = false, repeat = null, paidExtra = !ai && !!a.extra, askAccel = null;
+  // [Deflect]: each declared enemy target with Deflect N adds N Power of any domain to the cost, paid now
+  const deflIds = (Array.isArray(a.targets) ? a.targets : []).filter((id, i, arr) => typeof id === 'string' && arr.indexOf(id) === i && deflectCost(s, p, id, c.iid));
+  const deflN = deflIds.reduce((t, id) => t + deflectCost(s, p, id, c.iid), 0);
   const ud = !opt.free && d.type === 'Unit' && s.unitDisc && s.unitDisc.p === p && s.unitDisc.turn === s.turn ? s.unitDisc : null; // Ekko
   if (ai) { // cost: printed (ignored from hiding), Flow replaces it, discounts, + Accelerate / Repeat
     let base = dfb ? { e: 0, p: [null] } : opt.free ? { e: 0, p: opt.powerOnly ? R.cardCost(d).p : [] } : opt.discE ? { ...R.cardCost(d), e: Math.max(0, R.cardCost(d).e - opt.discE) } : fromHidden ? { e: 0, p: [] } : flow ? R.kwCost(d.text, 'Flow') : R.cardCost(d);
@@ -1589,6 +1614,8 @@ function playCard(s, who, a, opt = {}) {
     if (hd && !opt.free) cost = { ...cost, e: Math.max(0, cost.e - 2 * hd.n), p: cost.p.slice(2 * hd.n) };
     if (!opt.free && !fromHidden && huntAt(s, p, d, k, a, toBf) != null) cost = { ...cost, e: Math.max(0, cost.e - 1) };
     if (!plan(cost)) return `Pas assez de runes pour jouer ${d.name} (${costText(cost)}).`;
+    if (deflN && !plan(R.sumCost(cost, { e: 0, p: Array(deflN).fill(null) }))) return `Deflect : choisir ${deflIds.map(id => name(s, find(s, id).c)).join(', ')} coûte ${deflN} puissance en plus. Pas assez de runes.`;
+    if (deflN) cost = R.sumCost(cost, { e: 0, p: Array(deflN).fill(null) });
     const xc = R.extraCost(d.text); // "you may pay ... as an additional cost": paid when it can be, unless declined
     if (xc && a.extra !== false && plan(R.sumCost(cost, xc))) { cost = R.sumCost(cost, xc); paidExtra = true; }
     paid = pay(s, p, cost);
@@ -1620,6 +1647,7 @@ function playCard(s, who, a, opt = {}) {
   f.arr.splice(f.i, 1);
   c.rev = false; c.fd = false;
   const how = `${opt.how || ''}${fromHidden ? ' (depuis sa carte cachée)' : flow ? ' depuis sa défausse (Flow)' : ''}${paid && (paid.e || paid.p) ? ` (${paid.e} énergie${paid.p ? `, ${paid.p} puissance` : ''})` : ''}${accel ? ', accéléré' : ''}${repeat ? ', avec Repeat' : ''}`;
+  if (deflN) { (s.deflPaid || (s.deflPaid = {}))[c.iid] = deflIds; log(s, `${ai ? `${seatName(s, p)} paie` : `↳ ${seatName(s, p)} doit payer (à la main)`} ${deflN} puissance en plus pour Deflect (${deflIds.map(id => name(s, find(s, id).c)).join(', ')}).`); }
   if (s.showdown) { s.showdown.passes = 0; s.showdown.fresh = false; s.showdown.last = p; }
   if (d.type === 'Spell') {
     // spells go on the stack: the opponent may respond with Reactions before it resolves
@@ -1627,7 +1655,7 @@ function playCard(s, who, a, opt = {}) {
     c.cb = { by: p, seen: false, show, hand: f.zone === 'hand', flow: !!flow, recycle: !!opt.recycle, repeat: repN, legion, targets: tg, bf: fromHidden ? f.bf : a.bf, hidBf: fromHidden ? f.bf : null, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
     (s.chain || (s.chain = [])).push(c);
     log(s, `✦ ${seatName(s, p)} lance ${d.name}${how}. ${s.chain.length > 1 ? 'En réponse sur la pile.' : 'Sur la pile : l’adversaire peut réagir.'}`);
-    for (const u of mineOnBoard(s, p)) trigger(s, u, 'playSpell', p, null);
+    c.cb.caster = p; // "when you play a spell" units (Ravenbloom Student) trigger as it resolves: a countered spell gives nothing
     legendTrigger(s, p, 'playSpell', { cost: d.energy || 0, spent: paid ? paid.e : 0, iid: c.iid });
     if (fromHidden) legendTrigger(s, p, 'playHidden');
     if (opt.fx) legendTrigger(s, p, 'playNotHand');
@@ -2187,4 +2215,4 @@ function costNow(s, p, d) {
   for (const x of disc.p) { const i = left.findIndex(set => !x || !set || set.some(dm => x.includes(dm))); if (i >= 0) left.splice(i, 1); }
   return { e: Math.max(Math.min(base.e, disc.min), base.e - disc.e), p: left };
 }
-module.exports = { costNow, kwOf, selfStatic, abilityBlocked, abilityCost, canRespond, newState, apply, viewFor, hp, cd, other, runesOf, candidates, lethal, find };
+module.exports = { deflectCost, costNow, kwOf, selfStatic, abilityBlocked, abilityCost, canRespond, newState, apply, viewFor, hp, cd, other, runesOf, candidates, lethal, find };
