@@ -1583,6 +1583,12 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#ctx')) h
 
 const mv = (iid, to, extra) => send({ type: 'move', iid, to, ...extra });
 // "[Equip] :rb_rune_order:" -> "◆ Order"; "[Repeat] :rb_energy_1::rb_rune_mind:" -> "1 ⚡ + ◆ Mind"
+// Curtain Call: "[Repeat] — A / B / C", one repeat per cost paid in order: labels for 1, 2, 3 repeats
+function repeatLabels(text) {
+  const m = /\[Repeat\]\s*(?:—\s*)?((?::rb_(?:energy_\d+|rune_\w+):|\s*\/\s*)+)/.exec(text || '');
+  const parts = m ? m[1].split('/').map(x => x.trim()).filter(Boolean) : [];
+  return parts.map((_, k) => costLabel('[Repeat] ' + parts.slice(0, k + 1).join(''), 'Repeat'));
+}
 function costLabel(text, k) {
   const m = new RegExp(String.raw`\[${k}\]\s*(?:—\s*)?((?::rb_(?:energy_\d+|rune_\w+):)+)`).exec(text || '');
   if (!m) return '?';
@@ -1613,13 +1619,14 @@ function cardMenu(e, iid) {
     inHand && /as an additional cost to play me/.test(txt) ? (S.v.auto && S.v.auto[S.me]
       ? ['✦ Jouer sans le coût additionnel', () => send({ type: 'play', iid, extra: false })]
       : ['✦ Jouer avec le coût additionnel (payé à la main)', () => send({ type: 'play', iid, extra: true })]) : null,
-    inHand && /\[Repeat\]/.test(txt) ? [`✦ Jouer avec Repeat (payez ${costLabel(txt, 'Repeat')} en plus)`, () => playCard(iid, { repeat: true })] : null,
+    ...(inHand && /\[Repeat\]/.test(txt) ? repeatLabels(txt).map((lb, k, all) => [`✦ Jouer avec Repeat${all.length > 1 ? ` ×${k + 1}` : ''} (payez ${lb} en plus)`, () => playCard(iid, { repeat: all.length > 1 ? k + 1 : true })]) : []),
     L.zone === 'trash' && mine && c.dfb ? ['✦ Rejouer depuis la défausse (1 puissance)', () => { closeModal(); send({ type: 'play', iid }); }] : null,
     L.zone === 'trash' && mine && /\[Flow\]/.test(txt) ? [`✦ Jouer depuis la défausse (Flow : ${costLabel(txt, 'Flow')})`, () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     onBoard && mine && d && d.type === 'Gear' && /\[Equip\]/.test(txt) ? (c.att ? ['Détacher l’équipement', () => send({ type: 'unequip', iid })]
       : { sub: `Équiper (${costLabel(txt, 'Equip')})`, items: myUnits.length ? myUnits.map(u => [(cardOf(u) || {}).name || 'unité', () => send({ type: 'equip', iid, unit: u.iid })]) : [['Aucune unité', () => {}]] }) : null,
     ...(onBoard && mine && d && d.ab ? d.ab.map((ab, k) => [`⚡ ${rbText(ab.text)}${ab.e || ab.p || ab.kill || ab.xp || ab.disemp ? ` (${[ab.e ? ab.e + ' ⚡' : '', ab.p ? ab.p + ' ◆' : '', ab.xp ? ab.xp + ' XP' : '', ab.kill ? 'détruire cette carte' : '', ab.disemp ? 'retirer Empowered' : ''].filter(Boolean).join(' + ')})` : ''}${c.ex ? ' — épuisé' : ''}`, () => activate(iid, k)]) : []),
     onBoard && mine && /\[Empower\]/.test(txt) ? [c.emp ? 'Retirer le renfort (Empowered)' : `Renforcer (Empower ${costLabel(txt, 'Empower')})`, () => send({ type: 'empower', iid })] : null,
+    onBoard && mine && c.dom === S.v.turn ? [`⚡ Dominus : payer 2 ◆ pour le redresser${c.ex ? '' : ' — déjà prêt'}`, () => send({ type: 'dominus', iid })] : null,
     onBoard && mine && d && d.name === 'Gold' && d.supertype === 'Token' ? ['Utiliser le Gold (+1 puissance au choix)', () => send({ type: 'gold', iid })] : null,
     inHand && mine && d && ['Unit', 'Spell', 'Gear'].includes(d.type) ? [d.type === 'Spell' ? '✦ Lancer (sur la pile)' : '✦ Jouer', () => playCard(iid), 'P'] : null,
     ...(inHand && mine && d && d.type === 'Unit' ? S.v.bfs.map((b, i) => i).filter(i => {

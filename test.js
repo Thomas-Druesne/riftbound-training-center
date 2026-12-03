@@ -798,6 +798,72 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const unit = (id, where = 'base', p = P) => { const z = s.players[p].zones, us = z.main.filter(x => g.cd(s, x).type === 'Unit'), c = us.find(x => !/conquer|move|play me|When|hold/i.test(g.cd(s, x).text || '')) || us[0]; z.main.splice(z.main.indexOf(c), 1); Object.assign(c, { iid: id, ex: false }); (where === 'base' ? z.base : s.bfs[where].units[p]).push(c); return c; };
     return { s, P, O, Z, unit, L: Z.legend[0] };
   };
+  { // signature spells, the parts once missing: Curtain Call repeated 3 times, Rebuttal steals, Moonfall pulls,
+    // Keeper's Verdict lets the owner pick, Dominus readies, Relentless Pursuit equips and comes home, a move asks where
+    const setup = (n, extra = []) => {
+      const G2 = legendGame('Annie, Dark Child'), { s, P, Z } = G2;
+      for (const x of [n, ...extra]) s.cd[by(x).id] = by(x);
+      for (const p of [P, G2.O]) for (const r of [...new Map(all.filter(c => / Rune$/.test(c.name) && c.type === 'Rune').map(r => [r.name, r])).values()]) { s.cd[r.id] = r; for (let i = 0; i < 2; i++) s.players[p].zones.runes.push({ iid: p + 'x' + r.id + i, cid: r.id, owner: p, ex: false }); }
+      Z.hand.push({ iid: 'sg', cid: by(n).id, owner: P, ex: false });
+      return G2;
+    };
+    const drive = (s, pick) => { for (let i = 0; i < 20 && s.pending; i++) { const q = s.pending; assert.equal(g.apply(s, { type: 'resolve', seat: q.to, ...pick(q) }), null); } };
+    { // Curtain Call x3: four different modes
+      const { s, P, O, unit } = setup('Curtain Call'); unit('e1', 0, O); unit('e2', 1, O); unit('e3', 'base', O);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', repeat: 3 }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      const modes = [];
+      drive(s, q => q.kind === 'mode' ? (modes.push(q.opts.length), { modes: [q.opts[0].i] }) : { iids: [q.opts[0]] });
+      assert.deepEqual(modes, [4, 3, 2, 1], 'Curtain Call: four choices, each one not chosen before');
+    }
+    { // Rebuttal: pay 1 Power, the opponent's Hextech Ray is mine and its target chosen again
+      const { s, P, O, unit } = setup('Rebuttal', ['Hextech Ray']); const mine = unit('m1', 0, P), theirs = unit('t1', 0, O);
+      s.players[O].zones.hand.push({ iid: 'hr', cid: by('Hextech Ray').id, owner: O, ex: false });
+      s.active = O;
+      assert.equal(g.apply(s, { type: 'play', seat: O, iid: 'hr', targets: ['m1'] }), null);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg' }), null, 'Rebuttal answers');
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      assert.equal(s.pending && s.pending.kind, 'confirm', 'Rebuttal: pay to take it?');
+      assert.equal(g.apply(s, { type: 'resolve', seat: P, yes: true }), null);
+      assert.equal(s.chain[s.chain.length - 1].cb.by, P, 'the spell is mine');
+      g.apply(s, { type: 'chainResolve', seat: P });
+      drive(s, q => ({ iids: [q.opts.includes('t1') ? 't1' : q.opts[0]] }));
+      assert.ok(theirs.dmg === 3 || g.find(s, 't1').zone === 'trash', 'new choice: their unit takes the 3'); assert.ok(!mine.dmg && g.find(s, 'm1').zone === 'bf');
+    }
+    { // Moonfall: an enemy unit is pulled to the chosen battlefield, then the enemies there get -2
+      const { s, P, O, unit } = setup('Moonfall'); unit('m1', 0, P); unit('e1', 0, O); const far = unit('e2', 'base', O);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg' }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      drive(s, q => q.kind === 'bf' ? { bf: 0 } : { iids: ['e2'] });
+      assert.equal(g.find(s, 'e2').bf, 0, 'pulled'); assert.equal(far.tb, -2, 'then -2');
+    }
+    { // Keeper's Verdict: the owner puts it on top
+      const { s, P, O, unit } = setup("Keeper's Verdict"); unit('e1', 0, O);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['e1'] }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      assert.equal(s.pending && s.pending.to, O, 'the owner chooses');
+      assert.equal(g.apply(s, { type: 'resolve', seat: O, yes: true }), null);
+      assert.equal(s.players[O].zones.main[0].iid, 'e1', 'on top');
+    }
+    { // Dominus: doubled, then "2 Power: ready me" (more than once)
+      const { s, P, O, unit } = setup('Dominus'); const u = unit('m1', 'base', P), m0 = g.hp(s, u);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['m1'] }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      assert.equal(g.hp(s, u), 2 * m0);
+      assert.ok(g.apply(s, { type: 'dominus', seat: P, iid: 'm1' }), 'already ready');
+      for (let i = 0; i < 2; i++) { u.ex = true; assert.equal(g.apply(s, { type: 'dominus', seat: P, iid: 'm1' }), null); assert.equal(u.ex, false); }
+    }
+    { // Relentless Pursuit: moved, an Equipment attached for free, and after conquering it may go home
+      const { s, P, O, Z, unit } = setup('Relentless Pursuit', ['Spinning Axe']); const u = unit('m1', 'base', P);
+      Z.base.push({ iid: 'ax', cid: by('Spinning Axe').id, owner: P, ex: false });
+      s.bfs[0].units[O] = []; s.bfs[0].ctrl = null;
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['m1'] }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      drive(s, q => q.kind === 'bf' ? { bf: 0 } : { yes: true });
+      assert.equal(g.find(s, 'ax').c.att, 'm1', 'equipped'); assert.ok(s.log.some(l => /conquiert/.test(l.msg)), 'conquered');
+      assert.equal(g.find(s, 'm1').zone, 'base', 'then home');
+    }
+  }
   { // Vex, Apathetic at a battlefield: a unit the opponent plays is stunned and can't move this turn
     const { s, P, O, Z } = legendGame('Nasus, Curator of the Sands');
     const vx = by('Vex, Apathetic'); s.cd[vx.id] = vx; s.bfs[1].units[O].push({ iid: 'vx', cid: vx.id, owner: O, ex: false, dmg: 0, buff: 0 });

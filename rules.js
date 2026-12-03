@@ -97,12 +97,12 @@ const CARD_FX = {
   'Flash': [T('recall', { side: 'friendly', where: 'bf', opt: true, distinct: true }), T('recall', { side: 'friendly', where: 'bf', opt: true, distinct: true })],
   'Flurry of Blades': [{ kind: 'aoeAll', n: 1, scope: 'bf', side: 'all' }],
   'For Demacia!': [{ kind: 'bfBuff', shield: 2, mine: true }],
-  'Siphon Power, Viktor': [{ kind: 'bfBuff', friendly: 1, enemy: -1 }],
-  'Moonfall': [{ kind: 'bfBuff', enemy: -2, mine: true }],
+  'Siphon Power, Viktor': [{ kind: 'bfBuff', friendly: 1, enemy: -1, floor1: true }],
+  'Moonfall': [{ kind: 'bfBuff', enemy: -2, mine: true, pull: true }], // + "you may move up to one enemy unit there" first
   'Isolate': [T('recall', { side: 'enemy', where: 'bf' })],
-  "Keeper's Verdict": [T('deck', { side: 'enemy', where: 'bf' })],
+  "Keeper's Verdict": [T('deck', { side: 'enemy', where: 'bf', ownerTop: true })], // its owner picks the top or the bottom
   'Last Stand': [T('double', { side: 'friendly' })],
-  'Dominus': [T('double')],
+  'Dominus': [T('double', { dominus: true })], // + "Pay 2 Power: Ready me." this turn (action 'dominus')
   'On the Hunt': [{ kind: 'readyAll' }],
   'Raucous Anthem': [{ kind: 'readyAll' }, { kind: 'allMight', n: 3 }],
   'Piercing Light': [T('dmg', { n: 2, where: 'bf', distinct: true }), T('dmg', { n: 2, opt: true, distinct: true })],
@@ -166,8 +166,8 @@ Object.assign(CARD_FX, {
   'Momentary Companion': [{ who: 'self', kind: 'selfTemp', cond: 'notMyTurn' }],
   'Mordekaiser, Dominating': [{ who: 'self', kind: 'may', text: 'Défausser 1 carte pour détruire une unité ?', cond: 'hand', fx: [{ who: 'self', kind: 'discard', n: 1 }, T('kill', {})] }],
   'Poro Herder': [{ who: 'self', kind: 'buff', me: true, cond: 'poro' }, { who: 'self', kind: 'draw', n: 1, cond: 'poro' }],
-  'Rebuttal': [{ who: 'self', kind: 'counter', maxE: 4 }],
-  'Relentless Pursuit': [T('moveTo', { side: 'friendly' })],
+  'Rebuttal': [{ who: 'self', kind: 'counter', maxE: 4, steal: true }], // may pay 1 Power to take the spell (new choices) instead
+  'Relentless Pursuit': [T('moveTo', { side: 'friendly', markMoved: true, pursuit: true }), { who: 'self', kind: 'pursuit' }],
   'Safety Inspector': [{ who: 'self', kind: 'sacrifice' }, { who: 'opp', kind: 'sacrifice' }],
   'Shadow Dash': [T('moveTo', { side: 'enemy', toMine: true, dash: true })],
   'Void Assault': [T('moveTo', { side: 'friendly' }), T('moveTo', { side: 'enemy' })],
@@ -474,6 +474,11 @@ function parseCost(str) {
   return { e, p };
 }
 // cost written right after a keyword: "[Equip] :rb_rune_order:", "[Repeat] :rb_energy_1::rb_rune_mind:", "[Empower] ..."
+// [Repeat] costs: "[Repeat] — :rb_energy_1: / :rb_rune_rainbow: / ..." (Curtain Call) is one repeat per cost, paid in order
+function repeatCosts(text) {
+  const m = /\[Repeat\]\s*(?:—\s*)?((?::rb_(?:energy_\d+|rune_\w+):|\s*\/\s*)+)/.exec(text || '');
+  return m ? m[1].split('/').map(x => x.trim()).filter(Boolean).map(parseCost) : [];
+}
 function kwCost(text, k) {
   const m = new RegExp(String.raw`\[${k}\]\s*(?:—\s*)?((?::rb_(?:energy_\d+|rune_\w+):)+)`).exec(text || '');
   return m ? parseCost(m[1]) : null;
@@ -787,4 +792,4 @@ function extraCost(text) {
   return m ? parseCost(m[1]) : null;
 }
 
-module.exports = { statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
+module.exports = { repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };

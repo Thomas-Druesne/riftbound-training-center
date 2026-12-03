@@ -886,7 +886,7 @@ function answer(s, me, level) {
     return { type: 'resolve', bf: pick };
   }
   // Blitzcrank-like pull ("move an enemy unit to here"): drag in the enemy my units there beat the most surely
-  const here = q.kind === 'target' && q.fx.op === 'moveTo' && q.fx.to === 'here' && level !== 'easy' && (() => { const f = q.fx.src && G.find(s, q.fx.src); return f && f.zone === 'bf' ? f.bf : null; })();
+  const here = q.kind === 'target' && q.fx.op === 'moveTo' && q.fx.to === 'here' && level !== 'easy' && (q.fx.bfAt != null ? q.fx.bfAt : (() => { const f = q.fx.src && G.find(s, q.fx.src); return f && f.zone === 'bf' ? f.bf : null; })());
   if (typeof here === 'number') {
     const m = model(s, me), op = other(me);
     const val = id => {
@@ -1048,7 +1048,7 @@ function simFx(t, i, me, e, id) {
   const b = t.bfs[i], all = [...b.u[me], ...b.u[other(me)]];
   let u = all.find(x => x.iid === id);
   if (e.kind === 'aoeAll') { if (e.scope === 'combat' || e.scope === 'bf') for (const p of e.side === 'enemy' ? [other(me)] : [me, other(me)]) for (const x of b.u[p]) x.dmg += e.n; }
-  else if (e.kind === 'bfBuff') { for (const x of b.u[me]) { x.m += e.friendly || 0; x.sh += e.shield || 0; } for (const x of b.u[other(me)]) x.m = Math.max(1, x.m + (e.enemy || 0)); }
+  else if (e.kind === 'bfBuff') { for (const x of b.u[me]) { x.m += e.friendly || 0; x.sh += e.shield || 0; } for (const x of b.u[other(me)]) x.m = Math.max(e.floor1 ? 1 : 0, x.m + (e.enemy || 0)); }
   else if (e.kind === 'allMight') for (const x of b.u[me]) x.m += e.n;
   else if (e.op === 'moveTo' && e.to === 'base') { // Akali: my unit leaves the fight for my base (saved)
     if (!u || !b.u[me].includes(u)) return false;
