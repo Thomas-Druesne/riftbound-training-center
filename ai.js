@@ -1304,10 +1304,21 @@ function step(s, me, level, mem) {
 
 function mullPick(s, me, level) {
   if (level === 'easy') return [];
-  const hand = s.players[me].zones.hand.map(c => ({ c, e: G.cd(s, c).energy || 0 })).sort((a, b) => b.e - a.e);
+  // the hand must put a unit on the board on turn 1-2: cheap units are kept, the rest goes by cost (spells before units)
+  const hand = s.players[me].zones.hand.map(c => { const d = G.cd(s, c); return { c, d, e: d.energy || 0, p: d.power || 0 }; });
+  // "early": what this deck can play on turn 1-2 (units up to 2, or up to 3 when it has few 2-drops); a deck with
+  // few units at all (Azir's spells and tokens) doesn't dig for one
+  const z = s.players[me].zones, costs = [...z.main, ...z.hand].map(c => G.cd(s, c)).filter(d => d.type === 'Unit').map(d => d.energy || 0);
+  const cap = costs.filter(e => e <= 2).length >= 6 ? 2 : 3, digs = costs.length >= 8;
+  const early = x => x.d.type === 'Unit' && x.e <= cap && (x.d.might || 0) > 0, curve = x => x.d.type === 'Unit' && x.e <= cap + 1 && (x.d.might || 0) > 0; // a 0-Might body doesn't hold the early board
+  const bad = x => x.e + x.p + (x.d.type === 'Unit' ? 0 : 0.5) - (early(x) ? 10 : curve(x) ? 3 : 0);
+  const worst = hand.slice().sort((a, b) => bad(b) - bad(a));
   const limit = level === 'pro' ? 4 : hardish(level) ? 5 : 6;
-  const out = hand.filter(x => x.e >= limit).slice(0, 2);
-  if (hardish(level) && !hand.some(x => x.e <= 2) && out.length < 2) { const x = hand.find(y => !out.includes(y)); if (x) out.push(x); }
+  const out = worst.filter(x => x.e >= limit && !early(x)).slice(0, 2);
+  const more = ok => { for (const x of worst) if (out.length < 2 && !out.includes(x) && ok(x)) out.push(x); };
+  if (!digs) return out.map(x => x.c.iid);
+  if (!hand.some(early)) more(x => !early(x)); // no turn-1 / turn-2 unit: dig for one with both cards
+  else if (hardish(level) && hand.filter(curve).length < 2) more(x => !curve(x) && x.e >= 3); // one unit only: an expensive non-unit goes too
   return out.map(x => x.c.iid);
 }
 

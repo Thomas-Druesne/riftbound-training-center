@@ -786,6 +786,17 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const unit = (id, where = 'base', p = P) => { const z = s.players[p].zones, us = z.main.filter(x => g.cd(s, x).type === 'Unit'), c = us.find(x => !/conquer|move|play me|When|hold/i.test(g.cd(s, x).text || '')) || us[0]; z.main.splice(z.main.indexOf(c), 1); Object.assign(c, { iid: id, ex: false }); (where === 'base' ? z.base : s.bfs[where].units[p]).push(c); return c; };
     return { s, P, O, Z, unit, L: Z.legend[0] };
   };
+  { // mulligan (pro): no early unit -> the two worst cards go; a cheap unit is always kept; max 2
+    const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
+    const pick = (f, n) => all.filter(c => !c.alt && c.type !== 'Legend' && f(c)).slice(0, n);
+    const [u2] = pick(c => c.type === 'Unit' && c.energy === 2 && c.might > 0, 1), big = pick(c => c.type === 'Unit' && c.energy >= 6, 2), sp = pick(c => c.type === 'Spell' && c.energy >= 4, 2);
+    const set = cs => { Z.hand = cs.map((c, i) => { s.cd[c.id] = c; return { iid: 'm' + i, cid: c.id, owner: P, ex: false }; }); return Z.hand; };
+    while (Z.main.filter(c => g.cd(s, c).type === 'Unit' && (g.cd(s, c).energy || 0) <= 2).length < 6) { s.cd[u2.id] = u2; Z.main.push({ iid: 'mm' + Z.main.length, cid: u2.id, owner: P, ex: false }); }
+    let h = set([...big, ...sp]), out = AI.mulligan(s, P, 'hard');
+    assert.equal(out.length, 2, 'no early unit: two cards go back');
+    h = set([u2, ...big, sp[0]]); out = AI.mulligan(s, P, 'hard');
+    assert.ok(!out.includes('m0') && out.length >= 1 && out.length <= 2, 'the 2-drop is kept: ' + out);
+  }
   { // The Empyrean with Nasus: Nasus readies runes, the card shown sets the Predict, then draw 2
     const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
     for (const n of ['The Empyrean', 'Hush']) s.cd[by(n).id] = by(n);

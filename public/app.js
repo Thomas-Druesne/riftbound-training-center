@@ -544,8 +544,8 @@ function askShowOff(iid) {
   return new Promise(res => {
     const done = r => { closeModal(); res(r); };
     openModal(h('div', { class: 'box showoff' }, h('h3', {}, `${d.name} : Show Off`),
-      h('p', { class: 'sb-help' }, 'Choisissez la carte à montrer (main ou plateau).'),
-      h('div', { class: 'sb-grid' }, cands.map(x => { const el = cardView(cardOf(x)); el.onclick = () => { hideZoom(); done(x.iid); }; return el; })),
+      h('p', { class: 'so-help' }, 'Cliquez sur la carte à montrer (main ou plateau).'),
+      h('div', { class: 'so-row' }, cands.map(x => { const el = cardView(cardOf(x)); el.title = 'Montrer cette carte'; el.onclick = () => { hideZoom(); done(x.iid); }; return el; })),
       h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => done(null) }, 'Annuler'), h('button', { class: 'btn', onclick: () => done(false) }, 'Ne rien montrer'))));
   });
 }

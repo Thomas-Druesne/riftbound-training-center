@@ -246,6 +246,7 @@ function legendTrigger(s, p, ev, ctx = {}) {
   const q = fx.map(e => ({ ...e, by: p, card: d.name, src: L.iid, bfAt: ctx.bf, ctxCost: ctx.cost, ctxMighty: ctx.mighty, ctxIid: ctx.iid, ctxDeploy: ctx.deploy, ctxSpent: ctx.spent }));
   const could = e => (!e.exMe || !L.ex) && (!e.cond || e.cond === 'oncePerTurn' || mayCond(s, p, e));
   if (!q.some(could)) return; // nothing would happen: no log line
+  if (ctx.iid && ['playUnit', 'playGear'].includes(ev)) { const k = ev + ctx.iid + '|' + s.turn; if (s.legOnce === k) return; s.legOnce = k; } // one question per card played (Nasus)
   if (!auto(s, p)) { log(s, `↳ ${d.name} (légende) : « ${d.text} » À appliquer à la main.`); return; }
   log(s, `↳ ${d.name} (légende) : capacité déclenchée.`);
   (s.fxQueue || (s.fxQueue = [])).push(...q);
@@ -1615,8 +1616,8 @@ function playCard(s, who, a, opt = {}) {
   if (toBf != null && d.type === 'Unit') arrive(s, toBf, p);
   if (s.showdown && s.showdown.last === p) s.showdown.focus = other(p);
   if (d.type === 'Unit') for (const u of mineOnBoard(s, p)) if (u !== c) trigger(s, u, 'playUnit', p, null);
-  if (d.type === 'Unit') legendTrigger(s, p, 'playUnit', { cost: d.energy || 0, mighty: hp(s, c) >= 5 });
-  if (d.type === 'Gear') legendTrigger(s, p, 'playGear', { cost: d.energy || 0, deploy: /\[Deploy\]/.test(d.text || '') });
+  if (d.type === 'Unit') legendTrigger(s, p, 'playUnit', { cost: d.energy || 0, mighty: hp(s, c) >= 5, iid: c.iid });
+  if (d.type === 'Gear') legendTrigger(s, p, 'playGear', { cost: d.energy || 0, deploy: /\[Deploy\]/.test(d.text || ''), iid: c.iid });
   if (d.type === 'Unit' && legendOf(s, p) && cd(s, legendOf(s, p)).name === 'Master Yi, Wuju Master' && (pl.xp || 0) >= 11) c.ex = false;
   if (fromHidden) legendTrigger(s, p, 'playHidden');
   if (opt.fx || fromHidden || f.zone === 'champion' || flow) legendTrigger(s, p, 'playNotHand');

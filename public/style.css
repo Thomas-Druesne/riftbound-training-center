@@ -1017,3 +1017,12 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .zone { border-color: #1d3a5566; background: linear-gradient(180deg, #0b1b2c55, #07111d55); }
 .zone > .lbl { color: #4a6683; font-size: 9.5px; letter-spacing: .2em; opacity: .85; }
 .zone:hover > .lbl { color: #7f9bb6; }
+
+/* [Show Off] picker: the cards side by side, centred, like a hand laid on the table */
+.modal .box.showoff { width: auto; max-width: min(1100px, 94vw); text-align: center; }
+.modal .showoff .so-help { margin: 0 0 16px; color: var(--mut); }
+.modal .showoff .so-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; --cw: 150px; padding: 6px 4px 10px; }
+.modal .showoff .so-row .card { cursor: pointer; transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.modal .showoff .so-row .card:hover { transform: translateY(-8px); }
+.modal .showoff .so-row .card:hover .in { box-shadow: 0 0 0 3px var(--gold), 0 0 26px #f5c84b99; }
+.modal .showoff .row { justify-content: center; min-height: 0; height: auto; padding: 0; margin-top: 18px; } /* not the board rows (card height) */
