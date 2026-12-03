@@ -796,6 +796,21 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.ok(c.st, 'Vex: the unit played is stunned');
     assert.ok(/ne peut pas se déplacer/.test(g.apply(s, { type: 'move', seat: P, iid: 'vu', to: { bf: 0, side: P } }) || ''), 'Vex: it cannot move this turn');
   }
+  { // Accelerate: the card is paid, then on arrival the player is asked to pay 1 Energy + 1 Power for it to enter ready
+    for (const yes of [true, false]) {
+      const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
+      const ac = all.find(c => !c.alt && c.type === 'Unit' && /\[Accelerate\]/.test(c.text || '') && (c.energy || 0) <= 4 && !c.power);
+      s.cd[ac.id] = ac; Z.hand.push({ iid: 'acc', cid: ac.id, owner: P, ex: false });
+      for (const r of [...new Map(all.filter(c => / Rune$/.test(c.name) && c.type === 'Rune').map(r => [r.name, r])).values()]) { s.cd[r.id] = r; Z.runes.push({ iid: 'y' + r.id, cid: r.id, owner: P, ex: false }); }
+      const free0 = Z.runes.filter(r => !r.ex).length;
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'acc' }), null);
+      assert.ok(s.pending && s.pending.kind === 'confirm' && /Accelerate/.test(s.pending.text), 'Accelerate asked on arrival: ' + ac.name + ' ' + JSON.stringify(s.pending) + s.log.slice(-4).map(l => l.msg).join(' / '));
+      assert.ok(g.find(s, 'acc').c.ex, 'exhausted until answered');
+      g.apply(s, { type: 'resolve', seat: P, yes });
+      assert.equal(!g.find(s, 'acc').c.ex, yes, 'Accelerate ' + (yes ? 'paid: ready' : 'declined: exhausted'));
+      assert.ok(Z.runes.filter(r => !r.ex).length + Z.runes.length * 0 < free0, 'the card was paid');
+    }
+  }
   { // mulligan (pro): no early unit -> the two worst cards go; a cheap unit is always kept; max 2
     const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
     const pick = (f, n) => all.filter(c => !c.alt && c.type !== 'Legend' && f(c)).slice(0, n);
@@ -811,6 +826,7 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
     for (const n of ['The Empyrean', 'Hush']) s.cd[by(n).id] = by(n);
     while (Z.runes.length < 10) Z.runes.push({ ...Z.runes[0], iid: 'fx' + Z.runes.length });
+    Z.hand.length = 0; // a random hand could hold a card with more Power than Hush
     Z.hand.push({ iid: 'emp', cid: by('The Empyrean').id, owner: P, ex: false }, { iid: 'hsh', cid: by('Hush').id, owner: P, ex: false });
     const h0 = Z.hand.length;
     assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'emp' }), null);
@@ -988,7 +1004,7 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.ok(s.log.some(l => /Show Off/.test(l.msg)), 'a card is shown');
     const f = g.find(s, 'en2'); assert.ok(f.zone === 'trash' || f.c.dmg >= 1, 'damage equal to the shown Might');
     Z.base.push({ iid: 'gs', cid: by('Gemcraft Seer').id, owner: P, ex: false, dmg: 0, buff: 0 });
-    const v = Z.main.find(x => g.cd(s, x).type === 'Unit' && !/\[Vision\]/.test(g.cd(s, x).text || '') && (g.cd(s, x).energy || 0) <= 3); Z.main.splice(Z.main.indexOf(v), 1); Z.hand.push(v);
+    const v = Z.main.find(x => g.cd(s, x).type === 'Unit' && !/\[Vision\]/.test(g.cd(s, x).text || '') && (g.cd(s, x).energy || 0) <= 3 && !g.cd(s, x).power && !/Accelerate/.test(g.cd(s, x).text || '')); Z.main.splice(Z.main.indexOf(v), 1); Z.hand.push(v);
     Z.runes.forEach(r => (r.ex = false));
     assert.equal(g.apply(s, { type: 'play', seat: P, iid: v.iid }), null);
     assert.ok(s.log.some(l => /regarde la carte du dessus/.test(l.msg)), 'Vision granted: look at the top card');

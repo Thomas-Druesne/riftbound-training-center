@@ -764,6 +764,7 @@ function runFxLoop(s) {
       const [r] = z.runes.splice(Math.max(0, z.runes.findIndex(x => x.ex)), 1); r.ex = false; z.runeDeck.push(r);
       log(s, `${T} recycle une rune (${e.card}).`);
     }
+    else if (e.kind === 'accelReady') { const f = e.src && find(s, e.src); if (f) { f.c.ex = false; log(s, `${name(s, f.c)} arrive prêt (Accelerate).`); } }
     else if (e.kind === 'readyRunesEnd') { const er = s.endReady || (s.endReady = {}); er[to] = (er[to] || 0) + e.n; log(s, `${T} redressera ${e.n} runes à la fin du tour (${e.card}).`); }
     else if (e.kind === 'scorePt') {
       if (e.cond === 'runeDeckEmpty' && s.players[to].zones.runeDeck.length) continue;
@@ -1522,7 +1523,7 @@ function playCard(s, who, a, opt = {}) {
       return k.toEnemyBf ? `${d.name} se joue sur un champ de bataille où il y a des unités ennemies, où vous avez des unités, ou que vous contrôlez.` : k.ambush ? 'Embuscade : il faut contrôler ce champ de bataille ou y avoir déjà une unité.' : `${d.name} se joue dans votre base ou sur un champ de bataille que vous contrôlez (Embuscade/Ambush permet d’aller là où vous avez des unités).`;
   }
   const pl = s.players[p], legion = (s.played && s.played[p]) > 0;
-  let paid = null, accel = false, repeat = null, paidExtra = !ai && !!a.extra;
+  let paid = null, accel = false, repeat = null, paidExtra = !ai && !!a.extra, askAccel = null;
   const ud = !opt.free && d.type === 'Unit' && s.unitDisc && s.unitDisc.p === p && s.unitDisc.turn === s.turn ? s.unitDisc : null; // Ekko
   if (ai) { // cost: printed (ignored from hiding), Flow replaces it, discounts, + Accelerate / Repeat
     let base = dfb ? { e: 0, p: [null] } : opt.free ? { e: 0, p: opt.powerOnly ? R.cardCost(d).p : [] } : opt.discE ? { ...R.cardCost(d), e: Math.max(0, R.cardCost(d).e - opt.discE) } : fromHidden ? { e: 0, p: [] } : flow ? R.kwCost(d.text, 'Flow') : R.cardCost(d);
@@ -1534,7 +1535,9 @@ function playCard(s, who, a, opt = {}) {
       base = { e: Math.max(Math.min(base.e, disc.min), base.e - disc.e), p: left };
     }
     repeat = a.repeat ? R.kwCost(d.text, 'Repeat') : null;
-    accel = k.accelerate && d.type === 'Unit' && a.accel !== false;
+    // Accelerate: the AI says it with the play (a.accel); a player is asked once the unit has arrived (askAccel)
+    accel = k.accelerate && d.type === 'Unit' && !!a.accel;
+    if (k.accelerate && d.type === 'Unit' && a.accel === undefined && !opt.free && !opt.fx) askAccel = R.cardCost({ ...d, energy: 0, power: 0 }, true);
     const plan = cost => R.planCost(runesOf(s, p), pl.pool || (pl.pool = newPool()), cost);
     let cost = R.sumCost(base, repeat, accel ? R.cardCost({ ...d, energy: 0, power: 0 }, true) : null);
     if (accel && !plan(cost)) { accel = false; cost = R.sumCost(base, repeat); }
@@ -1641,6 +1644,7 @@ function playCard(s, who, a, opt = {}) {
   if (k.quickDraw && d.type === 'Gear') fx = [{ kind: 'target', op: 'attach', side: 'friendly', where: 'any', who: 'self' }, ...fx];
   (s.fxPre || (s.fxPre = {}))[c.iid] = (a.targets || []).slice();
   if ((a.targets || []).length) (s.fxDeclared || (s.fxDeclared = {}))[c.iid] = true;
+  if (askAccel && c.ex) fx = [{ who: 'self', kind: 'may', text: `Payer Accelerate (${costText(askAccel)}) pour que ${d.name} arrive prêt ?`, pay: askAccel, fx: [{ who: 'self', kind: 'accelReady' }] }, ...fx];
   s.fxQueue = [...(s.fxQueue || []), ...fx.map(e => ({ ...e, n: show && e.n === 'showMight' ? show.m : show && e.n === 'showPower' ? show.p : e.n, by: p, card: d.name, src: c.iid, bfAt, preBf: a.bf, fromHidden, legion, paidExtra, showOff: !!show }))];
   runFx(s);
   return null;
