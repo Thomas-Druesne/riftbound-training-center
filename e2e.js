@@ -49,8 +49,8 @@ function human(v, me) {
 async function game(i, decks) {
   const d1 = decks[i % decks.length], d2 = decks[(i * 5 + 2) % decks.length];
   const r = await post('/api/room/create', { mode: 'ai', name: 'Humain', deckId: d1.id, deckId2: d2.id, level: LEVEL });
-  const me = r.seat, room = r.tag;
-  const res = await fetch(`${B}/api/events?room=${room}&seat=${me}`);
+  const me = r.seat, room = r.tag, seatKey = r.key;
+  const res = await fetch(`${B}/api/events?room=${room}&seat=${me}&key=${seatKey}`);
   const reader = res.body.getReader(), dec = new TextDecoder();
   let v = null, buf = '', last = Date.now(), lastKey = '', choresTurn = -1, busy = false, done = null;
   const pump = (async () => {
@@ -75,17 +75,17 @@ async function game(i, decks) {
     // manual chores at the start of my turn: ready, channel, draw
     if (v.stage === 'main' && v.active === me && !(v.auto || {})[me] && v.started === v.turn && choresTurn !== v.turn && !(v.chain || []).length && !v.showdown && !v.pending) {
       choresTurn = v.turn; busy = true;
-      for (const a of [{ type: 'readyAll' }, { type: 'channel', n: 2 }, { type: 'draw', n: 1 }]) await post('/api/action', { room, seat: me, p: me, ...a });
+      for (const a of [{ type: 'readyAll' }, { type: 'channel', n: 2 }, { type: 'draw', n: 1 }]) await post('/api/action', { room, seat: me, key: seatKey, p: me, ...a });
       busy = false; continue;
     }
     v._chores = choresTurn === v.turn || !!(v.auto || {})[me];
     const a = human(v, me);
     if (!a) continue;
     busy = true;
-    await post('/api/action', { room, seat: me, p: me, ...a });
+    await post('/api/action', { room, seat: me, key: seatKey, p: me, ...a });
     busy = false;
   }
-  await post('/api/action', { room, seat: me, p: me, type: 'quit' }).catch(() => {});
+  await post('/api/action', { room, seat: me, key: seatKey, p: me, type: 'quit' }).catch(() => {});
   reader.cancel().catch(() => {}); await pump.catch(() => {});
   return `${d1.name} (humain) vs ${d2.name} (IA) : ${done}`;
 }

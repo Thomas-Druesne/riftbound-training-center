@@ -17,9 +17,14 @@ Le dépôt contient `render.yaml` : sur [render.com](https://render.com), New �
 Chaque `git push` sur `main` redéploie le site. Les deux joueurs ouvrent l'adresse du site ; l'un crée une partie
 (Contre un joueur › Créer), l'autre la rejoint avec le tag.
 
-Limites de l'offre gratuite : le serveur s'endort après un moment sans visite (réveil ~1 min), et les decks créés
-en ligne sont perdus à chaque redéploiement (disque non persistant). Pas de compte ni de mot de passe : qui a le tag
-peut entrer dans la partie.
+Chaque joueur reçoit une clé secrète pour son siège (gardée par son navigateur) : le tag sert seulement à rejoindre.
+Personne d'autre ne peut jouer à sa place ni voir sa main. Une partie déjà complète refuse un troisième joueur.
+Contre un joueur, on ne peut annuler que sa propre dernière action. Après un rechargement de page ou une coupure réseau,
+le jeu se reconnecte seul. L'adversaire voit « Adversaire déconnecté » puis « Adversaire reconnecté ».
+
+Limites de l'offre gratuite : le serveur s'endort après 15 min sans visite (réveil ~1 min). Les parties en cours
+et les decks créés en ligne sont perdus à chaque redéploiement ou réveil (mémoire et disque non persistants).
+GitHub seul ne peut pas servir de serveur : GitHub Pages n'héberge que des pages statiques, sans partie partagée.
 
 ## Tests
 

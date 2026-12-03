@@ -171,7 +171,7 @@ function openOptions() {
     S.room && S.v && S.v.phase === 'playing' ? h('div', { class: 'opt-row' }, h('div', {}, h('span', {}, T('Signaler un blocage')), h('small', {}, T('Enregistre l’état exact de la partie pour que le problème puisse être rejoué et corrigé.'))),
       h('button', { class: 'btn', onclick: async () => {
         const note = prompt(T('Que se passe-t-il ? (facultatif)')) || '';
-        try { const r = await api('/api/report', { body: { room: S.room, seat: S.seat, note } }); closeModal(); toast(T('Rapport enregistré : ') + r.file); } catch (e) { toast(e.message); }
+        try { const r = await api('/api/report', { body: { room: S.room, seat: S.seat, key: S.key, note } }); closeModal(); toast(T('Rapport enregistré : ') + r.file); } catch (e) { toast(e.message); }
       } }, '⚑ ' + T('Signaler'))) : null,
     h('label', { class: 'opt-mute', title: T('Entraînement : les cartes en main de l’IA sont montrées face visible.') }, h('input', { type: 'checkbox', checked: store.get('aiHand', false), onchange: e => { store.set('aiHand', e.target.checked); if (S.room) connect(S.room, S.seat); } }), T('Voir la main de l’IA')),
     h('label', { class: 'opt-mute' }, h('input', { type: 'checkbox', checked: sfx.muted, onchange: () => { const m = sfx.toggle(); $$('.mute:not(.opt)').forEach(x => (x.innerHTML = SPEAKER(m))); } }), T('Couper tous les sons')),
@@ -514,19 +514,21 @@ function renderMenu() {}
 
 /* ================= sync (SSE) ================= */
 let es;
-function connect(room, seat) {
+// key: the seat's secret (from create / join); reconnecting to the same room keeps it
+function connect(room, seat, key) {
+  if (key !== undefined || room !== S.room) S.key = key || null;
   S.room = room; S.seat = seat;
-  store.set('room', room); store.set('seat', seat);
+  store.set('room', room); store.set('seat', seat); store.set('key', S.key);
   if (es) es.close();
   es = null;
   if (!room) return;
-  es = new EventSource(`/api/events?room=${encodeURIComponent(room)}&seat=${seat}${store.get('aiHand', false) ? '&aihand=1' : ''}`);
+  es = new EventSource(`/api/events?room=${encodeURIComponent(room)}&seat=${seat}&key=${S.key || ''}${store.get('aiHand', false) ? '&aihand=1' : ''}`);
   es.onmessage = ev => onState(JSON.parse(ev.data));
 }
 const isSeated = () => ['p1', 'p2', 'solo'].includes(S.seat);
 async function send(a) {
   if (a.type === 'play' && a.show === undefined) { const sh = await askShowOff(a.iid); if (sh === null) return; if (sh !== undefined) a = { ...a, show: sh }; }
-  try { await api('/api/action', { body: { room: S.room, seat: S.seat, p: S.me, ...a } }); }
+  try { await api('/api/action', { body: { room: S.room, seat: S.seat, key: S.key, p: S.me, ...a } }); }
   catch (e) { toast(e.message); }
 }
 
@@ -560,6 +562,12 @@ function onState(v) {
   }
   if (v.phase === 'lobby') { if (S.screen === 'lobby') renderLobby(); return; }
   if (S.seat === 'p1' || S.seat === 'p2') S.me = S.seat;
+  // online: the opponent's connection drops / comes back
+  if (v.mode === 'pvp' && v.online && prev && prev.online && S.me) {
+    const was = prev.online[other(S.me)], now = v.online[other(S.me)];
+    if (was && !now) toast('Adversaire déconnecté : la partie l’attend.');
+    else if (!was && now) toast('Adversaire reconnecté.');
+  }
   const wantAuto = !!store.get('auto', true);
   if (v.phase === 'playing' && S.me && !!(v.auto || {})[S.me] !== wantAuto && S.autoSync !== S.room + wantAuto) {
     S.autoSync = S.room + wantAuto; send({ type: 'setAuto', on: wantAuto });
@@ -584,7 +592,7 @@ function renderEnd(v) {
   if (S.endFor === key || S.siding || S.endHidden === key) return;
   S.endFor = key;
   const won = v.winner === S.me, over = m.wins[S.me] >= matchNeed(m) || m.wins[op] >= matchNeed(m), waiting = !!(m.ready || {})[S.me];
-  const next = body => api('/api/room/next', { body: { room: S.room, seat: S.seat, ...body } }).catch(e => toast(e.message));
+  const next = body => api('/api/room/next', { body: { room: S.room, seat: S.seat, key: S.key, ...body } }).catch(e => toast(e.message));
   const again = m.bo > 1 && !over;
   openModal(h('div', { class: 'box endbox ' + (won ? 'win' : 'lose') },
     h('div', { class: 'end-kicker' }, m.bo > 1 ? `${T('Match')} BO${m.bo} · ${T('Partie')} ${m.game}` : T('Fin de la partie')),
@@ -633,7 +641,7 @@ function openSideboard(v) {
         h('button', { class: 'btn', onclick: () => { main = copy(d.base.main); side = copy(d.base.side); draw(); } }, T('Deck d’origine')),
         h('button', { class: 'btn', onclick: () => { S.siding = false; S.endFor = null; renderEnd(S.v); } }, T('Retour')),
         h('button', { class: 'btn gold', disabled: !ok, onclick: async () => {
-          try { await api('/api/room/next', { body: { room: S.room, seat: S.seat, main, side } }); S.siding = false; S.endFor = null; if (S.v && S.v.winner) renderEnd(S.v); }
+          try { await api('/api/room/next', { body: { room: S.room, seat: S.seat, key: S.key, main, side } }); S.siding = false; S.endFor = null; if (S.v && S.v.winner) renderEnd(S.v); }
           catch (e) { toast(e.message); }
         } }, T('Lancer la partie'))));
     box.querySelectorAll('.sb-grid').forEach((g, i) => { g.scrollTop = scroll[i] || 0; });
@@ -697,7 +705,7 @@ async function renderLobby() {
       if (drawn.length) toast('🎲 Deck tiré au sort — ' + drawn.join(' · '));
       delete extra.drawnAi;
       const r = await api('/api/room/create', { body: { mode, name: S.name, deckId: mine, auto: true, bo: +boSel.value, ...extra } });
-      connect(r.tag, r.seat); S.me = r.seat;
+      connect(r.tag, r.seat, r.key); S.me = r.seat;
       if (mode === 'pvp') setTimeout(renderLobby, 150);
     } catch (e) { toast(e.message); }
   };
@@ -719,7 +727,7 @@ async function renderLobby() {
         h('div', { class: 'pvp-or' }, 'ou'),
         h('div', { class: 'pvp-col' }, h('h4', {}, 'Rejoindre'), tagIn, h('button', { class: 'btn teal big', onclick: async () => {
           if (!myDeck.value) return toast('Choisissez votre deck');
-          try { const r = (store.set('auto', true), await api('/api/room/join', { body: { tag: tagIn.value, name: S.name, deckId: pickDeck(myDeck.value), auto: true } })); connect(r.tag, r.seat); S.me = r.seat; }
+          try { const r = (store.set('auto', true), await api('/api/room/join', { body: { tag: tagIn.value, name: S.name, deckId: pickDeck(myDeck.value), auto: true } })); connect(r.tag, r.seat, r.key); S.me = r.seat; }
           catch (e) { toast(e.message); }
         } }, 'Rejoindre'))));
   }
@@ -1855,5 +1863,5 @@ window.addEventListener('resize', () => { if (S.screen === 'game' && S.v) render
 (async () => {
   await loadCards();
   await loadDecks();
-  connect(store.get('room', null), store.get('seat', null)); // silently rejoin after a page reload
+  connect(store.get('room', null), store.get('seat', null), store.get('key', null)); // silently rejoin after a page reload
 })();

@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 const game = require('./game');
 // Trust the Windows/OS certificate store too (antivirus / missing intermediate certs break Node's bundled CA list).
 try { const tls = require('tls'); tls.setDefaultCACertificates([...tls.getCACertificates('default'), ...tls.getCACertificates('system')]); } catch {}
@@ -114,18 +115,22 @@ function newTag() {
   return t;
 }
 function makeRoom(mode, bo) {
-  const r = { tag: newTag(), mode, state: game.newState(), clients: new Set(), ai: null, decks: {}, timer: null, seen: Date.now(),
+  const r = { tag: newTag(), mode, state: game.newState(), clients: new Set(), ai: null, decks: {}, timer: null, seen: Date.now(), keys: {},
     match: { bo: bo === 3 ? 3 : 1, wins: { p1: 0, p2: 0 }, game: 1, counted: null, ready: {}, base: {}, usedBf: { p1: [], p2: [] } } };
   rooms.set(r.tag, r);
   return r;
 }
+// each human seat gets a secret key on create / join: only its holder can act for that seat or see its hand
+const newKey = (r, seat) => (r.keys[seat] = crypto.randomBytes(16).toString('hex'));
+const seatOk = (r, seat, key) => ['p1', 'p2'].includes(seat) && !!r.keys[seat] && r.keys[seat] === key;
 // online: rooms nobody has looked at for 2 hours are dropped (memory)
 setInterval(() => {
   for (const r of rooms.values()) if (!r.clients.size && Date.now() - r.seen > 2 * 3600e3) { clearTimeout(r.timer); rooms.delete(r.tag); }
 }, 10 * 60e3).unref();
 function broadcast(r) {
   countWin(r);
-  const m = r.match, extra = { room: r.tag, mode: r.mode, ai: r.ai && { seat: r.ai.seat, level: r.ai.level },
+  const on = seat => [...r.clients].some(c => c.seat === seat);
+  const m = r.match, extra = { room: r.tag, mode: r.mode, ai: r.ai && { seat: r.ai.seat, level: r.ai.level }, online: { p1: on('p1'), p2: on('p2') },
     match: { bo: m.bo, wins: m.wins, game: m.game, ready: m.ready } };
   // each player also gets their own current deck list (sideboarding between games)
   for (const c of r.clients) {
@@ -301,32 +306,35 @@ http.createServer(async (req, res) => {
       r.state.seats.p1 = { name };
       r.humanAuto = { p1: a.auto !== false };
       r.decks.p1 = d1; r.match.base.p1 = d1.cards;
-      if (r.mode === 'pvp') { broadcast(r); return json(res, 200, { tag: r.tag, seat: 'p1' }); }
+      const key = newKey(r, 'p1');
+      if (r.mode === 'pvp') { broadcast(r); return json(res, 200, { tag: r.tag, seat: 'p1', key }); }
       const d2 = deckById(a.deckId2) || d1;
       r.decks.p2 = d2; r.match.base.p2 = d2.cards;
       const level = LEVELS[a.level] ? a.level : 'normal';
       r.ai = { seat: 'p2', level, mem: {}, errors: 0 };
       r.state.seats.p2 = { name: LEVELS[level] };
       await startRoom(r);
-      return json(res, 200, { tag: r.tag, seat: 'p1' });
+      return json(res, 200, { tag: r.tag, seat: 'p1', key });
     }
     if (p === '/api/room/join' && req.method === 'POST') {
       const a = await body(req);
       const r = rooms.get(String(a.tag || '').trim().toUpperCase().replace(/^RIFT-/, ''));
       if (!r || r.mode !== 'pvp') return json(res, 404, { error: 'Tag inconnu' });
-      if (r.state.phase === 'playing') return json(res, 409, { error: 'La partie a déjà commencé' });
+      if (r.state.phase === 'playing' || r.keys.p2) return json(res, 409, { error: 'La partie a déjà commencé' });
       const d = deckById(a.deckId);
       if (!d) return json(res, 400, { error: 'Choisissez un deck' });
       r.state.seats.p2 = { name: String(a.name || '').slice(0, 24) || 'Joueur 2' };
       r.humanAuto = { ...(r.humanAuto || {}), p2: a.auto !== false };
       r.decks.p2 = d; r.match.base.p2 = d.cards;
+      const key = newKey(r, 'p2');
       await startRoom(r);
-      return json(res, 200, { tag: r.tag, seat: 'p2' });
+      return json(res, 200, { tag: r.tag, seat: 'p2', key });
     }
     if (p === '/api/room/next' && req.method === 'POST') {
       // a.main / a.side: the sideboarded deck (optional); the next game starts once every human is ready
       const a = await body(req), r = rooms.get(a.room), seat = a.seat;
       if (!r || !['p1', 'p2'].includes(seat) || (r.ai && seat === r.ai.seat)) return json(res, 404, { error: 'Partie introuvable' });
+      if (!seatOk(r, seat, a.key)) return json(res, 403, { error: 'Siège non autorisé' });
       if (!r.state.winner) return json(res, 409, { error: 'La partie n’est pas terminée' });
       if (a.main) {
         if (!validSide(r.match.base[seat], a.main, a.side || [])) return json(res, 400, { error: 'Deck invalide : échangez carte pour carte entre le deck et le sideboard.' });
@@ -338,14 +346,18 @@ http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
     if (p === '/api/events') {
-      const seat = url.searchParams.get('seat') || 'spec', r = rooms.get(url.searchParams.get('room'));
-      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      const r = rooms.get(url.searchParams.get('room'));
+      // without its key a seat only gets the spectator's view (no hand)
+      let seat = url.searchParams.get('seat') || 'spec';
+      if (r && !seatOk(r, seat, url.searchParams.get('key'))) seat = 'spec';
+      // X-Accel-Buffering: hosting proxies (Render...) must not hold the stream back
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       if (!r) { res.write(`data: ${JSON.stringify({ phase: 'none' })}\n\n`); return res.end(); }
       const c = { res, seat, aiHand: url.searchParams.get('aihand') === '1' };
       r.clients.add(c); r.seen = Date.now();
       broadcast(r);
       const ping = setInterval(() => res.write(': ping\n\n'), 20000);
-      req.on('close', () => { clearInterval(ping); r.clients.delete(c); r.seen = Date.now(); });
+      req.on('close', () => { clearInterval(ping); r.clients.delete(c); r.seen = Date.now(); if (rooms.has(r.tag)) broadcast(r); }); // the opponent sees the disconnection
       return;
     }
     if (p === '/api/report' && req.method === 'POST') { // "Signaler un blocage": the exact state, to replay it
@@ -364,6 +376,16 @@ http.createServer(async (req, res) => {
       if (!r) return json(res, 404, { error: 'Partie introuvable' });
       if (a.type === 'start') return json(res, 400, { error: 'action interdite' });
       if (r.ai && a.seat === r.ai.seat) return json(res, 403, { error: 'siège IA' });
+      if (!seatOk(r, a.seat, a.key)) return json(res, 403, { error: 'Siège non autorisé' });
+      if (r.mode === 'pvp') {
+        a.p = a.seat; // against a human, a player only ever acts for their own seat
+        // undo: only your own last action, never a move the opponent made since
+        if (a.type === 'undo') {
+          const h = r.state.history || [], last = h.length && JSON.parse(h[h.length - 1])._by;
+          if (last !== a.seat) return json(res, 400, { error: 'Contre un joueur, on ne peut annuler que sa propre dernière action.' });
+          a.mine = false;
+        }
+      }
       const err = game.apply(r.state, a);
       if (err) return json(res, 400, { error: err });
       if (r.ai && a.type === 'undo') { clearTimeout(r.timer); r.timer = null; r.ai.mem = {}; }
