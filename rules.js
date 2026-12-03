@@ -9,7 +9,8 @@ function timing(t, k) {
 function kw(text) {
   const t = text || '';
   if (kwCache.has(t)) return kwCache.get(t);
-  const u = t.replace(/\[(?:Empowered|Level \d+)\]\s*\[(?:>|&gt;)\][^.]*\.?/g, ''); // unconditional part
+  const u = t.replace(/\[(?:Empowered|Level \d+)\]\s*\[(?:>|&gt;)\][^.]*\.?/g, '') // unconditional part
+    .replace(/(^|[.!\]]\s*)(?:While|If|When|As long as)\b[^.]*(?:\.|$)/gi, '$1');
   const n = re => { const m = re.exec(u); return m ? (m[1] ? +m[1] : 1) : 0; };
   const k = {
     assault: n(/\[Assault(?: (\d+))?\]/), shield: n(/\[Shield(?: (\d+))?\]/),
@@ -24,7 +25,7 @@ function kw(text) {
     deathDraw: n(/\[Deathknell\]\s*\[(?:>|&gt;)\]\s*Draw (\d+)\./),
     backline: /\[Backline\]/.test(u), disarm: n(/\[Disarm(?: (\d+))?\]/), deflect: n(/\[Deflect(?: (\d+))?\]/),
     weaponmaster: /\[Weaponmaster\]/.test(t),
-    hidden: /\[Hidden\]|(^|\n)Hidden \(/.test(t), quickDraw: /^[^.]*\[Quick-Draw\]/.test(t), equip: /\[Equip\]/.test(t),
+    hidden: /\[Hidden\]|(^|\n)Hidden \(/.test(t), quickDraw: /^[^.]*\[Quick-Draw\]/.test(t) && !/has \[Quick-Draw\]/.test(t), equip: /\[Equip\]/.test(t),
     // timing permission of the card itself: a leading [Reaction] / [Action] keyword (not an "[Action][>]" ability)
     reaction: timing(t, 'Reaction'), action: timing(t, 'Action'),
   };
@@ -418,6 +419,9 @@ function playFx(card, ctx = {}) {
   if ((m = /\bchannel (\d+) runes?( exhausted)?/i.exec(t))) add(m.index, { kind: 'channel', n: +m[1], ex: !!m[2], who: 'self' });
   if ((m = /\bgain (\d+) xp\b/i.exec(t))) add(m.index, { kind: 'xp', n: +m[1], who: 'self' });
   if ((m = /\bpredict(?: (\d+))?/i.exec(t))) add(m.index, { kind: 'predict', n: +(m[1] || 1), who: 'self' });
+  if ((m = /\b(?:you )?score (\d+) points?/i.exec(t))) add(m.index, { kind: 'scorePt', n: +m[1], who: 'self' });
+  if ((m = /\bdeal (\d+|damage equal to my Might) to all enemy units here/i.exec(t))) add(m.index, { kind: 'aoeEnemyHere', n: /\d/.test(m[1]) ? +m[1] : 'srcMight', who: 'self' });
+  if ((m = /\bdeal damage equal to my Might to an enemy unit( here| at a battlefield| in a base)?/i.exec(t))) add(m.index, { kind: 'target', who: 'self', op: 'dmg', n: 'srcMight', side: 'enemy', where: /here/.test(m[1] || '') ? 'here' : /battlefield/.test(m[1] || '') ? 'bf' : /base/.test(m[1] || '') ? 'base' : 'any', max: null });
   if ((m = /\bburn (\d+)/i.exec(t))) add(m.index, { kind: 'burn', n: +m[1], who: 'self' });
   for (const e of fx) { const before = t.slice(0, Math.max(0, e.at)); if (before.lastIndexOf('OPTX') > before.lastIndexOf('.')) e.opt = true; }
   fx.sort((a, b) => a.at - b.at);
@@ -453,9 +457,14 @@ const TRIG_FX = {
   'Irresistible Faefolk': { move: [T('moveTo', { side: 'enemy', to: 'here', opt: true, notHere: true })] },
 };
 function triggerFx(card, ev) {
-  const hand = TRIG_FX[card.name]; if (hand) return (hand[ev] || []).map(e => ({ ...e }));
+  const hand = TRIG_FX[card.name] || CHAMP_FX[card.name]; if (hand) return (hand[ev] || []).map(e => ({ ...e }));
   const t = (card.text || '').replace(/\([^)]*\)/g, ''), m = TRIGGER[ev] && TRIGGER[ev].exec(t);
   if (!m) return [];
+  const gate = /\[(Empowered|Level (\d+))\]\s*\[(?:>|&gt;)\]\s*$/.exec(t.slice(0, m.index)); // "[Empowered][>] When I conquer, ..."
+  if (gate) return triggerBody(card, t, m, ev).map(e => ({ ...e, ...(gate[2] ? { needLv: +gate[2] } : { needEmp: true }) }));
+  return triggerBody(card, t, m, ev);
+}
+function triggerBody(card, t, m, ev) {
   const rest = t.slice(m.index + m[0].length).split(/(?<=[.!])\s+/);
   let body = rest[0];
   for (const x of rest.slice(1)) { if (/^(Then|It|They)\b/.test(x) && !/^Then,? if\b/i.test(x)) body += ' ' + x; else break; }
@@ -630,6 +639,90 @@ function auras(card) {
 // (cond: when it can be used, pay: its cost, ai: false = the AI declines).
 const SELF = o => ({ who: 'self', ...o });
 const MAY = (text, fx, o = {}) => SELF({ kind: 'may', text, fx, ...o });
+// Champion units whose abilities the generic parser can't read, by event (replaces the parsed triggers of that card).
+// Events fired by game.js besides attack / defend / conquer / hold / move / winCombat / playSpell / allyDies / deathknell:
+// begin (start of my turn), endTurn, enemyDies (an enemy unit dies), enemyDiesHere, discard (you discard), playToken,
+// hide (you hide a card), playHidden (you play a card from face down), secondCard, oppTurnPlay (you play a card on an
+// opponent's turn), firstWin (first combat won this turn), dieCombat, exhausted, otherExhausted, readied, allyMighty,
+// showdown (a showdown begins here), oppMoves (an opponent moves to a battlefield other than mine), move1 / move2 /
+// move3 (n-th move this turn), moveFrom (the location I left), attach (an Equipment is attached to me).
+// once: once per turn. cond: see mayCond (game.js). needEmp: only while Empowered.
+const ME = o => T(o.op, { side: 'friendly', self: true, ...o });
+const ATK_DEF = fx => ({ attack: fx, defend: fx });
+const CHAMP_FX = {
+  'Akali, Brash': { move1: [SELF({ kind: 'add', cost: { e: 1, p: [null] } })], move2: [SELF({ kind: 'remind', text: 'bannissez la carte du dessus de votre deck : vous pouvez la jouer jusqu’à votre prochaine phase de fin' })] },
+  'Akali, Deadly Weapon': { move: [T('dmg', { n: 1, nEmp: 2, where: 'bf', opt: true })] },
+  'Ambessa, Respected and Feared': { attack: [T('kill', { side: 'enemy', where: 'here', lessThanSrc: true, needEmp: true })] },
+  'Aphelios, Exalted': { attach: [SELF({ kind: 'mode', n: 1, unique: true, opts: [
+    { label: 'Redresser 2 runes', fx: [SELF({ kind: 'readyRunes', n: 2 })] },
+    { label: 'Canaliser 1 rune épuisée', fx: [SELF({ kind: 'channel', n: 1, ex: true })] },
+    { label: 'Buffer une unité alliée', fx: [SELF({ kind: 'buff' })] }] })] },
+  'Azir, Sovereign': { attack: [MAY('Déplacer vos jetons unités sur ce champ de bataille ?', [SELF({ kind: 'tokensHere' })], { cond: 'tokensElsewhere' })] },
+  'Blitzcrank, Impassive': { hold: [SELF({ kind: 'meHand' })] },
+  'Darius, Trifarian': { secondCard: [ME({ op: 'might', n: 2 }), ME({ op: 'ready' })] },
+  'Diana, Lunari': { showdown: [MAY('Payer 1 énergie : Predict, puis révéler la carte du dessus (un sort va en main) ?', [SELF({ kind: 'predict', n: 1 }), SELF({ kind: 'ravenbloom' })], { pay: { e: 1, p: [] } })] },
+  'Dr. Mundo, Expert': { begin: [SELF({ kind: 'recycleTrash', n: 3 })] },
+  'Draven, Vanquisher': { winCombat: [SELF({ kind: 'token', name: 'Gold', n: 1, ex: true })], ...ATK_DEF([MAY('Payer 1 puissance Fury pour +2 force ce tour ?', [ME({ op: 'might', n: 2 })], { pay: { e: 0, p: [['Fury']] } })]) },
+  'Draven, Audacious': { firstWin: [SELF({ kind: 'scorePt', once: true })], dieCombat: [{ who: 'opp', kind: 'scorePt' }] },
+  'Evelynn, In Control': { hold: [SELF({ kind: 'scorePt', cond: 'hiddenMineHere' })] },
+  'Evelynn, Consuming': { playHidden: [ME({ op: 'ready' }), ME({ op: 'might', n: 1 })] },
+  'Fiora, Worthy': { allyMighty: [MAY('Payer 1 puissance Order pour redresser l’unité devenue Mighty ?', [SELF({ kind: 'readyIid' })], { pay: { e: 0, p: [['Order']] }, cond: 'iidEx' })] },
+  'Illaoi, Prophet of the Great Kraken': { conquer: [SELF({ kind: 'token', name: 'Tentacle', n: 1 })], hold: [SELF({ kind: 'token', name: 'Tentacle', n: 1 })] },
+  'Irelia, Fervent': { readied: [ME({ op: 'might', n: 1 })] },
+  'Ivern, Friend to All': { conquer: [SELF({ kind: 'scorePt', cond: 'fourTags' })], hold: [SELF({ kind: 'scorePt', cond: 'fourTags' })] },
+  'Jarvan IV, Martial Paragon': { conquer: [SELF({ kind: 'channel', n: 1, ex: true, cond: 'deployHere' })] },
+  'Jarvan IV, Royal Heir': { attack: [T('moveTo', { side: 'friendly', to: 'here', opt: true, notHere: true })] },
+  'Jax, Unrelenting': { attach: [MAY('Payer 1 énergie pour piocher 1 ?', [SELF({ kind: 'draw', n: 1 })], { pay: { e: 1, p: [] } })] },
+  'Jayce, Hammer in Hand': { readied: [SELF({ kind: 'mode', n: 1, opts: [
+    { label: '[Assault 2] ce tour', fx: [ME({ op: 'assault', n: 2 })] },
+    { label: '[Deflect 2] ce tour', fx: [ME({ op: 'kwTurn', kwk: 'deflect' })] },
+    { label: '[Ganking] ce tour', fx: [ME({ op: 'kwTurn' })] }] })] },
+  'Jinx, Rebel': { discard: [ME({ op: 'ready' }), ME({ op: 'might', n: 1 })] },
+  "Kai'Sa, Evolutionary": { conquer: [SELF({ kind: 'pick', from: 'trash', filter: { types: ['Spell'], ltPts: true }, then: 'playFree', recycle: true, payPower: true })] },
+  'Katarina, Reckless': { hide: [ME({ op: 'ready' })], playHidden: [T('dmg', { n: 2, side: 'enemy' })] },
+  "K'Sante, Dauntless": ATK_DEF([T('shield', { n: 'shield', side: 'friendly', where: 'here' })]),
+  "Kha'Zix, Evolving Hunter": { attack: [MAY('Dépenser 3 XP pour infliger ma force à une unité ennemie ici ?', [SELF({ kind: 'xp', n: -3 }), T('dmg', { n: 'srcMight', side: 'enemy', where: 'here' })], { cond: 'xp3' })] },
+  "Kha'Zix, Mutating Horror": ATK_DEF([ME({ op: 'might', n: 2, cond: 'enemyAlone' }), SELF({ kind: 'xp', n: 2, cond: 'enemyAlone' })]),
+  'Lillia, Fae Fawn': { moveFrom: [SELF({ kind: 'token', name: 'Sprite', n: 1, here: true, tmp: true })] },
+  'Lillia, Protector of Dreams': { playToken: [ME({ op: 'might', n: 1 })] },
+  'Lucian, Gunslinger': { attack: [T('dmg', { n: 'srcAssault', side: 'enemy', where: 'here' })] },
+  'Lux, Illuminated': { playSpell: [ME({ op: 'might', n: 3, cond: 'cost5' })] },
+  'Miss Fortune, Captain': { move1: [T('ready', { side: 'friendly', notSelf: true, exOnly: true, opt: true })] },
+  'Mordekaiser, Dominating': { attack: [MAY('Défausser 1 carte pour tuer une unité ?', [SELF({ kind: 'discard', n: 1 }), T('kill', {})], { cond: 'hand' })] },
+  'Nami, Headstrong': { hold: [SELF({ kind: 'remind', text: 'la prochaine unité que vous jouez ce tour est redressée et buffée' })] },
+  'Nasus, Guardian of Knowledge': { enemyDiesHere: [SELF({ kind: 'channel', n: 1, ex: true, once: true })] },
+  'Pyke, Returned': { enemyDies: [SELF({ kind: 'token', name: 'Gold', n: 1, ex: true, once: true, cond: 'selfAtBf' })] },
+  'Qiyana, Victorious': { conquer: [SELF({ kind: 'mode', n: 1, opts: [{ label: 'Piocher 1', fx: [SELF({ kind: 'draw', n: 1 })] }, { label: 'Canaliser 1 rune épuisée', fx: [SELF({ kind: 'channel', n: 1, ex: true })] }] })] },
+  "Rek'Sai, Swarm Queen": { attack: [MAY('Révéler les 2 cartes du dessus de votre deck et en jouer une ?', [SELF({ kind: 'pick', from: 'top', n: 2, then: 'playPaid' })])] },
+  'Rell, Magnetic': { attack: [SELF({ kind: 'pick', from: 'hand', filter: { types: ['Gear'], maxE: 2 }, then: 'playFree' })] },
+  'Renekton, Rage Fueled': { attack: [SELF({ kind: 'aoeEnemyHere', n: 2, cond: 'runes<=4' })] },
+  'Riven, Broken Blade': { exhausted: [SELF({ kind: 'buff', me: true })] },
+  'Riven, Deserter': { otherExhausted: [ME({ op: 'might', n: 1 })] },
+  'Riven, Shattered': { attack: [T('dmg', { n: 'perEquip2', side: 'enemy', where: 'here' })] },
+  'Rumble, Hotheaded': { conquer: [SELF({ kind: 'remind', text: 'vous pouvez recycler une autre unité alliée pour jouer un Mech de votre défausse (coût réduit de sa force)' })] },
+  'Seraphine, Not Alone': { exhausted: [SELF({ kind: 'token', name: 'Recruit', n: 1 })] },
+  'Shen, Scourge of Shadows': { hold: [SELF({ kind: 'draw', n: 1, cond: 'oneOtherHere' })] },
+  'Shen, Leader of the Kinkou Order': { hold: [SELF({ kind: 'scorePt', cond: 'oneOtherHere' })] },
+  'Sivir, Ambitious': { conquer: [T('dmg', { n: 'excess', side: 'enemy', opt: true, cond: 'excess5' })] },
+  'Sona, Harmonious': { endTurn: [SELF({ kind: 'readyRunes', n: 4, cond: 'selfAtBf' })] },
+  'Swain, Visionary': { conquer: [SELF({ kind: 'scorePt', cond: 'swain' })] },
+  'Teemo, Strategist': { defend: [SELF({ kind: 'teemoReveal' })] },
+  'Tryndamere, Barbarian': { conquer: [SELF({ kind: 'scorePt', cond: 'excess5' })] },
+  'Twisted Fate, Gambler': { attack: [SELF({ kind: 'tfRune' })] },
+  'Vayne, Hunter': { conquer: [MAY('Payer 1 énergie pour reprendre Vayne en main ?', [SELF({ kind: 'meHand' })], { pay: { e: 1, p: [] }, ai: false })] },
+  'Viktor, Innovator': { oppTurnPlay: [SELF({ kind: 'token', name: 'Recruit', n: 1 })] },
+  'Viktor, Leader': { allyDies: [SELF({ kind: 'token', name: 'Recruit', n: 1, cond: 'deadNotRecruit' })] },
+  'Volibear, Furious': { attack: [1, 2, 3, 4, 5].map(() => T('dmg', { n: 1, side: 'enemy', where: 'here' })) },
+  'Volibear, Imposing': { oppMoves: [SELF({ kind: 'draw', n: 1 })] },
+  'Warwick, Hunter': { attack: [SELF({ kind: 'killDamagedHere' })] },
+  'Yasuo, Windrider': { move3: [SELF({ kind: 'scorePt' })] },
+  'Yone, Blademaster': { conquer: [T('dmg', { n: 'srcMight', side: 'enemy', where: 'base', cond: 'wasOpen' })] },
+  'Yuumi, Magical Cat': ATK_DEF([T('might', { n: 3, side: 'friendly', where: 'here', notSelf: true, tank: true })]),
+  'Ziggs, Explosive': { defend: [MAY('Tuer un de vos équipements pour +2 force ce tour ?', [SELF({ kind: 'sacGear' }), ME({ op: 'might', n: 2 })], { cond: 'anyGearMine' })] },
+};
+CARD_FX['Sett, Brawler'] = [{ kind: 'buff', me: true }]; // "When I'm played ..., buff me"
+// Champion statics read by game.js (might, keywords, combat): see champMight / champKw there.
+
 const BF_FX = {
   'Zaun Warrens': { conquer: [SELF({ kind: 'discard', n: 1 }), SELF({ kind: 'draw', n: 1 })] },
   'Seat of Power': { conquer: [SELF({ kind: 'draw', n: 0, per: 'bfCtrlOther' })] },
@@ -687,6 +780,7 @@ const BF_FX = {
 // playUnit, playHidden, stunEnemy, enemyDies. exMe: "you may exhaust me" (asked, the legend must be ready).
 const LMAY = (text, fx, o = {}) => ({ who: 'self', kind: 'may', text, fx, exMe: true, ...o });
 const LEGEND_FX = {
+  'Rengar, Pridestalker': { playUnit: [T('might', { n: 1 })] },
   "Rek'Sai, Void Burrower": { conquer: [LMAY('Épuiser Rek\'Sai pour révéler les 2 cartes du dessus et en jouer une ?', [{ who: 'self', kind: 'pick', from: 'top', n: 2, then: 'playPaid' }])] },
   'Garen, Might of Demacia': { conquer: [{ who: 'self', kind: 'draw', n: 2, cond: 'units4here' }] },
   'Irelia, Blade Dancer': { conquer: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie pour redresser Irelia ?', pay: { e: 1, p: [] }, cond: 'legendEx', fx: [{ who: 'self', kind: 'readyLegend' }] }] },
@@ -809,4 +903,4 @@ function extraCost(text) {
   return m ? parseCost(m[1]) : null;
 }
 
-module.exports = { repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
+module.exports = { CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };

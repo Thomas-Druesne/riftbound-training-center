@@ -877,9 +877,35 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       Z2.runes.splice(0); s2.players[P2].pool = { e: 1, p: ['any'] };
       assert.ok(/Deflect/.test(g.apply(s2, { type: 'play', seat: P2, iid: 'sg', targets: ['ir'] }) || ''), 'no Power left for Deflect: refused');
     }
+    { // champions: Nasus, Ascended scores one more point when he conquers while Empowered; Galio deals no combat damage;
+      // Dr. Mundo counts the trash; Fiora, Victorious has her keywords only while Mighty; Soraka saves a weaker ally; Yasuo's 3rd move scores
+      const fresh = () => { const G2 = legendGame('Annie, Dark Child'); G2.s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; b.hidden = []; }); return G2; };
+      const put = (s, iid, n, p, where) => { s.cd[by(n).id] = by(n); const c = { iid, cid: by(n).id, owner: p, ex: false, dmg: 0, buff: 0 }; (where === 'base' ? s.players[p].zones.base : s.bfs[where].units[p]).push(c); return c; };
+      for (const emp of [false, true]) {
+        const { s, P } = fresh(), n = put(s, 'na', 'Nasus, Ascended', P, 'base'); n.emp = emp;
+        const sc = s.players[P].score;
+        assert.equal(g.apply(s, { type: 'move', seat: P, iid: 'na', to: { bf: 0, side: P } }), null);
+        assert.equal(s.players[P].score - sc, emp ? 2 : 1, `Nasus conquers: ${emp ? '+2 (Empowered)' : '+1 only'}`);
+      }
+      { const { s, P, O } = fresh(); put(s, 'ga', 'Galio, Indefatigable', O, 0); put(s, 'sk', 'Shipyard Skulker', P, 0);
+        assert.equal(g.apply(s, { type: 'fight', seat: P, bf: 0, att: P }), null);
+        assert.notEqual(g.find(s, 'sk').zone, 'trash', 'Galio deals no combat damage'); }
+      { const { s, P } = fresh(), m = put(s, 'mu', 'Dr. Mundo, Expert', P, 'base'), k = s.players[P].zones.trash.length;
+        assert.equal(g.hp(s, m), (by('Dr. Mundo, Expert').might || 0) + k, 'Dr. Mundo: + cards in trash'); }
+      { const { s, P } = fresh(), f = put(s, 'fi', 'Fiora, Victorious', P, 'base');
+        assert.ok(!g.kwOf(s, f).ganking, 'Fiora: no Ganking while not Mighty');
+        f.tb = 5 - g.hp(s, f); assert.ok(g.kwOf(s, f).ganking && g.kwOf(s, f).shield >= 1, 'Fiora: Ganking and Shield while Mighty'); }
+      { const { s, P } = fresh(); const so = put(s, 'so', 'Soraka, Wanderer', P, 0), sk = put(s, 'sk', 'Shipyard Skulker', P, 0);
+        assert.ok(g.hp(s, so) > g.hp(s, sk));
+        assert.equal(g.apply(s, { type: 'kill', seat: P, iid: 'sk' }), null);
+        assert.equal(g.find(s, 'sk').zone, 'base', 'Soraka: the weaker ally is recalled instead of dying'); }
+      { const { s, P } = fresh(), y = put(s, 'ya', 'Yasuo, Windrider', P, 'base'), sc = s.players[P].score;
+        for (const to of [{ bf: 0, side: P }, { bf: 1, side: P }, { zone: 'base', p: P }]) { y.ex = false; assert.equal(g.apply(s, { type: 'move', seat: P, iid: 'ya', to }), null); }
+        assert.equal(s.players[P].score - sc, 3, 'Yasuo: two conquests + 1 point on his third move'); }
+    }
     { // Guardian Angel: the equipped unit would die: the Angel dies instead, the unit is healed, exhausted, recalled
-      const { s, P, O } = setup('Hextech Ray', ['Guardian Angel']);
-      const u = { iid: 'gu', cid: s.players[O].zones.main.find(c => g.cd(s, c).type === 'Unit' && (g.cd(s, c).might || 0) <= 3 && (g.cd(s, c).might || 0) > 0).cid, owner: O, ex: false, dmg: 0, buff: 0 };
+      const { s, P, O } = setup('Hextech Ray', ['Guardian Angel', 'Bewitching Spirit']);
+      const u = { iid: 'gu', cid: by('Bewitching Spirit').id, owner: O, ex: false, dmg: 0, buff: 0 }; // 2 + 1 (the Angel): Hextech Ray's 3 kills it
       s.bfs[0].units[O].push(u); s.players[O].zones.base.push({ iid: 'ga', cid: by('Guardian Angel').id, owner: O, ex: false, att: 'gu' });
       assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'sg', targets: ['gu'] }), null);
       g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });

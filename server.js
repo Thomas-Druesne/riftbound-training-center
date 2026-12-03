@@ -166,7 +166,10 @@ async function nextGame(r) {
   r.state = game.newState(); r.state.seats = seats;
   // BO3, games 2 and 3: the loser of the previous game chooses who starts (a new match rolls the die again)
   r.chooser = prev.winner ? other(prev.winner) : null;
-  if (m.wins.p1 * 2 > m.bo || m.wins.p2 * 2 > m.bo) { m.wins = { p1: 0, p2: 0 }; m.usedBf = { p1: [], p2: [] }; r.chooser = null; }
+  if (m.wins.p1 * 2 > m.bo || m.wins.p2 * 2 > m.bo) {
+    m.wins = { p1: 0, p2: 0 }; m.usedBf = { p1: [], p2: [] }; r.chooser = null;
+    for (const p of ['p1', 'p2']) if (r.decks[p] && m.base[p]) r.decks[p] = { ...r.decks[p], cards: m.base[p] };
+  }
   m.game++; m.counted = null; m.ready = {};
   if (r.ai) r.ai.mem = {};
   await startRoom(r);
@@ -336,6 +339,14 @@ http.createServer(async (req, res) => {
       if (!r || !['p1', 'p2'].includes(seat) || (r.ai && seat === r.ai.seat)) return json(res, 404, { error: 'Partie introuvable' });
       if (!seatOk(r, seat, a.key)) return json(res, 403, { error: 'Siège non autorisé' });
       if (!r.state.winner) return json(res, 409, { error: 'La partie n’est pas terminée' });
+      const over = r.match.wins.p1 * 2 > r.match.bo || r.match.wins.p2 * 2 > r.match.bo;
+      if (a.deckId || a.deckId2) {
+        if (!over) return json(res, 409, { error: 'Le match n’est pas terminé' });
+        const mine = a.deckId && deckById(a.deckId), theirs = a.deckId2 && r.ai && deckById(a.deckId2);
+        if (a.deckId && !mine) return json(res, 400, { error: 'Deck introuvable' });
+        if (mine) { r.decks[seat] = mine; r.match.base[seat] = mine.cards; }
+        if (theirs) { r.decks[r.ai.seat] = theirs; r.match.base[r.ai.seat] = theirs.cards; }
+      }
       if (a.main) {
         if (!validSide(r.match.base[seat], a.main, a.side || [])) return json(res, 400, { error: 'Deck invalide : échangez carte pour carte entre le deck et le sideboard.' });
         r.decks[seat] = { ...r.decks[seat], cards: { ...r.decks[seat].cards, main: a.main, side: a.side || [] } };

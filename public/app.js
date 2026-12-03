@@ -173,6 +173,7 @@ function openOptions() {
         const note = prompt(T('Que se passe-t-il ? (facultatif)')) || '';
         try { const r = await api('/api/report', { body: { room: S.room, seat: S.seat, key: S.key, note } }); closeModal(); toast(T('Rapport enregistré : ') + r.file); } catch (e) { toast(e.message); }
       } }, '⚑ ' + T('Signaler'))) : null,
+    h('label', { class: 'opt-mute', title: T('Mode auto : pioche, redressement, canalisation, points, combats, paiements et effets des cartes sont automatiques. Le bouton en haut à droite le change pendant la partie.') }, h('input', { type: 'checkbox', checked: store.get('autoDefault', true), onchange: e => store.set('autoDefault', e.target.checked) }), T('Mode auto activé au lancement d’une partie')),
     h('label', { class: 'opt-mute', title: T('Entraînement : les cartes en main de l’IA sont montrées face visible.') }, h('input', { type: 'checkbox', checked: store.get('aiHand', false), onchange: e => { store.set('aiHand', e.target.checked); if (S.room) connect(S.room, S.seat); } }), T('Voir la main de l’IA')),
     h('label', { class: 'opt-mute' }, h('input', { type: 'checkbox', checked: sfx.muted, onchange: () => { const m = sfx.toggle(); $$('.mute:not(.opt)').forEach(x => (x.innerHTML = SPEAKER(m))); } }), T('Couper tous les sons')),
     h('div', { class: 'row' }, h('button', { class: 'btn gold', onclick: closeModal }, T('Fermer')))));
@@ -594,7 +595,30 @@ function renderEnd(v) {
   S.endFor = key;
   const won = v.winner === S.me, over = m.wins[S.me] >= matchNeed(m) || m.wins[op] >= matchNeed(m), waiting = !!(m.ready || {})[S.me];
   const next = body => api('/api/room/next', { body: { room: S.room, seat: S.seat, key: S.key, ...body } }).catch(e => toast(e.message));
-  const again = m.bo > 1 && !over;
+  const again = m.bo > 1 && !over, bo = m.bo > 1 ? ` ${T('un')} BO${m.bo}` : '';
+  const actions = h('div', { class: 'row end-actions' });
+  const showActions = () => {
+    actions.innerHTML = '';
+    actions.append(
+      h('button', { class: 'btn', onclick: () => { S.endHidden = key; closeModal(); } }, T('Voir le plateau')),
+      h('button', { class: 'btn danger', onclick: () => { closeModal(); send({ type: 'quit' }); } }, T('Menu principal')),
+      ...(again ? [
+        h('button', { class: 'btn', disabled: waiting, onclick: () => next({}) }, T('Partie suivante')),
+        h('button', { class: 'btn gold', disabled: waiting || !v.myDeck, onclick: () => openSideboard(v) }, T('Sideboard et partie suivante'))]
+      : [
+        h('button', { class: 'btn', disabled: waiting, onclick: pickDecks }, T('Autres decks')),
+        h('button', { class: 'btn gold', disabled: waiting, onclick: () => next({}) }, `${T('Rejouer')}${bo} · ${T('mêmes decks')}`)]));
+  };
+  // a new match with other decks: mine (and the AI's, against the AI)
+  const pickDecks = () => {
+    const opts = sel => S.decks.map(d => h('option', { value: d.id, selected: d.id === sel }, d.name));
+    const mineSel = h('select', {}, opts(store.get('deck', ''))), aiSel = v.ai ? h('select', {}, opts(store.get('aiDeck', '') || store.get('deck', ''))) : null;
+    actions.innerHTML = '';
+    actions.append(h('div', { class: 'form end-decks' }, h('label', {}, T('Votre deck'), mineSel), aiSel ? h('label', {}, T('Deck de l’IA'), aiSel) : null),
+      h('button', { class: 'btn', onclick: showActions }, T('Retour')),
+      h('button', { class: 'btn gold', onclick: () => { store.set('deck', mineSel.value); if (aiSel) store.set('aiDeck', aiSel.value); next({ deckId: mineSel.value, ...(aiSel ? { deckId2: aiSel.value } : {}) }); } }, m.bo > 1 ? `${T('Lancer')}${bo}` : T('Lancer la partie')));
+  };
+  showActions();
   openModal(h('div', { class: 'box endbox ' + (won ? 'win' : 'lose') },
     h('div', { class: 'end-kicker' }, m.bo > 1 ? `${T('Match')} BO${m.bo} · ${T('Partie')} ${m.game}` : T('Fin de la partie')),
     h('h2', {}, won ? T('Victoire !') : T('Défaite')),
@@ -602,11 +626,7 @@ function renderEnd(v) {
     m.bo > 1 ? h('div', { class: 'end-score' }, h('span', {}, T('Vous')), h('b', {}, `${m.wins[S.me]} – ${m.wins[op]}`), h('span', {}, pname(op))) : null,
     m.bo > 1 && over ? h('p', { class: 'end-match' }, m.wins[S.me] > m.wins[op] ? T('Vous remportez le match !') : T('Vous perdez le match.')) : null,
     waiting ? h('p', { class: 'end-wait' }, T('En attente de l’adversaire…')) : null,
-    h('div', { class: 'row end-actions' },
-      h('button', { class: 'btn', onclick: () => { S.endHidden = key; closeModal(); } }, T('Voir le plateau')),
-      h('button', { class: 'btn danger', onclick: () => { closeModal(); send({ type: 'quit' }); } }, T('Menu principal')),
-      h('button', { class: 'btn', disabled: waiting, onclick: () => next({}) }, again ? T('Partie suivante') : T('Rejouer')),
-      h('button', { class: 'btn gold', disabled: waiting || !v.myDeck, onclick: () => openSideboard(v) }, again ? T('Sideboard et partie suivante') : T('Sideboard et rejouer')))));
+    actions));
 }
 // swap cards one for one between the main deck and the sideboard, then start the next game
 function openSideboard(v) {
@@ -699,13 +719,13 @@ async function renderLobby() {
   const create = async (mode, extra = {}) => {
     if (!myDeck.value) return toast('Choisissez votre deck');
     try {
-      store.set('auto', true); // every new game starts in auto mode (the switch at the top right turns it off)
+      const autoOn = store.get('autoDefault', true); store.set('auto', autoOn); // a new game starts in the mode chosen in Options (the switch at the top right changes it)
       const mine = pickDeck(myDeck.value);
       if (extra.deckId2) extra = { ...extra, deckId2: pickDeck(extra.deckId2) };
       const drawn = [myDeck.value === RANDOM && `vous : ${deckName(mine)}`, extra.drawnAi && `IA : ${deckName(extra.deckId2)}`].filter(Boolean);
       if (drawn.length) toast('🎲 Deck tiré au sort — ' + drawn.join(' · '));
       delete extra.drawnAi;
-      const r = await api('/api/room/create', { body: { mode, name: S.name, deckId: mine, auto: true, bo: +boSel.value, ...extra } });
+      const r = await api('/api/room/create', { body: { mode, name: S.name, deckId: mine, auto: autoOn, bo: +boSel.value, ...extra } });
       connect(r.tag, r.seat, r.key); S.me = r.seat;
       if (mode === 'pvp') setTimeout(renderLobby, 150);
     } catch (e) { toast(e.message); }
@@ -728,7 +748,7 @@ async function renderLobby() {
         h('div', { class: 'pvp-or' }, 'ou'),
         h('div', { class: 'pvp-col' }, h('h4', {}, 'Rejoindre'), tagIn, h('button', { class: 'btn teal big', onclick: async () => {
           if (!myDeck.value) return toast('Choisissez votre deck');
-          try { const r = (store.set('auto', true), await api('/api/room/join', { body: { tag: tagIn.value, name: S.name, deckId: pickDeck(myDeck.value), auto: true } })); connect(r.tag, r.seat, r.key); S.me = r.seat; }
+          try { const autoOn = store.get('autoDefault', true); store.set('auto', autoOn); const r = await api('/api/room/join', { body: { tag: tagIn.value, name: S.name, deckId: pickDeck(myDeck.value), auto: autoOn } }); connect(r.tag, r.seat, r.key); S.me = r.seat; }
           catch (e) { toast(e.message); }
         } }, 'Rejoindre'))));
   }

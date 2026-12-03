@@ -833,7 +833,14 @@ function answer(s, me, level) {
   if (q.kind === 'confirm') {
     // [Weaponmaster]: no rune spent equipping a unit that can't act this turn (and can be removed before it does)
     const eq = q.fx && (q.fx.fx || []).some(e => e.kind === 'equipBest'), u = eq && q.fx.src && G.find(s, q.fx.src);
-    if (eq && level !== 'easy' && u && u.c.ex) return { type: 'resolve', yes: false };
+    // ... unless it is free (Equip cost minus 1 Power: an Azir Sand Soldier) with an Equipment not on another unit
+    if (eq && level !== 'easy' && u) {
+      const pl = s.players[me], spare = pl.zones.base.filter(g => !g.att && G.cd(s, g).type === 'Gear' && /\[Equip\]/.test(G.cd(s, g).text || ''));
+      const cost = g => { const c = R.kwCost(G.cd(s, g).text, 'Equip') || { e: 0, p: [] }; return { e: c.e, p: c.p.slice(1) }; };
+      const free = spare.some(g => { const c = cost(g); return !c.e && !c.p.length; });
+      const ok = spare.some(g => R.planCost(G.runesOf(s, me), pl.pool || { e: 0, p: [] }, cost(g)));
+      return { type: 'resolve', yes: free || (ok && !u.c.ex) };
+    }
     // "you may (pay X to) ...": yes when that branch is worth more than its cost / the other branch
     const f = q.fx;
     // (only effects the AI can value: an unknown one is taken, as before)

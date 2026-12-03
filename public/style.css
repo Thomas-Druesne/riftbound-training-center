@@ -1055,3 +1055,7 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .pred-slot.down .pred-pos { color: #9fb3c8; }
 .pred-btns { display: flex; gap: 4px; }
 .pred-slot .card { cursor: default; }
+/* end of a match: a new match with other decks */
+.endbox .end-decks { display: flex; gap: 14px; justify-content: center; width: 100%; margin-bottom: 6px; animation: fadeUp .25s ease both; }
+.endbox .end-decks label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted, #9fb3c8); text-align: left; }
+.endbox .end-decks select { min-width: 220px; }
