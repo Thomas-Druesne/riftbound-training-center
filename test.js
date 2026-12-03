@@ -900,6 +900,76 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       }
     }
   }
+  { // Ravenbloom Conservatory: the defender reveals the top card, a spell goes to their hand
+    const { s, P, O, unit } = legendGame('Annie, Dark Child');
+    const rc = by('Ravenbloom Conservatory'); s.cd[rc.id] = rc; s.bfs[0].card = { iid: 'rcv', cid: rc.id, owner: O };
+    s.bfs[0].units[P] = []; s.bfs[0].units[O] = []; unit('d1', 0, O); s.bfs[0].ctrl = O;
+    const top = card(s, 'top', 'Hextech Ray', O); s.players[O].zones.main.unshift(top);
+    unit('a1', 'base', P);
+    assert.equal(g.apply(s, { type: 'move', seat: P, iid: 'a1', to: { bf: 0, side: P } }), null);
+    assert.equal(g.find(s, 'top').zone, 'hand', 'Ravenbloom Conservatory: the revealed spell goes to the defender\'s hand');
+    assert.equal(s.shown && s.shown.by, O, 'both players see the revealed card');
+  }
+  { // battlefields with no trigger table entry: costs, statics, abilities, deaths, moves
+    const setBf = (s, i, n) => { const b = by(n); s.cd[b.id] = b; s.bfs[i].card = { iid: 'bf' + i, cid: b.id, owner: 'p1' }; };
+    const plain = (s, iid, p) => { const c = card(s, iid, 'Forsaken Baccai', p); s.cd[c.cid] = by('Forsaken Baccai'); return c; };
+    { // Vaults of Helia: units cost 1 more for the holder this turn
+      const { s, P, Z } = legendGame('Annie, Dark Child'); Z.hand.push(plain(s, 'u', P));
+      Z.runes.splice(2); s.vaults = { p: P, turn: s.turn };
+      assert.ok(/Pas assez/.test(g.apply(s, { type: 'play', seat: P, iid: 'u' }) || ''), 'Vaults of Helia: 2 energy is not enough');
+      delete s.vaults; assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'u' }), null);
+    }
+    { // Firelights' Hideout: the next unit played this turn may be accelerated
+      const { s, P, Z } = legendGame('Annie, Dark Child'); Z.hand.push(plain(s, 'u', P)); s.accelNext = { p: P, turn: s.turn };
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'u' }), null);
+      assert.equal(s.pending && s.pending.kind, 'confirm', 'Accelerate offered');
+      assert.equal(g.apply(s, { type: 'resolve', seat: P, yes: true }), null); assert.equal(g.find(s, 'u').c.ex, false); assert.ok(!s.accelNext);
+    }
+    { // Black Rose Sanctum: a non-token unit dying there gives its controller a Recruit (once a turn)
+      const { s, P, O, unit } = legendGame('Annie, Dark Child'); setBf(s, 0, 'Black Rose Sanctum');
+      s.bfs[0].units[P] = []; s.bfs[0].units[O] = []; unit('a1', 0, P); unit('a2', 0, P); const big = unit('d1', 0, O); big.tb = 20;
+      assert.equal(g.apply(s, { type: 'fight', seat: P, bf: 0, att: P }), null);
+      assert.equal(g.find(s, 'a1').zone, 'trash'); assert.equal(g.find(s, 'a2').zone, 'trash');
+      assert.equal(s.players[P].zones.base.filter(c => g.cd(s, c).name === 'Recruit').length, 1, 'Black Rose Sanctum: one Recruit a turn');
+    }
+    { // Back-Alley Bar: a unit moving away gets +1 Might this turn
+      const { s, P, unit } = legendGame('Annie, Dark Child'); setBf(s, 0, 'Back-Alley Bar'); const u = unit('m1', 0, P); s.bfs[0].ctrl = P;
+      assert.equal(g.apply(s, { type: 'move', seat: P, iid: 'm1', to: { p: P, zone: 'base' } }), null); assert.equal(u.tb, 1);
+    }
+    { // Bandle Tree: two hidden cards
+      const { s, P, Z, unit } = legendGame('Teemo, Swift Scout'); setBf(s, 0, 'Bandle Tree'); unit('m1', 0, P); s.bfs[0].ctrl = P;
+      for (const id of ['h1', 'h2', 'h3']) Z.hand.push(card(s, id, 'Elnuk Herd', P)); s.cd[by('Elnuk Herd').id] = by('Elnuk Herd');
+      assert.equal(g.apply(s, { type: 'hide', seat: P, iid: 'h1', bf: 0 }), null); assert.equal(g.apply(s, { type: 'hide', seat: P, iid: 'h2', bf: 0 }), null);
+      assert.ok(g.apply(s, { type: 'hide', seat: P, iid: 'h3', bf: 0 }), 'not three');
+    }
+    { // Altar of Blood: a unit that would die in combat there is saved for 3 Power (or dies when its player declines)
+      for (const yes of [true, false]) {
+        const { s, P, O, unit } = legendGame('Annie, Dark Child'); setBf(s, 0, 'Altar of Blood');
+        s.bfs[0].units[P] = []; s.bfs[0].units[O] = []; unit('a1', 0, P); const big = unit('d1', 0, O); big.tb = 20;
+        assert.equal(g.apply(s, { type: 'fight', seat: P, bf: 0, att: P }), null);
+        assert.equal(s.pending && s.pending.to, P, 'Altar of Blood: pay 3 Power?');
+        assert.equal(g.apply(s, { type: 'resolve', seat: P, yes }), null);
+        assert.equal(g.find(s, 'a1').zone, yes ? 'base' : 'trash', yes ? 'saved: recalled' : 'declined: dies');
+      }
+    }
+    { // Black Market: 2 Power, draw 1, once a turn
+      const { s, P, Z } = legendGame('Annie, Dark Child'); setBf(s, 1, 'Black Market'); const h = Z.hand.length;
+      assert.equal(g.apply(s, { type: 'bfAbility', seat: P, bf: 1 }), null); assert.equal(Z.hand.length, h + 1);
+      assert.ok(g.apply(s, { type: 'bfAbility', seat: P, bf: 1 }), 'once a turn');
+    }
+    { // Void Gate: a spell dealing damage to a unit there deals 1 more
+      const { s, P, O, Z, unit } = legendGame('Annie, Dark Child'); setBf(s, 0, 'Void Gate'); const t = unit('t1', 0, O); t.tb = 20;
+      Z.hand.push(card(s, 'hr', 'Hextech Ray', P)); s.cd[by('Hextech Ray').id] = by('Hextech Ray');
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'hr', targets: ['t1'] }), null);
+      g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+      assert.equal(t.dmg, 4, 'Hextech Ray 3 + 1 (Void Gate)');
+    }
+    { // Révéler 2: both players see the cards, then the Predict choice
+      const { s, P } = legendGame('Annie, Dark Child');
+      assert.equal(g.apply(s, { type: 'revealTop', seat: P, n: 2 }), null);
+      assert.equal(s.shown.cids.length, 2); assert.equal(s.pending.kind, 'predict');
+    }
+  }
   { // Vex, Apathetic at a battlefield: a unit the opponent plays is stunned and can't move this turn
     const { s, P, O, Z } = legendGame('Nasus, Curator of the Sands');
     const vx = by('Vex, Apathetic'); s.cd[vx.id] = vx; s.bfs[1].units[O].push({ iid: 'vx', cid: vx.id, owner: O, ex: false, dmg: 0, buff: 0 });

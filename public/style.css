@@ -1038,3 +1038,11 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .side-tog:hover { background: #13273d; color: var(--gold); width: 22px; }
 .side-tog:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .game { transition: none; } }
+
+/* cards revealed from the top of a deck: shown to both players, the board stays usable */
+.reveal-pop { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 45; pointer-events: none; padding: 12px 18px 16px; border-radius: 12px; background: #050b14e6; border: 1px solid #f5c84b88; box-shadow: 0 10px 40px #000a, 0 0 24px #f5c84b33; text-align: center; animation: rpIn .35s cubic-bezier(.2,.8,.2,1); transition: opacity .45s ease, transform .45s ease; }
+.reveal-pop.out { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+.reveal-pop .rp-t { color: var(--gold2); font-family: var(--f-title); font-weight: 800; letter-spacing: .06em; margin-bottom: 10px; }
+.reveal-pop .rp-cards { display: flex; gap: 10px; justify-content: center; }
+.reveal-pop .card { position: relative; width: 120px; height: 168px; }
+@keyframes rpIn { from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); } to { opacity: 1; transform: translateX(-50%); } }

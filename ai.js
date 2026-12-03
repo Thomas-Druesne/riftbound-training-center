@@ -657,12 +657,11 @@ function bodyValue(d) {
   const k = R.kw(d.text);
   return (d.might || 0) + 1.2 * (k.assault + k.shield) + (k.tank ? 1 : 0) + (k.ganking ? 0.6 : 0) + (d.supertype === 'Champion' ? 1 : 0) + (R.entersReady(d) ? 0.8 : 0) + (k.deathDraw ? 1 : 0) + 0.3;
 }
-const costOf = d => R.cardCost(d);
 const afford = (s, me, list) => { // can this sequence of cards be paid from runes + pool?
   const runes = G.runesOf(s, me).map(r => ({ ...r })), pool = { ...(s.players[me].pool || { e: 0, p: [] }) };
   pool.p = (pool.p || []).slice();
   for (const d of list) {
-    const plan = R.planCost(runes, pool, d.cost || costOf(d));
+    const plan = R.planCost(runes, pool, d.cost || G.costNow(s, me, d));
     if (!plan) return false;
     for (const r of runes) if (plan.ex.includes(r.iid)) r.ex = true;
     for (const id of plan.rc) runes.splice(runes.findIndex(r => r.iid === id), 1);

@@ -562,6 +562,7 @@ function onState(v) {
   }
   if (v.phase === 'lobby') { if (S.screen === 'lobby') renderLobby(); return; }
   if (S.seat === 'p1' || S.seat === 'p2') S.me = S.seat;
+  if (v.phase === 'playing') showRevealed(v);
   // online: the opponent's connection drops / comes back
   if (v.mode === 'pvp' && v.online && prev && prev.online && S.me) {
     const was = prev.online[other(S.me)], now = v.online[other(S.me)];
@@ -1252,6 +1253,18 @@ function renderDiceRoll(P, v) {
   setTimeout(() => { res.style.visibility = 'visible'; sfx.turn(); }, 1750);
 }
 
+// cards revealed from the top of a deck (Ravenbloom Conservatory, Révéler…): both players see them for a moment
+function showRevealed(v) {
+  const r = v.shown, seq = S.room + ':' + (r ? r.seq : 0);
+  if (S.shownRoom !== S.room) { S.shownRoom = S.room; S.shownSeq = seq; return; } // joining / reloading: an old reveal is not shown again
+  if (!r || S.shownSeq === seq) return;
+  S.shownSeq = seq;
+  const old = $('.reveal-pop'); if (old) old.remove();
+  const box = h('div', { class: 'reveal-pop' }, h('div', { class: 'rp-t' }, `${pname(r.by)} révèle${r.why ? ' · ' + r.why : ''}`),
+    h('div', { class: 'rp-cards' }, r.cids.map(cid => cardView(cardOf({ cid }) || { name: '?' }))));
+  document.body.append(box);
+  setTimeout(() => box.classList.add('out'), 3200); setTimeout(() => box.remove(), 3700);
+}
 function banner(txt) { const b = $('#banner'); b.textContent = txt; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function flashBf(i) { const b = $(`[data-bf="${i}"]`); if (!b) return; const f = h('div', { class: 'flash' }); b.append(f); setTimeout(() => f.remove(), 2400); }
 
@@ -1617,6 +1630,8 @@ function cardMenu(e, iid) {
       ['Je contrôle', () => send({ type: 'control', bf: i, p: S.me })],
       ['L’adversaire contrôle', () => send({ type: 'control', bf: i, p: other(S.me) })],
       ['Conquérir (+1 point)', () => { send({ type: 'conquer', bf: i }); flashBf(i); }],
+      d && d.name === 'Black Market' ? ['Black Market : payer 2 ◆, piocher 1 (une fois par tour)', () => send({ type: 'bfAbility', bf: i })] : null,
+      d && d.name === 'Forge of the Fluft' ? ['Forge of the Fluft : épuiser votre légende, attacher un équipement', () => send({ type: 'bfAbility', bf: i })] : null,
     ]);
   }
   const isRune = d && d.type === 'Rune';
@@ -1631,6 +1646,10 @@ function cardMenu(e, iid) {
     inHand && /as an additional cost to play me/.test(txt) ? (S.v.auto && S.v.auto[S.me]
       ? ['✦ Jouer sans le coût additionnel', () => send({ type: 'play', iid, extra: false })]
       : ['✦ Jouer avec le coût additionnel (payé à la main)', () => send({ type: 'play', iid, extra: true })]) : null,
+    // The Academy (held this turn): the next spell has [Repeat] equal to its cost
+    inHand && mine && d && d.type === 'Spell' && !/\[Repeat\]/.test(txt) && S.v.academy && S.v.academy.p === S.me && S.v.academy.turn === S.v.turn ? ['✦ Lancer avec Repeat (The Academy : payez son coût en plus)', () => playCard(iid, { repeat: true })] : null,
+    // Gardens of Becoming: a unit there may exhaust to gain 1 XP
+    onBoard && mine && d && d.type === 'Unit' && L.zone === 'bf' && bfName(L.bf) === 'Gardens of Becoming' && !c.ex ? ['Gardens of Becoming : s’épuiser, +1 XP', () => send({ type: 'bfAbility', bf: L.bf, iid })] : null,
     ...(inHand && /\[Repeat\]/.test(txt) ? repeatLabels(txt).map((lb, k, all) => [`✦ Jouer avec Repeat${all.length > 1 ? ` ×${k + 1}` : ''} (payez ${lb} en plus)`, () => playCard(iid, { repeat: all.length > 1 ? k + 1 : true })]) : []),
     L.zone === 'trash' && mine && c.dfb ? ['✦ Rejouer depuis la défausse (1 puissance)', () => { closeModal(); send({ type: 'play', iid }); }] : null,
     L.zone === 'trash' && mine && /\[Flow\]/.test(txt) ? [`✦ Jouer depuis la défausse (Flow : ${costLabel(txt, 'Flow')})`, () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
@@ -1684,7 +1703,7 @@ function pileMenu(p, z, e) {
   const mine = p === S.me;
   if (!mine && (z === 'main' || z === 'runeDeck')) return;
   const items = [[z === 'main' || z === 'runeDeck' ? 'Chercher dans le deck' : 'Voir les cartes', () => openViewer(p, z)]];
-  if (mine && z === 'main') items.unshift(['Piocher 1', () => send({ type: 'draw', n: 1, p }), 'D'], ['Piocher 2', () => send({ type: 'draw', n: 2, p })], ['Piocher…', () => { const n = parseInt(prompt('Combien de cartes ?', '1')); if (n > 0) send({ type: 'draw', n, p }); }], ['Regarder 1', () => send({ type: 'look', n: 1 })], ['Regarder…', () => { const n = parseInt(prompt(T('Combien de cartes regarder ?'), '2')); if (n > 0) send({ type: 'look', n }); }], ['Mélanger', () => send({ type: 'shuffle', zone: 'main', p })], '-');
+  if (mine && z === 'main') items.unshift(['Piocher 1', () => send({ type: 'draw', n: 1, p }), 'D'], ['Piocher 2', () => send({ type: 'draw', n: 2, p })], ['Piocher…', () => { const n = parseInt(prompt('Combien de cartes ?', '1')); if (n > 0) send({ type: 'draw', n, p }); }], ['Regarder 1', () => send({ type: 'look', n: 1 })], ['Regarder 2', () => send({ type: 'look', n: 2 })], ['Regarder…', () => { const n = parseInt(prompt(T('Combien de cartes regarder ?'), '2')); if (n > 0) send({ type: 'look', n }); }], ['Révéler 1', () => send({ type: 'revealTop', n: 1 })], ['Révéler 2', () => send({ type: 'revealTop', n: 2 })], ['Révéler…', () => { const n = parseInt(prompt(T('Combien de cartes révéler ?'), '3')); if (n > 0) send({ type: 'revealTop', n }); }], ['Mélanger', () => send({ type: 'shuffle', zone: 'main', p })], '-');
   if (mine && z === 'runeDeck') items.unshift(['Canaliser 1', () => send({ type: 'channel', n: 1, p }), 'C'], ['Canaliser 2', () => send({ type: 'channel', n: 2, p })], ['Mélanger', () => send({ type: 'shuffle', zone: 'runeDeck', p })], '-');
   menu(e, ZNAME[z] + ' · ' + pname(p), items);
 }
