@@ -2072,7 +2072,11 @@ function act(s, a, who) {
       if (q.kind === 'predict') {
         if (ids.some(id => !q.cards.includes(id))) return 'Carte introuvable';
         const z = s.players[q.to].zones;
-        for (const id of ids) { const i = z.main.findIndex(c => c.iid === id); if (i >= 0) z.main.push(...z.main.splice(i, 1)); }
+        const order = Array.isArray(a.order) && a.order.length === q.cards.length && q.cards.every(id => a.order.includes(id)) ? a.order : q.cards;
+        const taken = order.map(id => z.main.findIndex(c => c.iid === id)).filter(i => i >= 0).sort((x, y) => y - x).map(i => z.main.splice(i, 1)[0]);
+        const byId = id => taken.find(c => c.iid === id);
+        z.main.unshift(...order.filter(id => !ids.includes(id)).map(byId).filter(Boolean));
+        z.main.push(...order.filter(id => ids.includes(id)).map(byId).filter(Boolean));
         log(s, `${seatName(s, q.to)} ${ids.length ? `recycle ${ids.length} carte${ids.length > 1 ? 's' : ''} sous son deck` : 'garde la carte du dessus'} (${q.card}).`);
       } else if (q.kind === 'bf') {
         if (!q.opts.includes(a.bf)) return 'Choisissez un champ de bataille';

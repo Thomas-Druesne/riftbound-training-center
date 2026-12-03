@@ -1184,6 +1184,38 @@ function renderPrompt(P, v) {
     P.classList.add('show');
     return;
   }
+  if (q.kind === 'predict') { // the top of my deck: each card stays on top (left = the top card, arrows reorder) or goes under the deck
+    const key = 'prompt|predict|' + q.card + q.cards.join();
+    if (P.dataset.key === key && P.classList.contains('show')) return;
+    P.dataset.key = key; P.innerHTML = '';
+    const cards = q.cards.map(id => v.players[me].zones.main.find(c => c.iid === id)).filter(Boolean);
+    const order = cards.map(c => c.iid), bottom = new Set();
+    const build = () => {
+      const top = order.filter(id => !bottom.has(id));
+      return h('div', { class: 'pg' },
+        h('div', { class: 'pg-step' }, `${q.by === me ? 'Votre carte' : pname(q.by)} · ${q.card}`),
+        h('h2', {}, T('Prédiction')),
+        h('p', {}, T('Pour chaque carte : la laisser sur le deck ou la mettre dessous. Les flèches changent l’ordre (à gauche = la carte du dessus).')),
+        h('div', { class: 'pg-cards pred' }, order.map((id, k) => {
+          const c = cards.find(x => x.iid === id), d = cardOf(c), down = bottom.has(id);
+          const el = cardView(d, { cls: down ? 'toss' : '' }); el.onmouseenter = () => showPreview(d, c);
+          const mv = dir => { const j = k + dir; if (j < 0 || j >= order.length) return; [order[k], order[j]] = [order[j], order[k]]; draw(); };
+          return h('div', { class: 'pred-slot' + (down ? ' down' : '') },
+            h('div', { class: 'pred-pos' }, down ? T('Sous le deck') : `${T('Dessus')} · ${top.indexOf(id) + 1}`),
+            el,
+            h('div', { class: 'pred-btns' },
+              h('button', { class: 'btn sm', disabled: k === 0, title: T('Vers la gauche'), onclick: () => mv(-1) }, '◀'),
+              h('button', { class: 'btn sm' + (down ? '' : ' gold'), onclick: () => { bottom.delete(id); draw(); } }, T('Dessus')),
+              h('button', { class: 'btn sm' + (down ? ' gold' : ''), onclick: () => { bottom.add(id); draw(); } }, T('Dessous')),
+              h('button', { class: 'btn sm', disabled: k === order.length - 1, title: T('Vers la droite'), onclick: () => mv(1) }, '▶')));
+        })),
+        h('div', { class: 'pg-actions' }, h('button', { class: 'btn gold big', onclick: () => send({ type: 'resolve', iids: order.filter(id => bottom.has(id)), order }) },
+          bottom.size ? `${T('Valider')} (${bottom.size} ${T('dessous')})` : T('Tout laisser dessus'))));
+    };
+    const draw = () => { const old = P.querySelector('.pg'), n = build(); if (old) old.replaceWith(n); else P.prepend(n); }; // the peek button stays
+    draw(); P.classList.add('show');
+    return;
+  }
   // what can be chosen, and how many: discard (hand), sacrifice / buff (own units), target (listed by the engine),
   // bf (battlefields), predict (top cards of your deck, any number to recycle)
   const myUnits = [...v.players[me].zones.base, ...v.bfs.flatMap(b => b.units[me])].filter(c => (cardOf(c) || {}).type === 'Unit');

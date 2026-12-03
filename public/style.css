@@ -949,8 +949,8 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 @keyframes bxBolt { 0% { opacity: 0; transform: scaleY(.3) skewX(var(--k)); } 40% { opacity: 1; transform: scaleY(1) skewX(var(--k)); } 100% { opacity: 0; transform: scaleY(1) skewX(var(--k)); } }
 .baron-fx.fast .bx-flash, .baron-fx.fast .bx-bolt, .baron-fx.fast .bx-shock.s2 { display: none; }
 
-/* active player: the legend and champion frames breathe in bright yellow, slowly and smoothly */
-.board .half.turn .z-legend, .board .half.turn .z-champion { animation: turnGlow 3.6s ease-in-out infinite; }
+/* active player: all their zones (legend, champion, base, runes, piles) breathe in bright yellow, slowly and smoothly */
+.board .half.turn .z-legend, .board .half.turn .z-champion, .board .half.turn .z-base, .board .half.turn .z-runes, .board .half.turn [class*="pz-"] { animation: turnGlow 3.6s ease-in-out infinite; }
 @keyframes turnGlow {
   0%, 100% { border-color: #ffd84d40; box-shadow: 0 0 0 1px #ffd84d1a, 0 0 6px #ffd84d10; }
   50% { border-color: #ffe066; box-shadow: 0 0 0 1px #ffe066cc, 0 0 22px #ffd84d70, inset 0 0 16px #ffd84d2a; }
@@ -967,7 +967,7 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
   35% { box-shadow: inset 0 0 90px #ffd84d88; background: #ffd84d1c; }
   100% { box-shadow: inset 0 0 0 transparent; background: transparent; }
 }
-@media (prefers-reduced-motion: reduce) { .board .half.turn .z-legend, .board .half.turn .z-champion, .bf.showdown, .flash { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .board .half.turn .z-legend, .board .half.turn .z-champion, .board .half.turn .z-base, .board .half.turn .z-runes, .board .half.turn [class*="pz-"], .bf.showdown, .flash { animation: none; } }
 
 /* a spell on the stack: the answer panel comes to the middle of the screen, square-ish, glowing so it isn't missed */
 .side .chainbox.center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; margin: 0; width: 300px; max-width: calc(100vw - 32px);
@@ -1046,3 +1046,12 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .reveal-pop .rp-cards { display: flex; gap: 10px; justify-content: center; }
 .reveal-pop .card { position: relative; width: 120px; height: 168px; }
 @keyframes rpIn { from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* Predict: each card on top (reorderable) or under the deck */
+.pg-cards.pred { gap: 18px; }
+.pred-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; transition: opacity .3s ease, transform .3s ease; }
+.pred-slot.down { opacity: .7; transform: translateY(10px); }
+.pred-pos { font-family: var(--f-title); font-weight: 800; letter-spacing: .05em; color: var(--gold2); font-size: 13px; }
+.pred-slot.down .pred-pos { color: #9fb3c8; }
+.pred-btns { display: flex; gap: 4px; }
+.pred-slot .card { cursor: default; }
