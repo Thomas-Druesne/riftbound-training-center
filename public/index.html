@@ -64,13 +64,14 @@
 <!-- GAME -->
 <section id="scr-game" class="screen">
   <div class="game">
-    <aside class="side">
+    <aside class="side" id="side-panel">
       <div class="preview" id="preview"><div class="preview-empty">Survolez une carte</div></div>
       <div class="chainbox" id="stack"><div class="st-cards" data-z="chain"></div></div>
       <div class="log" id="log"></div>
       <form class="chat" id="chat"><input id="chat-in" placeholder="Message… (Entrée)" autocomplete="off"></form>
     </aside>
     <div class="table">
+      <button class="side-tog" type="button" aria-controls="side-panel"></button>
       <header class="hud" id="hud"></header>
       <div class="board" id="board"></div>
       <div class="dock l" id="dock-l"></div>

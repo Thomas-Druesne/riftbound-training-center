@@ -1464,6 +1464,17 @@ function drawArrows() {
   }
 }
 window.addEventListener('resize', () => { drawArrows(); placeOpHand(); });
+// the left panel (card preview, log, chat) folds away with the button on the board's left edge (remembered)
+{
+  const G = $('.game'), btn = $('.side-tog');
+  const set = off => {
+    G.classList.toggle('side-off', off); btn.textContent = off ? '›' : '‹';
+    btn.title = off ? 'Afficher le panneau (aperçu des cartes, journal, chat)' : 'Masquer le panneau'; btn.setAttribute('aria-expanded', String(!off));
+  };
+  set(!!store.get('sideOff', false));
+  // the board is laid out again once the panel has moved (resize: cards, arrows, opponent's hand)
+  btn.onclick = () => { const off = !G.classList.contains('side-off'); store.set('sideOff', off); set(off); setTimeout(() => dispatchEvent(new Event('resize')), 450); };
+}
 // score tracks (0 .. victory score) beside each player's row; click a number to set that score
 function renderTracks() {
   for (const el of $$('[data-track]')) {

@@ -1026,3 +1026,15 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .modal .showoff .so-row .card:hover { transform: translateY(-8px); }
 .modal .showoff .so-row .card:hover .in { box-shadow: 0 0 0 3px var(--gold), 0 0 26px #f5c84b99; }
 .modal .showoff .row { justify-content: center; min-height: 0; height: auto; padding: 0; margin-top: 18px; } /* not the board rows (card height) */
+
+/* the left panel folds away: the board takes the whole width */
+.game { transition: grid-template-columns .4s var(--ease); }
+.side { min-width: 0; overflow: hidden; }
+.game.side-off { grid-template-columns: 0 1fr; }
+.game.side-off .side { border-right: none; }
+.side-tog { position: absolute; left: 0; top: 150px; z-index: 30; width: 18px; height: 56px; padding: 0; /* above the score track */
+  border: 1px solid var(--gold3); border-left: none; border-radius: 0 8px 8px 0; background: #0a1626e6; color: var(--gold2);
+  font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s ease, color .2s ease, width .2s ease; }
+.side-tog:hover { background: #13273d; color: var(--gold); width: 22px; }
+.side-tog:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .game { transition: none; } }
