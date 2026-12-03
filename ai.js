@@ -775,7 +775,8 @@ function phaseMain(s, me, level, post) {
     // battlefield) or in base
     const dep = act.to == null && x.hide == null && !x.fromHid ? deployBf(s, me, x.c, x.d, level) : null;
     if (dep != null) act.to = { bf: dep };
-    const riven = dep != null && legendName(s, me) === 'Riven, The Exile'; // enters ready there: Accelerate not needed
+    // enters ready there (Riven), or stunned and stuck this turn (an enemy Vex, Apathetic at a battlefield): Accelerate is wasted
+    const riven = (dep != null && legendName(s, me) === 'Riven, The Exile') || s.bfs.some(b => b.units[op].some(u => G.cd(s, u).name === 'Vex, Apathetic'));
     if (x.d.type === 'Unit' && x.cost !== FREE && R.kw(x.d.text).accelerate && !riven) act.accel = afford(s, me, [{ ...x.d, energy: (x.d.energy || 0) + 1, power: (x.d.power || 0) + 1 }]);
     else if (riven && R.kw(x.d.text).accelerate) act.accel = false;
     return [act];

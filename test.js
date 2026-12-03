@@ -786,6 +786,16 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const unit = (id, where = 'base', p = P) => { const z = s.players[p].zones, us = z.main.filter(x => g.cd(s, x).type === 'Unit'), c = us.find(x => !/conquer|move|play me|When|hold/i.test(g.cd(s, x).text || '')) || us[0]; z.main.splice(z.main.indexOf(c), 1); Object.assign(c, { iid: id, ex: false }); (where === 'base' ? z.base : s.bfs[where].units[p]).push(c); return c; };
     return { s, P, O, Z, unit, L: Z.legend[0] };
   };
+  { // Vex, Apathetic at a battlefield: a unit the opponent plays is stunned and can't move this turn
+    const { s, P, O, Z } = legendGame('Nasus, Curator of the Sands');
+    const vx = by('Vex, Apathetic'); s.cd[vx.id] = vx; s.bfs[1].units[O].push({ iid: 'vx', cid: vx.id, owner: O, ex: false, dmg: 0, buff: 0 });
+    const u = all.find(c => !c.alt && c.type === 'Unit' && c.supertype !== 'Token' && (c.energy || 0) <= 3 && !c.power && !/Accelerate|enter ready/i.test(c.text || ''));
+    s.cd[u.id] = u; Z.hand.push({ iid: 'vu', cid: u.id, owner: P, ex: false });
+    assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'vu' }), null);
+    const c = g.find(s, 'vu').c; c.ex = false; // as if Accelerated
+    assert.ok(c.st, 'Vex: the unit played is stunned');
+    assert.ok(/ne peut pas se déplacer/.test(g.apply(s, { type: 'move', seat: P, iid: 'vu', to: { bf: 0, side: P } }) || ''), 'Vex: it cannot move this turn');
+  }
   { // mulligan (pro): no early unit -> the two worst cards go; a cheap unit is always kept; max 2
     const { s, P, Z } = legendGame('Nasus, Curator of the Sands');
     const pick = (f, n) => all.filter(c => !c.alt && c.type !== 'Legend' && f(c)).slice(0, n);

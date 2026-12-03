@@ -1615,6 +1615,11 @@ function playCard(s, who, a, opt = {}) {
   log(s, `✦ ${seatName(s, p)} joue ${d.name}${how}.`);
   if (toBf != null && d.type === 'Unit') arrive(s, toBf, p);
   if (s.showdown && s.showdown.last === p) s.showdown.focus = other(p);
+  // Vex, Apathetic: "When an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it this turn."
+  if (d.type === 'Unit') for (const v of s.bfs.flatMap(b => b.units[other(p)]).filter(u => cd(s, u).name === 'Vex, Apathetic')) {
+    if (!auto(s, other(p))) { log(s, `↳ Vex, Apathetic : ${d.name} doit être étourdi et ne peut pas se déplacer ce tour (à appliquer à la main).`); break; }
+    c.st = true; c.noMove = s.turn; log(s, `${d.name} est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).`); break;
+  }
   if (d.type === 'Unit') for (const u of mineOnBoard(s, p)) if (u !== c) trigger(s, u, 'playUnit', p, null);
   if (d.type === 'Unit') legendTrigger(s, p, 'playUnit', { cost: d.energy || 0, mighty: hp(s, c) >= 5, iid: c.iid });
   if (d.type === 'Gear') legendTrigger(s, p, 'playGear', { cost: d.energy || 0, deploy: /\[Deploy\]/.test(d.text || ''), iid: c.iid });
