@@ -6427,7 +6427,7 @@
   "id": "comp-rengar-pridestalker",
   "competitive": true,
   "name": "Rengar",
-  "source": "Justin Cu - Showdown Manila, 10e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "source": "Rengar - ma liste (Liste personnelle)",
   "legendName": "Rengar, Pridestalker",
   "banReplaced": [],
   "cards": {
@@ -6445,12 +6445,8 @@
    ],
    "main": [
     {
-     "id": "ogn-027-298",
-     "n": 1
-    },
-    {
      "id": "rad-081-167",
-     "n": 3
+     "n": 2
     },
     {
      "id": "sfd-021-221",
@@ -6461,16 +6457,12 @@
      "n": 2
     },
     {
-     "id": "sfd-007-221",
-     "n": 1
-    },
-    {
      "id": "unl-021-219",
      "n": 3
     },
     {
      "id": "unl-002-219",
-     "n": 2
+     "n": 3
     },
     {
      "id": "unl-112-219",
@@ -6501,6 +6493,10 @@
      "n": 3
     },
     {
+     "id": "unl-028-219",
+     "n": 1
+    },
+    {
      "id": "ven-083-166",
      "n": 2
     },
@@ -6510,12 +6506,12 @@
     },
     {
      "id": "unl-184-219",
-     "n": 2
+     "n": 3
     }
    ],
    "battlefields": [
     {
-     "id": "ven-164-166",
+     "id": "rad-163-167",
      "n": 1
     },
     {
@@ -6530,11 +6526,11 @@
    "runes": [
     {
      "id": "ogn-126-298",
-     "n": 8
+     "n": 7
     },
     {
      "id": "ogn-007-298",
-     "n": 4
+     "n": 5
     }
    ],
    "side": [
@@ -6544,10 +6540,18 @@
     },
     {
      "id": "sfd-021-221",
+     "n": 1
+    },
+    {
+     "id": "rad-085-167",
+     "n": 1
+    },
+    {
+     "id": "ven-080-166",
      "n": 2
     },
     {
-     "id": "ven-081-166",
+     "id": "unl-028-219",
      "n": 1
     },
     {
@@ -6555,15 +6559,15 @@
      "n": 1
     },
     {
-     "id": "sfd-105-221",
-     "n": 2
+     "id": "unl-106-219",
+     "n": 1
     },
     {
-     "id": "rad-083-167",
-     "n": 2
+     "id": "ogn-156-298",
+     "n": 1
     },
     {
-     "id": "unl-184-219",
+     "id": "ogn-022-298",
      "n": 1
     }
    ]

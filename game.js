@@ -470,6 +470,7 @@ const EV = { attack: 'attaque', defend: 'défend', conquer: 'conquête', hold: '
 function trigger(s, c, ev, p, bf, ctx = {}) {
   if (cd(s, c).type === 'Unit') for (const g of gearOn(s, c)) trigger(s, g, ev, p, bf, ctx); // gear only: no loop
   const d = cd(s, c), xp = (s.players[p] && s.players[p].xp) || 0;
+  if (d.type === 'Legend' && ((R.LEGEND_FX || {})[d.name] || {})[ev]) return; // legendTrigger runs it: once, not twice
   let fx = R.triggerFx(d, ev).filter(e => !(e.needEmp && !c.emp) && !(e.needLv && xp < e.needLv));
   if (!fx.length) return;
   if (fx.every(e => e.cond && e.cond !== 'oncePerTurn' && e.kind !== 'may' && !mayCond(s, e.who === 'opp' ? other(p) : p, { ...e, src: c.iid, bfAt: bf, ...ctx, ...(ev === 'deathknell' && c.diedAlone != null ? { alone: c.diedAlone } : {}) }))) return; // nothing would happen

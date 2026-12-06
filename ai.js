@@ -474,7 +474,8 @@ function tvMain(s, me, e, id, sim) {
     case 'dmg': case 'dmgSplash':
       if (e.n >= left) { sim.gone.add(id); return sign * w; }
       // damage that doesn't kill is gone at the end of the turn: almost worthless outside combat
-      sim.dmg.set(id, (sim.dmg.get(id) || 0) + e.n); return sign * 0.04 * e.n;
+      // (on my own unit it is a real loss: worse than a shot wasted on an enemy already dead, Falling Star's second hit)
+      sim.dmg.set(id, (sim.dmg.get(id) || 0) + e.n); return sign > 0 ? 0.04 * e.n : -0.3 - 0.04 * e.n;
     case 'kill': sim.gone.add(id); return sign * w;
     case 'hand': sim.gone.add(id); return sign * w * (G.cd(s, c).supertype === 'Token' || (e.banishMax != null && G.hp(s, c) <= e.banishMax) ? 1 : 0.6); // Wind and Ghosts: banished
     case 'deck': sim.gone.add(id); return sign * w * 0.9;
@@ -546,6 +547,7 @@ function tvMain(s, me, e, id, sim) {
       return v;
     }
   }
+  if (e.op === 'might' && typeof e.n === 'number' && e.n < 0) return 0.05 * sign; // -N Might (Blastcone Fae): an enemy unit, not mine
   return COMBAT_OPS.includes(e.op) ? 0.05 * -sign : 0; // combat tricks: kept for showdowns
 }
 // value of an untargeted effect
@@ -1127,8 +1129,14 @@ function trickPlan(s, m, i, att, me, d, src) {
     const e = { ...e0, src };
     if (e.kind !== 'target') { if (['aoeAll', 'bfBuff', 'allMight'].includes(e.kind)) simFx(t, i, me, e); continue; }
     let best = null;
+    const buffOp = ['might', 'assault', 'shield', 'double'].includes(e.op) && !(typeof e.n === 'number' && e.n < 0);
+    const harmOp = ['dmg', 'dmgSplash', 'kill', 'stun', 'deck'].includes(e.op) || (e.op === 'might' && e.n < 0);
     for (const id of G.candidates(s, me, e)) {
       if (targets.includes(id) && (e.op !== 'dmg' || e.distinct)) continue;
+      // a pump never goes on an enemy unit, a hit never on mine (Discipline cast for its card on a tie: the +2 lands on
+      // the opponent's unit, and their next trick wins them the fight)
+      const fo = G.find(s, id); if (fo && ((buffOp && fo.p !== me) || (harmOp && fo.p === me))) continue;
+      if (fo && fo.p === me && e.op === 'hand' && G.cd(s, fo.c).supertype === 'Token') continue; // a token sent to my hand is gone
       if (!targets.includes(id) && dc(id) && !canPay([...new Set(targets)].reduce((n, x) => n + dc(x), 0) + dc(id))) continue;
       const u = clone(t);
       if (!simFx(u, i, me, e, id)) continue;
@@ -1167,6 +1175,14 @@ function threatOf(s, me, top) {
   }
   return { v: v + ((d.energy || 0) + (d.power || 0)) * 0.5, hit };
 }
+// Saving my unit by taking it out of the fight (Gust, a recall): only if I don't lose more there than the unit is worth
+function keepsFight(s, me, top, c) {
+  const i = s.showdown.bf, op = other(me), m = model(s, me), hit = clone(m), out = clone(m), tg = (top.cb.targets || []).slice();
+  for (const e of R.playFx(G.cd(s, top))) { if (e.kind === 'target') { const id = tg.shift(); if (id) simFx(hit, i, op, e, id); } else if (['aoeAll', 'bfBuff', 'allMight'].includes(e.kind)) simFx(hit, i, op, e); }
+  const k = out.bfs[i].u[me].findIndex(u => u.iid === c.iid); if (k < 0) return true;
+  out.bfs[i].u[me].splice(k, 1);
+  return fightValue(out, i, s.showdown.att, me) + Math.max(1, G.hp(s, c)) * 0.6 > fightValue(hit, i, s.showdown.att, me);
+}
 // The opponent put a card on the stack: counter it, save the unit it aims at, use a combat trick, or let it resolve.
 function react(s, me, level, top) {
   const d = G.cd(s, top), cards = quickCards(s, me, true);
@@ -1185,7 +1201,8 @@ function react(s, me, level, top) {
       const e = R.playFx(x.d).find(y => y.kind === 'target' && (y.side !== 'enemy'));
       if (!e || !G.candidates(s, me, { ...e, src: x.c.iid }).includes(c.iid)) continue;
       const toughness = G.lethal(s, c) + (e.op === 'might' ? e.n : e.op === 'double' ? G.hp(s, c) : 0) - (c.dmg || 0);
-      const saves = e.op === 'blink' || e.op === 'hand' || (e.op === 'recall' && f.zone === 'bf' && th.hit.e.where === 'bf') || (['might', 'double'].includes(e.op) && toughness > incoming);
+      const saves = e.op === 'blink' || (e.op === 'hand' && th.hit.e.op !== 'hand' && G.cd(s, c).supertype !== 'Token') || (e.op === 'recall' && f.zone === 'bf' && th.hit.e.where === 'bf') || (['might', 'double'].includes(e.op) && toughness > incoming);
+      if (saves && ['hand', 'recall'].includes(e.op) && s.showdown && f.zone === 'bf' && f.bf === s.showdown.bf && !keepsFight(s, me, top, c)) continue;
       if (saves && worth(s, c) >= (x.d.energy || 0) * 0.6) return { type: 'play', iid: x.c.iid, targets: [c.iid], bf: f.zone === 'bf' ? f.bf : undefined };
     }
   }
@@ -1353,4 +1370,4 @@ function mullPick(s, me, level) {
 const mulligan = (s, me, menuLevel) => mullPick(s, me, PROFILE[menuLevel] || menuLevel);
 // an action of mine was refused: the pro's cached choice for this board must not be replayed
 function forget() { proMain.key = proAttack.key = null; }
-module.exports = { next, mulligan, forget, PROFILE, DEF, TUNED, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan, tvMain } };
+module.exports = { next, mulligan, forget, PROFILE, DEF, TUNED, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan, tvMain, combatTrick } };

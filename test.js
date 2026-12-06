@@ -587,7 +587,7 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     assert.ok(!s.log.slice(n).some(l => /Rengar/.test(l.msg)), 'no trigger when hiding');
     s.turn++;
     assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'el' }), null);
-    assert.ok(s.log.some(l => /Rengar, Pridestalker \(unité jouée\)/.test(l.msg)), 'the trigger comes when it is played from face down');
+    assert.ok(s.log.some(l => /Rengar, Pridestalker \(légende\)/.test(l.msg)), 'the trigger comes when it is played from face down');
   }
   { // Hextech Ray on my unit, I answer with Thrill of the Hunt: the unit is banished and replayed, Ray loses its target
     const s = mk(), H = 'p1', A = 'p2';
@@ -876,6 +876,24 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       s2.bfs[0].units[O2].push({ iid: 'ir', cid: by('Irelia, Fervent').id, owner: O2, ex: false, dmg: 0, buff: 0 });
       Z2.runes.splice(0); s2.players[P2].pool = { e: 1, p: ['any'] };
       assert.ok(/Deflect/.test(g.apply(s2, { type: 'play', seat: P2, iid: 'sg', targets: ['ir'] }) || ''), 'no Power left for Deflect: refused');
+    }
+    { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
+      // the AI's Discipline, cast for its card in a fight already won, goes on its own unit
+      const { s, P, O, Z, unit } = legendGame('Rengar, Pridestalker');
+      s.cd[by('Noxus Hopeful').id] = by('Noxus Hopeful');
+      const h = card(s, 'rh', 'Noxus Hopeful', P); Z.hand.push(h); Z.base.push(card(s, 'r0', 'Noxus Hopeful', P));
+      const m0 = g.hp(s, h);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'rh', to: 'base' }), null);
+      let asks = 0;
+      for (let i = 0; i < 5 && s.pending; i++) { asks++; g.apply(s, { type: 'resolve', seat: s.pending.to, iids: ['rh'] }); }
+      assert.equal(asks, 1, 'Rengar asks once'); assert.equal(g.hp(s, h), m0 + 1, '+1 only');
+      const S2 = legendGame('Annie, Dark Child'), s2 = S2.s, P2 = S2.P, O2 = S2.O;
+      s2.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; });
+      const a = S2.unit('da', 0); a.buff = 6; S2.unit('db', 0, O2);
+      s2.cd[by('Discipline').id] = by('Discipline'); S2.Z.hand.push({ iid: 'dq', cid: by('Discipline').id, owner: P2, ex: false, dmg: 0, buff: 0 });
+      s2.showdown = { bf: 0, att: P2, focus: P2, passes: 0, fresh: false, last: null };
+      const ct = AI._test.combatTrick(s2, P2, 'hard', true);
+      if (ct && ct.iid === 'dq') assert.deepEqual(ct.targets, ['da'], 'Discipline on my unit, never on the enemy one');
     }
     { // champions: Nasus, Ascended scores one more point when he conquers while Empowered; Galio deals no combat damage;
       // Dr. Mundo counts the trash; Fiora, Victorious has her keywords only while Mighty; Soraka saves a weaker ally; Yasuo's 3rd move scores

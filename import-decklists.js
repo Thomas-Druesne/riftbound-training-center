@@ -12,8 +12,11 @@ const fs = require('fs');
 const cards = require('./data/cards.json');
 
 const SOURCES = [
+  { file: 'data/decklists/perso-rengar.txt', label: 'Liste personnelle' }, // the user's own Rengar list: it wins over the tournament ones
   { file: 'data/decklists/showdowns-2026-11-29.txt', label: 'Showdowns Budapest et Manila, 28-29 nov. 2026' },
   { file: 'data/decklists/rc-europe-2026-11.txt', label: 'RC Europe, nov. 2026' },
+  { file: 'data/decklists/showdown-orlando-2026-11-01.txt', label: 'Showdown Orlando, 31 oct.-1er nov. 2026' },
+  { file: 'data/decklists/showdown-sacramento-2026-10.txt', label: 'Showdown Sacramento, oct. 2026' },
   { file: 'data/decklists/rq-los-angeles-2026-09.txt', label: 'RQ Los Angeles, sept. 2026' },
 ];
 // Standard ban list (Radiance update effective November 23, 2026, plus earlier bans)

@@ -19,7 +19,7 @@ if (process.argv.includes('--worker')) {
     process.send(out);
     function play({ d1, d2, w1, w2, champ }) {
       const s = g.newState(); s.seats = { p1: { name: 'A' }, p2: { name: 'B' } }; s.auto = { p1: true, p2: true };
-      const q = { refused: 0, stuck: 0, held: {}, seen: {} };
+      const q = { refused: 0, stuck: 0, held: {}, seen: {}, odd: {} };
       try {
         const e = g.apply(s, { type: 'start', cards: all, decks: { p1: decks[d1], p2: decks[d2] } }); if (e) throw new Error(e);
         const mem = { p1: { weights: { ...AI.TUNED, [profile]: w1 } }, p2: { weights: { ...AI.TUNED, [profile]: w2 } } }; let steps = 0;
@@ -29,10 +29,28 @@ if (process.argv.includes('--worker')) {
           if (!a) { p = other(p); a = AI.next(s, p, MENU[profile], mem[p]); }
           if (!a) { if (p === champ || other(p) === champ) q.stuck++; break; }
           if (a.type === 'endTurn' && p === champ) heldCards(s, p, q);
+          const odd = a.type === 'play' && p === champ ? oddTargets(s, p, a) : [];
           if (g.apply(s, { ...a, seat: p, p })) { mem[p].q = []; AI.forget(); if (p === champ) q.refused++; }
+          else for (const k of odd) q.odd[k] = (q.odd[k] || 0) + 1;
         }
       } catch (err) { return { winner: null, error: String(err.stack || err).split('\n').slice(0, 3).join(' | '), q }; }
       return { winner: s.winner || null, turns: s.turn, q };
+    }
+    // a pump cast on an enemy unit, a hit on my own (Discipline on the opponent's unit, Gust on mine in a fight)
+    // (only real choices: a unit of either side allowed, every targeted effect given its target)
+    function oddTargets(s, p, a) {
+      const f = g.find(s, a.iid), out = []; if (!f || !(a.targets || []).length) return out;
+      const d = g.cd(s, f.c), tg = a.targets.slice(), fx = R.playFx(d);
+      if (fx.filter(e => e.kind === 'target').length !== tg.length) return out;
+      for (const e of fx) {
+        if (e.kind !== 'target') continue;
+        const id = tg.shift(), t = id && g.find(s, id); if (!t || !t.p || e.side !== 'any') continue;
+        const buff = ['might', 'assault', 'shield', 'double', 'ready'].includes(e.op) && !(typeof e.n === 'number' && e.n < 0);
+        const harm = ['dmg', 'dmgSplash', 'kill', 'stun', 'deck', 'hand', 'recall'].includes(e.op) || (e.op === 'might' && e.n < 0);
+        const k = buff && t.p !== p ? 'pump sur une unité ennemie' : harm && t.p === p ? `${e.op} sur ma propre unité${s.showdown ? ' (en combat)' : ''}` : null;
+        if (k) out.push(d.name + ' : ' + k);
+      }
+      return out;
     }
     // cards left in hand at the end of my turn that I could still have paid (Units, Spells, Gear; not reactions kept up)
     function heldCards(s, p, q) {
@@ -60,7 +78,7 @@ const good = decks.map((d, i) => [d, i]).filter(([d]) => !d.personal && d.cards 
 const t0 = Date.now(), left = () => MINUTES * 60e3 - (Date.now() - t0);
 const pool = Array.from({ length: WORKERS }, () => fork(__filename, ['--worker'], { env: { ...process.env, PRO_MS: process.env.PRO_MS || '60' } }));
 const runOn = (w, games) => new Promise(res => { w.once('message', res); w.send({ profile: PROFILE, games }); });
-const Q = { refused: 0, stuck: 0, errors: [], held: {}, seen: {}, games: 0 };
+const Q = { refused: 0, stuck: 0, errors: [], held: {}, seen: {}, odd: {}, games: 0 };
 const log = [];
 
 // n games, challenger vs champion: each deck pair twice, seats swapped
@@ -78,6 +96,7 @@ async function match(chal, n) {
     Q.games++; Q.refused += r.q.refused; Q.stuck += r.q.stuck; if (r.error && Q.errors.length < 10) Q.errors.push(r.error);
     for (const [k, v] of Object.entries(r.q.held)) Q.held[k] = (Q.held[k] || 0) + v;
     for (const [k, v] of Object.entries(r.q.seen)) Q.seen[k] = (Q.seen[k] || 0) + v;
+    for (const [k, v] of Object.entries(r.q.odd || {})) Q.odd[k] = (Q.odd[k] || 0) + v;
   }
   return { pts, n: res.length };
 }
@@ -129,6 +148,8 @@ const nudge = () => {
     `- Parties bloquées : ${Q.stuck}`, `- Erreurs : ${Q.errors.length}${Q.errors.length ? '\n  - ' + Q.errors.join('\n  - ') : ''}`, '',
     'Cartes gardées en main en fin de tour alors qu’elles étaient payables (hors [Reaction]) — à vérifier à la main :', '',
     '| Carte | Fins de tour payable en main | Fins de tour en main |', '|---|---|---|', ...held.map(([k, v, s]) => `| ${k} | ${v} | ${s} |`), '',
+    'Ciblages suspects (un pump sur l’ennemi, un sort nuisible sur sa propre unité) — souvent un bug de l’IA :', '',
+    '| Carte : ciblage | Fois |', '|---|---|', ...Object.entries(Q.odd).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `| ${k} | ${v} |`), '',
     '## Essais de cette session', '', '| # | Changement | Score du challenger | Résultat |', '|---|---|---|---|', ...log, '',
     '## Changements adoptés (40 derniers)', '', ...(saved.history || []).slice().reverse().map(h => `- ${h.date} : ${h.change} (${(100 * h.score).toFixed(1)} % sur ${h.games})`), ''].join('\n');
   fs.mkdirSync(path.dirname(REPORT), { recursive: true });
