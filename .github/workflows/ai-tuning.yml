@@ -1,0 +1,56 @@
+# Self-play tuning of the AI weights (menu "Adversaire confirmé" = profile hard, "Pro Player" = profile pro).
+# Runs every night on GitHub's machines (free for a public repo): each job plays thousands of AI-vs-AI games,
+# keeps a weight change only when it wins clearly, then commits data/ai-weights-<profile>.json and
+# reports/ai-tuning-<profile>.md if the test suite still passes. Render redeploys on the push.
+name: AI tuning
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Minutes of tuning per profile'
+        default: '300'
+  push:
+    branches: [main]
+    paths: ['tune.js', '.github/workflows/ai-tuning.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-tuning
+  cancel-in-progress: false
+
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hard, pro]
+    env:
+      PRO_MS: '60'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tune
+        run: node tune.js --profile ${{ matrix.profile }} --minutes ${{ github.event.inputs.minutes || '300' }}
+      - name: Tests with the learned weights
+        run: node test.js
+      - name: Commit weights and report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/ai-weights-${{ matrix.profile }}.json reports/ai-tuning-${{ matrix.profile }}.md
+          git diff --cached --quiet && exit 0
+          git commit -m "AI tuning (${{ matrix.profile }}): weights and report"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

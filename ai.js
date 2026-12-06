@@ -8,6 +8,21 @@ const noUnitsHere = (s, i) => s.bfs[i] && s.bfs[i].card && G.cd(s, s.bfs[i].card
 // the turn plan chosen by the pro's look-ahead (see planTurn): flags read by phaseMain / phaseAttack
 let PLAN = {};
 let SIM = 0; // > 0 while the pro simulates (no look-ahead inside a look-ahead)
+// Tunable weights, per engine profile. DEF: the hand-set values; data/ai-weights-<profile>.json: values learned by
+// self-play (tune.js, run by .github/workflows/ai-tuning.yml). mem.weights overrides them (the tuner's challenger).
+// Evaluation weights (ev_*, st_*, uv_*) follow the profile of the top-level decision, also inside the pro's rollouts.
+const DEF0 = { ev_might: 0.6, ev_units: 0.3, ev_ctrl: 1.5, ev_drew: 0.8, st_near: 2, st_ctrl: 2.5, st_might: 0.6, st_hand: 0.8, st_runes: 0.3,
+  uv_kw: 1.2, uv_tank: 1, uv_gank: 0.5, bv_gank: 0.6, uv_champ: 1, uv_ready: 0.8, uv_adv: 1.5 };
+const DEF = {
+  normal: { ...DEF0, remPen: 0.6, play: 1.5, trap: 0.5, margin: 1, ab: 0.8 },
+  hard: { ...DEF0, remPen: 0.6, play: 1.2, trap: 0.5, margin: 1.5, ab: 0.5 },
+  pro: { ...DEF0, remPen: 0.9, play: 1, trap: 1, margin: 2, ab: 0.4 },
+};
+const TUNED = {};
+for (const p of ['hard', 'pro']) { try { TUNED[p] = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'data', `ai-weights-${p}.json`), 'utf8')).weights || {}; } catch (e) { TUNED[p] = {}; } }
+let ACTIVE = TUNED, CUR = 'hard';
+const w = (level, k) => { const o = ACTIVE[level]; return o && o[k] != null ? o[k] : ((DEF[level] || DEF.hard)[k]); };
+const ew = k => w(CUR, k);
 // Limits: only keyword/simple effects are understood (see rules.js); other card text is ignored.
 const R = require('./rules');
 const G = require('./game');
@@ -230,8 +245,8 @@ function evaluate0(m, me) {
   if (t.score[op] >= t.win) return -1e6 + t.score[me];
   let ctrl = 0;
   for (const b of t.bfs) { if (b.ctrl === me) { t.score[me]++; ctrl++; } else if (b.ctrl === op) ctrl--; }
-  return 10 * (t.score[me] - t.score[op]) + (t.score[me] >= t.win ? 400 : 0) + (t.boostUsed ? 1.2 * m.boost.n : 0) + 0.6 * (mightOf(t, me) - mightOf(t, op))
-    + 0.3 * (allUnits(t, me).length - allUnits(t, op).length) + 1.5 * ctrl + 0.8 * ((m.drew[me] || 0) - (t.drew[op] || 0));
+  return 10 * (t.score[me] - t.score[op]) + (t.score[me] >= t.win ? 400 : 0) + (t.boostUsed ? 1.2 * m.boost.n : 0) + ew('ev_might') * (mightOf(t, me) - mightOf(t, op))
+    + ew('ev_units') * (allUnits(t, me).length - allUnits(t, op).length) + ew('ev_ctrl') * ctrl + ew('ev_drew') * ((m.drew[me] || 0) - (t.drew[op] || 0));
 }
 
 // Hard: try every assignment of up to 7 ready base units to {stay, battlefield 1..n}.
@@ -278,7 +293,7 @@ function unitValue(d) {
   const k = R.kw(d.text);
   // card advantage from play effects: draws and opponent discards are worth ~1.5, own discards cost ~1.5
   const adv = R.playFx(d).reduce((t, e) => t + (e.kind === 'draw' ? e.n : e.kind === 'discard' ? (e.who === 'opp' ? e.n : -e.n) : e.kind === 'sacrifice' ? 2 : e.kind === 'target' && ['dmg', 'kill', 'stun'].includes(e.op) ? 1 : e.kind === 'token' ? 0.6 * e.n : 0), 0);
-  return (d.might || 0) + 1.2 * (k.assault + k.shield) + (k.tank ? 1 : 0) + (k.ganking ? 0.5 : 0) + 1.5 * adv + (d.supertype === 'Champion' ? 1 : 0) + (R.entersReady(d) ? 0.8 : 0) + 0.2;
+  return (d.might || 0) + ew('uv_kw') * (k.assault + k.shield) + (k.tank ? ew('uv_tank') : 0) + (k.ganking ? ew('uv_gank') : 0) + ew('uv_adv') * adv + (d.supertype === 'Champion' ? ew('uv_champ') : 0) + (R.entersReady(d) ? ew('uv_ready') : 0) + 0.2;
 }
 
 /* ---------------- phases ---------------- */
@@ -655,7 +670,7 @@ function fxPlan(s, me, d, src, loc) {
 // static value of a unit's body
 function bodyValue(d) {
   const k = R.kw(d.text);
-  return (d.might || 0) + 1.2 * (k.assault + k.shield) + (k.tank ? 1 : 0) + (k.ganking ? 0.6 : 0) + (d.supertype === 'Champion' ? 1 : 0) + (R.entersReady(d) ? 0.8 : 0) + (k.deathDraw ? 1 : 0) + 0.3;
+  return (d.might || 0) + ew('uv_kw') * (k.assault + k.shield) + (k.tank ? ew('uv_tank') : 0) + (k.ganking ? ew('bv_gank') : 0) + (d.supertype === 'Champion' ? ew('uv_champ') : 0) + (R.entersReady(d) ? ew('uv_ready') : 0) + (k.deathDraw ? 1 : 0) + 0.3;
 }
 const afford = (s, me, list) => { // can this sequence of cards be paid from runes + pool?
   const runes = G.runesOf(s, me).map(r => ({ ...r })), pool = { ...(s.players[me].pool || { e: 0, p: [] }) };
@@ -704,15 +719,15 @@ function phaseMain(s, me, level, post) {
       if ((k.reaction || k.action) && plan.fx.every(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) continue;
       if ((k.reaction || k.action) && plan.fx.some(e => e.kind === 'target' && COMBAT_OPS.includes(e.op))) v -= 1.5;
       // a spell costs a card and its runes: no removal on chaff, no two cards to kill one unit
-      if (plan.fx.some(e => e.kind === 'target' && e.side !== 'friendly')) v -= (level === 'pro' ? 0.9 : 0.6) + 0.12 * ((d.energy || 0) + (d.power || 0));
-      if (v < (level === 'pro' ? 1 : hardish(level) ? 1.2 : 1.5)) continue;
+      if (plan.fx.some(e => e.kind === 'target' && e.side !== 'friendly')) v -= w(level, 'remPen') + 0.12 * ((d.energy || 0) + (d.power || 0));
+      if (v < w(level, 'play')) continue;
     }
     cands.push({ c, d, v, plan, fromHid, cost: fromHid ? FREE : G.costNow(s, me, d), pri: d.type === 'Spell' && plan.targets.some(id => { const f = G.find(s, id); return f && f.p === op; }) ? 0 : d.type === 'Unit' ? 1 : 2 });
   }
   // [Hidden]: put it face down now for 1 Power, play it later for free as a Reaction
   if (hidFree.length && level !== 'easy') for (const c of z.hand) {
     const d = G.cd(s, c); if (!R.kw(d.text).hidden) continue;
-    const v = (level === 'pro' ? 1 : 0.5) + 0.5 * (d.type === 'Unit' ? bodyValue(d) : Math.max(1.5, fxPlan(s, me, d, c.iid).v)); // the pro likes its traps
+    const v = w(level, 'trap') + 0.5 * (d.type === 'Unit' ? bodyValue(d) : Math.max(1.5, fxPlan(s, me, d, c.iid).v)); // the pro likes its traps
     cands.push({ c, d, v, plan: { targets: [] }, cost: { e: 0, p: [null] }, hide: hidFree[0], pri: 3 });
   }
   // activated abilities (exhausting a ready unit costs it its attack this turn)
@@ -742,7 +757,7 @@ function phaseMain(s, me, level, post) {
   };
   let pick = best(null);
   // (one trick kept even at some cost; a second one only when it costs almost nothing: measured, more loses tempo)
-  const margin = level === 'pro' ? 2 : hardish(level) ? 1.5 : 1, kept2 = reserve2 && !list.some(x => reserve2.includes(x.d)) ? best(reserve2) : null;
+  const margin = w(level, 'margin'), kept2 = reserve2 && !list.some(x => reserve2.includes(x.d)) ? best(reserve2) : null;
   if (kept2 && pick.v - kept2.v < 0.6) pick = kept2;
   else if (reserve && !list.some(x => x.d === reserve)) { const kept = best(reserve); if (pick.v - kept.v < margin) pick = kept; }
   // legend / unit [Add] abilities (Darius, Kai'Sa, Ornn, Mordekaiser...): used when the extra resource lets me play more
@@ -1042,7 +1057,7 @@ function combatTrick(s, me, level, reactionOnly) {
   }
   if (level === 'easy') return opts.length && Math.random() < 0.35 ? opts[rnd(opts.length)].act : null;
   const best = opts.sort((a, b) => b.v - a.v)[0];
-  if (best && best.v - base >= (level === 'pro' ? 0.4 : hardish(level) ? 0.5 : 0.8)) return best.act;
+  if (best && best.v - base >= w(level, 'ab')) return best.act;
   // Diana: Energy only for showdowns. Added when it pays for a trick that wins this fight
   if (!hardish(level) || combatTrick.inner) return null;
   const dm = manaAbilities(s, me, true)[0]; if (!dm) return null;
@@ -1179,9 +1194,10 @@ function react(s, me, level, top) {
 
 function next(s, me, menuLevel, mem) { return nextP(s, me, PROFILE[menuLevel] || menuLevel, mem); }
 function nextP(s, me, level, mem) {
-  const prev = PLAN;
+  const prev = PLAN, prevW = ACTIVE, prevC = CUR;
   PLAN = mem.plan && mem.planTurn === s.turn && s.active === me ? mem.plan : {};
-  try { return step(s, me, level, mem); } finally { PLAN = prev; }
+  if (!SIM) { ACTIVE = mem.weights || TUNED; CUR = level; }
+  try { return step(s, me, level, mem); } finally { PLAN = prev; ACTIVE = prevW; CUR = prevC; }
 }
 // --- pro look-ahead ---
 const VARIANTS = [{}, { noAttack: 1 }, { noSpell: 1 }, { aggro: 1 }, { noSpell: 1, aggro: 1 }];
@@ -1201,8 +1217,8 @@ function evalState(s, me) {
   if (s.winner) return s.winner === me ? 1000 : -1000;
   const P = s.players, might = p => unitsAll(s, p).reduce((a, c) => a + G.hp(s, c), 0);
   const near = p => Math.max(0, P[p].score - s.winScore + 4) ** 2; // the last points weigh more
-  return 10 * (P[me].score - P[op].score) + 2 * (near(me) - near(op)) + 2.5 * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
-    + 0.6 * (might(me) - might(op)) + 0.8 * (P[me].zones.hand.length - P[op].zones.hand.length) + 0.3 * (G.runesOf(s, me).length - G.runesOf(s, op).length);
+  return 10 * (P[me].score - P[op].score) + ew('st_near') * (near(me) - near(op)) + ew('st_ctrl') * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
+    + ew('st_might') * (might(me) - might(op)) + ew('st_hand') * (P[me].zones.hand.length - P[op].zones.hand.length) + ew('st_runes') * (G.runesOf(s, me).length - G.runesOf(s, op).length);
 }
 // play my turn with a plan, the opponent's turn, then my next turn (both sides 'hard'), and score the result
 // the best few attacks, each played out on guessed copies of the game
@@ -1337,4 +1353,4 @@ function mullPick(s, me, level) {
 const mulligan = (s, me, menuLevel) => mullPick(s, me, PROFILE[menuLevel] || menuLevel);
 // an action of mine was refused: the pro's cached choice for this board must not be replayed
 function forget() { proMain.key = proAttack.key = null; }
-module.exports = { next, mulligan, forget, PROFILE, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan, tvMain } };
+module.exports = { next, mulligan, forget, PROFILE, DEF, TUNED, _test: { model, applyMoves, greedyAttack, searchAttack, evaluate, phaseMain, fxPlan, react, trickPlan, tvMain } };
