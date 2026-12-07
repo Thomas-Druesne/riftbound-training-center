@@ -92,8 +92,8 @@ async function fetchAllCards() {
 
 function loadCards(force) {
   if (!force && cards) return Promise.resolve(cards);
-  if (!force && fs.existsSync(CARDS_FILE)) return Promise.resolve(cards = JSON.parse(fs.readFileSync(CARDS_FILE, 'utf8')));
-  if (!cardsLoading) cardsLoading = fetchAllCards().then(c => (cards = c)).finally(() => (cardsLoading = null));
+  if (!force && fs.existsSync(CARDS_FILE)) return Promise.resolve(cards = JSON.parse(fs.readFileSync(CARDS_FILE, 'utf8')).map(require('./rules').fixCard));
+  if (!cardsLoading) cardsLoading = fetchAllCards().then(c => (cards = c.map(require('./rules').fixCard))).finally(() => (cardsLoading = null));
   return cardsLoading;
 }
 

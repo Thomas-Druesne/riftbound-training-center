@@ -1119,6 +1119,49 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
         Z.trash.push(card(s, 'sl', 'Shadowblade Lurker', P)); const d = g._test.discount(s, P, by('Shadowblade Lurker')); assert.equal(d && d.e, 2);
       }
     }
+    { // Radiance sweep
+      const fresh = names => {
+        const G0 = legendGame('Annie, Dark Child'), { s } = G0;
+        s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; b.hidden = []; });
+        for (const n of names) s.cd[by(n).id] = require('./rules').fixCard(by(n));
+        return G0;
+      };
+      const cast = (s, P, O, iid, targets) => { s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid, targets }), null, 'play ' + iid); s.auto[P] = true; g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P }); };
+      { // Supernova (a spell in the data typed as a unit): 10 damage, draw 2; Burn Away banishes a small unit
+        const { s, P, O, Z } = fresh(['Supernova', 'Burn Away', 'Noxus Hopeful', 'Yeti Brawler']);
+        s.bfs[0].units[O].push(card(s, 'y', 'Yeti Brawler', O)); const h0 = Z.hand.length;
+        Z.hand.push(card(s, 'sn', 'Supernova', P)); cast(s, P, O, 'sn', ['y']);
+        assert.equal(g.find(s, 'y').zone, 'trash'); assert.equal(Z.hand.length, h0 + 2, 'draw 2');
+        const sm = card(s, 'sm', 'Noxus Hopeful', O); sm.tb = -1; s.bfs[0].units[O].push(sm);
+        Z.hand.push(card(s, 'ba', 'Burn Away', P)); cast(s, P, O, 'ba', ['sm']); assert.equal(g.find(s, 'sm').zone, 'banish');
+      }
+      { // Improvised Projectile: damage equal to the chosen gear's Energy cost; Storm Raptor draws when a stunned enemy dies here
+        const { s, P, O, Z } = fresh(['Improvised Projectile', 'Bottled Constellation', 'Noxus Hopeful', 'Storm Raptor']);
+        Z.base.push(card(s, 'bc', 'Bottled Constellation', P)); const v = card(s, 'v', 'Noxus Hopeful', O); v.st = true; s.bfs[0].units[O].push(v); s.bfs[0].units[P].push(card(s, 'sr', 'Storm Raptor', P));
+        const h0 = Z.hand.length; Z.hand.push(card(s, 'ip', 'Improvised Projectile', P)); cast(s, P, O, 'ip', ['bc', 'v']);
+        assert.equal(g.find(s, 'v').zone, 'trash', '10 damage'); assert.equal(Z.hand.length, h0 + 1, 'Storm Raptor: draw 1');
+      }
+      { // Overloaded Traveler +1 with a [Deploy] gear here; Clanging Sentry gives Mechs [Disarm]; Watchful Curator gives gear [Deflect]
+        const { s, P, O, Z } = fresh(['Overloaded Traveler', 'Banner of Conquest', 'Clanging Sentry', 'Bubble Bot', 'Watchful Curator']);
+        const t = card(s, 'ot', 'Overloaded Traveler', P); s.bfs[0].units[P].push(t); const m0 = g.hp(s, t);
+        s.bfs[0].gear = { p1: [], p2: [] }; const bn = card(s, 'bn', 'Banner of Conquest', P);
+        s.bfs[0].gear[P].push(bn); assert.equal(g.hp(s, t), m0 + 1, 'Traveler +1');
+        Z.base.push(card(s, 'cs', 'Clanging Sentry', P)); const bb = card(s, 'bb', 'Bubble Bot', P); Z.base.push(bb); assert.ok(g.kwOf(s, bb).disarm >= 1, 'Mech Disarm');
+        Z.base.push(card(s, 'wc', 'Watchful Curator', P)); assert.equal(g.deflectCost(s, O, 'bn', null), 1, 'gear Deflect');
+      }
+      { // Stalwart Goatherd kills a gear costing 4 or less; Kai'Sa, Rebel gives spells [Reaction] in her showdown
+        const { s, P, O, Z } = fresh(['Stalwart Goatherd', 'Bottled Constellation', 'Glowstone', "Kai'Sa, Rebel", 'Cleave']);
+        s.players[O].zones.base.push(card(s, 'bc', 'Bottled Constellation', O), card(s, 'gs', 'Glowstone', O));
+        Z.hand.push(card(s, 'sg', 'Stalwart Goatherd', P)); cast(s, P, O, 'sg', []);
+        assert.equal(g.apply(s, { type: 'resolve', seat: P, yes: true }), null); if (s.pending) assert.equal(g.apply(s, { type: 'resolve', seat: P, iids: ['bc'] }) != null || g.find(s, 'bc').zone === 'base', true, 'cost 10: not a target');
+        if (s.pending) g.apply(s, { type: 'resolve', seat: P, iids: ['gs'] });
+        assert.equal(g.find(s, 'gs').zone, 'trash', 'Glowstone killed'); assert.equal(g.find(s, 'bc').zone, 'base', 'Constellation kept');
+        Z.hand.length = 0; Z.hand.push(card(s, 'cl', 'Cleave', P)); (s.players[P].zones.runes || []).forEach(r => { r.ex = false; });
+        s.bfs[1].units[P].push(card(s, 'ks', "Kai'Sa, Rebel", P)); s.showdown = null; s.chain = [{}]; assert.equal(g.canRespond(s, P), false, 'no Reaction outside a showdown');
+        s.showdown = { bf: 1 }; assert.equal(g.canRespond(s, P), true, "Kai'Sa: spells are [Reaction]");
+        s.showdown = null;
+      }
+    }
     { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
       // the AI's Discipline, cast for its card in a fight already won, goes on its own unit
       const { s, P, O, Z, unit } = legendGame('Rengar, Pridestalker');

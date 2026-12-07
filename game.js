@@ -163,6 +163,7 @@ function cardMight(s, c, d, p) {
   if (d.name === 'Wily Newtfish' && (s.xpT || {})[p] === s.turn) n += 1; // gained XP this turn
   if (d.name === 'Petal Pixie') { const b0 = bfOf(s, c); if (b0 >= 0) n += s.bfs[b0].units[p].filter(u => u.tmpT || R.kw(cd(s, u).text).temporary).length; } // my [Temporary] units here
   if (d.name === 'Crimson Pigeons') { const b0 = bfOf(s, c), sd = s.showdown; if (b0 >= 0 && sd && sd.bf === b0 && sd.att === p && s.bfs[b0].units[p].some(u => u !== c && cd(s, u).type === 'Unit')) n += 2; } // attacking with another unit
+  if (d.name === 'Overloaded Traveler') { const b0 = bfOf(s, c); if (b0 >= 0 && gearAt(s, b0, p).some(g => (cd(s, g).text || '').includes('[Deploy]'))) n += 1; }
   if (c.emp) n += 2 * unitsOf(s, p).filter(u => u.emp && cd(s, u).name === 'Aurok General').length; // "Your units that are [Empowered] have +2"
   if (d.type === 'Unit') n += s.players[p].zones.base.filter(g => g.emp && cd(s, g).name === 'Rage Amplifier').length; // Empowered: +2 instead of +1
   if (c.buff > 0 && (s.buffPlus || {})[p] === s.turn) n += 1; // Stand United: "Buffs give an additional +1 this turn"
@@ -180,6 +181,7 @@ function cardKw(s, c, k, d, p) {
   if (d.name === 'Ancient Warmonger') { const b0 = bfOf(s, c); k.assault += (b0 >= 0 ? s.bfs[b0].units[other(p)].filter(u => cd(s, u).type === 'Unit').length : 0) - 1; } // [Assault] = enemy units here (the text's own [Assault] is that number)
   if (d.name === 'Raging Soul' && (s.discT || {})[p] === s.turn) { k.assault += 1; k.ganking = true; } // discarded a card this turn
   if (d.name === 'Wily Newtfish' && (s.xpT || {})[p] === s.turn) k.ganking = true;
+  if ((d.tags || []).includes('Mech') && unitsOf(s, p).some(u => cd(s, u).name === 'Clanging Sentry')) k.disarm = Math.max(k.disarm || 0, 1); // "Your Mechs have [Disarm]"
   if (d.name === 'Repair Specialist') k.assault += [...s.players[p].zones.base, ...s.bfs.flatMap((b, i) => gearAt(s, i, p))].filter(g => cd(s, g).type === 'Gear').length - 1; // [Assault] = gear I control
 }
 // damage that can't be dealt: Kayn (moved twice this turn), Ambessa, The Wolf (Empowered, outside combat)
@@ -367,6 +369,7 @@ function kill(s, f) {
   const twice = 1 + (mineOnBoard(s, own).some(u => cd(s, u).name === 'Karthus, Eternal') ? 1 : 0) + (at != null && gearAt(s, at, own).some(g => cd(s, g).name === 'Detonation Amplifier') ? 1 : 0);
   for (let i = 0; i < twice; i++) trigger(s, f.c, 'deathknell', own, at);
   if (s.fighting != null && f.zone === 'bf') trigger(s, f.c, 'dieCombat', own, at);
+  if (wasSt && at != null && f.p) for (const u of s.bfs[at].units[other(f.p)].filter(u => cd(s, u).name === 'Storm Raptor')) { const k = draw(s, other(f.p), 1); log(s, `${seatName(s, other(f.p))} pioche ${k} (Storm Raptor).`); }
   if (f.p && cd(s, f.c).type === 'Unit' && ['bf', 'base'].includes(f.zone)) { unitsEv(s, other(f.p), 'enemyDies'); if (at != null) unitsEv(s, other(f.p), 'enemyDiesHere', {}, u => bfOf(s, u) === at); }
   // Black Rose Sanctum: the first non-token unit of each player dying there each turn gives them a Recruit
   if (at != null && f.p && cd(s, f.c).type === 'Unit' && !isToken(s, f.c) && bfName(s, at) === 'Black Rose Sanctum' && (s.brs || (s.brs = {}))[f.p] !== s.turn) { s.brs[f.p] = s.turn; bfTrigger(s, at, 'unitDies', f.p); }
@@ -768,6 +771,8 @@ function mightyWatch(s) {
 }
 function attWatch(s) { for (const p of SEATS) for (const g of s.players[p].zones.base) if (g.att !== (g.attW || null)) { g.attW = g.att || null; if (g.att) g.attT = s.turn; } }
 function exWatch(s) {
+  for (const p of SEATS) { const k = unitsOf(s, p).filter(c => c.exW === false && c.ex).length; const se = k >= 3 && unitsOf(s, p).find(u => cd(s, u).name === 'Seraphine, Inspiring');
+    if (se && (s.seraOnce || (s.seraOnce = {}))[p] !== s.turn) { s.seraOnce[p] = s.turn; (s.fxQueue || (s.fxQueue = [])).push({ who: 'self', kind: 'may', text: 'Piocher 1 (Seraphine, Inspiring) ?', fx: [{ who: 'self', kind: 'draw', n: 1 }], by: p, card: 'Seraphine, Inspiring', src: se.iid }); } }
   for (const p of SEATS) for (const c of unitsOf(s, p)) {
     const was = c.exW; c.exW = !!c.ex;
     if (was == null || was === c.exW) continue;
@@ -834,8 +839,8 @@ function runFxLoop(s) {
       if (pick === null) continue; // optional target, none declared
       s.pending = { kind: 'target', to, n: 1, by: e.by, card: e.card, fx: e, opts, opt: !!e.opt };
       log(s, `${T} choisit une cible (${e.card}).`);
-    } else if (['aoe', 'bfBuff', 'bfRecall', 'foxfire', 'bulletTime', 'bomb', 'stareDown', 'boneSkewer'].includes(e.kind)) {
-      const opts = s.bfs.map((b, i) => i).filter(i => { const hb = hiddenHere(s, e); return hb == null || i === hb; }).filter(i => ['bomb', 'boneSkewer'].includes(e.kind) || (e.kind === 'stareDown' ? stareN(s, i, to) > 0 : ['aoe', 'foxfire', 'bulletTime'].includes(e.kind) ? s.bfs[i].units[other(to)].length : e.mine || e.kind === 'bfRecall' ? s.bfs[i].units[to].length : s.bfs[i].units.p1.length + s.bfs[i].units.p2.length));
+    } else if (['aoe', 'bfBuff', 'bfRecall', 'foxfire', 'bulletTime', 'bomb', 'stareDown', 'boneSkewer', 'rallyWar'].includes(e.kind)) {
+      const opts = s.bfs.map((b, i) => i).filter(i => { const hb = hiddenHere(s, e); return hb == null || i === hb; }).filter(i => ['bomb', 'boneSkewer'].includes(e.kind) || (e.kind === 'stareDown' ? stareN(s, i, to) > 0 : e.kind === 'rallyWar' ? s.bfs[i].units[other(to)].length > 0 : ['aoe', 'foxfire', 'bulletTime'].includes(e.kind) ? s.bfs[i].units[other(to)].length : e.mine || e.kind === 'bfRecall' ? s.bfs[i].units[to].length : s.bfs[i].units.p1.length + s.bfs[i].units.p2.length));
       if (!opts.length) continue;
       const pick = opts.includes(e.preBf) ? e.preBf : opts.length === 1 ? opts[0] : null;
       if (pick != null) { bfEffect(s, e, pick, to); continue; }
@@ -897,6 +902,26 @@ function runFxLoop(s) {
     else if (e.kind === 'enterReady') { (s.enterReady || (s.enterReady = {}))[to] = s.turn; log(s, `Les unités que ${T} joue ce tour arrivent prêtes (${e.card}).`); }
     else if (e.kind === 'tome') { (s.tome || (s.tome = {}))[to] = s.turn; log(s, `Le prochain sort de ${T} ce tour inflige 1 dégât bonus (${e.card}).`); }
     else if (e.kind === 'buffHere') { const me = e.src && find(s, e.src); if (me && me.zone === 'bf') for (const u of (e.all ? [...s.bfs[me.bf].units.p1, ...s.bfs[me.bf].units.p2] : s.bfs[me.bf].units[to]).filter(u => (e.all || u !== me.c) && cd(s, u).type === 'Unit')) buff(s, u); }
+    else if (e.kind === 'ravingWitness') { // reveal the top card: a Mighty unit is drawn, anything else recycled
+      const z = s.players[to].zones, top = z.main[0]; if (!top) continue;
+      if (cd(s, top).type === 'Unit' && (cd(s, top).might || 0) >= 5) { draw(s, to, 1); log(s, `${T} révèle ${name(s, top)} (Mighty) et le pioche (${e.card}).`); }
+      else { z.main.push(z.main.shift()); log(s, `${T} révèle ${name(s, top)} et le recycle (${e.card}).`); recycled(s, to, 1); }
+    }
+    else if (e.kind === 'bandit') { // each player reveals their top card; the lowest Energy cost (mine) is drawn, the rest recycled
+      const tops = SEATS.map(q => ({ q, c: s.players[q].zones.main[0] })).filter(x => x.c), low = Math.min(...tops.map(x => cd(s, x.c).energy || 0));
+      for (const x of tops) { const z = s.players[x.q].zones; if (x.q === to && (cd(s, x.c).energy || 0) === low) { draw(s, to, 1); log(s, `${T} révèle ${name(s, x.c)} et le pioche (${e.card}).`); } else { z.main.push(z.main.shift()); log(s, `${seatName(s, x.q)} révèle ${name(s, x.c)}, recyclé (${e.card}).`); } }
+    }
+    else if (e.kind === 'anglerPull') { // the opponent moves one of their units to my battlefield (their weakest one elsewhere)
+      const me = e.src && find(s, e.src), o = other(to); if (!me || me.zone !== 'bf') { log(s, `${e.card} : il faut être sur un champ de bataille.`); continue; }
+      const u = unitsOf(s, o).filter(u => bfOf(s, u) !== me.bf).sort((a, b) => hp(s, a) - hp(s, b))[0];
+      if (u) placeUnit(s, u.iid, me.bf, { op: 'moveTo', card: e.card });
+    }
+    else if (e.kind === 'moveDeploy') { // Command: Attack: a friendly [Deploy] gear goes to a battlefield (where my units are, the most of them)
+      const g = s.players[to].zones.base.find(x => cd(s, x).type === 'Gear' && !x.att && (cd(s, x).text || '').includes('[Deploy]'));
+      const b = s.bfs.map((x, i) => i).sort((a, c) => s.bfs[c].units[to].length - s.bfs[a].units[to].length)[0];
+      if (!g || b == null) { log(s, `${e.card} : aucun équipement [Deploy] à déplacer.`); continue; }
+      const z = s.players[to].zones.base; z.splice(z.indexOf(g), 1); bgear(s.bfs[b], to).push(g); log(s, `${name(s, g)} est déplacé sur un champ de bataille (${e.card}).`);
+    }
     else if (e.kind === 'relicBurn') { // Forgotten Relic: Burn 1; a unit burned gives a friendly unit +its Might
       const top = s.players[to].zones.main[0]; const k = burn(s, to, 1); log(s, `${T} brûle ${k} carte (${e.card}).`);
       if (k && top && cd(s, top).type === 'Unit' && (cd(s, top).might || 0) > 0) s.fxQueue.unshift({ who: 'self', kind: 'target', op: 'might', n: cd(s, top).might, side: 'friendly', by: e.by, card: e.card, src: e.src });
@@ -964,7 +989,7 @@ function runFxLoop(s) {
       const z = s.players[to].zones, pool = (e.from === 'oppHand' ? s.players[other(to)].zones.hand : e.from === 'oppTrash' ? s.players[other(to)].zones.trash : e.from === 'top' ? z.main.slice(0, e.n) : e.from === 'hand' ? z.hand : e.from === 'banish' ? z.banish : z.trash).filter(c => c.iid !== e.src), F = e.filter || {};
       const powerOf = c => ({ e: 0, p: R.cardCost(cd(s, c)).p }); // "you must still pay its Power cost"
       const afford = c => !auto(s, to) || e.then === 'hand' || (e.then === 'playDisc' ? !!R.planCost(runesOf(s, to), s.players[to].pool || newPool(), { ...R.cardCost(cd(s, c)), e: Math.max(0, R.cardCost(cd(s, c)).e - e.disc) }) : e.then === 'playPaid' ? !!R.planCost(runesOf(s, to), s.players[to].pool || newPool(), R.cardCost(cd(s, c))) : !e.payPower || !!R.planCost(runesOf(s, to), s.players[to].pool || newPool(), powerOf(c)));
-      const ok = c => { const d = cd(s, c); return afford(c) && (e.any || e.from === 'oppHand' || ['Unit', 'Gear', 'Spell'].includes(d.type)) && (!F.notTypes || !F.notTypes.includes(d.type)) && (!F.dom || (d.domain || []).includes(F.dom)) && (F.maxMightKilled == null || (d.might || 0) <= ((s.lastKill || {}).m || 0) + F.maxMightKilled) && (!F.hidden || R.kw(d.text).hidden) && (!F.ltPts || (d.energy || 0) < s.players[to].score) && (!F.types || F.types.includes(d.type)) && (F.maxE == null || (d.energy || 0) <= F.maxE) && (F.maxP == null || (d.power || 0) <= F.maxP) && (F.minE == null || (d.energy || 0) >= F.minE) && (!F.tags || F.tags.some(t => (d.tags || []).includes(t))) && (!F.sarco || c.sarco === e.src) && (!F.leKilled || (s.lastKill && s.lastKill.turn === s.turn && (d.energy || 0) <= s.lastKill.e && (d.power || 0) <= s.lastKill.p)); };
+      const ok = c => { const d = cd(s, c); return afford(c) && (e.any || e.from === 'oppHand' || ['Unit', 'Gear', 'Spell'].includes(d.type)) && (!F.notTypes || !F.notTypes.includes(d.type)) && (!F.ltStored || (d.might || 0) < (s.fxStore || 0)) && (!F.dom || (d.domain || []).includes(F.dom)) && (F.maxMightKilled == null || (d.might || 0) <= ((s.lastKill || {}).m || 0) + F.maxMightKilled) && (!F.hidden || R.kw(d.text).hidden) && (!F.ltPts || (d.energy || 0) < s.players[to].score) && (!F.types || F.types.includes(d.type)) && (F.maxE == null || (d.energy || 0) <= F.maxE) && (F.maxP == null || (d.power || 0) <= F.maxP) && (F.minE == null || (d.energy || 0) >= F.minE) && (!F.tags || F.tags.some(t => (d.tags || []).includes(t))) && (!F.sarco || c.sarco === e.src) && (!F.leKilled || (s.lastKill && s.lastKill.turn === s.turn && (d.energy || 0) <= s.lastKill.e && (d.power || 0) <= s.lastKill.p)); };
       const cards = pool.filter(ok).map(c => c.iid);
       if (!cards.length) { log(s, `${e.card} : aucune carte possible.`); if (e.from === 'top') for (const c of z.main.splice(0, e.n)) z.main.push(c); continue; }
       s.pending = { kind: 'pick', to, n: 1, by: e.by, card: e.card, cards, from: e.from, fx: e, opt: e.from !== 'oppHand' || e.then === 'oppPlayStun', top: e.from === 'top' ? pool.map(c => c.iid) : null };
@@ -1274,7 +1299,7 @@ function runFxLoop(s) {
       const units = unitsOf(s, to).filter(c => !(e.other && c.iid === e.src) && !(e.exOnly && !c.ex) && !(e.here && !(s.bfs[e.bfAt] && s.bfs[e.bfAt].units[to].includes(c))));
       if (!units.length) continue;
       if (units.length === 1) { buff(s, units[0]); continue; }
-      s.pending = { kind: 'buff', to, n: 1, by: e.by, card: e.card, exclude: e.other ? e.src : null, exOnly: !!e.exOnly };
+      s.pending = { kind: 'buff', to, n: 1, by: e.by, card: e.card, exclude: e.other ? e.src : null, exOnly: !!e.exOnly, opts: units.map(c => c.iid) };
       log(s, `${T} choisit une unité à buffer (${e.card}).`);
     }
     else if (e.kind === 'discard') {
@@ -1307,7 +1332,7 @@ function candidates(s, p, e) {
   const out = [], hb = hiddenHere(s, e);
   const take = (c, ctrl, where, bf) => {
     const d = cd(s, c);
-    if (c.fd || (e.gear ? d.type !== 'Gear' : d.type !== 'Unit')) return;
+    if (c.fd || (e.unitOrGear != null ? !(d.type === 'Gear' || (d.type === 'Unit' && hp(s, c) <= e.unitOrGear)) : e.gear ? d.type !== 'Gear' : d.type !== 'Unit')) return;
     if (e.side === 'enemy' && ctrl === p) return;
     if (e.side === 'friendly' && ctrl !== p) return;
     if (ctrl !== p && /can't be chosen by enemy spells and abilities/i.test(d.text || '') && (d.name !== 'Master Yi, Unstoppable' || (s.players[ctrl].xp || 0) >= 16)) return;
@@ -1348,10 +1373,11 @@ function candidates(s, p, e) {
 // [Deflect N]: an opponent choosing this permanent must pay N extra Power (any domain)
 // (Heisho, Shell of the World and "Ignore [Deflect]" (Decree of Insight) waive it)
 function deflectCost(s, p, iid, src) {
-  const f = find(s, iid); if (!f || !f.p || f.p === p || !['bf', 'base'].includes(f.zone)) return 0;
+  const f = find(s, iid); if (!f || !f.p || f.p === p || !['bf', 'base', 'bfgear'].includes(f.zone)) return 0;
   const sc = src && find(s, src);
   if (sc && /Ignore [Deflect]/i.test(cd(s, sc.c).text || '')) return 0;
   if (f.zone === 'bf' && bfName(s, f.bf) === 'Heisho, Shell of the World') return 0;
+  if (cd(s, f.c).type === 'Gear' && unitsOf(s, f.p).some(u => cd(s, u).name === 'Watchful Curator')) return Math.max(1, kwOf(s, f.c).deflect || 0);
   return kwOf(s, f.c).deflect || 0;
 }
 const deflPaid = (s, src, iid) => !!(s.deflPaid && (s.deflPaid[src] || []).includes(iid));
@@ -1391,6 +1417,7 @@ function applyTarget(s, e, iid, p) {
   if (e.n === 'marked') e = { ...e, n: c.dmg || 0 };
   if (typeof e.n === 'string' && SRC_N[e.n]) { const me = e.src && find(s, e.src); e = { ...e, n: SRC_N[e.n](s, me && me.c, c) }; }
   if (e.nEmp) { const me = e.src && find(s, e.src); if (me && me.c.emp) e = { ...e, n: e.nEmp }; }
+  if (e.n === 'markE') { const g = s.fxMark && find(s, s.fxMark); s.fxMark = null; e = { ...e, n: g ? cd(s, g.c).energy || 0 : 0 }; } // Improvised Projectile: the chosen gear's Energy cost
   if (e.n === 'negExhausted') e = { ...e, n: -unitsOf(s, p).filter(u => u.ex).length };
   if (e.n === 'stored' || e.n === 'markShield') { const mk = s.fxMark && find(s, s.fxMark); e = { ...e, n: e.n === 'stored' ? s.fxStore || 0 : mk ? (kwOf(s, mk.c).shield || 0) + (mk.c.ts || 0) : 0 }; }
   if (e.pay1 && auto(s, p) && !pay(s, p, { e: 0, p: [null] })) return log(s, `${seatName(s, p)} ne peut plus payer de puissance (${e.card}).`);
@@ -1427,6 +1454,7 @@ function applyTarget(s, e, iid, p) {
   else if (e.op === 'stun' && e.dread && c.st) return applyTarget(s, { ...e, op: 'hand', dread: false }, iid, p); // Existential Dread: already stunned, back to hand
   else if (e.op === 'stun') { c.st = true; log(s, `${N} est étourdi${src}.`); if (f.p && f.p !== p) { legendTrigger(s, p, 'stunEnemy'); unitsEv(s, p, 'stunEnemy'); } }
   else if (e.op === 'might' && e.perTags) { const n = e.perTags.filter(t => unitsOf(s, p).some(u => (cd(s, u).tags || []).includes(t))).length; c.tb = (c.tb || 0) + n; log(s, `${N} gagne +${n} force ce tour${src}.`); }
+  else if (e.op === 'might' && f.zone === 'bf' && f.p && f.p !== p && typeof e.n === 'number' && e.n < 0 && s.bfs[f.bf].units[p].some(u => cd(s, u).name === 'Ahri, Confident') && !e.ahri) { for (const u of s.bfs[f.bf].units[p].filter(u => cd(s, u).name === 'Ahri, Confident')) { u.tb = (u.tb || 0) + 1; log(s, 'Ahri, Confident gagne +1 force ce tour.'); } return applyTarget(s, { ...e, ahri: true }, iid, p); }
   else if (e.op === 'might') { let n = e.perEnemy ? e.n * (f.zone === 'bf' ? s.bfs[f.bf].units[other(f.p)].length : 0) : e.alone && f.zone === 'bf' && s.bfs[f.bf].units[f.p].length === 1 ? e.n + e.alone : e.n;
     if (e.min != null) n = Math.max(n, Math.min(0, e.min - hp(s, c))); c.tb = (c.tb || 0) + n; if (e.tank) c.tt = true; e = { ...e, n }; log(s, `${N} gagne ${e.n > 0 ? '+' : ''}${e.n} force ce tour${src}.`); }
   else if (e.op === 'ready') { if (c.ex && f.p === p) haven(s, p, c); c.ex = false; if (e.noMove) c.noMove = s.turn; log(s, `${N} est redressé${e.noMove ? ' (il ne peut pas se déplacer ce tour)' : ''}${src}.`); if (e.detachAsk && c.att) (s.fxQueue || (s.fxQueue = [])).unshift({ who: 'self', kind: 'may', text: `Détacher ${N} ?`, fx: [{ who: 'self', kind: 'detachIid', iid: c.iid }], ai: false, by: e.by, card: e.card, src: e.src }); }
@@ -1475,6 +1503,7 @@ function applyTarget(s, e, iid, p) {
     o.c.tb = (o.c.tb || 0) + b - a; c.tb = (c.tb || 0) + a - b;
     log(s, `${name(s, o.c)} et ${N} échangent leur force ce tour (${b} et ${a})${src}.`); return;
   }
+  else if (e.op === 'banish') { f.arr.splice(f.i, 1); detach(s, c); Object.assign(c, { ex: false, dmg: 0, buff: 0, tb: 0, st: false, emp: false }); if (!isToken(s, c)) s.players[c.owner].zones.banish.unshift(c); log(s, `${N} est banni${src}.`); syncCtrl(s); return; }
   else if (e.op === 'lacerate') { if (c.emp) { c.emp = false; log(s, `${N} n'est plus Empowered${src}.`); } if (hp(s, c) <= 3) { kill(s, f); syncCtrl(s); } return; }
   else if (e.op === 'kill' && e.disempFirst && c.emp) { c.emp = false; return log(s, `${N} n'est plus Empowered${src}.`); }
   else if (e.op === 'dame') { const me = e.src && find(s, e.src); if (!me) return; const up = Math.max(0, hp(s, c) - hp(s, me.c)) + 1; me.c.tb = (me.c.tb || 0) + up; log(s, `${name(s, me.c)} monte à la force de ${N}, +1 (${hp(s, me.c)}) ce tour${src}.`); return; }
@@ -1559,6 +1588,7 @@ function applyTarget(s, e, iid, p) {
     return;
   }
   else if (e.op === 'hand' || e.op === 'recall') {
+    if (e.storeMight) s.fxStore = hp(s, c);
     f.arr.splice(f.i, 1);
     if (e.op === 'hand' && f.zone === 'bf' && bfName(s, f.bf) === "Ripper's Bay" && !isToken(s, c)) bfTrigger(s, f.bf, 'bounce', c.owner);
     if (e.op === 'recall') { s.players[f.p].zones.base.push(c); log(s, `${N} est rappelé dans sa base${src}.`); }
@@ -1609,6 +1639,7 @@ const stareN = (s, i, p) => { const m = s.fxMark && find(s, s.fxMark); return m 
 // effects that choose a battlefield
 function bfEffect(s, e, b, p) {
   if (e.kind === 'aoe') return aoe(s, e, b, p);
+  if (e.kind === 'rallyWar') return makeTokens(s, p, { name: 'Recruit', n: 3 }, b, e.card); // Rally for War: three Recruits on an occupied enemy battlefield
   if (e.kind === 'stareDown') { // enemy units there with less Might than the chosen unit go to their base
     const m = s.fxMark && find(s, s.fxMark), lim = m ? hp(s, m.c) : 0;
     for (const u of s.bfs[b].units[other(p)].filter(u => cd(s, u).type === 'Unit' && hp(s, u) < lim)) placeUnit(s, u.iid, 'base', { op: 'moveTo', card: e.card });
@@ -1801,6 +1832,12 @@ function draw(s, p, n) {
     if (!z.main.length) continue;
     const c = z.main.shift(); c.fd = false; c.ex = false; z.hand.push(c); got++;
   }
+  const zpi = got && z.hand.length - got >= 9 && z.base.find(g => cd(s, g).name === 'Zero Point Inflection');
+  if (zpi) { // "discard your hand, kill this, and choose an opponent. They score 1 point."
+    const all = z.hand.splice(0); for (const x of all) toTrash(s, x); discarded(s, p, all);
+    const f = find(s, zpi.iid); if (f) kill(s, f); s.players[other(p)].score += 1; ptsScored(s, other(p));
+    log(s, `Zero Point Inflection : ${seatName(s, p)} défausse sa main et ${seatName(s, other(p))} marque 1 point.`); winCheck(s, other(p));
+  }
   // Frigid Jewel: "When you draw your second card each turn, give a friendly unit +2 Might this turn"
   const dn = s.drawnT && s.drawnT.turn === s.turn ? s.drawnT : (s.drawnT = { turn: s.turn, p1: 0, p2: 0 }), before = dn[p]; dn[p] += got;
   if (before < 2 && dn[p] >= 2 && s.stage === 'main') {
@@ -1816,6 +1853,7 @@ function channel(s, p, n) {
   const z = s.players[p].zones;
   let k = 0;
   for (; k < n && z.runeDeck.length; k++) { const c = z.runeDeck.shift(); c.ex = false; c.fd = false; z.runes.push(c); }
+  if (k && z.runeDeck.length && unitsOf(s, p).some(u => cd(s, u).name === 'Seraphic Wyvern')) { const c = z.runeDeck.shift(); c.ex = true; c.fd = false; z.runes.splice(z.runes.length - k, 0, c); log(s, `${seatName(s, p)} canalise 1 rune épuisée de plus (Seraphic Wyvern).`); } // the extra rune is not counted: callers exhaust "the last k"
   return k;
 }
 function readyAll(s, p) {
@@ -1833,7 +1871,8 @@ function setup(s, a) {
   s.bfs = [];
   const decks = { p1: a.decks.p1, p2: a.decks.p2 || a.decks.p1 };
   // An Offer You Can't Refuse, Improvised Projectile: [Action] spells typed as gear in the card data
-  const keep = c => ({ name: c.name, type: /^\s*\[Deploy\]/.test(c.text || '') && c.might == null && c.type === 'Unit' ? 'Gear' : c.type === 'Spell' && c.might != null ? 'Unit' : c.type === 'Spell' && /^\s*:rb_energy_\d+:,\s*:rb_exhaust:/.test(c.text || '') ? 'Gear' : c.type === 'Gear' && /^\s*\[Action\] \(Play on your turn/.test(c.text || '') ? 'Spell' : c.type, supertype: c.supertype, energy: c.energy, power: c.power, might: c.might, domain: c.domain, text: c.text, tags: c.tags || [] });
+  const keep = c0 => { const c = R.fixCard(c0); return keep0(c); };
+  const keep0 = c => ({ name: c.name, type: /^\s*\[Deploy\]/.test(c.text || '') && c.might == null && c.type === 'Unit' ? 'Gear' : c.type === 'Spell' && c.might != null ? 'Unit' : c.type === 'Spell' && /^\s*:rb_energy_\d+:,\s*:rb_exhaust:/.test(c.text || '') ? 'Gear' : c.type === 'Gear' && /^\s*\[Action\] \(Play on your turn/.test(c.text || '') ? 'Spell' : c.type, supertype: c.supertype, energy: c.energy, power: c.power, might: c.might, domain: c.domain, text: c.text, tags: c.tags || [] });
   for (const c of Object.values(byId)) if (c.supertype === 'Token' && !c.alt) s.cd[c.id] = keep(c);
   for (const p of SEATS) {
     const d = decks[p];
@@ -1952,6 +1991,23 @@ function constellation(s, p) {
     (s.fxQueue || (s.fxQueue = [])).push({ who: 'self', kind: 'may', text: 'Détruire 3 autres unités et/ou équipements alliés (les moins chers) pour marquer 1 point ?', fx: [{ who: 'self', kind: 'constellation' }], ai: cheap || near, by: p, card: 'Bottled Constellation', src: g.iid });
   }
   if (s.fxQueue && s.fxQueue.length && !s.fxRun && !s.pending) runFx(s);
+}
+// Radiance "when you play a card" effects
+function radiancePlay(s, p, c, d) {
+  const Q = s.fxQueue || (s.fxQueue = []), n0 = Q.length, z = s.players[p].zones;
+  if ((d.energy || 0) >= 7) {
+    for (const u of unitsOf(s, p).filter(u => u !== c && u.ex && cd(s, u).name === 'Sanctum Conservator')) { u.ex = false; log(s, 'Sanctum Conservator se redresse.'); }
+    for (const x of z.trash.filter(x => x !== c && cd(s, x).name === 'Forbidden Technique')) Q.push({ who: 'self', kind: 'may', text: 'Payer 1 énergie et 2 puissance Fury pour jouer Forbidden Technique depuis votre défausse ?', pay: { e: 1, p: [['Fury'], ['Fury']] }, fx: [{ who: 'self', kind: 'playMe' }], by: p, card: 'Forbidden Technique', src: x.iid });
+    for (const x of z.trash.filter(x => x !== c && cd(s, x).name === 'Meticulous Restorationist')) Q.push({ who: 'self', kind: 'may', text: 'Payer 1 puissance Order pour jouer Meticulous Restorationist depuis votre défausse ?', pay: { e: 0, p: [['Order']] }, fx: [{ who: 'self', kind: 'playMe' }], by: p, card: 'Meticulous Restorationist', src: x.iid });
+  }
+  if (d.type === 'Unit' && SEATS.every(q => unitsOf(s, q).every(u => u === c || hp(s, u) < hp(s, c))))
+    for (const g of z.base.filter(g => !g.ex && cd(s, g).name === 'Titanic Shrine')) Q.push({ who: 'self', kind: 'may', exMe: true, text: 'Épuiser Titanic Shrine pour piocher 1 ?', fx: [{ who: 'self', kind: 'draw', n: 1 }], by: p, card: 'Titanic Shrine', src: g.iid });
+  for (const u of unitsOf(s, p).filter(u => u !== c && cd(s, u).name === 'Piltovan Guidebot')) {
+    const n = d.energy || 0, base = cd(s, u).might || 0;
+    if (n !== base) Q.push({ who: 'self', kind: 'may', text: `La force de base de Piltovan Guidebot devient ${n} ce tour ?`, fx: [{ who: 'self', kind: 'target', op: 'setMight', n: n + (hp(s, u) - base), side: 'friendly', self: true }], ai: n > base, by: p, card: 'Piltovan Guidebot', src: u.iid });
+  }
+  for (const g of z.base.filter(g => g !== c && cd(s, g).name === 'Zero Point Inflection')) { const k = draw(s, p, 2); log(s, `${seatName(s, p)} pioche ${k} (Zero Point Inflection).`); }
+  if (Q.length > n0 && !s.fxRun && !s.pending) runFx(s);
 }
 // Hwei, Brooding Painter: Spell, draw 1; Gear, ready up to 2 runes; Unit, +3 Might this turn
 function hwei(s, p, c, e) {
@@ -2121,6 +2177,7 @@ function playCard(s, who, a, opt = {}) {
   let k = R.kw(d.text); const fromHidden = f.zone === 'hidden', ai = auto(s, p);
   // Jax, Unmatched: "Each Equipment in your hand has [Quick-Draw]" (a Reaction, attached as it's played)
   if (d.type === 'Gear' && f.zone === 'hand' && /\[Equip\]/.test(d.text || '') && onBoardNamed(s, p, 'Jax, Unmatched')) k = { ...k, quickDraw: true, reaction: true };
+  if (kaisaReact(s, p, d)) k = { ...k, reaction: true };
   // Perched Grimwyrm: "Play me only to a battlefield you conquered this turn."
   if (d.name === "Ol' Poro" && (s.players[p].tn || 0) <= 3) return "Ol' Poro ne peut pas être joué pendant vos trois premiers tours.";
   if (d.type === 'Spell' && s.bfs.some(b => b.units[other(p)].some(u => u.feline === d.name))) return `Fallen Feline : ${d.name} est interdit tant qu'il est sur un champ de bataille.`;
@@ -2272,7 +2329,8 @@ function playCard(s, who, a, opt = {}) {
   if (d.type === 'Unit' && c.ex && champReady(s, p, c, d)) c.ex = false;
   // Confront: "Units you play this turn enter ready"; Magma Wurm: "Other friendly units enter ready"
   if (d.type === 'Unit' && c.ex && ((s.enterReady || {})[p] === s.turn || onBoardNamed(s, p, 'Magma Wurm'))) c.ex = false;
-  if (d.type === 'Unit' && c.ex && ((d.name === 'Dunebreaker' && pl.zones.hand.length <= 2) || (d.name === 'Breakneck Mech' && unitsOf(s, p).some(u => (cd(s, u).tags || []).includes('Mech'))) || (d.name === 'Direwing' && unitsOf(s, p).some(u => (cd(s, u).tags || []).includes('Dragon'))) || (d.name === 'Towering Pairofant' && SEATS.some(q => (s.diedT || {})[q] === s.turn)) || (d.name === 'Shadow Watcher' && (s.diedBegin || {})[p] === s.turn) || (d.name === 'Monch' && stunnedEnemy(s, p)) || (d.name === 'Shadow Assassin' && pl.zones.trash.some(x => cd(s, x).name === d.name)))) c.ex = false; // "I enter ready if ..."
+  if (d.type === 'Unit' && c.ex && ((d.name === 'Dunebreaker' && pl.zones.hand.length <= 2) || (d.name === 'Breakneck Mech' && unitsOf(s, p).some(u => (cd(s, u).tags || []).includes('Mech'))) || (d.name === 'Direwing' && unitsOf(s, p).some(u => (cd(s, u).tags || []).includes('Dragon'))) || (d.name === 'Towering Pairofant' && SEATS.some(q => (s.diedT || {})[q] === s.turn)) || (d.name === 'Shadow Watcher' && (s.diedBegin || {})[p] === s.turn) || (d.name === 'Monch' && stunnedEnemy(s, p)) || (d.name === 'Shadow Assassin' && pl.zones.trash.some(x => cd(s, x).name === d.name)) || (d.name === 'Disposal Expert' && !unitsOf(s, p).some(u => u !== c)))) c.ex = false;
+  if (d.name === 'Entrenched Boar' && c.ex && toBf != null) { c.ex = false; c.noMove = s.turn; log(s, 'Entrenched Boar arrive prêt mais ne peut pas se déplacer ce tour.'); } // "I enter ready if ..."
   if (d.type === 'Unit' && (s.rally || {})[p] === s.turn) buff(s, c); // Rally the Troops
   if ((d.power || 0) >= 2) for (const u of unitsOf(s, p).filter(u => cd(s, u).name === 'Yordle Explorer')) { const k2 = draw(s, p, 1); log(s, `${seatName(s, p)} pioche ${k2} (Yordle Explorer).`); }
   if (dfb) delete c.dfb;
@@ -2296,6 +2354,7 @@ function playCard(s, who, a, opt = {}) {
     c.st = true; c.noMove = s.turn; log(s, `${d.name} est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).`); break;
   }
   if (d.type === 'Unit') for (const u of mineOnBoard(s, p)) if (u !== c) trigger(s, u, 'playUnit', p, null);
+  radiancePlay(s, p, c, d);
   if (d.type === 'Gear') for (const u of mineOnBoard(s, p)) if (u !== c && cd(s, u).type !== 'Legend') trigger(s, u, 'playGear', p, bfIdx(s, u));
   if (d.type === 'Unit') legendTrigger(s, p, 'playUnit', { cost: d.energy || 0, mighty: hp(s, c) >= 5, iid: c.iid });
   if (d.name === 'Fallen Feline') { // names the spell the opponent has used the most (their trash)
@@ -2388,6 +2447,10 @@ function act(s, a, who) {
         const sd = s.showdown;
         const why2 = why || (sd && !(sd.fresh && sd.att === who && toZone === 'bf' && a.to.bf === sd.bf) ? 'un affrontement est en cours (passez ou résolvez-le d’abord)' : null);
         if (why2) return `Déplacement impossible : ${why2}. (Maj + glisser pour forcer)`;
+        if (toZone === 'bf' && gearAt(s, a.to.bf, other(who)).some(g => cd(s, g).name === 'Gravity Field')) { // "Opponents must pay 1 + 1 Power to move units here"
+          if (!auto(s, who)) log(s, `↳ Gravity Field : ${W} paie 1 énergie et 1 puissance pour ce déplacement (à la main).`);
+          else if (!pay(s, who, { e: 1, p: [null] })) return 'Gravity Field : il faut payer 1 énergie et 1 puissance pour aller sur ce champ de bataille.';
+        }
       }
       f.arr.splice(f.i, 1);
       if (f.zone === 'chain') { // taken off the stack by hand (e.g. countered)
@@ -2483,7 +2546,7 @@ function act(s, a, who) {
       if (bf && bf.ctrl !== who && !auto(s, who) && bf.units[who].length && !bf.units[other(who)].length) { bf.ctrl = who; log(s, `${W} contrôle ${bf.card ? name(s, bf.card) : 'le champ de bataille'}.`); }
       if (!bf || bf.ctrl !== who) return 'Il faut contrôler ce champ de bataille (y avoir vos unités) pour y cacher une carte.';
       bf.hidden = bf.hidden || [];
-      if (bf.hidden.length >= (bfName(s, a.bf) === 'Bandle Tree' ? 2 : 1)) return bfName(s, a.bf) === 'Bandle Tree' ? 'Bandle Tree : deux cartes cachées au plus.' : 'Il y a déjà une carte cachée sur ce champ de bataille.';
+      if (bf.hidden.length >= (bfName(s, a.bf) === 'Bandle Tree' ? 2 : 1) + (gearAt(s, a.bf, who).some(g => cd(s, g).name === 'Bushwhack Trap') ? 1 : 0)) return bfName(s, a.bf) === 'Bandle Tree' ? 'Bandle Tree : deux cartes cachées au plus.' : 'Il y a déjà une carte cachée sur ce champ de bataille.';
       const freeHide = s.freeHide && s.freeHide.p === who && s.freeHide.turn === s.turn;
       const teemo = legendOf(s, who) && cd(s, legendOf(s, who)).name === 'Teemo, Swift Scout';
       if (auto(s, who) && !freeHide && !(teemo && pay(s, who, { e: 1, p: [] })) && !pay(s, who, { e: 0, p: [null] })) return 'Cacher coûte 1 puissance (n’importe quel domaine) : recyclez une rune.';
@@ -2695,7 +2758,7 @@ function act(s, a, who) {
       } else {
         const f = find(s, ids[0]);
         if (!f || !(f.zone === 'base' || f.zone === 'bf') || f.c.owner !== q.to) return 'Choisissez une de vos unités';
-        if (q.kind === 'buff') { if (f.c.iid === q.exclude) return 'Choisissez une autre unité'; if (q.exOnly && !f.c.ex) return 'Choisissez une unité épuisée'; buff(s, f.c); }
+        if (q.kind === 'buff') { if (q.opts && !q.opts.includes(f.c.iid)) return 'Choisissez une autre unité'; if (f.c.iid === q.exclude) return 'Choisissez une autre unité'; if (q.exOnly && !f.c.ex) return 'Choisissez une unité épuisée'; buff(s, f.c); }
         else { if (q.bf != null && !(f.zone === 'bf' && f.bf === q.bf)) return 'Choisissez une unité sur ce champ de bataille'; kill(s, f); syncCtrl(s); }
       }
       if (s.pending === q) s.pending = null; // a new prompt opened by the effect (where a moved unit goes) stays
@@ -2943,10 +3006,12 @@ function viewFor(s, seat, showHand) { // showHand: a seat whose hand is shown an
   return v;
 }
 
+// Kai'Sa, Rebel: "While I'm in a showdown, your spells have [Reaction]."
+function kaisaReact(s, p, d) { return d.type === 'Spell' && !!s.showdown && unitsOf(s, p).some(u => cd(s, u).name === "Kai'Sa, Rebel" && bfOf(s, u) === s.showdown.bf); }
 // can player p answer the stack now? (a [Reaction] card they can pay, a hidden card ready to flip, a [Reaction] ability)
 function canRespond(s, p) {
   const pl = s.players[p], runes = runesOf(s, p), pool = pl.pool || newPool();
-  if (pl.zones.hand.some(c => { const d = cd(s, c); return R.kw(d.text).reaction && R.planCost(runes, pool, R.cardCost(d)); })) return true;
+  if (pl.zones.hand.some(c => { const d = cd(s, c); return (R.kw(d.text).reaction || kaisaReact(s, p, d)) && R.planCost(runes, pool, R.cardCost(d)); })) return true;
   if (s.bfs.some(b => (b.hidden || []).some(c => c.owner === p && s.turn > (c.hidT || 0)))) return true;
   return mineOnBoard(s, p).some(c => R.abilities(cd(s, c)).some(ab => ab.reaction && !c.ex && !abilityBlocked(s, p, c, ab)));
 }

@@ -177,6 +177,7 @@ Object.assign(CARD_FX, {
   'Sprite Queen': [{ who: 'self', kind: 'token', name: 'Sprite', n: 1, ready: true }],
   'Annie, Stubborn': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Spell'] }, then: 'hand' }],
   'Arise!': [{ who: 'self', kind: 'arise' }],
+  'Stalwart Goatherd': [{ who: 'self', kind: 'may', text: 'Détruire un équipement de coût 4 ou moins ?', cond: 'anyGear', fx: [T('kill', { gear: true, maxE: 4 })] }],
   'Buhru Captain': [{ who: 'self', kind: 'may', text: 'Piocher 1 carte ? (Non : buffer cette unité)', fx: [{ who: 'self', kind: 'draw', n: 1 }], elseFx: [{ who: 'self', kind: 'buff', me: true }] }],
   'Herald of the Emperor': [T('setMight', { n: 5, side: 'friendly' })],
   'Dragon Form': [T('setMight', { n: 5 })],
@@ -384,6 +385,12 @@ Object.assign(CARD_FX, {
   'Stare Down': [T('mark', { side: 'friendly' }), { kind: 'stareDown' }, { kind: 'xp', n: 1 }],
   'Insightful Investigator': [{ who: 'opp', kind: 'reveal' }, { kind: 'may', text: 'Dépenser 2 XP pour choisir une carte de sa main : il la défausse et pioche 1 ?', cond: 'xp2', fx: [{ who: 'self', kind: 'xp', n: -2 }, { who: 'self', kind: 'pick', from: 'oppHand', then: 'discardDraw' }] }],
   'Bone Skewer': [{ kind: 'boneSkewer' }],
+  // Radiance
+  'Consult the Heavens': [T('shield', { n: 2 }), { kind: 'predict', n: 1 }],
+  'Burn Away': [T('banish', { unitOrGear: 3 }), { kind: 'burn', n: 2 }],
+  'Improvised Projectile': [T('mark', { side: 'friendly', gear: true }), T('dmg', { where: 'bf', n: 'markE' })],
+  'Rally for War': [{ kind: 'rallyWar' }],
+  'Command: Attack': [{ kind: 'mode', n: 1, opts: [{ label: 'Déplacer un équipement [Deploy] allié vers un champ de bataille', fx: [{ who: 'self', kind: 'moveDeploy' }] }, { label: 'Regarder les 5 cartes du dessus : prendre un équipement', fx: [{ who: 'self', kind: 'pick', from: 'top', n: 5, filter: { types: ['Gear'] }, then: 'hand' }] }] }],
   // Vendetta
   'Consuming Curse': [T('dmg', { n: 2, where: 'bf', perTrashName: 1 })],
   'Clairvoyance': [{ kind: 'predict', n: 5 }, { kind: 'draw', n: 2 }],
@@ -528,6 +535,15 @@ const TRIG_FX = {
   'Mushroom Pouch': { begin: [{ who: 'self', kind: 'draw', n: 1, cond: 'hiddenAtBf' }] },
   'Dazzling Aurora': { endTurn: [{ who: 'self', kind: 'aurora' }] },
   'Fresh Beans': { playUnit: [{ who: 'self', kind: 'may', cond: 'showdown', exMe: true, text: 'Épuiser Fresh Beans pour piocher 1 ?', fx: [{ who: 'self', kind: 'draw', n: 1 }] }] },
+  'Ephemeral Ward': { playUnit: [{ who: 'self', kind: 'killMe' }] },
+  'Strigian Oracle': { exhausted: [{ who: 'self', kind: 'predict', n: 1 }] },
+  'Raving Witness': { move: [{ who: 'self', kind: 'ravingWitness' }] },
+  'Explosimian': { hold: [{ who: 'self', kind: 'bomb', n: 3 }] },
+  'Reckless Innovator': { exhausted: [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Un jeton Gold épuisé', fx: [{ who: 'self', kind: 'token', name: 'Gold', n: 1, ex: true }] }, { label: 'Payer 1 puissance Chaos pour piocher 1', fx: [{ who: 'self', kind: 'may', text: 'Payer 1 puissance Chaos pour piocher 1 ?', pay: { e: 0, p: [['Chaos']] }, fx: [{ who: 'self', kind: 'draw', n: 1 }] }] }] }] },
+  'Lulu, Whimsical': { move: [T('setMight', { n: 4, notSelf: true, opt: true })] },
+  'Mechanical Bandit': { begin: [{ who: 'self', kind: 'bandit' }] },
+  'Gravity Field': { deathknell: [{ who: 'self', kind: 'draw', n: 1 }] },
+  'Demacian Illuminators': { allyDies: [{ who: 'self', kind: 'buff' }] },
   'Fretful Feline': { readied: [T('might', { n: 2, side: 'friendly', self: true })] },
   'Kennen, Keeper of Balance': { attack: [{ who: 'self', kind: 'may', text: 'Payer 2 énergie pour étourdir une unité ?', pay: { e: 2, p: [] }, fx: [T('stun', {})] }] },
   'Kennen, Storm of Shuriken': { conquer: [{ who: 'self', kind: 'kennenFlow' }] },
@@ -985,6 +1001,10 @@ const AB_FLAGS = {
   'Vi, Destructive': [{ fx: [T('might', { n: 1, side: 'friendly', self: true })], payOther: 'recycle1' }],
   'Forge of the Future': [{ fx: [{ who: 'self', kind: 'recycleAnyTrash', n: 4 }] }],
   'Temporal Portal': [{ fx: [{ who: 'self', kind: 'academy' }] }],
+  'Ekko, Revolutionary': [{ fx: [T('blink', { side: 'friendly', self: true, to: 'base' })] }],
+  'Angler Wyrm': [{ fx: [{ who: 'self', kind: 'anglerPull' }] }],
+  'Transpositionist': [{ fx: [T('hand', { side: 'friendly', storeMight: true }), { who: 'self', kind: 'pick', from: 'hand', filter: { types: ['Unit'], ltStored: true }, then: 'playFree' }] }],
+  "K'Sante, Pride of Nazumah": [{ fx: [T('assault', { side: 'friendly', n: 'shield' })] }],
   'Tools of Empire': [{ cost: { e: 0, p: [] }, fx: [T('might', { n: 2, nEmp: 4 })] }],
   'Platewyrm Egg': [{ fx: [{ who: 'self', kind: 'add', cost: { e: 1, p: [] }, empCost: { e: 2, p: [] } }] }],
   'Hextech Formula': [{ fx: [{ who: 'self', kind: 'empowerGear' }] }],
@@ -1055,4 +1075,12 @@ function altCost(text) {
   return null;
 }
 
-module.exports = { kwAuras, altCost, CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
+// Card data errors in the official gallery (Radiance): spells and gear typed as units / gear, "Equip" without brackets
+const DATA_FIX = {
+  'Consult the Heavens': { type: 'Spell' }, 'Supernova': { type: 'Spell' }, 'Burn Away': { type: 'Spell' }, 'Rally for War': { type: 'Spell' },
+  'Command: Attack': { type: 'Spell' }, 'Ephemeral Ward': { type: 'Gear' }, 'Improvised Projectile': { type: 'Spell' }, 'Zero Point Inflection': { type: 'Gear' },
+  'Nazuman Ntofo': { text: t => t.replace(/^Equip /, '[Equip] ') },
+};
+const fixCard = c => { const f = c && DATA_FIX[c.name]; return f ? { ...c, ...(f.type ? { type: f.type } : {}), ...(f.text ? { text: f.text(c.text || '') } : {}) } : c; };
+
+module.exports = { fixCard, kwAuras, altCost, CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };

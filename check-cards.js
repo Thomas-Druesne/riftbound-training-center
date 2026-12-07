@@ -4,7 +4,7 @@
 // plays the engine refused, effects with no legal target. Writes reports/card-check-<set>.md (French).
 const fs = require('fs');
 const g = require('./game'), AI = require('./ai');
-const all = require('./data/cards.json');
+const all = require('./data/cards.json').map(require('./rules').fixCard);
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const SET = String(arg('set', 'OGN')).toUpperCase(), GAMES = +arg('games', 200), LEVEL = arg('level', 'hard');
 const other = p => (p === 'p1' ? 'p2' : 'p1');

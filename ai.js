@@ -961,7 +961,7 @@ function answer(s, me, level) {
   }
   const units = [...s.players[me].zones.base, ...s.bfs.flatMap(b => b.units[me])].filter(c => isUnit(s, c));
   if (q.kind === 'buff') { // buff the strongest unit that has no buff yet
-    const ok = units.filter(c => c.iid !== q.exclude);
+    const ok = q.opts ? q.opts.map(id => G.find(s, id)).filter(Boolean).map(f => f.c) : units.filter(c => c.iid !== q.exclude);
     const best = level === 'easy' ? ok[rnd(ok.length)] : ok.sort((a, b) => (a.buff > 0) - (b.buff > 0) || G.hp(s, b) - G.hp(s, a))[0];
     return { type: 'resolve', iids: [best.iid] };
   }
