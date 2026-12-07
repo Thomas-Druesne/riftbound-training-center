@@ -228,6 +228,15 @@ assert.equal(s.bfs[1].ctrl, 'p2', 'undo restores the combat');
   assert.equal(g.apply(t, { type: 'chainResolve', seat: H }), null);
   assert.ok(ZA.hand.every(c => c.rev), 'Sabotage reveals the AI hand');
   assert.ok(g.viewFor(t, H).players[A].zones.hand.every(c => c.cid), 'the human sees it');
+  { // then chooses a non-unit card of that hand: it is recycled (bottom of their deck)
+    ZA.hand.push(mkc('gearx', 'CTR', A));
+    if (!t.pending) { t.fxQueue = [{ who: 'self', kind: 'pick', from: 'oppHand', filter: { notTypes: ['Unit'] }, then: 'recycle', by: H, card: 'Sabotage', src: 'sab' }]; g._test.runFx(t); }
+    assert.equal(t.pending && t.pending.kind, 'pick', 'Sabotage: pick a card of the revealed hand');
+    assert.ok(t.pending.cards.every(id => g.cd(t, ZA.hand.find(c => c.iid === id)).type !== 'Unit'), 'only non-unit cards');
+    const id = t.pending.cards.includes('gearx') ? 'gearx' : t.pending.cards[0];
+    assert.equal(g.apply(t, { type: 'resolve', seat: H, iids: [id] }), null);
+    assert.ok(!ZA.hand.some(c => c.iid === id) && ZA.main[ZA.main.length - 1].iid === id, 'the chosen card is recycled');
+  }
   // the AI counters a costly spell
   ZA.hand.push(mkc('ctr', 'CTR', A)); ZH.hand.push(mkc('sab2', 'SAB', H));
   g.apply(t, { type: 'play', seat: H, iid: 'sab2' });
@@ -899,6 +908,74 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'if', to: { bf: 0 } }), null);
       for (let i = 0; i < 6 && (s.pending || s.showdown); i++) { if (s.pending) g.apply(s, { type: 'resolve', seat: s.pending.to, iids: [] }); else g.apply(s, { type: 'pass', seat: s.showdown.focus }); }
       assert.ok(s.log.some(l => l.msg.includes('(5) contre') && l.msg.includes('(3).')), 'Inferna attacks with 1 + [Assault 2]');
+    }
+    { // Origins sweep: each card's text applied by the engine
+      const fresh = names => {
+        const G0 = legendGame('Annie, Dark Child'), { s } = G0;
+        s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; b.hidden = []; });
+        for (const n of names) s.cd[by(n).id] = by(n);
+        return G0;
+      };
+      const cast = (s, P, O, iid, targets) => { s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid, targets }), null, 'play ' + iid); s.auto[P] = true; g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P }); };
+      { // Retreat: back to hand, its owner channels 1 rune exhausted
+        const { s, P, O, Z } = fresh(['Retreat', 'Noxus Hopeful']);
+        Z.base.push(card(s, 'u1', 'Noxus Hopeful', P)); Z.hand.push(card(s, 'sp', 'Retreat', P));
+        const r0 = Z.runes.length; cast(s, P, O, 'sp', ['u1']);
+        assert.equal(g.find(s, 'u1').zone, 'hand', 'Retreat: unit back in hand'); assert.equal(Z.runes.length, r0 + 1, 'Retreat: 1 rune channelled'); assert.ok(Z.runes[Z.runes.length - 1].ex, 'exhausted');
+      }
+      { // Disintegrate: 3 to a unit at a battlefield; it dies, so its caster draws 1. Hidden Blade: kill, its controller draws 2
+        const { s, P, O, Z } = fresh(['Disintegrate', 'Hidden Blade', 'Noxus Hopeful']);
+        s.bfs[0].units[O].push(card(s, 'e1', 'Noxus Hopeful', O)); s.bfs[0].units[O].push(card(s, 'e2', 'Noxus Hopeful', O)); s.cd[by('Noxus Hopeful').id] = { ...by('Noxus Hopeful'), might: 3 };
+        Z.hand.push(card(s, 'sp', 'Disintegrate', P), card(s, 'hb', 'Hidden Blade', P));
+        const h0 = Z.hand.length; cast(s, P, O, 'sp', ['e1']);
+        assert.equal(g.find(s, 'e1').zone, 'trash'); assert.equal(Z.hand.length, h0 - 1 + 1, 'Disintegrate killed: draw 1');
+        const oh = s.players[O].zones.hand.length; cast(s, P, O, 'hb', ['e2']);
+        assert.equal(g.find(s, 'e2').zone, 'trash'); assert.equal(s.players[O].zones.hand.length, oh + 2, 'Hidden Blade: its controller draws 2');
+      }
+      { // Confront: units played this turn enter ready; Magma Wurm: other friendly units enter ready
+        const { s, P, O, Z } = fresh(['Confront', 'Noxus Hopeful', 'Magma Wurm']);
+        Z.hand.push(card(s, 'cf', 'Confront', P), card(s, 'u1', 'Noxus Hopeful', P));
+        cast(s, P, O, 'cf'); assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'u1' }), null);
+        assert.equal(g.find(s, 'u1').c.ex, false, 'Confront: enters ready');
+        const t = fresh(['Noxus Hopeful', 'Magma Wurm']); t.Z.base.push(card(t.s, 'mw', 'Magma Wurm', t.P)); t.Z.hand.push(card(t.s, 'u2', 'Noxus Hopeful', t.P));
+        assert.equal(g.apply(t.s, { type: 'play', seat: t.P, iid: 'u2' }), null); assert.equal(g.find(t.s, 'u2').c.ex, false, 'Magma Wurm: enters ready');
+      }
+      { // Raging Soul: [Assault] and [Ganking] once a card was discarded this turn; Wizened Elder +1 while buffed; Captain Farron gives [Assault] here
+        const { s, P, O, Z } = fresh(['Raging Soul', 'Wizened Elder', 'Captain Farron', 'Noxus Hopeful']);
+        Z.base.push(card(s, 'rs', 'Raging Soul', P), card(s, 'we', 'Wizened Elder', P));
+        assert.ok(!g.kwOf(s, g.find(s, 'rs').c).ganking, 'no discard yet');
+        Z.hand.push(card(s, 'x', 'Noxus Hopeful', P)); s.fxQueue = [{ who: 'self', kind: 'discard', n: 1, by: P, card: 't' }]; g._test.runFx(s); if (s.pending) g.apply(s, { type: 'resolve', seat: P, iids: ['x'] });
+        assert.ok(g.kwOf(s, g.find(s, 'rs').c).ganking && g.kwOf(s, g.find(s, 'rs').c).assault, 'Raging Soul after a discard');
+        const we = g.find(s, 'we').c, m0 = g.hp(s, we); g._test.buff(s, we); assert.equal(g.hp(s, we), m0 + 2, 'Wizened Elder: buff +1 and +1 more');
+        s.bfs[0].units[P].push(card(s, 'cf', 'Captain Farron', P), card(s, 'nh', 'Noxus Hopeful', P));
+        assert.equal(g.kwOf(s, g.find(s, 'nh').c).assault, 1, 'Captain Farron: [Assault] here'); assert.equal(g.kwOf(s, g.find(s, 'cf').c).assault, 0, 'not himself');
+      }
+      { // Zhonya's Hourglass: a friendly unit about to die is recalled exhausted, the Hourglass dies instead
+        const { s, P, O, Z } = fresh(["Zhonya's Hourglass", 'Noxus Hopeful']);
+        Z.base.push(card(s, 'zh', "Zhonya's Hourglass", P)); s.bfs[0].units[P].push(card(s, 'u1', 'Noxus Hopeful', P));
+        g._test.kill(s, g.find(s, 'u1'));
+        assert.equal(g.find(s, 'u1').zone, 'base'); assert.ok(g.find(s, 'u1').c.ex, 'recalled exhausted'); assert.equal(g.find(s, 'zh').zone, 'trash', 'Hourglass killed');
+      }
+      { // Mobilize: no rune left to channel, so draw 1. Scrapheap: discarded, draw 1
+        const { s, P, O, Z } = fresh(['Mobilize', 'Scrapheap']);
+        Z.runeDeck = []; Z.hand.push(card(s, 'mb', 'Mobilize', P), card(s, 'sh', 'Scrapheap', P));
+        const h0 = Z.hand.length; cast(s, P, O, 'mb'); assert.equal(Z.hand.length, h0, 'Mobilize: drew 1 instead');
+        s.fxQueue = [{ who: 'self', kind: 'discard', n: 1, by: P, card: 't' }]; g._test.runFx(s);
+        if (s.pending && s.pending.kind === 'discard') g.apply(s, { type: 'resolve', seat: P, iids: ['sh'] });
+        assert.equal(g.find(s, 'sh').zone, 'trash'); assert.ok(s.log.some(l => /Scrapheap/.test(l.msg) && /pioche/.test(l.msg)), 'Scrapheap discarded: draw 1');
+      }
+      { // Sky Splitter costs less by my highest Might; Wallop (AI) spends a buff to ignore its cost; Vi, Destructive: recycle 1 for +1 (no exhaust)
+        const { s, P, O, Z } = fresh(['Sky Splitter', 'Wallop', 'Vi, Destructive', 'Noxus Hopeful']);
+        const big = card(s, 'bg', 'Noxus Hopeful', P); big.tb = 6; Z.base.push(big);
+        assert.equal(g._test.discount(s, P, by('Sky Splitter')).e, g.hp(s, big), 'Sky Splitter discount = highest Might');
+        big.buff = 1; Z.hand.push(card(s, 'wl', 'Wallop', P)); Z.runes.forEach(r => (r.ex = true));
+        assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'wl', targets: ['bg'] }), null, 'Wallop free with a buff spent'); assert.equal(big.buff, 0, 'buff spent');
+        const vi = card(s, 'vi', 'Vi, Destructive', P); vi.ex = true; Z.base.push(vi); Z.trash.push(card(s, 't1', 'Noxus Hopeful', P));
+        const m0 = g.hp(s, vi);
+        g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+        assert.equal(g.apply(s, { type: 'activate', seat: P, iid: 'vi', k: 0 }), null, 'Vi: usable while exhausted');
+        assert.equal(g.hp(s, vi), m0 + 1); assert.ok(!Z.trash.some(c => c.iid === 't1'), 'recycled 1'); assert.equal(Z.main[Z.main.length - 1].iid, 't1');
+      }
     }
     { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
       // the AI's Discipline, cast for its card in a fight already won, goes on its own unit

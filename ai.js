@@ -573,6 +573,7 @@ function kindValue(s, me, e) {
     // Sabotage-like: the opponent reveals and loses a card I choose (worth a card when their hand isn't empty)
     case 'reveal': return e.who === 'opp' && z.hand.length ? 1.6 : 0.3; // a card for a card, and their whole hand seen
     case 'pick': { // look at the top / dig in the trash and take a card into my hand
+      if (e.from === 'oppHand') { const oh = s.players[G.other(P)].zones.hand.filter(c => !((e.filter || {}).notTypes || []).includes(G.cd(s, c).type)); return sg * (oh.length ? 1.6 : 0.3); } // Sabotage, Mindsplitter
       if (!mine || e.then !== 'hand') return 0.3;
       if (e.from === 'top') return 1.4;
       const pool = (e.from === 'trash' ? z.trash : e.from === 'banish' ? z.banish : []).filter(c => !(e.filter || {}).hidden || R.kw(G.cd(s, c).text).hidden);
@@ -696,7 +697,8 @@ const heldBfs = (s, me) => s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === 
 function phaseMain(s, me, level, post) {
   const z = s.players[me].zones, op = other(me);
   const cands = [], FREE = { e: 0, p: [] };
-  const hiddenMine = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !(noUnitsHere(s, i) && G.cd(s, c).type === 'Unit')).map(c => ({ c, i })));
+  const sabo = i => s.bfs[i].units[op].some(u => G.cd(s, u).name === 'Noxus Saboteur'); // "Your opponents' [Hidden] cards can't be revealed here"
+  const hiddenMine = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !sabo(i) && !(noUnitsHere(s, i) && G.cd(s, c).type === 'Unit')).map(c => ({ c, i })));
   const hidFree = s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !(s.bfs[i].hidden || []).length && !noUnitsHere(s, i));
   for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c)]) {
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
@@ -790,6 +792,11 @@ function phaseMain(s, me, level, post) {
     if (x.plan.bf != null) act.bf = x.plan.bf;
     const eb = x.d.type === 'Unit' && !x.fromHid ? enemyBfPlay(s, me, x.c) : null; // a hidden card is played where it lies
     if (eb != null) act.to = { bf: eb };
+    // an open battlefield (Sai Scout, Sneaky Deckhand, Miss Fortune, Buccaneer): played there, it conquers it at once
+    if (act.to == null && x.d.type === 'Unit' && !x.fromHid && (R.kw(x.d.text).toOpenBf || unitsAll(s, me).some(u => G.cd(s, u).name === 'Miss Fortune, Buccaneer'))) {
+      const ob = s.bfs.findIndex((b, i) => b.ctrl == null && !b.units.p1.length && !b.units.p2.length && !noUnitsHere(s, i));
+      if (ob >= 0) act.to = { bf: ob };
+    }
     // where the unit lands: straight onto a battlefield I hold (battlefield units, Riven, [Ganking], a threatened
     // battlefield) or in base
     const dep = act.to == null && x.hide == null && !x.fromHid ? deployBf(s, me, x.c, x.d, level) : null;
@@ -875,8 +882,9 @@ function answer(s, me, level) {
     return { type: 'resolve', modes: q.opts.map(o => ({ i: o.i, v: val(o) })).sort((a, b) => b.v - a.v).slice(0, q.n).map(o => o.i) };
   } // battlefield "you may": take it
   if (q.kind === 'pick') {
-    const z = s.players[me].zones, cs = q.cards.map(id => [...z.trash, ...z.main].find(c => c.iid === id)).filter(Boolean);
+    const cs = q.cards.map(id => (G.find(s, id) || {}).c).filter(Boolean);
     const cost = c => (G.cd(s, c).energy || 0) + (G.cd(s, c).power || 0);
+    if (q.from === 'oppHand') { const best = cs.sort((a, b) => cost(b) - cost(a))[0]; return { type: 'resolve', iids: best ? [best.iid] : [] }; } // Sabotage, Mindsplitter: their most expensive card
     // a spell cast from the trash (Fizz, Kai'Sa...): the one whose effects are worth the most right now, never one
     // that would only hurt my own units (a forced target on my unit, a bounce of my unit...)
     const val = c => { const d = G.cd(s, c); return d.type === 'Spell' && level !== 'easy' ? fxPlan(s, me, d, c.iid).v + 0.05 * cost(c) : cost(c); };
@@ -985,7 +993,7 @@ const TRICKS = ['dmg', 'kill', 'stun', 'might', 'recall', 'hand'];
 // cards in hand the AI could play right now with this timing, and can afford
 function quickCards(s, me, reactionOnly) {
   const z = s.players[me].zones, runes = G.runesOf(s, me), pool = s.players[me].pool;
-  const hid = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0)).map(c => ({ c, d: G.cd(s, c), hidBf: i })));
+  const hid = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !b.units[other(me)].some(u => G.cd(s, u).name === 'Noxus Saboteur')).map(c => ({ c, d: G.cd(s, c), hidBf: i })));
   return [...z.hand.map(c => ({ c, d: G.cd(s, c) })).filter(({ d }) => {
     const k = R.kw(d.text);
     return (k.reaction || (!reactionOnly && (k.action || k.ambush))) && R.planCost(runes, pool, R.cardCost(d));
@@ -995,10 +1003,12 @@ function myAbilities(s, me, filter) {
   const pl = s.players[me], out = [];
   const cardsOn = [...pl.zones.base, ...pl.zones.legend, ...s.bfs.flatMap(b => b.units[me])];
   for (const c of cardsOn) {
-    if (c.ex) continue;
     const d = G.cd(s, c);
     for (const ab of R.abilities(d)) {
-      if (!ab.fx.length || ab.other || (ab.level && (pl.xp || 0) < ab.level) || (ab.xp && (pl.xp || 0) < ab.xp)) continue;
+      if (c.ex && !ab.noEx) continue; // "Recycle 1 from your trash: ..." (Vi, Destructive) needs no exhaust
+      if (ab.noEx && (s.abUsed || {})[c.iid + '@' + ab.i] === s.turn) continue; // the AI uses such an ability once a turn
+      if (ab.payOther === 'recycle1' && !pl.zones.trash.length) continue;
+      if (!ab.fx.length || (ab.other && ab.payOther !== 'recycle1') || (ab.level && (pl.xp || 0) < ab.level) || (ab.xp && (pl.xp || 0) < ab.xp)) continue;
       if (ab.fx.some(e => e.kind === 'add')) continue; // mana abilities: not planned
       if (G.abilityBlocked(s, me, c, ab) || !R.planCost(G.runesOf(s, me), pl.pool, G.abilityCost(s, me, ab))) continue;
       if (filter && !filter(ab)) continue;
@@ -1159,7 +1169,8 @@ function threatOf(s, me, top) {
       const c = f.c, left = G.lethal(s, c) - (c.dmg || 0);
       if (['kill', 'hand', 'deck'].includes(e.op) || (['dmg', 'dmgSplash'].includes(e.op) && e.n >= left)) { v += worth(s, c); hit = hit || { id, e }; }
       else if (e.op === 'recall' || e.op === 'stun') v += 1;
-    } else if (e.who === 'opp' || ['wipe', 'aoeAll', 'aoe'].includes(e.kind)) v += e.kind === 'reveal' ? 1 : Math.max(0, kindValue(s, top.cb.by, e));
+    } else if (e.kind === 'pick' && e.from === 'oppHand') v += s.players[me].zones.hand.length > 1 ? 2.2 : 0.5; // Sabotage: my whole hand seen and my best card gone
+    else if (e.who === 'opp' || ['wipe', 'aoeAll', 'aoe'].includes(e.kind)) v += e.kind === 'reveal' ? 1 : Math.max(0, kindValue(s, top.cb.by, e));
   }
   // in a fight: what the spell swings there (a pump on its unit loses me the battlefield), worse when it wins the game
   const sd = s.showdown, op = other(me);

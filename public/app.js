@@ -1244,7 +1244,7 @@ function renderPrompt(P, v) {
     : q.kind === 'target' ? q.opts.map(id => locate(id)).filter(Boolean).map(L => L.c)
     : q.kind === 'bf' ? bfOpts.map(i => v.bfs[i].card)
     : q.kind === 'predict' ? q.cards.map(id => v.players[me].zones.main.find(c => c.iid === id)).filter(Boolean)
-    : q.kind === 'pick' ? (q.top || q.cards).map(id => [...v.players[me].zones.trash, ...v.players[me].zones.main].find(c => c.iid === id)).filter(Boolean)
+    : q.kind === 'pick' ? (q.top || q.cards).map(id => locate(id)).filter(Boolean).map(L => L.c)
     : myUnits.filter(c => c.iid !== q.exclude);
   const multi = q.kind === 'predict', max = multi ? pool.length : q.n;
   const mark = q.kind === 'discard' || q.kind === 'sacrifice' ? 'toss' : 'chosen';
@@ -1487,7 +1487,22 @@ function aimEnd(go) {
 // "you may pay <runes> as an additional cost" (Rampage, Pyke, Clockwork Keeper...): asked once the targets are chosen
 const EXTRA_RE = /you may pay ((?::rb_\w+:)+) as an additional cost/i;
 const noReminder = t => (t || '').replace(/\([^)]*\)/g, ''); // not the [Accelerate] reminder text
+// optional additional costs that are not runes (Brazen Buccaneer, Meditation, Wallop, Call to Glory, Kraken Hunter)
+const ALT_RE = /you may (discard a card|spend a buff|spend any number of buffs|exhaust a friendly unit) as an additional cost|As an additional cost to play this, you may (exhaust a friendly unit)/i;
+const ALT_FR = { 'discard a card': 'Défausser une carte', 'spend a buff': 'Dépenser un buff', 'spend any number of buffs': 'Dépenser vos buffs', 'exhaust a friendly unit': 'Épuiser une unité alliée' };
 function askExtra(iid, d, extra, then) {
+  const alt = d && extra.extra === undefined && ALT_RE.exec(noReminder(d.text));
+  if (alt) {
+    const what = (alt[1] || alt[2]).toLowerCase(), gain = (/if you do,\s*([^.]*\.)|(Reduce my cost by [^.]*\.)/i.exec(noReminder(d.text)) || []).slice(1).find(Boolean) || '';
+    const go = yes => { closeModal(); then({ ...extra, extra: yes }); };
+    return openModal(h('div', { class: 'pg' },
+      h('div', { class: 'pg-step' }, d.name), h('h2', {}, `Coût additionnel : ${(ALT_FR[what] || what).toLowerCase()} ?`),
+      gain ? h('p', {}, 'Si oui : ' + rbText(gain)) : null,
+      h('div', { class: 'pg-cards' }, cardView(d)),
+      h('div', { class: 'pg-actions' },
+        h('button', { class: 'btn big', onclick: () => go(false) }, 'Non'),
+        h('button', { class: 'btn gold big', onclick: () => go(true) }, `Oui, ${(ALT_FR[what] || what).toLowerCase()}`))));
+  }
   const m = d && EXTRA_RE.exec(noReminder(d.text));
   const tT = m && S.v.typesT && S.v.typesT[S.me], spellT = !!tT && tT.turn === S.v.turn && tT.list.includes('Spell');
   if (!m || extra.extra !== undefined || (d.name === 'Crescent Guardian' && !spellT)) return then(extra);

@@ -6,11 +6,28 @@ function timing(t, k) {
   return new RegExp(String.raw`\[${k}\](?!\s*\[(?:>|&gt;)\])`).test(head) || (k === 'Reaction' && /\[Quick-Draw\]/.test(head));
 }
 // Keywords that change combat/movement. Unknown text is ignored (vanilla body).
+// "Other friendly units here have [Assault]", "Your Mechs have [Deflect] and [Ganking]", "Friendly units have [Deflect]"
+const KW_AURA = /(^|[.!\])]\s*)(?:While I'm at a battlefield, )?(Your other units here|Other friendly units here|Other friendly units|Friendly units here|Friendly units|Your units here|Your token units|Units here|Your ([A-Z][\w']*?)s(?: each)?) have ((?:\[[^\]]+\]|,|\s|and)+)(?:\.|$)/gi;
+const kwAuraCache = new Map();
+function kwAuras(text) {
+  const t = (text || '').replace(/\([^)]*\)/g, '');
+  if (kwAuraCache.has(t)) return kwAuraCache.get(t);
+  const out = [];
+  let m; KW_AURA.lastIndex = 0;
+  const re = new RegExp(KW_AURA.source, 'gi');
+  while ((m = re.exec(t))) {
+    const who = m[2].toLowerCase();
+    out.push({ kw: kw(m[4]), notSelf: /other/.test(who), here: /here/.test(who), tag: m[3] && !/^(unit|token unit)$/i.test(m[3]) ? m[3] : null, token: /token/.test(who), any: who === 'units here', atBf: /^While I'm at a battlefield/i.test(m[0].replace(/^[.!\]\s]+/, '')) });
+  }
+  kwAuraCache.set(t, out);
+  return out;
+}
 function kw(text) {
   const t = text || '';
   if (kwCache.has(t)) return kwCache.get(t);
   const u = t.replace(/\[(?:Empowered|Level \d+)\]\s*\[(?:>|&gt;)\][^.]*\.?/g, '') // unconditional part
-    .replace(/(^|[.!\]]\s*)(?:While|If|When|As long as)\b[^.]*(?:\.|$)/gi, '$1');
+    .replace(/(^|[.!\]]\s*)(?:While|If|When|As long as)\b[^.]*(?:\.|$)/gi, '$1')
+    .replace(KW_AURA, '$1'); // keywords given to other units (kwAuras): not this card's own
   const n = re => { const m = re.exec(u); return m ? (m[1] ? +m[1] : 1) : 0; };
   const k = {
     assault: n(/\[Assault(?: (\d+))?\]/), shield: n(/\[Shield(?: (\d+))?\]/),
@@ -19,7 +36,9 @@ function kw(text) {
     // Ambush / "can be played to a battlefield": may enter directly where you already have units
     ambush: /\[Ambush\]|can be played to a battlefield/i.test(t),
     // Rengar, Trophy Hunter: "I can be played to a battlefield where there are enemy units"
-    toEnemyBf: /can be played to a battlefield where there are enemy units/i.test(t),
+    toEnemyBf: /can be played to a battlefield where there are enemy units|play me to an occupied enemy battlefield/i.test(t),
+    // Sai Scout, Sneaky Deckhand, Miss Fortune: "You may play me to an open battlefield."
+    toOpenBf: /play me to an open battlefield/i.test(t),
     temporary: /\[Temporary\]/.test(t) && !/Give (?:a|it|that)[^.]*\[Temporary\]/i.test(t),
     hunt: n(/\[Hunt(?: (\d+))?\]/),
     deathDraw: n(/\[Deathknell\]\s*\[(?:>|&gt;)\]\s*Draw (\d+)\./),
@@ -336,6 +355,19 @@ Object.assign(CARD_FX, {
   'Walking Roost': [{ kind: 'token', who: 'opp', name: 'Bird', n: 1 }],
   'Chakram Dancer': [{ kind: 'allKw', kw: 'shield', n: 1, here: true, notSelf: true }],
   'Iridescent Avian': [], // its ability is in the table of abilities below
+  // Origins
+  'Retreat': [T('hand', { side: 'friendly' }), { who: 'self', kind: 'channel', n: 1, ex: true }],
+  'Disintegrate': [T('dmg', { n: 3, where: 'bf', ifKill: [{ who: 'self', kind: 'draw', n: 1 }] })],
+  'Hidden Blade': [T('kill', { where: 'bf', ctrlDraw: 2 })],
+  'Meditation': [{ kind: 'draw', n: 1 }, { kind: 'draw', n: 1, cond: 'paidExtra' }],
+  'Stand United': [{ kind: 'buff' }, { kind: 'buffPlus' }],
+  'Confront': [{ kind: 'enterReady' }, { kind: 'draw', n: 1 }],
+  'Mobilize': [{ kind: 'channel', n: 1, ex: true, elseDraw: 1 }],
+  'Catalyst of Aeons': [{ kind: 'channel', n: 2, ex: true, elseDraw: 1 }],
+  'Sabotage': [{ kind: 'pick', from: 'oppHand', filter: { notTypes: ['Unit'] }, then: 'recycle', reveal: true }],
+  'Mindsplitter': [{ kind: 'pick', from: 'oppHand', then: 'discard', reveal: true }],
+  'Peak Guardian': [{ kind: 'buff', me: true }, { kind: 'buffHere' }],
+  'Scrapheap': [{ kind: 'draw', n: 1 }],
 });
 const FROM_HAND = /^\s*If you played this from your hand,\s*/i;
 function playFx(card, ctx = {}) {
@@ -436,7 +468,7 @@ function playFx(card, ctx = {}) {
 const TRIGGER = {
   attack: /When I attack(?: or defend)?,\s*/i, defend: /When I (?:attack or )?defend,\s*/i, conquer: /When I conquer,\s*/i,
   hold: /When I hold,\s*/i, move: /When I move(?: to a battlefield)?,\s*/i,
-  winCombat: /When I win a combat,\s*/i, playSpell: /When you play a spell,\s*/i, playUnit: /When you play a unit,\s*/i, allyDies: /When (?:another|a) friendly unit dies,\s*/i, deathknell: /\[Deathknell\]\s*(?:—|\[(?:>|&gt;)\])?\s*/i,
+  winCombat: /When I win a combat,\s*/i, playSpell: /When you play a spell,\s*/i, playUnit: /When you play (?:a|another) unit,\s*/i, playGear: /When you play a gear,\s*/i, stunEnemy: /When you stun an enemy unit,\s*/i, recycle: /When you recycle one or more cards,\s*/i, allyDies: /When (?:another|a) friendly unit dies,\s*/i, deathknell: /\[Deathknell\]\s*(?:—|\[(?:>|&gt;)\])?\s*/i,
 };
 const TRIG_FX = {
   'Lucian, Merciless': { conquer: [T('ready', { self: true })] },
@@ -458,6 +490,17 @@ const TRIG_FX = {
   'Daisy!': { attack: [T('stun', { side: 'enemy', where: 'here', cond: 'fourTags' })] },
   'Bomb': { deathknell: [T('dmg', { n: 2, side: 'enemy', where: 'here' }), { who: 'self', kind: 'killBombsHere' }] },
   'Irresistible Faefolk': { move: [T('moveTo', { side: 'enemy', to: 'here', opt: true, notHere: true })] },
+  // Origins (events: see CHAMP_FX; discardMe = this card is discarded from the hand)
+  'Adaptatron': { conquer: [{ who: 'self', kind: 'may', text: 'Détruire un équipement pour buffer Adaptatron ?', cond: 'anyGear', fx: [T('kill', { gear: true }), { who: 'self', kind: 'buff', me: true }] }] },
+  'Eclipse Herald': { stunEnemy: [T('ready', { side: 'friendly', self: true }), T('might', { n: 1, side: 'friendly', self: true })] },
+  'Wraith of Echoes': { allyDies: [{ who: 'self', kind: 'draw', n: 1, once: true }] },
+  'Scrapheap': { deathknell: [{ who: 'self', kind: 'draw', n: 1 }], discardMe: [{ who: 'self', kind: 'draw', n: 1 }] },
+  'Treasure Trove': { deathknell: [{ who: 'self', kind: 'draw', n: 1 }, { who: 'self', kind: 'channel', n: 1, ex: true }] },
+  'Flame Chompers': { discardMe: [{ who: 'self', kind: 'may', text: 'Payer 1 puissance Fury pour jouer Flame Chompers depuis la défausse ?', pay: { e: 0, p: [['Fury']] }, fx: [{ who: 'self', kind: 'playMe' }] }] },
+  'Ava Achiever': { attack: [{ who: 'self', kind: 'may', text: 'Payer 1 puissance Mind pour jouer ici une carte [Hidden] de votre main, sans payer son coût ?', cond: 'hiddenInHand', pay: { e: 0, p: [['Mind']] }, fx: [{ who: 'self', kind: 'pick', from: 'hand', filter: { hidden: true }, then: 'playFree', here: true }] }] },
+  'Mushroom Pouch': { begin: [{ who: 'self', kind: 'draw', n: 1, cond: 'hiddenAtBf' }] },
+  'Dazzling Aurora': { endTurn: [{ who: 'self', kind: 'aurora' }] },
+  'Karma, Channeler': { recycle: [{ who: 'self', kind: 'buff' }] },
 };
 function triggerFx(card, ev) {
   const hand = TRIG_FX[card.name] || CHAMP_FX[card.name]; if (hand) return (hand[ev] || []).map(e => ({ ...e }));
@@ -609,6 +652,16 @@ function abilities(card) {
       kill: /Kill this/i.test(costTxt), xp: +((/Spend (\d+) XP/i.exec(costTxt) || [])[1] || 0),
       other: /Recycle|Discard|Exhaust (?:a|an|another)|Banish|Disempower|Return/i.test(costTxt),
       reaction: /\[Reaction\]/.test(head), action: /\[Action\]/.test(head), level: lv ? +lv[1] : 0,
+    });
+  }
+  // abilities without :rb_exhaust: ("Recycle 1 from your trash: ...", "Kill this: ...", ":rb_energy_1:: ..."): the card is not exhausted
+  const re2 = /(?:^|[.\]—]\s*)((?:Recycle \d+ from your trash|Kill this|Discard \d+|:rb_(?:energy_\d+|rune_\w+):)(?:,?\s*(?:Recycle \d+ from your trash|Kill this|Discard \d+|:rb_(?:energy_\d+|rune_\w+):))*)\s*:\s+((?:\[(?:Reaction|Action)\]\s*—\s*)?)([^.]*\.(?:\s*(?:Then|It)\b[^.]*\.)*)/g;
+  while ((m = re2.exec(t))) {
+    const costTxt = m[1], effect = m[3].trim();
+    out.push({
+      i: out.length, text: effect, cost: parseCost(costTxt), fx: playFx({ type: 'Spell', name: (card.name || '') + '@' + out.length, text: effect }), noEx: true,
+      kill: /Kill this/i.test(costTxt), xp: 0, other: /Recycle|Discard/i.test(costTxt), payOther: /Recycle 1/i.test(costTxt) ? 'recycle1' : /Discard 1/i.test(costTxt) ? 'discard1' : null,
+      reaction: /\[Reaction\]/.test(m[2]), action: /\[Action\]/.test(m[2]), level: 0,
     });
   }
   const ov = LEGEND_AB[card.name], fl = AB_FLAGS[card.name];
@@ -859,6 +912,13 @@ const AB_FLAGS = {
   "Mel, Soul's Reflection": [{ disemp: true, other: false }],
   'Ambessa, Matriarch of War': [{ disemp: true, other: false }],
   'Zed, Master of Shadows': [{ disemp: true, other: false }],
+  'Arena Bar': [{ fx: [{ who: 'self', kind: 'buff', exOnly: true }] }],
+  'Unlicensed Armory': [{ fx: [T('armory', { side: 'friendly' })], payOther: 'discard1' }],
+  'Ravenborn Tome': [{ fx: [{ who: 'self', kind: 'tome' }] }],
+  'Treasure Trove': [{ fx: [], kill: true }],
+  'Baited Hook': [{ fx: [T('kill', { side: 'friendly' }), { who: 'self', kind: 'pick', from: 'top', n: 5, filter: { types: ['Unit'], maxMightKilled: 1 }, then: 'playFree', toBanishFirst: true }] }],
+  'Vi, Destructive': [{ fx: [T('might', { n: 1, side: 'friendly', self: true })], payOther: 'recycle1' }],
+  'Forge of the Future': [{ fx: [{ who: 'self', kind: 'recycleAnyTrash', n: 4 }] }],
 };
 
 // [Empowered] / [Level N] "I have ..." sentences: { emp, lv, might, kw, ready } ("[Level 3] I enter ready" too)
@@ -906,5 +966,15 @@ function extraCost(text) {
   const m = /you may pay ((?::rb_(?:energy_\d+|rune_\w+):)+) as an additional cost/i.exec((text || '').replace(/\([^)]*\)/g, ''));
   return m ? parseCost(m[1]) : null;
 }
+// Optional additional costs that are not runes: { kind: discard | exhaust | buff | buffs, disc: Energy less, free: cost ignored, pDisc: Power less per buff }
+function altCost(text) {
+  const t = (text || '').replace(/\([^)]*\)/g, '');
+  let m;
+  if ((m = /you may discard a card as an additional cost\. If you do, reduce my cost by :rb_energy_(\d+):/i.exec(t))) return { kind: 'discard', disc: +m[1] };
+  if (/As an additional cost to play this, you may exhaust a friendly unit/i.test(t)) return { kind: 'exhaust' };
+  if (/you may spend a buff as an additional cost\. If you do, ignore this spell's cost/i.test(t)) return { kind: 'buff', free: true };
+  if ((m = /you may spend any number of buffs as an additional cost\. Reduce my cost by :rb_rune_(\w+): for each/i.exec(t))) return { kind: 'buffs', pDisc: m[1] };
+  return null;
+}
 
-module.exports = { CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
+module.exports = { kwAuras, altCost, CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
