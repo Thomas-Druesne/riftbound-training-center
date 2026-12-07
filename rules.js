@@ -378,6 +378,22 @@ Object.assign(CARD_FX, {
   'Guards!': [{ kind: 'token', name: 'Sand Soldier', n: 1 }, { kind: 'may', text: 'Payer 1 puissance Order pour redresser le Sand Soldier ?', pay: { e: 0, p: [['Order']] }, fx: [{ who: 'self', kind: 'readyToken', name: 'Sand Soldier' }] }],
   'Blood Money': [T('kill', { where: 'bf', max: 2, gold: true })],
   'Rally the Troops': [{ kind: 'rally' }, { kind: 'draw', n: 1 }],
+  // Unleashed
+  'Smite': [T('dmg', { n: 3, where: 'bf', smite: true })],
+  'Monster Harpoon': [T('dmg', { n: 2, where: 'bf', nHidden: 4 })],
+  'Dancing Grenade': [T('dmg', { n: 2 })],
+  'Combat Experience': [T('might', { n: 1, lv6: 3 })],
+  'Smoke and Mirrors': [T('mark', { side: 'friendly' }), T('swapWithMark', { side: 'friendly', diffLoc: true }), { kind: 'draw', n: 1 }],
+  'Disposal Order': [{ kind: 'mode', n: 1, opts: [{ label: 'Recycler 3 cartes des défausses adverses', fx: [{ who: 'self', kind: 'recycleOppTrash', n: 3 }] }, { label: 'Piocher 1', fx: [{ who: 'self', kind: 'draw', n: 1 }] }] }],
+  'Stare Down': [T('mark', { side: 'friendly' }), { kind: 'stareDown' }, { kind: 'xp', n: 1 }],
+  'Insightful Investigator': [{ who: 'opp', kind: 'reveal' }, { kind: 'may', text: 'Dépenser 2 XP pour choisir une carte de sa main : il la défausse et pioche 1 ?', cond: 'xp2', fx: [{ who: 'self', kind: 'xp', n: -2 }, { who: 'self', kind: 'pick', from: 'oppHand', then: 'discardDraw' }] }],
+  'Bone Skewer': [{ kind: 'boneSkewer' }],
+  'Vault Breaker': [T('assault', { n: 2, gank: true })],
+  'Skyward Strike': [T('recall', { side: 'enemy', anyLoc: true }), T('stun', { side: 'enemy', cond: 'xp6' })],
+  'Isolate': [T('recall', { side: 'enemy', where: 'bf', isolate: true })],
+  'Existential Dread': [T('stun', { side: 'enemy', where: 'attacking', dread: true })],
+  "Shadow's Call": [T('tempo', { side: 'friendly', noTemp: true }), { kind: 'draw', n: 2 }],
+  'Ashe, Focused': [{ kind: 'pick', from: 'oppHand', then: 'asheBanish', reveal: true }],
 });
 const FROM_HAND = /^\s*If you played this from your hand,\s*/i;
 function playFx(card, ctx = {}) {
@@ -510,7 +526,22 @@ const TRIG_FX = {
   'Ava Achiever': { attack: [{ who: 'self', kind: 'may', text: 'Payer 1 puissance Mind pour jouer ici une carte [Hidden] de votre main, sans payer son coût ?', cond: 'hiddenInHand', pay: { e: 0, p: [['Mind']] }, fx: [{ who: 'self', kind: 'pick', from: 'hand', filter: { hidden: true }, then: 'playFree', here: true }] }] },
   'Mushroom Pouch': { begin: [{ who: 'self', kind: 'draw', n: 1, cond: 'hiddenAtBf' }] },
   'Dazzling Aurora': { endTurn: [{ who: 'self', kind: 'aurora' }] },
+  'Diana, Lunari': { showdown: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie : Predict, puis révéler le dessus du deck (un sort est pioché) ?', pay: { e: 1, p: [] }, fx: [{ who: 'self', kind: 'predict', n: 1 }, { who: 'self', kind: 'revealTopSpell' }] }] },
+  'Fresh Beans': { playUnit: [{ who: 'self', kind: 'may', cond: 'showdown', exMe: true, text: 'Épuiser Fresh Beans pour piocher 1 ?', fx: [{ who: 'self', kind: 'draw', n: 1 }] }] },
   'Karma, Channeler': { recycle: [{ who: 'self', kind: 'buff' }] },
+  'Yeti Brawler': { conquer: [{ who: 'self', kind: 'token', name: 'Gold', n: 2, ex: true, cond: 'excess3' }] },
+  'Blighted Battleaxe': { endTurn: [] }, // engine: endTurn (the gear is attached)
+  'Enthusiastic Promoter': { hold: [{ who: 'self', kind: 'buffHere', all: true }] },
+  'Scuttle Crab': { deathknell: [{ who: 'opp', kind: 'reveal' }, { who: 'self', kind: 'xp', n: 1 }] },
+  'Icevale Archer': { attack: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie pour donner -1 force à une unité ici ce tour ?', pay: { e: 1, p: [] }, fx: [T('might', { n: -1, where: 'here' })] }] },
+  'Hwei, Brooding Painter': { move: [{ who: 'self', kind: 'draw', n: 1 }, { who: 'self', kind: 'discard', n: 1, then: 'hwei' }] },
+  'Blue Sentinel': { hold: [{ who: 'self', kind: 'add', cost: { e: 0, p: [null] } }] },
+  'Gutter Palace': { begin: [{ who: 'self', kind: 'gutter' }] },
+  'Imposing Challenger': { move: [T('recall', { side: 'enemy', where: 'here', lessThanSrc: true, anyLoc: true, bfOnly: true, opt: true })] },
+  'Blood Rose': { playUnit: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie pour gagner 1 XP (Blood Rose) ?', pay: { e: 1, p: [] }, fx: [{ who: 'self', kind: 'xp', n: 1 }] }] },
+  'Sinister Poro': { attack: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie pour renvoyer une unité ennemie ici à sa base ?', pay: { e: 1, p: [] }, fx: [T('recall', { side: 'enemy', where: 'here' })] }] },
+  'LeBlanc, Fragmented': { deathknell: [{ who: 'self', kind: 'draw', n: 1 }, { who: 'self', kind: 'draw', n: 1, cond: 'inBegin' }] },
+  'Atakhan': { attack: [{ who: 'opp', kind: 'sacrifice', n: 1, here: true }] },
   'Guardian of the Passage': { hold: [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit', 'Gear'] }, then: 'hand' }] },
   'Apprentice Smith': { move: [{ who: 'self', kind: 'topIf', type: 'Gear' }] },
   'Overzealous Fan': { defend: [{ who: 'self', kind: 'may', text: 'Détruire Overzealous Fan pour renvoyer une unité attaquante à sa base ?', fx: [{ who: 'self', kind: 'killMe' }, T('recall', { side: 'enemy', where: 'here' })] }] },
@@ -666,17 +697,17 @@ function abilities(card) {
     out.push({
       i: out.length, text: effect, cost, fx,
       kill: /Kill this/i.test(costTxt), xp: +((/Spend (\d+) XP/i.exec(costTxt) || [])[1] || 0),
-      other: /Recycle|Discard|Exhaust (?:a|an|another)|Banish|Disempower|Return/i.test(costTxt),
+      other: /Recycle|Discard|Exhaust (?:a|an|another)|Banish|Disempower|Return/i.test(costTxt), payOther: /^Discard 1,/i.test(costTxt.trim()) ? 'discard1' : null,
       reaction: /\[Reaction\]/.test(head), action: /\[Action\]/.test(head), level: lv ? +lv[1] : 0,
     });
   }
   // abilities without :rb_exhaust: ("Recycle 1 from your trash: ...", "Kill this: ...", ":rb_energy_1:: ..."): the card is not exhausted
-  const re2 = /(?:^|[.\]—]\s*)((?:Recycle \d+ from your trash|Kill this|Discard \d+|:rb_(?:energy_\d+|rune_\w+):)(?:,?\s*(?:Recycle \d+ from your trash|Kill this|Discard \d+|:rb_(?:energy_\d+|rune_\w+):))*)\s*:\s+((?:\[(?:Reaction|Action)\]\s*—\s*)?)([^.]*\.(?:\s*(?:Then|It)\b[^.]*\.)*)/g;
+  const re2 = /(?:^|[.\]—]\s*)((?:Recycle \d+ from your trash|Kill this|Discard \d+|Spend \d+ XP|:rb_(?:energy_\d+|rune_\w+):)(?:,?\s*(?:Recycle \d+ from your trash|Kill this|Discard \d+|Spend \d+ XP|:rb_(?:energy_\d+|rune_\w+):))*)\s*:\s+((?:\[(?:Reaction|Action)\]\s*—\s*)?)([^.]*\.(?:\s*(?:Then|It)\b[^.]*\.)*)/g;
   while ((m = re2.exec(t))) {
     const costTxt = m[1], effect = m[3].trim();
     out.push({
       i: out.length, text: effect, cost: parseCost(costTxt), fx: playFx({ type: 'Spell', name: (card.name || '') + '@' + out.length, text: effect }), noEx: true,
-      kill: /Kill this/i.test(costTxt), xp: 0, other: /Recycle|Discard/i.test(costTxt), payOther: /Recycle 1/i.test(costTxt) ? 'recycle1' : /Discard 1/i.test(costTxt) ? 'discard1' : null,
+      kill: /Kill this/i.test(costTxt), xp: +((/Spend (\d+) XP/i.exec(costTxt) || [])[1] || 0), other: /Recycle|Discard/i.test(costTxt), payOther: /Recycle 1/i.test(costTxt) ? 'recycle1' : /Discard 1/i.test(costTxt) ? 'discard1' : null,
       reaction: /\[Reaction\]/.test(m[2]), action: /\[Action\]/.test(m[2]), level: 0,
     });
   }
@@ -771,7 +802,7 @@ const CHAMP_FX = {
   'Riven, Broken Blade': { exhausted: [SELF({ kind: 'buff', me: true })] },
   'Riven, Deserter': { otherExhausted: [ME({ op: 'might', n: 1 })] },
   'Riven, Shattered': { attack: [T('dmg', { n: 'perEquip2', side: 'enemy', where: 'here' })] },
-  'Rumble, Hotheaded': { conquer: [SELF({ kind: 'remind', text: 'vous pouvez recycler une autre unité alliée pour jouer un Mech de votre défausse (coût réduit de sa force)' })] },
+  'Rumble, Hotheaded': { conquer: [{ who: 'self', kind: 'may', cond: 'rumble', text: 'Recycler une autre unité alliée pour jouer un Mech de votre défausse (coût réduit de sa force) ?', fx: [T('deck', { side: 'friendly', notSelf: true, store: true }), { who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'], tags: ['Mech'] }, then: 'playDisc', disc: 'stored' }] }] },
   'Seraphine, Not Alone': { exhausted: [SELF({ kind: 'token', name: 'Recruit', n: 1 })] },
   'Shen, Scourge of Shadows': { hold: [SELF({ kind: 'draw', n: 1, cond: 'oneOtherHere' })] },
   'Shen, Leader of the Kinkou Order': { hold: [SELF({ kind: 'scorePt', cond: 'oneOtherHere' })] },
@@ -936,6 +967,11 @@ const AB_FLAGS = {
   'Vi, Destructive': [{ fx: [T('might', { n: 1, side: 'friendly', self: true })], payOther: 'recycle1' }],
   'Forge of the Future': [{ fx: [{ who: 'self', kind: 'recycleAnyTrash', n: 4 }] }],
   'Temporal Portal': [{ fx: [{ who: 'self', kind: 'academy' }] }],
+  'Vi, Hotheaded': [{ fx: [T('double', { side: 'friendly', self: true })] }],
+  'Megatusk': [{ fx: [{ who: 'self', kind: 'gankHere' }] }],
+  "Scryer's Bloom": [{ fx: [{ who: 'self', kind: 'predict', n: 2 }, { who: 'self', kind: 'draw', n: 1 }, { who: 'self', kind: 'xp', n: 1 }] }],
+  'Gutter Palace': [{ fx: [{ who: 'self', kind: 'token', name: 'Bird', n: 1 }] }],
+  'The List': [{ fx: [T('might', { n: -2, tagSrc: true })] }],
   'Azir, Ascendant': [{ fx: [T('swapPlaces', { side: 'friendly', notSelf: true })], once: true }],
 };
 
@@ -991,6 +1027,7 @@ function altCost(text) {
   if ((m = /you may discard a card as an additional cost\. If you do, reduce my cost by :rb_energy_(\d+):/i.exec(t))) return { kind: 'discard', disc: +m[1] };
   if (/As an additional cost to play this, you may exhaust a friendly unit/i.test(t)) return { kind: 'exhaust' };
   if (/you may spend a buff as an additional cost\. If you do, ignore this spell's cost/i.test(t)) return { kind: 'buff', free: true };
+  if ((m = /You may spend (\d+) XP as an additional cost to play me\. If you do, I cost :rb_energy_(\d+): less/i.exec(t))) return { kind: 'xp', xp: +m[1], disc: +m[2] };
   if ((m = /you may spend any number of buffs as an additional cost\. Reduce my cost by :rb_rune_(\w+): for each/i.exec(t))) return { kind: 'buffs', pDisc: m[1] };
   return null;
 }

@@ -1017,6 +1017,74 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
         assert.equal(big.dmg, 4, 'attacking: 4 damage');
       }
     }
+    { // Unleashed sweep
+      const fresh = names => {
+        const G0 = legendGame('Annie, Dark Child'), { s } = G0;
+        s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; b.hidden = []; });
+        for (const n of names) s.cd[by(n).id] = by(n);
+        return G0;
+      };
+      const cast = (s, P, O, iid, targets) => { s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid, targets }), null, 'play ' + iid); s.auto[P] = true; g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P }); };
+      { // Smite: the unit it kills is banished; Existential Dread: an already stunned attacker goes back to hand
+        const { s, P, O, Z } = fresh(['Smite', 'Existential Dread', 'Noxus Hopeful']);
+        const v = card(s, 'v', 'Noxus Hopeful', O); v.dmg = 1; s.bfs[0].units[O].push(v); Z.hand.push(card(s, 'sm', 'Smite', P));
+        cast(s, P, O, 'sm', ['v']); assert.equal(g.find(s, 'v').zone, 'banish', 'Smite banishes');
+        const a = card(s, 'at', 'Noxus Hopeful', O); a.st = true; s.bfs[1].units[O].push(a); s.bfs[1].units[P].push(card(s, 'd', 'Noxus Hopeful', P));
+        s.showdown = { bf: 1, att: O, focus: P, passes: 0, fresh: false, last: null };
+        Z.hand.push(card(s, 'ed', 'Existential Dread', P)); cast(s, P, O, 'ed', ['at']);
+        assert.equal(g.find(s, 'at').zone, 'hand', 'Dread: back to hand');
+      }
+      { // Stare Down: enemy units weaker than my unit go home, +1 XP; Smoke and Mirrors swaps a [Temporary] unit
+        const { s, P, O, Z } = fresh(['Stare Down', 'Smoke and Mirrors', 'Noxus Hopeful', 'Yeti Brawler']);
+        s.bfs[0].units[P].push(card(s, 'y', 'Yeti Brawler', P)); s.bfs[1].units[O].push(card(s, 'e1', 'Noxus Hopeful', O), card(s, 'e2', 'Yeti Brawler', O));
+        const xp0 = s.players[P].xp || 0; Z.hand.push(card(s, 'sd', 'Stare Down', P)); cast(s, P, O, 'sd', ['y']);
+        if (s.pending && s.pending.kind === 'bf') g.apply(s, { type: 'resolve', seat: P, bf: 1 });
+        assert.equal(g.find(s, 'e1').zone, 'base', 'weaker enemy sent home'); assert.equal(g.find(s, 'e2').zone, 'bf', 'equal Might stays');
+        assert.equal(s.players[P].xp, xp0 + 1, '+1 XP');
+        const t = card(s, 't', 'Noxus Hopeful', P); t.tmpT = true; Z.base.push(t);
+        Z.hand.push(card(s, 'sm2', 'Smoke and Mirrors', P)); cast(s, P, O, 'sm2', ['t', 'y']);
+        assert.equal(g.find(s, 't').zone, 'bf', 'Temporary unit moved to the battlefield'); assert.equal(g.find(s, 'y').zone, 'base', 'the other one to base');
+      }
+      { // Hwei: the discarded card's type (a unit: +3 Might); Atakhan: the defender kills one of their units there
+        const { s, P, O, Z } = fresh(['Hwei, Brooding Painter', 'Noxus Hopeful', 'Atakhan']);
+        const hw = card(s, 'hw', 'Hwei, Brooding Painter', P); s.bfs[0].units[P].push(hw); Z.hand.splice(0); Z.hand.push(card(s, 'nh', 'Noxus Hopeful', P));
+        const m0 = g.hp(s, hw); s.fxQueue = [{ who: 'self', kind: 'discard', n: 1, then: 'hwei', by: P, card: 'Hwei, Brooding Painter', src: 'hw' }]; g._test.runFx(s);
+        assert.equal(g.hp(s, hw), m0 + 3, 'Hwei +3 (a unit discarded)');
+        s.bfs[1].units[O].push(card(s, 'o1', 'Noxus Hopeful', O), card(s, 'o2', 'Noxus Hopeful', O)); s.players[O].zones.base.push(card(s, 'o3', 'Noxus Hopeful', O));
+        s.fxQueue = [{ who: 'opp', kind: 'sacrifice', here: true, bfAt: 1, by: P, card: 'Atakhan' }]; g._test.runFx(s);
+        assert.ok(g.apply(s, { type: 'resolve', seat: O, iids: ['o3'] }), 'a unit elsewhere is refused');
+        assert.equal(g.apply(s, { type: 'resolve', seat: O, iids: ['o1'] }), null); assert.equal(g.find(s, 'o1').zone, 'trash');
+      }
+      { // Bone Skewer: their unit is played to the chosen battlefield, stunned; Ashe banishes a card of their hand
+        const { s, P, O, Z } = fresh(['Bone Skewer', 'Noxus Hopeful', 'Ashe, Focused']);
+        s.players[O].zones.hand.push(card(s, 'oh', 'Noxus Hopeful', O)); Z.hand.push(card(s, 'bs', 'Bone Skewer', P)); cast(s, P, O, 'bs', []);
+        if (s.pending && s.pending.kind === 'bf') g.apply(s, { type: 'resolve', seat: P, bf: 0 });
+        assert.equal(s.pending && s.pending.kind, 'pick'); g.apply(s, { type: 'resolve', seat: P, iids: ['oh'] });
+        const f = g.find(s, 'oh'); assert.equal(f.zone, 'bf', s.log.slice(-4).map(l => l.msg).join(' | ')); assert.equal(f.bf, 0); assert.ok(f.c.st, 'stunned');
+        s.players[O].zones.hand.push(card(s, 'oh2', 'Noxus Hopeful', O));
+        s.fxQueue = [{ who: 'self', kind: 'pick', from: 'oppHand', then: 'asheBanish', reveal: true, by: P, card: 'Ashe, Focused' }]; g._test.runFx(s);
+        g.apply(s, { type: 'resolve', seat: P, iids: ['oh2'] }); assert.equal(g.find(s, 'oh2').zone, 'banish'); assert.ok(g.find(s, 'oh2').c.ashe);
+      }
+      { // statics: Prepared Neophyte +4, Crimson Pigeons +2 attacking with another unit, Monch discount, Wily Newtfish
+        const { s, P, O, Z } = fresh(['Prepared Neophyte', 'Crimson Pigeons', 'Monch', 'Wily Newtfish', 'Noxus Hopeful']);
+        const pn = card(s, 'pn', 'Prepared Neophyte', P); Z.base.push(pn); const m0 = g.hp(s, pn); (s.spell4 = {})[P] = s.turn; assert.equal(g.hp(s, pn), m0 + 4);
+        const cp = card(s, 'cp', 'Crimson Pigeons', P); s.bfs[0].units[P].push(cp, card(s, 'x', 'Noxus Hopeful', P)); s.bfs[0].units[O].push(card(s, 'y', 'Noxus Hopeful', O));
+        const c0 = g.hp(s, cp); s.showdown = { bf: 0, att: P, focus: O, passes: 0, fresh: false, last: null }; assert.equal(g.hp(s, cp), c0 + 2, 'Pigeons +2'); s.showdown = null;
+        const d0 = g._test.discount(s, P, by('Monch')); g.find(s, 'y').c.st = true; const d1 = g._test.discount(s, P, by('Monch'));
+        assert.equal(((d1 && d1.e) || 0) - ((d0 && d0.e) || 0), 2, 'Monch: 2 less');
+        const wn = card(s, 'wn', 'Wily Newtfish', P); Z.base.push(wn); s.fxQueue = [{ who: 'self', kind: 'xp', n: 1, by: P, card: 't' }]; g._test.runFx(s);
+        assert.ok(g.kwOf(s, wn).ganking, 'Newtfish: Ganking after gaining XP');
+      }
+      { // Rumble, Hotheaded: recycle a friendly unit, play a Mech from the trash for its cost minus that unit's Might
+        const { s, P, O, Z } = fresh(['Rumble, Hotheaded', 'Mega-Mech', 'Noxus Hopeful']);
+        const rb = card(s, 'rb', 'Rumble, Hotheaded', P); s.bfs[0].units[P].push(rb, card(s, 'nh', 'Noxus Hopeful', P)); Z.trash.push(card(s, 'mm', 'Mega-Mech', P));
+        s.fxQueue = require('./rules').triggerFx(by('Rumble, Hotheaded'), 'conquer').map(e => ({ ...e, by: P, card: 'Rumble, Hotheaded', src: 'rb', bfAt: 0 })); g._test.runFx(s);
+        assert.equal(s.pending && s.pending.kind, 'confirm'); g.apply(s, { type: 'resolve', seat: P, yes: true });
+        if (s.pending && s.pending.kind === 'target') g.apply(s, { type: 'resolve', seat: P, iids: ['nh'] });
+        assert.equal(g.find(s, 'nh').zone, 'main', 'recycled'); assert.equal(s.pending && s.pending.kind, 'pick');
+        g.apply(s, { type: 'resolve', seat: P, iids: ['mm'] }); assert.equal(g.find(s, 'mm').zone, 'base', 'Mega-Mech played from the trash');
+      }
+    }
     { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
       // the AI's Discipline, cast for its card in a fight already won, goes on its own unit
       const { s, P, O, Z, unit } = legendGame('Rengar, Pridestalker');

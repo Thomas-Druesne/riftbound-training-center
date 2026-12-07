@@ -702,7 +702,7 @@ function phaseMain(s, me, level, post) {
   const hidFree = s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !(s.bfs[i].hidden || []).length && !noUnitsHere(s, i));
   for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c)]) {
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
-    if (!['Unit', 'Gear', 'Spell'].includes(d.type)) continue;
+    if (!['Unit', 'Gear', 'Spell'].includes(d.type) || noPlay(s, me, d)) continue;
     if (d.name === 'Perched Grimwyrm' && grimBf(s, me) == null) continue; // only to a battlefield conquered this turn
     if (d.type === 'Spell' && !R.playFx(d).length) continue; // effect not understood: not cast
     if (d.type === 'Spell' && PLAN.noSpell) continue;
@@ -728,6 +728,15 @@ function phaseMain(s, me, level, post) {
       if (v < w(level, 'play')) continue;
     }
     cands.push({ c, d, v, plan, fromHid, cost: fromHid ? FREE : G.costNow(s, me, d), pri: d.type === 'Spell' && plan.targets.some(id => { const f = G.find(s, id); return f && f.p === op; }) ? 0 : d.type === 'Unit' ? 1 : 2 });
+  }
+  // [Flow] cards (and Undying Legion with [Legion]) are played again from the trash for their Flow cost
+  if (level !== 'easy') for (const c of z.trash) {
+    const d = G.cd(s, c), legion = (s.played && s.played[me]) > 0;
+    const cost = d.name === 'Undying Legion' ? (legion ? { e: 3, p: [['Fury']] } : null) : /\[Flow\]/.test(d.text || '') ? R.kwCost(d.text, 'Flow') : null;
+    if (!cost || !['Unit', 'Spell', 'Gear'].includes(d.type) || noPlay(s, me, d) || (d.type === 'Spell' && !R.playFx(d).length)) continue;
+    const plan = fxPlan(s, me, d, c.iid);
+    if (plan.v < w(level, 'play')) continue;
+    cands.push({ c, d, v: plan.v, plan, flow: true, cost, pri: d.type === 'Unit' ? 1 : 2 });
   }
   // [Hidden]: put it face down now for 1 Power, play it later for free as a Reaction
   if (hidFree.length && level !== 'easy') for (const c of z.hand) {
@@ -790,6 +799,7 @@ function phaseMain(s, me, level, post) {
     if (x.hide != null) return [{ type: 'hide', iid: x.c.iid, bf: x.hide }];
     if (x.ability != null) return [{ type: 'activate', iid: x.c.iid, k: x.ability, targets: x.plan.targets, ...(x.plan.bf != null ? { bf: x.plan.bf } : {}) }];
     const act = { type: 'play', iid: x.c.iid, targets: x.plan.targets };
+    if (x.flow) act.flow = true;
     if (x.plan.bf != null) act.bf = x.plan.bf;
     const eb = x.d.type === 'Unit' && !x.fromHid ? enemyBfPlay(s, me, x.c) : null; // a hidden card is played where it lies
     if (eb != null) act.to = { bf: eb };
@@ -887,6 +897,7 @@ function answer(s, me, level) {
   if (q.kind === 'pick') {
     const cs = q.cards.map(id => (G.find(s, id) || {}).c).filter(Boolean);
     const cost = c => (G.cd(s, c).energy || 0) + (G.cd(s, c).power || 0);
+    if (q.from === 'oppHand' && q.fx.then === 'oppPlayStun') { const w = cs.sort((a, b) => (G.cd(s, a).might || 0) - (G.cd(s, b).might || 0))[0]; return { type: 'resolve', iids: w ? [w.iid] : [] }; } // Bone Skewer: their weakest unit, played stunned
     if (q.from === 'oppHand') { const best = cs.sort((a, b) => cost(b) - cost(a))[0]; return { type: 'resolve', iids: best ? [best.iid] : [] }; } // Sabotage, Mindsplitter: their most expensive card
     // a spell cast from the trash (Fizz, Kai'Sa...): the one whose effects are worth the most right now, never one
     // that would only hurt my own units (a forced target on my unit, a bounce of my unit...)
@@ -910,6 +921,11 @@ function answer(s, me, level) {
     const runes = s.players[me].zones.runes.length;
     const ids = level === 'easy' ? [] : q.cards.filter(id => { const c = s.players[me].zones.main.find(x => x.iid === id); return c && (G.cd(s, c).energy || 0) > runes + 2; });
     return { type: 'resolve', iids: ids };
+  }
+  if (q.kind === 'bf' && ['stareDown', 'boneSkewer'].includes(q.fx.kind)) { // Stare Down: the most enemy Might sent home; Bone Skewer: where my units are strongest
+    const m = s.fxMark && G.find(s, s.fxMark), lim = m ? G.hp(s, m.c) : 0, op = other(me);
+    const v = i => q.fx.kind === 'stareDown' ? s.bfs[i].units[op].filter(u => G.cd(s, u).type === 'Unit' && G.hp(s, u) < lim).reduce((t, u) => t + G.hp(s, u) + 1, 0) : s.bfs[i].units[me].reduce((t, u) => t + G.hp(s, u), 0);
+    return { type: 'resolve', bf: q.opts.slice().sort((a, b) => v(b) - v(a))[0] };
   }
   if (q.kind === 'bf' && q.opts.includes('base')) return { type: 'resolve', bf: 'base' }; // Charm: the enemy unit leaves the battlefield
   if (q.kind === 'bf' && q.fx.kind !== 'aoe') { // where a unit goes / a battlefield buff applies
@@ -946,7 +962,8 @@ function answer(s, me, level) {
     const best = level === 'easy' ? ok[rnd(ok.length)] : ok.sort((a, b) => (a.buff > 0) - (b.buff > 0) || G.hp(s, b) - G.hp(s, a))[0];
     return { type: 'resolve', iids: [best.iid] };
   }
-  const pick = level === 'easy' ? units[rnd(units.length)] : units.sort((a, b) => G.hp(s, a) - G.hp(s, b))[0];
+  const pool = q.bf != null ? units.filter(c => s.bfs[q.bf].units[me].includes(c)) : units; // Atakhan: one of my units there
+  const pick = level === 'easy' ? pool[rnd(pool.length)] : pool.sort((a, b) => G.hp(s, a) - G.hp(s, b))[0];
   return { type: 'resolve', iids: [pick.iid] };
 }
 
@@ -994,13 +1011,16 @@ function phaseEquip(s, me, level) {
 /* ---------------- interaction: the stack and showdowns ---------------- */
 const TRICKS = ['dmg', 'kill', 'stun', 'might', 'recall', 'hand'];
 // cards in hand the AI could play right now with this timing, and can afford
+// Brynhir Thundersong: no more cards this turn; Lilting Lullaby: no more spells this turn
+const noPlay = (s, me, d) => (s.muzzle && s.muzzle.turn === s.turn && s.muzzle.p === me) || (d.type === 'Spell' && s.silence && s.silence.turn === s.turn && s.silence.p === me);
 function quickCards(s, me, reactionOnly) {
   const z = s.players[me].zones, runes = G.runesOf(s, me), pool = s.players[me].pool;
   const hid = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !b.units[other(me)].some(u => G.cd(s, u).name === 'Noxus Saboteur')).map(c => ({ c, d: G.cd(s, c), hidBf: i })));
   return [...z.hand.map(c => ({ c, d: G.cd(s, c) })).filter(({ d }) => {
+    if (noPlay(s, me, d)) return false;
     const k = R.kw(d.text);
     return (k.reaction || (!reactionOnly && (k.action || k.ambush))) && R.planCost(runes, pool, R.cardCost(d));
-  }), ...hid];
+  }), ...hid.filter(x => !noPlay(s, me, x.d))];
 }
 function myAbilities(s, me, filter) {
   const pl = s.players[me], out = [];

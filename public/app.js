@@ -1488,8 +1488,8 @@ function aimEnd(go) {
 const EXTRA_RE = /you may pay ((?::rb_\w+:)+) as an additional cost/i;
 const noReminder = t => (t || '').replace(/\([^)]*\)/g, ''); // not the [Accelerate] reminder text
 // optional additional costs that are not runes (Brazen Buccaneer, Meditation, Wallop, Call to Glory, Kraken Hunter)
-const ALT_RE = /you may (discard a card|spend a buff|spend any number of buffs|exhaust a friendly unit) as an additional cost|As an additional cost to play this, you may (exhaust a friendly unit)/i;
-const ALT_FR = { 'discard a card': 'Défausser une carte', 'spend a buff': 'Dépenser un buff', 'spend any number of buffs': 'Dépenser vos buffs', 'exhaust a friendly unit': 'Épuiser une unité alliée' };
+const ALT_RE = /you may (discard a card|spend a buff|spend any number of buffs|exhaust a friendly unit|spend 3 XP) as an additional cost|As an additional cost to play this, you may (exhaust a friendly unit)/i;
+const ALT_FR = { 'discard a card': 'Défausser une carte', 'spend a buff': 'Dépenser un buff', 'spend any number of buffs': 'Dépenser vos buffs', 'exhaust a friendly unit': 'Épuiser une unité alliée', 'spend 3 xp': 'Dépenser 3 XP' };
 function askExtra(iid, d, extra, then) {
   const alt = d && extra.extra === undefined && ALT_RE.exec(noReminder(d.text));
   if (alt) {
@@ -1739,6 +1739,7 @@ function cardMenu(e, iid) {
     onBoard && mine && d && d.type === 'Unit' && L.zone === 'bf' && bfName(L.bf) === 'Gardens of Becoming' && !c.ex ? ['Gardens of Becoming : s’épuiser, +1 XP', () => send({ type: 'bfAbility', bf: L.bf, iid })] : null,
     ...(inHand && /\[Repeat\]/.test(txt) ? repeatLabels(txt).map((lb, k, all) => [`✦ Jouer avec Repeat${all.length > 1 ? ` ×${k + 1}` : ''} (payez ${lb} en plus)`, () => playCard(iid, { repeat: all.length > 1 ? k + 1 : true })]) : []),
     L.zone === 'trash' && mine && c.dfb ? ['✦ Rejouer depuis la défausse (1 puissance)', () => { closeModal(); send({ type: 'play', iid }); }] : null,
+    L.zone === 'trash' && mine && d && d.name === 'Undying Legion' ? ['✦ Jouer depuis la défausse ([Legion] : 3 énergie + 1 Fury)', () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     L.zone === 'trash' && mine && /\[Flow\]/.test(txt) ? [`✦ Jouer depuis la défausse (Flow : ${costLabel(txt, 'Flow')})`, () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     onBoard && mine && d && d.type === 'Gear' && /\[Equip\]/.test(txt) ? (c.att ? ['Détacher l’équipement', () => send({ type: 'unequip', iid })]
       : { sub: `Équiper (${costLabel(txt, 'Equip')})`, items: myUnits.length ? myUnits.map(u => [(cardOf(u) || {}).name || 'unité', () => send({ type: 'equip', iid, unit: u.iid })]) : [['Aucune unité', () => {}]] }) : null,
