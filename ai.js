@@ -703,6 +703,7 @@ function phaseMain(s, me, level, post) {
   for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c)]) {
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
     if (!['Unit', 'Gear', 'Spell'].includes(d.type)) continue;
+    if (d.name === 'Perched Grimwyrm' && grimBf(s, me) == null) continue; // only to a battlefield conquered this turn
     if (d.type === 'Spell' && !R.playFx(d).length) continue; // effect not understood: not cast
     if (d.type === 'Spell' && PLAN.noSpell) continue;
     const plan = fxPlan(s, me, d, c.iid);
@@ -792,6 +793,7 @@ function phaseMain(s, me, level, post) {
     if (x.plan.bf != null) act.bf = x.plan.bf;
     const eb = x.d.type === 'Unit' && !x.fromHid ? enemyBfPlay(s, me, x.c) : null; // a hidden card is played where it lies
     if (eb != null) act.to = { bf: eb };
+    if (x.d.name === 'Perched Grimwyrm' && grimBf(s, me) != null) act.to = { bf: grimBf(s, me) };
     // an open battlefield (Sai Scout, Sneaky Deckhand, Miss Fortune, Buccaneer): played there, it conquers it at once
     if (act.to == null && x.d.type === 'Unit' && !x.fromHid && (R.kw(x.d.text).toOpenBf || unitsAll(s, me).some(u => G.cd(s, u).name === 'Miss Fortune, Buccaneer'))) {
       const ob = s.bfs.findIndex((b, i) => b.ctrl == null && !b.units.p1.length && !b.units.p2.length && !noUnitsHere(s, i));
@@ -827,6 +829,7 @@ function deployBf(s, me, c, d, level) {
   const holdLegend = /When you (?:or an ally )?(?:conquer or )?hold/i.test((s.players[me].zones.legend[0] ? G.cd(s, s.players[me].zones.legend[0]).text : '') || '');
   return reach > 0 && need(order[0]) >= (holdLegend ? -2 : 0) ? order[0] : null;
 }
+const grimBf = (s, me) => { const ct = (s.conqT || {})[me]; const b = ct && ct.turn === s.turn ? ct.list.find(i => s.bfs[i] && s.bfs[i].ctrl === me) : undefined; return b == null ? null : b; };
 // a unit that may be played onto a battlefield held by enemy units (Rengar, Trophy Hunter): the best such fight it wins
 function enemyBfPlay(s, me, c) {
   if (!R.kw(G.cd(s, c).text).toEnemyBf) return null;

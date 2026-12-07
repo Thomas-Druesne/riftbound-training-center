@@ -977,6 +977,46 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
         assert.equal(g.hp(s, vi), m0 + 1); assert.ok(!Z.trash.some(c => c.iid === 't1'), 'recycled 1'); assert.equal(Z.main[Z.main.length - 1].iid, 't1');
       }
     }
+    { // Spiritforged / Proving Grounds sweep
+      const fresh = names => {
+        const G0 = legendGame('Annie, Dark Child'), { s } = G0;
+        s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; b.hidden = []; });
+        for (const n of names) s.cd[by(n).id] = by(n);
+        return G0;
+      };
+      const cast = (s, P, O, iid, targets) => { s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid, targets }), null, 'play ' + iid); s.auto[P] = true; g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P }); };
+      { // Gentlemen's Duel: +3 to mine, then they hit each other; Blood Money on my own unit: 2 Gold
+        const { s, P, O, Z } = fresh(["Gentlemen's Duel", 'Blood Money', 'Noxus Hopeful', 'Trusty Ramhound']);
+        Z.base.push(card(s, 'a', 'Noxus Hopeful', P)); s.bfs[0].units[O].push(card(s, 'b', 'Noxus Hopeful', O));
+        Z.hand.push(card(s, 'gd', "Gentlemen's Duel", P)); cast(s, P, O, 'gd', ['a', 'b']);
+        assert.equal(g.find(s, 'b').zone, 'trash', 'the enemy dies (7 against 4)'); assert.equal(g.find(s, 'a').zone, 'base', 'mine survives');
+        s.bfs[1].units[P].push(card(s, 'r', 'Trusty Ramhound', P)); Z.hand.push(card(s, 'bm', 'Blood Money', P));
+        cast(s, P, O, 'bm', ['r']);
+        assert.equal(g.find(s, 'r').zone, 'trash'); assert.equal(Z.base.filter(c => g.cd(s, c).name === 'Gold').length, 2, 'Blood Money: a friendly unit gives 2 Gold');
+      }
+      { // Trusty Ramhound +1 with another unit here; Ancient Warmonger [Assault] = enemy units here; Laurent Bladekeeper has Ganking
+        const { s, P, O, Z } = fresh(['Trusty Ramhound', 'Ancient Warmonger', 'Laurent Bladekeeper', 'Noxus Hopeful']);
+        const r = card(s, 'r', 'Trusty Ramhound', P); s.bfs[0].units[P].push(r); const m0 = g.hp(s, r);
+        s.bfs[0].units[P].push(card(s, 'w', 'Ancient Warmonger', P)); assert.equal(g.hp(s, r), m0 + 1, 'Ramhound +1');
+        s.bfs[0].units[O].push(card(s, 'e1', 'Noxus Hopeful', O), card(s, 'e2', 'Noxus Hopeful', O));
+        assert.equal(g.kwOf(s, g.find(s, 'w').c).assault, 2, 'Warmonger: [Assault 2]');
+        Z.base.push(card(s, 'l', 'Laurent Bladekeeper', P)); assert.ok(g.kwOf(s, g.find(s, 'l').c).ganking, 'Laurent: Ganking');
+      }
+      { // Minotaur Reckoner: units can't move to base. Simian Ancestor: buffed, it readies
+        const { s, P, O, Z } = fresh(['Minotaur Reckoner', 'Simian Ancestor', 'Noxus Hopeful']);
+        s.bfs[0].units[P].push(card(s, 'u', 'Noxus Hopeful', P)); s.bfs[1].units[O].push(card(s, 'mr', 'Minotaur Reckoner', O));
+        assert.ok(/Minotaur/.test(g.apply(s, { type: 'move', seat: P, iid: 'u', to: { zone: 'base', p: P } }) || ''), 'no move to base');
+        const sa = card(s, 'sa', 'Simian Ancestor', P); sa.ex = true; Z.base.push(sa); g._test.buff(s, sa); assert.equal(sa.ex, false, 'Simian readied');
+      }
+      { // Sudden Storm: 4 to an attacking unit instead of 2
+        const { s, P, O, Z } = fresh(['Sudden Storm', 'Jaull-Fish']);
+        const big = card(s, 'big', 'Jaull-Fish', O); s.bfs[0].units[O].push(big); s.bfs[0].units[P].push(card(s, 'me', 'Jaull-Fish', P));
+        s.showdown = { bf: 0, att: O, focus: P, passes: 0, fresh: false, last: null };
+        Z.hand.push(card(s, 'ss', 'Sudden Storm', P)); s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'ss', targets: ['big'] }), null);
+        g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+        assert.equal(big.dmg, 4, 'attacking: 4 damage');
+      }
+    }
     { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
       // the AI's Discipline, cast for its card in a fight already won, goes on its own unit
       const { s, P, O, Z, unit } = legendGame('Rengar, Pridestalker');

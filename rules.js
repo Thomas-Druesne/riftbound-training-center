@@ -31,7 +31,7 @@ function kw(text) {
   const n = re => { const m = re.exec(u); return m ? (m[1] ? +m[1] : 1) : 0; };
   const k = {
     assault: n(/\[Assault(?: (\d+))?\]/), shield: n(/\[Shield(?: (\d+))?\]/),
-    tank: /\[Tank\]/.test(u), ganking: /\[Ganking\]/.test(u), deploy: /^\s*\[Deploy\]/.test(t), accelerate: /\[Accelerate\]/.test(t),
+    tank: /\[Tank\]/.test(u), ganking: /\[Ganking\]|^\s*Ganking\b/.test(u) /* Laurent Bladekeeper: "Ganking" without brackets */, deploy: /^\s*\[Deploy\]/.test(t), accelerate: /\[Accelerate\]/.test(t),
     onPlayDraw: n(/When you play me, draw (\d+)/i),
     // Ambush / "can be played to a battlefield": may enter directly where you already have units
     ambush: /\[Ambush\]|can be played to a battlefield/i.test(t),
@@ -368,6 +368,16 @@ Object.assign(CARD_FX, {
   'Mindsplitter': [{ kind: 'pick', from: 'oppHand', then: 'discard', reveal: true }],
   'Peak Guardian': [{ kind: 'buff', me: true }, { kind: 'buffHere' }],
   'Scrapheap': [{ kind: 'draw', n: 1 }],
+  // Proving Grounds, Spiritforged
+  "Gentlemen's Duel": [T('might', { n: 3, side: 'friendly', setMark: true }), T('duel', { side: 'enemy' })],
+  'Bushwhack': [{ kind: 'enterReady' }, { kind: 'token', name: 'Gold', n: 1, ex: true }],
+  'Detonate': [T('kill', { gear: true, ctrlDraw: 2 })],
+  'Angle Shot': [T('equipToggle', {}), { kind: 'draw', n: 1 }],
+  'Sudden Storm': [T('dmg', { n: 2, where: 'bf', nAttacking: 4 })],
+  'Pickpocket': [T('kill', { gear: true, opt: true, maxE: 1, ifKill: [{ who: 'self', kind: 'token', name: 'Gold', n: 1, ex: true }] })],
+  'Guards!': [{ kind: 'token', name: 'Sand Soldier', n: 1 }, { kind: 'may', text: 'Payer 1 puissance Order pour redresser le Sand Soldier ?', pay: { e: 0, p: [['Order']] }, fx: [{ who: 'self', kind: 'readyToken', name: 'Sand Soldier' }] }],
+  'Blood Money': [T('kill', { where: 'bf', max: 2, gold: true })],
+  'Rally the Troops': [{ kind: 'rally' }, { kind: 'draw', n: 1 }],
 });
 const FROM_HAND = /^\s*If you played this from your hand,\s*/i;
 function playFx(card, ctx = {}) {
@@ -501,6 +511,12 @@ const TRIG_FX = {
   'Mushroom Pouch': { begin: [{ who: 'self', kind: 'draw', n: 1, cond: 'hiddenAtBf' }] },
   'Dazzling Aurora': { endTurn: [{ who: 'self', kind: 'aurora' }] },
   'Karma, Channeler': { recycle: [{ who: 'self', kind: 'buff' }] },
+  'Guardian of the Passage': { hold: [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit', 'Gear'] }, then: 'hand' }] },
+  'Apprentice Smith': { move: [{ who: 'self', kind: 'topIf', type: 'Gear' }] },
+  'Overzealous Fan': { defend: [{ who: 'self', kind: 'may', text: 'Détruire Overzealous Fan pour renvoyer une unité attaquante à sa base ?', fx: [{ who: 'self', kind: 'killMe' }, T('recall', { side: 'enemy', where: 'here' })] }] },
+  'Harpoon Squad': { moveFrom: [T('might', { n: 2, side: 'friendly', self: true, cond: 'fromBf' })] },
+  'Last Rites': { conquer: [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'] }, then: 'playPaid' }], hold: [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'] }, then: 'playPaid' }] },
+  'Altar of Memories': { allyDies: [{ who: 'self', kind: 'may', text: 'Épuiser Altar of Memories : piocher 1, puis remettre une carte de votre main sous votre deck ?', exMe: true, fx: [{ who: 'self', kind: 'draw', n: 1 }, { who: 'self', kind: 'pick', from: 'hand', any: true, then: 'toDeck' }] }] },
 };
 function triggerFx(card, ev) {
   const hand = TRIG_FX[card.name] || CHAMP_FX[card.name]; if (hand) return (hand[ev] || []).map(e => ({ ...e }));
@@ -919,6 +935,8 @@ const AB_FLAGS = {
   'Baited Hook': [{ fx: [T('kill', { side: 'friendly' }), { who: 'self', kind: 'pick', from: 'top', n: 5, filter: { types: ['Unit'], maxMightKilled: 1 }, then: 'playFree', toBanishFirst: true }] }],
   'Vi, Destructive': [{ fx: [T('might', { n: 1, side: 'friendly', self: true })], payOther: 'recycle1' }],
   'Forge of the Future': [{ fx: [{ who: 'self', kind: 'recycleAnyTrash', n: 4 }] }],
+  'Temporal Portal': [{ fx: [{ who: 'self', kind: 'academy' }] }],
+  'Azir, Ascendant': [{ fx: [T('swapPlaces', { side: 'friendly', notSelf: true })], once: true }],
 };
 
 // [Empowered] / [Level N] "I have ..." sentences: { emp, lv, might, kw, ready } ("[Level 3] I enter ready" too)
