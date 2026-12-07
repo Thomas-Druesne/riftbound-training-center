@@ -877,6 +877,29 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       Z2.runes.splice(0); s2.players[P2].pool = { e: 1, p: ['any'] };
       assert.ok(/Deflect/.test(g.apply(s2, { type: 'play', seat: P2, iid: 'sg', targets: ['ir'] }) || ''), 'no Power left for Deflect: refused');
     }
+    { // Rampage: the friendly unit and the enemy unit hit each other; paying the extra Body Power gives the friendly one +2 first.
+      // Inferna played by [Ambush] into my attack is an attacker: [Assault 2] counts in the combat
+      for (const pay of [true, false]) {
+        const { s, P, O, Z } = legendGame('Annie, Dark Child');
+        s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; });
+        for (const n of ['Rampage', 'Body Rune', 'Noxus Hopeful', 'Kinkou Initiate']) s.cd[by(n).id] = by(n);
+        Z.runes.push(card(s, 'br', 'Body Rune', P)); Z.runes.forEach(r => (r.ex = false));
+        Z.base.push(card(s, 'ra', 'Noxus Hopeful', P)); s.bfs[0].units[O].push(card(s, 'rb', 'Kinkou Initiate', O)); Z.hand.push(card(s, 'rp', 'Rampage', P));
+        assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'rp', targets: ['ra', 'rb'], extra: pay }), null);
+        assert.equal(Z.runes.find(r => r.iid === 'br') ? 'kept' : 'paid', pay ? 'paid' : 'kept', 'Body Power paid only when asked');
+        g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+        assert.equal(g.hp(s, g.find(s, 'ra').c), pay ? 6 : 4, 'Rampage: +2 only when paid');
+        assert.equal(g.find(s, 'rb').zone, 'trash', 'the enemy unit dies'); assert.equal(g.find(s, 'ra').c.dmg, 3, 'mine takes its Might');
+      }
+      const { s, P, O, Z } = legendGame('Annie, Dark Child');
+      s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; });
+      for (const n of ['Inferna', 'Pit Rookie', 'Kinkou Initiate']) s.cd[by(n).id] = by(n);
+      Z.base.push(card(s, 'pr', 'Pit Rookie', P)); s.bfs[0].units[O].push(card(s, 'ki', 'Kinkou Initiate', O)); s.bfs[0].ctrl = O; Z.hand.push(card(s, 'if', 'Inferna', P));
+      assert.equal(g.apply(s, { type: 'move', seat: P, iid: 'pr', to: { bf: 0, side: P } }), null);
+      assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'if', to: { bf: 0 } }), null);
+      for (let i = 0; i < 6 && (s.pending || s.showdown); i++) { if (s.pending) g.apply(s, { type: 'resolve', seat: s.pending.to, iids: [] }); else g.apply(s, { type: 'pass', seat: s.showdown.focus }); }
+      assert.ok(s.log.some(l => l.msg.includes('(5) contre') && l.msg.includes('(3).')), 'Inferna attacks with 1 + [Assault 2]');
+    }
     { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
       // the AI's Discipline, cast for its card in a fight already won, goes on its own unit
       const { s, P, O, Z, unit } = legendGame('Rengar, Pridestalker');

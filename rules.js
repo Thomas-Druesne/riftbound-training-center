@@ -76,7 +76,8 @@ const CARD_FX = {
   'Brawl': [T('assault', { n: 'might' })],
   'Cannon Barrage': [{ kind: 'aoeAll', n: 2, scope: 'combat', side: 'enemy' }],
   'Challenge': [T('mark', { side: 'friendly' }), T('duel', { side: 'enemy' })],
-  'Rampage': [T('mark', { side: 'friendly' }), T('duel', { side: 'enemy' })],
+  // "As you play this, you may pay [Body] as an additional cost": +2 to the friendly unit before they hit each other
+  'Rampage': [T('mark', { side: 'friendly' }), T('duel', { side: 'enemy', markMightPaid: 2 })],
   'Marching Orders': [T('mark', { side: 'friendly' }), T('duel', { side: 'enemy', where: 'bf' })],
   'Clash of Giants': [T('mark'), T('duel')],
   'Charm': [T('recall', { side: 'enemy', anyLoc: true })],
@@ -198,6 +199,8 @@ Object.assign(CARD_FX, {
   'Sea Monkey': [{ who: 'self', kind: 'buff', me: true, cond: 'paidExtra' }],
   'Gust Monk': [T('assault', { n: 2, cond: 'paidExtra' })],
   'Akshan, Mischievous': [T('steal', { gear: true, side: 'enemy', cond: 'paidExtra' })],
+  'Clockwork Keeper': [{ who: 'self', kind: 'draw', n: 1, cond: 'paidExtra' }],
+  'Crescent Guardian': [T('ready', { self: true, cond: 'paidExtra' })], // the extra cost only once a spell was played this turn (game.js)
   'Imperial Decree': [{ who: 'self', kind: 'decree' }],
   'Tactical Retreat': [T('retreat', { side: 'friendly' })],
   'Alpha Strike': [T('alpha', { side: 'friendly' })],
@@ -899,7 +902,8 @@ const DEPLOY_FX = {
 
 // "You may pay <cost> as an additional cost to play me"
 function extraCost(text) {
-  const m = /You may pay ((?::rb_(?:energy_\d+|rune_\w+):)+) as an additional cost to play me/.exec(text || '');
+  // "... to play me", "As you play this, ..." (not the [Accelerate] reminder text in parentheses)
+  const m = /you may pay ((?::rb_(?:energy_\d+|rune_\w+):)+) as an additional cost/i.exec((text || '').replace(/\([^)]*\)/g, ''));
   return m ? parseCost(m[1]) : null;
 }
 

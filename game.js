@@ -562,7 +562,7 @@ function resolveTop(s) {
   (s.fxPre || (s.fxPre = {}))[c.iid] = (cb.targets || []).slice();
   if ((cb.targets || []).length) (s.fxDeclared || (s.fxDeclared = {}))[c.iid] = true;
   const sh = cb.show;
-  s.fxQueue = [...fx.map(e => ({ ...e, n: e.n === 'showMight' ? (sh ? sh.m : 0) : e.n === 'showPower' ? (sh ? sh.p : 0) : e.n, by: p, card: d.name, src: c.iid, preBf: cb.bf, ...(cb.hidBf != null ? { hidBf: cb.hidBf } : {}), showOff: !!sh })), ...(s.fxQueue || [])];
+  s.fxQueue = [...fx.map(e => ({ ...e, n: e.n === 'showMight' ? (sh ? sh.m : 0) : e.n === 'showPower' ? (sh ? sh.p : 0) : e.n, by: p, card: d.name, src: c.iid, preBf: cb.bf, ...(cb.hidBf != null ? { hidBf: cb.hidBf } : {}), showOff: !!sh, paidExtra: !!cb.paidExtra })), ...(s.fxQueue || [])];
   const run0 = s.fxRun; s.fxRun = true; // the spell's effects first, then its "when you play a spell" triggers
   if (cb.caster) for (const u of mineOnBoard(s, cb.caster)) trigger(s, u, 'playSpell', cb.caster, bfIdx(s, u), { ctxCost: d.energy || 0 });
   s.fxRun = run0;
@@ -1220,7 +1220,7 @@ function applyTarget(s, e, iid, p) {
   }
   else if (e.op === 'duelSelf') { const o = e.src && find(s, e.src); if (o && ['base', 'bf'].includes(o.zone)) duel(s, o, f); return; }
   else if (e.op === 'stunOrKill') { if (c.st) { kill(s, f); syncCtrl(s); return; } c.st = true; log(s, `${N} est étourdi${src}.`); }
-  else if (e.op === 'duel') { const o = s.fxMark && find(s, s.fxMark); s.fxMark = null; if (o) { if (e.markMight) o.c.tb = (o.c.tb || 0) + e.markMight; if (e.preMight) c.tb = (c.tb || 0) + e.preMight; duel(s, o, f); } return; }
+  else if (e.op === 'duel') { const o = s.fxMark && find(s, s.fxMark); s.fxMark = null; if (o) { if (e.markMight) o.c.tb = (o.c.tb || 0) + e.markMight; if (e.markMightPaid && e.paidExtra) { o.c.tb = (o.c.tb || 0) + e.markMightPaid; log(s, `${name(s, o.c)} gagne +${e.markMightPaid} force ce tour (${e.card}, coût additionnel payé).`); } if (e.preMight) c.tb = (c.tb || 0) + e.preMight; duel(s, o, f); } return; }
   else if (e.op === 'swap') { // Switcheroo: the two units' Mights are swapped this turn
     const o = s.fxMark && find(s, s.fxMark); s.fxMark = null; if (!o || o.c === c) return;
     const a = hp(s, o.c), b = hp(s, c);
@@ -1861,7 +1861,8 @@ function playCard(s, who, a, opt = {}) {
     if (!plan(cost)) return `Pas assez de runes pour jouer ${d.name} (${costText(cost)}).`;
     if (deflN && !plan(R.sumCost(cost, { e: 0, p: Array(deflN).fill(null) }))) return `Deflect : choisir ${deflIds.map(id => name(s, find(s, id).c)).join(', ')} coûte ${deflN} puissance en plus. Pas assez de runes.`;
     if (deflN) cost = R.sumCost(cost, { e: 0, p: Array(deflN).fill(null) });
-    const xc = R.extraCost(d.text); // "you may pay ... as an additional cost": paid when it can be, unless declined
+    const tT = (s.typesT || {})[p], spellT = !!tT && tT.turn === s.turn && tT.list.includes('Spell');
+    const xc = d.name === 'Crescent Guardian' && !spellT ? null : R.extraCost(d.text); // "you may pay ... as an additional cost": paid when it can be, unless declined
     if (xc && a.extra !== false && plan(R.sumCost(cost, xc))) { cost = R.sumCost(cost, xc); paidExtra = true; }
     paid = pay(s, p, cost);
   }
@@ -1903,7 +1904,7 @@ function playCard(s, who, a, opt = {}) {
   if (d.type === 'Spell') {
     // spells go on the stack: the opponent may respond with Reactions before it resolves
     const tg = (Array.isArray(a.targets) ? a.targets : []).filter(id => typeof id === 'string' && find(s, id)).slice(0, 4);
-    c.cb = { by: p, seen: false, show, hand: f.zone === 'hand', flow: !!flow, recycle: !!opt.recycle, repeat: repN, legion, targets: tg, bf: fromHidden ? f.bf : a.bf, hidBf: fromHidden ? f.bf : null, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
+    c.cb = { by: p, seen: false, show, hand: f.zone === 'hand', flow: !!flow, recycle: !!opt.recycle, repeat: repN, legion, paidExtra, targets: tg, bf: fromHidden ? f.bf : a.bf, hidBf: fromHidden ? f.bf : null, fx: R.playFx(d, { legion, xp: pl.xp || 0 }).length > 0 };
     (s.chain || (s.chain = [])).push(c);
     log(s, `✦ ${seatName(s, p)} lance ${d.name}${how}. ${s.chain.length > 1 ? 'En réponse sur la pile.' : 'Sur la pile : l’adversaire peut réagir.'}`);
     c.cb.caster = p; // "when you play a spell" units (Ravenbloom Student) trigger as it resolves: a countered spell gives nothing

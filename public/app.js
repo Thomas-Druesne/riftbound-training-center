@@ -1465,7 +1465,7 @@ function targetCount(d) {
 const aimable = L => L && L.bfCard == null && (L.zone === 'base' || L.bf != null) && ['Unit', 'Gear'].includes((cardOf(L.c) || {}).type);
 function playCard(iid, extra = {}) {
   const d = cardOf((locate(iid) || {}).c), n = targetCount(d), rep = !!d && /\[Repeat\]/.test(d.text || '') && !/Choose one/i.test(d.text || '');
-  if (!n && !rep) return send({ type: 'play', iid, ...extra });
+  if (!n && !rep) return askExtra(iid, d, extra, x => send({ type: 'play', iid, ...x }));
   // [Repeat] spells always open the bar: paying the extra cost is a switch there (the repeat's targets are picked too)
   S.cast = { iid, extra, n, picks: [], rep: rep && costLabel(d.text, 'Repeat') };
   hideMenu(); renderAim(); drawArrows();
@@ -1479,7 +1479,27 @@ const aimN = c => (c.extra.repeat ? c.n * 2 : c.n); // a repeated spell takes it
 function aimEnd(go) {
   const c = S.cast; S.cast = null;
   renderAim(); drawArrows();
-  if (go && c) send({ type: c.kind || 'play', iid: c.iid, targets: c.picks, ...c.extra });
+  if (!go || !c) return;
+  const done = x => send({ type: c.kind || 'play', iid: c.iid, targets: c.picks, ...x });
+  if (c.kind === 'activate') return done(c.extra);
+  askExtra(c.iid, cardOf((locate(c.iid) || {}).c), c.extra, done);
+}
+// "you may pay <runes> as an additional cost" (Rampage, Pyke, Clockwork Keeper...): asked once the targets are chosen
+const EXTRA_RE = /you may pay ((?::rb_\w+:)+) as an additional cost/i;
+const noReminder = t => (t || '').replace(/\([^)]*\)/g, ''); // not the [Accelerate] reminder text
+function askExtra(iid, d, extra, then) {
+  const m = d && EXTRA_RE.exec(noReminder(d.text));
+  const tT = m && S.v.typesT && S.v.typesT[S.me], spellT = !!tT && tT.turn === S.v.turn && tT.list.includes('Spell');
+  if (!m || extra.extra !== undefined || (d.name === 'Crescent Guardian' && !spellT)) return then(extra);
+  const gain = (/(?:if you paid the additional cost|if you do),\s*([^.]*\.)/i.exec(noReminder(d.text)) || [])[1] || '';
+  const go = yes => { closeModal(); then({ ...extra, extra: yes }); };
+  openModal(h('div', { class: 'pg' },
+    h('div', { class: 'pg-step' }, d.name), h('h2', {}, `Payer ${rbText(m[1])} en plus ?`),
+    gain ? h('p', {}, 'Si payé : ' + rbText(gain)) : null,
+    h('div', { class: 'pg-cards' }, cardView(d)),
+    h('div', { class: 'pg-actions' },
+      h('button', { class: 'btn big', onclick: () => go(false) }, 'Non'),
+      h('button', { class: 'btn gold big', onclick: () => go(true) }, 'Oui, payer'))));
 }
 // card text symbols for menus: ':rb_energy_2:' -> '2 ⚡', ':rb_rune_fury:' -> '◆ Fury', ':rb_might:' -> 'force'
 const rbText = s => s.replace(/:rb_energy_(\d+):/g, '$1 ⚡').replace(/:rb_rune_rainbow:/g, '◆ au choix').replace(/:rb_rune_(\w+):/g, (m, d) => '◆ ' + d[0].toUpperCase() + d.slice(1)).replace(/:rb_might:/g, 'force').replace(/:rb_exhaust:/g, '↷');
@@ -1695,7 +1715,7 @@ function cardMenu(e, iid) {
   menu(e, d ? d.name : 'Carte cachée', [
     L.zone === 'hidden' && mine ? ['✦ Jouer la carte cachée (gratuit)', () => playCard(iid)] : null,
     inHand && HIDDEN_RE.test(txt) ? { sub: 'Cacher (payez 1 puissance)', items: myBfs.length ? myBfs.map(i => [bfName(i), () => send({ type: 'hide', iid, bf: i })]) : [['Ayez d’abord une unité sur un champ de bataille', () => {}]] } : null,
-    inHand && /as an additional cost to play me/.test(txt) ? (S.v.auto && S.v.auto[S.me]
+    inHand && EXTRA_RE.test(noReminder(txt)) ? (S.v.auto && S.v.auto[S.me]
       ? ['✦ Jouer sans le coût additionnel', () => send({ type: 'play', iid, extra: false })]
       : ['✦ Jouer avec le coût additionnel (payé à la main)', () => send({ type: 'play', iid, extra: true })]) : null,
     // The Academy (held this turn): the next spell has [Repeat] equal to its cost
@@ -1715,7 +1735,7 @@ function cardMenu(e, iid) {
     ...(inHand && mine && d && d.type === 'Unit' ? S.v.bfs.map((b, i) => i).filter(i => {
       const b = S.v.bfs[i];
       return b.ctrl === S.me || (/\[Ambush\]|can be played to a battlefield/i.test(txt) && b.units[S.me].length) || (/where there are enemy units/i.test(txt) && b.units[other(S.me)].length);
-    }).map(i => [`✦ Jouer sur ${bfName(i)}`, () => send({ type: 'play', iid, to: { bf: i } })]) : []),
+    }).map(i => [`✦ Jouer sur ${bfName(i)}`, () => askExtra(iid, d, {}, x => send({ type: 'play', iid, to: { bf: i }, ...x }))]) : []),
     ...(inHand && mine && d && /^\s*\[Deploy\]/.test(txt) ? S.v.bfs.map((b, i) => [`✦ Déployer sur ${bfName(i)}`, () => send({ type: 'play', iid, to: { bf: i } })]) : []),
     L.zone === 'chain' ? ['Contrer (vers la défausse)', () => mv(iid, { p: o, zone: 'trash', pos: 'top' })] : null,
     onBoard ? [c.ex ? 'Redresser' : 'Épuiser', () => send({ type: 'exhaust', iid }), 'Espace'] : null,
@@ -1868,7 +1888,7 @@ document.addEventListener('pointerup', e => {
     // only Ambush units go straight to a battlefield; the others are played to base
     const ambush = /\[Ambush\]|can be played to a battlefield/i.test(data.text);
     const okBf = to.bf != null && data.type === 'Unit' && (ambush || S.v.bfs[to.bf].ctrl === S.me);
-    return send({ type: 'play', iid: d.iid, to: okBf ? { bf: to.bf } : undefined }).then(() => { if (els.get(d.iid) && locate(d.iid) && locate(d.iid).zone === src.zone) animateFrom(els.get(d.iid), gr); });
+    return askExtra(d.iid, data, {}, x => send({ type: 'play', iid: d.iid, to: okBf ? { bf: to.bf } : undefined, ...x }).then(() => { if (els.get(d.iid) && locate(d.iid) && locate(d.iid).zone === src.zone) animateFrom(els.get(d.iid), gr); }));
   }
   if (d.el.dataset.viewer) { const real = els.get(d.iid); if (real) origin.set(d.iid, gr); }
   const L = locate(d.iid);
