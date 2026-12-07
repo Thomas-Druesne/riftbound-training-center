@@ -477,6 +477,8 @@ function tvMain(s, me, e, id, sim) {
       // (on my own unit it is a real loss: worse than a shot wasted on an enemy already dead, Falling Star's second hit)
       sim.dmg.set(id, (sim.dmg.get(id) || 0) + e.n); return sign > 0 ? 0.04 * e.n : -0.3 - 0.04 * e.n;
     case 'kill': sim.gone.add(id); return sign * w;
+    case 'dame': return 0.2 * G.hp(s, c); // Dame the Despoiler: the strongest unit here, either side
+    case 'lacerate': if (G.hp(s, c) <= 3) { sim.gone.add(id); return sign * w; } return c.emp ? sign * 1 : -0.3; // Lacerate: disempower, kill if 3 Might or less
     case 'hand': sim.gone.add(id); return sign * w * (G.cd(s, c).supertype === 'Token' || (e.banishMax != null && G.hp(s, c) <= e.banishMax) ? 1 : 0.6); // Wind and Ghosts: banished
     case 'deck': sim.gone.add(id); return sign * w * 0.9;
     case 'recall': {
@@ -704,6 +706,7 @@ function phaseMain(s, me, level, post) {
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
     if (!['Unit', 'Gear', 'Spell'].includes(d.type) || noPlay(s, me, d)) continue;
     if (d.name === 'Perched Grimwyrm' && grimBf(s, me) == null) continue; // only to a battlefield conquered this turn
+    if (d.name === 'Glowstone') continue; // explodes on my own units unless given away the same turn: not played by the AI
     if (d.type === 'Spell' && !R.playFx(d).length) continue; // effect not understood: not cast
     if (d.type === 'Spell' && PLAN.noSpell) continue;
     const plan = fxPlan(s, me, d, c.iid);
@@ -972,7 +975,7 @@ function chooseTarget(s, me, level, e, opts) {
   if (level === 'easy') return opts[rnd(opts.length)];
   const mine = id => [...s.players[me].zones.base, ...s.bfs.flatMap(b => b.units[me])].some(c => c.iid === id);
   const card = id => { for (const p of ['p1', 'p2']) { const c = [...s.players[p].zones.base, ...s.bfs.flatMap(b => b.units[p])].find(x => x.iid === id); if (c) return c; } return null; };
-  const harm = ['dmg', 'kill', 'stun', 'hand', 'recall', 'deck', 'dmgSplash', 'duel'].includes(e.op) || (e.op === 'might' && e.n < 0);
+  const harm = ['dmg', 'kill', 'stun', 'hand', 'recall', 'deck', 'dmgSplash', 'duel', 'lacerate'].includes(e.op) || (e.op === 'might' && e.n < 0);
   const score = id => {
     const c = card(id); if (!c) return -99;
     const v = G.hp(s, c), dies = e.op === 'kill' || (e.op === 'dmg' && v - (c.dmg || 0) <= e.n);
@@ -990,8 +993,9 @@ function phaseEquip(s, me, level) {
   if (!units.length) return acts;
   // [Empower]: a unit (or the legend) whose [Empowered] text helps, with Energy to spare
   for (const c of [...z.base, ...z.legend, ...s.bfs.flatMap(b => b.units[me])]) {
-    const d = G.cd(s, c), cost = !c.emp && /\[Empower\]/.test(d.text || '') && R.kwCost(d.text, 'Empower');
-    if (!cost || level === 'easy' || !R.statics(d.text).some(x => x.emp)) continue;
+    const d = G.cd(s, c), f = G.find(s, c.iid), cost = !c.emp && (d.text || '').includes('[Empower]') && f && G.empCost(s, me, f);
+    if (!cost || level === 'easy' || (!(d.text || '').includes('[Empowered]') && !R.triggerFx(d, 'empowered').length)) continue;
+    if (d.name === 'Platewyrm Egg' && c.ex) continue; // its cost exhausts it
     const plan = R.planCost(pool, null, cost); if (!plan) continue;
     spend(pool, plan); acts.push({ type: 'empower', iid: c.iid });
   }

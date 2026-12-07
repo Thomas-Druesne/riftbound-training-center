@@ -1085,6 +1085,40 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
         g.apply(s, { type: 'resolve', seat: P, iids: ['mm'] }); assert.equal(g.find(s, 'mm').zone, 'base', 'Mega-Mech played from the trash');
       }
     }
+    { // Vendetta sweep
+      const fresh = names => {
+        const G0 = legendGame('Annie, Dark Child'), { s } = G0;
+        s.bfs.forEach(b => { b.units.p1 = []; b.units.p2 = []; b.ctrl = null; b.hidden = []; });
+        for (const n of names) s.cd[by(n).id] = by(n);
+        return G0;
+      };
+      const cast = (s, P, O, iid, targets) => { s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid, targets }), null, 'play ' + iid); s.auto[P] = true; g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P }); };
+      { // Empower: Frostcoat Mother costs 1 less per rune; Apprentice Mage predicts when it becomes Empowered; Guttural Roar +4 on it
+        const { s, P, O, Z } = fresh(['Frostcoat Mother', 'Apprentice Mage', 'Guttural Roar']);
+        const fm = card(s, 'fm', 'Frostcoat Mother', P); Z.base.push(fm);
+        assert.equal(g.empCost(s, P, g.find(s, 'fm')).e, Math.max(0, 12 - g.runesOf(s, P).length), 'Frostcoat: 12 minus my runes');
+        const am = card(s, 'am', 'Apprentice Mage', P); Z.base.push(am); s.auto[P] = false;
+        assert.equal(g.apply(s, { type: 'empower', seat: P, iid: 'am' }), null); s.auto[P] = true;
+        assert.ok(am.emp); assert.equal(s.pending && s.pending.kind, 'predict', 'Predict 2 on becoming Empowered');
+        g.apply(s, { type: 'resolve', seat: P, iids: [] });
+        const m0 = g.hp(s, am); Z.hand.push(card(s, 'gr', 'Guttural Roar', P)); cast(s, P, O, 'gr', ['am']); assert.equal(g.hp(s, am), m0 + 4, 'Roar: +4 on an Empowered unit');
+      }
+      { // Consuming Curse: +1 per copy in my trash; Ol' Poro can't be played early; Pakaa Protector reveals the top card
+        const { s, P, O, Z } = fresh(['Consuming Curse', 'Noxus Hopeful', "Ol' Poro", 'Pakaa Protector']);
+        const v = card(s, 'v', 'Noxus Hopeful', O); s.bfs[0].units[O].push(v); Z.trash.push(card(s, 'cc0', 'Consuming Curse', P));
+        Z.hand.push(card(s, 'cc', 'Consuming Curse', P)); cast(s, P, O, 'cc', ['v']); assert.equal(v.dmg, 3, '2 + 1 per other copy in the trash');
+        s.players[P].tn = 2; Z.hand.push(card(s, 'op', "Ol' Poro", P)); assert.ok(/premiers tours/.test(g.apply(s, { type: 'play', seat: P, iid: 'op' }) || ''), "Ol' Poro refused");
+        const pk = card(s, 'pk', 'Pakaa Protector', P); s.bfs[1].units[P].push(pk); Z.main.unshift(card(s, 'top', 'Consuming Curse', P));
+        const m0 = g.hp(s, pk); s.fxQueue = [{ who: 'self', kind: 'pakaa', by: P, card: 'Pakaa Protector', src: 'pk' }]; g._test.runFx(s);
+        assert.equal(g.find(s, 'top').zone, 'trash'); assert.equal(g.hp(s, pk), m0 + 2, 'Pakaa: not a unit, +2');
+      }
+      { // Repair Specialist: [Assault] = my gear; Shadowblade Lurker: 2 less per copy in my trash
+        const { s, P, O, Z } = fresh(['Repair Specialist', 'Shadowblade Lurker', 'Platewyrm Egg']);
+        const rs = card(s, 'rs', 'Repair Specialist', P); Z.base.push(rs, card(s, 'g1', 'Platewyrm Egg', P), card(s, 'g2', 'Platewyrm Egg', P));
+        assert.equal(g.kwOf(s, rs).assault, 2, 'Assault 2 with two gear');
+        Z.trash.push(card(s, 'sl', 'Shadowblade Lurker', P)); const d = g._test.discount(s, P, by('Shadowblade Lurker')); assert.equal(d && d.e, 2);
+      }
+    }
     { // Rengar, Pridestalker: one +1 per unit played (its text is not also read as a unit's "When you play a unit");
       // the AI's Discipline, cast for its card in a fight already won, goes on its own unit
       const { s, P, O, Z, unit } = legendGame('Rengar, Pridestalker');
