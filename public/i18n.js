@@ -45,7 +45,7 @@ const EN = {
   'Contrôle (clic : moi / clic droit : adversaire)': 'Control (click: me / right-click: opponent)', 'Combat (unités des deux côtés) ou conquête (+1 point)': 'Combat (units on both sides) or conquer (+1 point)',
   'Carte cachée (Hidden)': 'Hidden card', 'Votre carte cachée (Hidden) : glissez ici une carte [Hidden] de votre main': 'Your hidden card: drag a [Hidden] card from your hand here',
   'Énergie en réserve': 'Energy in pool', 'de n’importe quel domaine': 'of any domain', 'au choix': 'any', '◆ au choix': '◆ any',
-  'CACHÉE': 'HIDDEN', 'PUISSANTE': 'MIGHTY', 'RENFORCÉE': 'EMPOWERED', 'ÉTOURDI': 'STUNNED', 'RÉVÉLÉE': 'REVEALED', 'attaché': 'attached',
+  'CACHÉE': 'HIDDEN', 'PUISSANTE': 'MIGHTY', 'RENFORCÉE': 'EMPOWERED', 'BUFFÉE': 'BUFFED', 'ÉTOURDI': 'STUNNED', 'RÉVÉLÉE': 'REVEALED', 'attaché': 'attached',
   // HUD, dock
   'Tour': 'Turn', 'Joueur actif': 'Active player', 'Expérience (XP) — clic : +1, clic droit : −1': 'Experience (XP) — click: +1, right-click: −1',
   'Créer des jetons dans votre base (clic droit sur un champ de bataille pour les y créer)': 'Create tokens in your base (right-click a battlefield to create them there)',

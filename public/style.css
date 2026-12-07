@@ -507,6 +507,8 @@ select option { background: #0b1828; color: var(--txt); }
 
 /* keyword / XP badges */
 .badge.mighty { top: 4px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #fff1c2, #f5c84b); color: #2a1d05; font-size: 9px; height: 16px; padding: 0 6px; letter-spacing: .08em; }
+.badge.buffed { top: 4px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #fff27a, #ffd400); color: #2a1d05; font-size: 9px; height: 16px; padding: 0 6px; letter-spacing: .08em; }
+.badge.buffed.low { top: 26px; }
 .score .xp { font-family: var(--f-cond); font-weight: 700; font-size: 11px; color: var(--teal); border: 1px solid #0ac8b955; border-radius: 9px; padding: 1px 7px; cursor: pointer; }
 .score .xp:hover { border-color: var(--teal); }
 .pg-cards .card.toss::after { animation: tossIn .35s var(--ease); }

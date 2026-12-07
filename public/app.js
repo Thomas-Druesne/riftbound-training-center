@@ -904,7 +904,9 @@ function syncCard(c, faceDown, extraCls, zone) {
   if (data && data.supertype === 'Token') el.classList.add('token');
   if (c.rev) bd.append(h('span', { class: 'badge rev' }, T('RÉVÉLÉE')));
   // [Mighty]: a unit with 5+ Might on the board
-  if (data && data.type === 'Unit' && (zone === 'base' || /^p[12]$/.test(zone)) && mightShown(c) >= 5) bd.append(h('span', { class: 'badge mighty' }, T('PUISSANTE')));
+  const mighty = data && data.type === 'Unit' && (zone === 'base' || /^p[12]$/.test(zone)) && mightShown(c) >= 5;
+  if (mighty) bd.append(h('span', { class: 'badge mighty' }, T('PUISSANTE')));
+  if (c.buff > 0) bd.append(h('span', { class: 'badge buffed' + (mighty || c.st ? ' low' : '') }, T('BUFFÉE')));
   if (c.st) { bd.append(h('span', { class: 'badge stun' }, T('ÉTOURDI'))); el.classList.add('stun'); }
   return el;
 }
