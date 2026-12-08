@@ -184,7 +184,7 @@ async function startRoom(r) {
   aiTick(r);
 }
 const AI_SPEED = process.env.AI_SPEED != null ? Number(process.env.AI_SPEED) : 1; // tests: 0 = no pause
-const AI_DELAY = { pass: 900, chainPass: 900, chainResolve: 700, resolve: 900, startTurn: 1000, fight: 1100, endTurn: 800, play: 750, move: 550, chooseBf: 1500, callParity: 1400, chooseFirst: 1400, rollDice: 1200, mulligan: 1800 };
+const AI_DELAY = { pass: 1400, chainPass: 1400, chainResolve: 1100, resolve: 1400, startTurn: 1600, fight: 1800, endTurn: 1300, play: 1300, move: 1000, chooseBf: 2000, callParity: 1800, chooseFirst: 1800, rollDice: 1600, mulligan: 2400 }; // slow enough to follow each action on screen
 // The AI's next action. A bug in the AI must never freeze the game: fall back to the safe move (let the spell
 // resolve, pass, answer the prompt, end the turn).
 // peek: only look (AI.next advances the AI's plan in mem, so a look uses a copy)
@@ -238,7 +238,7 @@ function aiTick(r) {
     } else r.ai.errors = 0;
     broadcast(r);
     aiTick(r);
-  }, (AI_DELAY[first.type] || 600) * AI_SPEED);
+  }, (AI_DELAY[first.type] || 1000) * AI_SPEED);
 }
 const deckById = id => readDecks().find(d => d.id === id);
 

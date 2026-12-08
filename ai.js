@@ -235,14 +235,16 @@ function evaluate0(m, me) {
   for (const p of [me, op]) for (const u of allUnits(t, p)) { u.dmg = 0; u.stun = false; if (p === op) u.ready = true; }
   t.sc[op] = []; // the opponent's turn: holds score first (no final-point limit), then conquests
   t.bfs.forEach((b, i) => { if (b.ctrl === op) { t.score[op]++; t.sc[op].push(i); } });
-  if (t.score[op] >= t.win) return -1e6;
+  // a lost position still has a best line (most points, board kept): never a flat score, or every play looks the same
+  const lost = u => -1e6 + 10 * u.score[me] + ew('ev_might') * (mightOf(u, me) - mightOf(u, op)) + ew('ev_units') * (allUnits(u, me).length - allUnits(u, op).length) + 3 * u.bfs.filter(b => b.ctrl === me).length;
+  if (t.score[op] >= t.win) return lost(t);
   if (m.pro) { // the reply that hurts me most: greedy, all-in on one battlefield, or nothing
     const replies = [greedyAttack(t, op), ...t.bfs.map((b, i) => t.base[op].filter(u => u.ready && u.m > 0).map(u => ({ iid: u.iid, to: i })))];
     let worst = null;
     for (const r of replies) { const u = clone(t); applyMoves(u, op, r); const k = 10 * (u.score[op] - u.score[me]) + 0.6 * (mightOf(u, op) - mightOf(u, me)) + u.bfs.filter(b => b.ctrl === op).length * 3; if (!worst || k > worst.k) worst = { k, u }; }
     Object.assign(t, worst.u);
   } else applyMoves(t, op, greedyAttack(t, op));
-  if (t.score[op] >= t.win) return -1e6 + t.score[me];
+  if (t.score[op] >= t.win) return lost(t);
   let ctrl = 0;
   for (const b of t.bfs) { if (b.ctrl === me) { t.score[me]++; ctrl++; } else if (b.ctrl === op) ctrl--; }
   return 10 * (t.score[me] - t.score[op]) + (t.score[me] >= t.win ? 400 : 0) + (t.boostUsed ? 1.2 * m.boost.n : 0) + ew('ev_might') * (mightOf(t, me) - mightOf(t, op))
@@ -1286,8 +1288,9 @@ function guess(s, me) {
 }
 function evalState(s, me) {
   const op = other(me);
-  if (s.winner) return s.winner === me ? 1000 : -1000;
   const P = s.players, might = p => unitsAll(s, p).reduce((a, c) => a + G.hp(s, c), 0);
+  // a loss further away, or with more of my points on the board, is better: the AI keeps looking for the out
+  if (s.winner) return s.winner === me ? 1000 - s.turn : -1000 + 2 * s.turn + 10 * P[me].score + 0.5 * (might(me) - might(op));
   const near = p => Math.max(0, P[p].score - s.winScore + 4) ** 2; // the last points weigh more
   return 10 * (P[me].score - P[op].score) + ew('st_near') * (near(me) - near(op)) + ew('st_ctrl') * s.bfs.reduce((a, b) => a + (b.ctrl === me) - (b.ctrl === op), 0)
     + ew('st_might') * (might(me) - might(op)) + ew('st_hand') * (P[me].zones.hand.length - P[op].zones.hand.length) + ew('st_runes') * (G.runesOf(s, me).length - G.runesOf(s, op).length);
@@ -1296,7 +1299,7 @@ function evalState(s, me) {
 // the best few attacks, each played out on guessed copies of the game
 // Each candidate is played out on the same guessed copies of the game (common draws: a fairer comparison), one
 // guess per round, rounds repeated while time allows (a rollout takes ~5 ms: dozens of guesses fit, not a handful)
-const PRO_MS = +process.env.PRO_MS || 700, PRO_MIN = 6, PRO_MAX = 32;
+const PRO_MS = +process.env.PRO_MS || 1200, PRO_MIN = 8, PRO_MAX = 48;
 function proPick(s, me, cands, run) {
   const t0 = Date.now(), sum = cands.map(() => 0), n = cands.map(() => 0);
   for (let r = 0; r < PRO_MAX; r++) {
