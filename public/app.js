@@ -540,7 +540,7 @@ function askShowOff(iid) {
   const w = ((/\[Show Off\] (?:a |an )?([^.]*)\./.exec((d.text || '').replace(/\([^)]*\)/g, '')) || [])[1]) || '';
   const e = /:rb_energy_(\d+): or more/.exec(w);
   const ok = x => { const xd = cardOf(x); if (!xd || xd.type === 'Legend') return false;
-    return /gear/i.test(w) ? xd.type === 'Gear' : /\[Hidden\]/.test(w) ? /\[Hidden\]/.test(xd.text || '') : /Mech/.test(w) ? (xd.tags || []).includes('Mech') : /unit/i.test(w) ? xd.type === 'Unit' : e ? (xd.energy || 0) >= +e[1] : true; };
+    return /gear/i.test(w) ? xd.type === 'Gear' : /\[Hidden\]/.test(w) ? HIDDEN_RE.test(xd.text || '') : /Mech/.test(w) ? (xd.tags || []).includes('Mech') : /unit/i.test(w) ? xd.type === 'Unit' : e ? (xd.energy || 0) >= +e[1] : true; };
   const me = S.me, z = v.players[me].zones;
   const cands = [...z.hand.filter(x => x.iid !== iid), ...z.base, ...v.bfs.flatMap(b => [...b.units[me], ...((b.gear || {})[me] || [])])].filter(ok);
   if (!cands.length) return Promise.resolve(undefined);
@@ -1453,7 +1453,7 @@ function stackGrab(P, key = 'stackPos', what = 'la fenêtre de pile') {
   return g;
 }
 /* ---------- targets: chosen when a spell is cast, shown as arrows from the stack ---------- */
-const HIDDEN_RE = /\[Hidden\]|(^|\n)Hidden \(/;
+const HIDDEN_RE = /^\s*(?:\[[^\]]+\](?:\s*\d+)?\s*(?:\([^)]*\))?\s*)*\[Hidden\]|(^|\n)Hidden \(/; // own keyword only (rules.js kw): Ember Monk merely mentions [Hidden]
 // how many units / gear the text designates ("a unit", "an enemy unit", "two friendly units"...)
 function targetCount(d) {
   if (!d || d.type !== 'Spell') return 0;
@@ -1899,7 +1899,7 @@ document.addEventListener('pointerup', e => {
   if (to.hide != null) return animateFrom(d.el, gr);
   // a [Hidden] card dropped on my side of a battlefield is hidden there (face down), not played: playing it
   // would trigger "when you play a unit" effects (the menu "Jouer" still plays it face up).
-  if (to.bf != null && to.side === S.me && !e.shiftKey && src && src.zone === 'hand' && data && HIDDEN_RE.test(data.text || '') && !/[Ambush]/i.test(data.text || ''))
+  if (to.bf != null && to.side === S.me && !e.shiftKey && src && src.zone === 'hand' && data && HIDDEN_RE.test(data.text || '') && !/\[Ambush\]/i.test(data.text || ''))
     return send({ type: 'hide', iid: d.iid, bf: to.bf }).then(() => { if (els.get(d.iid) && locate(d.iid) && locate(d.iid).zone === src.zone) animateFrom(els.get(d.iid), gr); });
   const ontoBoard = to.zone === 'base' || to.bf != null;
   if (src && (src.zone === 'hand' || src.zone === 'champion') && ontoBoard && !e.shiftKey && data && data.type === 'Spell') { animateFrom(d.el, gr); return playCard(d.iid); }

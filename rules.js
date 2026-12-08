@@ -44,7 +44,8 @@ function kw(text) {
     deathDraw: n(/\[Deathknell\]\s*\[(?:>|&gt;)\]\s*Draw (\d+)\./),
     backline: /\[Backline\]/.test(u), disarm: n(/\[Disarm(?: (\d+))?\]/), deflect: n(/\[Deflect(?: (\d+))?\]/),
     weaponmaster: /\[Weaponmaster\]/.test(t),
-    hidden: /\[Hidden\]|(^|\n)Hidden \(/.test(t), quickDraw: /^[^.]*\[Quick-Draw\]/.test(t) && !/has \[Quick-Draw\]/.test(t), equip: /\[Equip\]/.test(t),
+    // the card's own keyword, in its leading keyword block: Ember Monk, Noxus Saboteur, Teemo... only mention [Hidden]
+    hidden: /^\s*(?:\[[^\]]+\](?:\s*\d+)?\s*(?:\([^)]*\))?\s*)*\[Hidden\]|(^|\n)Hidden \(/.test(t), quickDraw: /^[^.]*\[Quick-Draw\]/.test(t) && !/has \[Quick-Draw\]/.test(t), equip: /\[Equip\]/.test(t),
     // timing permission of the card itself: a leading [Reaction] / [Action] keyword (not an "[Action][>]" ability)
     reaction: timing(t, 'Reaction'), action: timing(t, 'Action'),
   };

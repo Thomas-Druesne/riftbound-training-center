@@ -698,12 +698,15 @@ const afford = (s, me, list) => { // can this sequence of cards be paid from run
 const BF_UNIT = /When you play me to a battlefield|If you play me to a battlefield|(?:if|while) I'm at a battlefield|When you play me, (?:play|give|deal|stun|move)[^.]* here\b/i;
 const bfUnit = d => d.type === 'Unit' && BF_UNIT.test((d.text || '').replace(/\([^)]*\)/g, ''));
 const heldBfs = (s, me) => s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !noUnitsHere(s, i));
+// room for one more face-down card (game.js 'hide': Bandle Tree holds two, a Bushwhack Trap there one more)
+const hideRoom = (s, me, i) => (s.bfs[i].hidden || []).length < (s.bfs[i].card && G.cd(s, s.bfs[i].card).name === 'Bandle Tree' ? 2 : 1)
+  + ((s.bfs[i].gear || {})[me] || []).filter(g => G.cd(s, g).name === 'Bushwhack Trap').length;
 function phaseMain(s, me, level, post) {
   const z = s.players[me].zones, op = other(me);
   const cands = [], FREE = { e: 0, p: [] };
   const sabo = i => s.bfs[i].units[op].some(u => G.cd(s, u).name === 'Noxus Saboteur'); // "Your opponents' [Hidden] cards can't be revealed here"
   const hiddenMine = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !sabo(i) && !(noUnitsHere(s, i) && G.cd(s, c).type === 'Unit')).map(c => ({ c, i })));
-  const hidFree = s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !(s.bfs[i].hidden || []).length && !noUnitsHere(s, i));
+  const hidFree = s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && hideRoom(s, me, i) && !noUnitsHere(s, i));
   for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c), ...z.banish.filter(x => x.anvil === me)]) { // Runeblade Anvil, Akali: banished cards I may play
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
     if (!['Unit', 'Gear', 'Spell'].includes(d.type) || noPlay(s, me, d)) continue;

@@ -302,6 +302,7 @@ assert.equal(s.bfs[1].ctrl, 'p2', 'undo restores the combat');
 }
 { // declared targets stay on the stack item; Hidden in manual mode; Hidden without brackets
   assert.ok(require('./rules').kw('Hidden (Hide now for :rb_rune_rainbow: to react with later.) When you play me...').hidden);
+  assert.ok(!require('./rules').kw('When you play a card from [Hidden], give me +2 :rb_might: this turn.').hidden, 'Ember Monk only mentions [Hidden]');
   const cs = [...cards, { id: 'S', name: 'Zap', type: 'Spell', energy: 0, domain: ['Fury'], text: 'Deal 3 to a unit. Deal 3 to a unit.' },
     { id: 'H', name: 'Sneak', type: 'Unit', energy: 2, might: 2, domain: ['Fury'], text: '[Hidden] (Hide now.)' }];
   const t = newGame(deck('B1'), deck('B2'), cs);
