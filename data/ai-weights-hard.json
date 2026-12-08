@@ -1,0 +1,19 @@
+{
+ "profile": "hard",
+ "menu": "normal",
+ "updated": "2026-12-08T14:18:59.806Z",
+ "games": 76000,
+ "history": [
+  {
+   "date": "2026-12-08",
+   "change": "st_ctrl 2.5 → 2.192, trap 0.5 → 0.26, st_runes 0.3 → 0.404",
+   "score": 0.554,
+   "games": 600
+  }
+ ],
+ "weights": {
+  "st_ctrl": 2.192,
+  "st_runes": 0.404,
+  "trap": 0.26
+ }
+}

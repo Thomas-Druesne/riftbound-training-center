@@ -12,7 +12,7 @@ let SIM = 0; // > 0 while the pro simulates (no look-ahead inside a look-ahead)
 // self-play (tune.js, run by .github/workflows/ai-tuning.yml). mem.weights overrides them (the tuner's challenger).
 // Evaluation weights (ev_*, st_*, uv_*) follow the profile of the top-level decision, also inside the pro's rollouts.
 const DEF0 = { ev_might: 0.6, ev_units: 0.3, ev_ctrl: 1.5, ev_drew: 0.8, st_near: 2, st_ctrl: 2.5, st_might: 0.6, st_hand: 0.8, st_runes: 0.3,
-  uv_kw: 1.2, uv_tank: 1, uv_gank: 0.5, bv_gank: 0.6, uv_champ: 1, uv_ready: 0.8, uv_adv: 1.5 };
+  uv_kw: 1.2, uv_tank: 1, uv_gank: 0.5, bv_gank: 0.6, uv_champ: 1, uv_ready: 0.8, uv_adv: 1.5, marginLethal: 2.5 };
 const DEF = {
   normal: { ...DEF0, remPen: 0.6, play: 1.5, trap: 0.5, margin: 1, ab: 0.8 },
   hard: { ...DEF0, remPen: 0.6, play: 1.2, trap: 0.5, margin: 1.5, ab: 0.5 },
@@ -776,7 +776,9 @@ function phaseMain(s, me, level, post) {
   };
   let pick = best(null);
   // (one trick kept even at some cost; a second one only when it costs almost nothing: measured, more loses tempo)
-  const margin = w(level, 'margin'), kept2 = reserve2 && !list.some(x => reserve2.includes(x.d)) ? best(reserve2) : null;
+  // opponent two points from the win while I hold a battlefield: one unanswered attack ends the game, the trick matters more
+  const lethal = s.players[op].score >= s.winScore - 2 && s.bfs.some(b => b.ctrl === me);
+  const margin = w(level, 'margin') * (lethal ? w(level, 'marginLethal') : 1), kept2 = reserve2 && !list.some(x => reserve2.includes(x.d)) ? best(reserve2) : null;
   if (kept2 && pick.v - kept2.v < 0.6) pick = kept2;
   else if (reserve && !list.some(x => x.d === reserve)) { const kept = best(reserve); if (pick.v - kept.v < margin) pick = kept; }
   // legend / unit [Add] abilities (Darius, Kai'Sa, Ornn, Mordekaiser...): used when the extra resource lets me play more

@@ -1,0 +1,26 @@
+{
+ "profile": "pro",
+ "menu": "hard",
+ "updated": "2026-12-08T14:15:13.774Z",
+ "games": 1472,
+ "history": [
+  {
+   "date": "2026-12-08",
+   "change": "st_runes 0.3 → 0.254, bv_gank 0.6 → 0.687",
+   "score": 0.563,
+   "games": 192
+  },
+  {
+   "date": "2026-12-08",
+   "change": "st_near 2 → 2.366, ev_might 0.6 → 0.763",
+   "score": 0.552,
+   "games": 192
+  }
+ ],
+ "weights": {
+  "ev_might": 0.763,
+  "st_near": 2.366,
+  "st_runes": 0.254,
+  "bv_gank": 0.687
+ }
+}
