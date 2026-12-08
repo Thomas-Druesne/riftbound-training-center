@@ -46,7 +46,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ai-weights-${{ matrix.profile }}.json reports/ai-tuning-${{ matrix.profile }}.md
+          # -f: reports/ is in .gitignore (a plain add fails, and the night's learning was lost)
+          git add -f data/ai-weights-${{ matrix.profile }}.json reports/ai-tuning-${{ matrix.profile }}.md
           git diff --cached --quiet && exit 0
           git commit -m "AI tuning (${{ matrix.profile }}): weights and report"
           for i in 1 2 3 4 5; do
