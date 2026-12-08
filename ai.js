@@ -702,7 +702,7 @@ function phaseMain(s, me, level, post) {
   const sabo = i => s.bfs[i].units[op].some(u => G.cd(s, u).name === 'Noxus Saboteur'); // "Your opponents' [Hidden] cards can't be revealed here"
   const hiddenMine = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !sabo(i) && !(noUnitsHere(s, i) && G.cd(s, c).type === 'Unit')).map(c => ({ c, i })));
   const hidFree = s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && !(s.bfs[i].hidden || []).length && !noUnitsHere(s, i));
-  for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c)]) {
+  for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c), ...z.banish.filter(x => x.anvil === me)]) { // Runeblade Anvil, Akali: banished cards I may play
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
     if (!['Unit', 'Gear', 'Spell'].includes(d.type) || noPlay(s, me, d)) continue;
     if (d.name === 'Perched Grimwyrm' && grimBf(s, me) == null) continue; // only to a battlefield conquered this turn
@@ -1053,7 +1053,7 @@ function manaAbilities(s, me, showdownOnly) {
     if (/only during showdowns/i.test(t) !== !!showdownOnly) continue; // Diana: for fights only
     for (const ab of R.abilities(d)) {
       const add = ab.fx.length === 1 && ab.fx[0].kind === 'add' && ab.fx[0].cost;
-      if (!add || ab.cost.e || ab.cost.p.length || ab.kill || /Banish/.test(ab.text || '') || G.abilityBlocked(s, me, c, ab)) continue;
+      if (!add || ab.cost.e || ab.cost.p.length || ab.kill || (ab.level && (pl.xp || 0) < ab.level) || /Banish/.test(ab.text || '') || G.abilityBlocked(s, me, c, ab)) continue;
       const only = /Use only to play spells|Spend this Power only to play spells/i.test(t) ? ['Spell'] : /only to play units or gear/i.test(t) ? ['Unit', 'Gear'] : /only to play units/i.test(t) ? ['Unit'] : /only to play gear/i.test(t) ? ['Gear'] : null;
       out.push({ c, ab, add, only });
     }

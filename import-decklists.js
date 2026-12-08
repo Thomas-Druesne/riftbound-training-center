@@ -19,9 +19,7 @@ const SOURCES = [
   { file: 'data/decklists/showdown-sacramento-2026-10.txt', label: 'Showdown Sacramento, oct. 2026' },
   { file: 'data/decklists/rq-los-angeles-2026-09.txt', label: 'RQ Los Angeles, sept. 2026' },
 ];
-// Standard ban list (Radiance update effective November 23, 2026, plus earlier bans)
-const BANNED = ['Riven, Broken Blade', "Zhonya's Hourglass", 'Stellacorn Herder', 'Nocturne, Horrifying', 'Rhasa the Sunderer',
-  'Brynhir Thundersong', 'Dazzling Aurora', 'Baited Hook', "Emperor's Dais", 'Star Spring', 'Stacked Deck', "Reaver's Row"];
+const { BANNED } = require('./rules'); // Standard ban list
 const SIDE = 10, MAIN = 39;
 
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();

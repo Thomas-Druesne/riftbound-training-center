@@ -902,6 +902,7 @@ function runFxLoop(s) {
     else if (e.kind === 'enterReady') { (s.enterReady || (s.enterReady = {}))[to] = s.turn; log(s, `Les unités que ${T} joue ce tour arrivent prêtes (${e.card}).`); }
     else if (e.kind === 'tome') { (s.tome || (s.tome = {}))[to] = s.turn; log(s, `Le prochain sort de ${T} ce tour inflige 1 dégât bonus (${e.card}).`); }
     else if (e.kind === 'buffHere') { const me = e.src && find(s, e.src); if (me && me.zone === 'bf') for (const u of (e.all ? [...s.bfs[me.bf].units.p1, ...s.bfs[me.bf].units.p2] : s.bfs[me.bf].units[to]).filter(u => (e.all || u !== me.c) && cd(s, u).type === 'Unit')) buff(s, u); }
+    else if (e.kind === 'namiNext') { s.namiNext = { p: to, turn: s.turn }; log(s, `La prochaine unité que ${T} joue ce tour sera redressée et buffée (${e.card}).`); }
     else if (e.kind === 'ravingWitness') { // reveal the top card: a Mighty unit is drawn, anything else recycled
       const z = s.players[to].zones, top = z.main[0]; if (!top) continue;
       if (cd(s, top).type === 'Unit' && (cd(s, top).might || 0) >= 5) { draw(s, to, 1); log(s, `${T} révèle ${name(s, top)} (Mighty) et le pioche (${e.card}).`); }
@@ -2355,6 +2356,8 @@ function playCard(s, who, a, opt = {}) {
   }
   if (d.type === 'Unit') for (const u of mineOnBoard(s, p)) if (u !== c) trigger(s, u, 'playUnit', p, null);
   radiancePlay(s, p, c, d);
+  // Nami, Headstrong held: the next unit played this turn is readied and buffed
+  if (d.type === 'Unit' && s.namiNext && s.namiNext.p === p && s.namiNext.turn === s.turn) { s.namiNext = null; c.ex = false; buff(s, c); log(s, `${d.name} est redressée et buffée (Nami, Headstrong).`); }
   if (d.type === 'Gear') for (const u of mineOnBoard(s, p)) if (u !== c && cd(s, u).type !== 'Legend') trigger(s, u, 'playGear', p, bfIdx(s, u));
   if (d.type === 'Unit') legendTrigger(s, p, 'playUnit', { cost: d.energy || 0, mighty: hp(s, c) >= 5, iid: c.iid });
   if (d.name === 'Fallen Feline') { // names the spell the opponent has used the most (their trash)

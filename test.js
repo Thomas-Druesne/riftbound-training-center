@@ -1164,6 +1164,14 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
         assert.equal(g.apply(s, { ...a, seat: O, p: O }), null); for (let k = 0; k < 6 && s.chain && s.chain.length; k++) { g.apply(s, { type: 'chainPass', seat: s.chain[s.chain.length - 1].cb.by === P ? O : P }); g.apply(s, { type: 'chainResolve', seat: P }); g.apply(s, { type: 'chainResolve', seat: O }); }
         assert.equal(g.find(s, 'nh').zone, 'base', 'its unit survives (' + ans + ')');
       }
+      { // Nami, Headstrong held: the next unit played this turn enters ready and buffed; Akali, Brash's second move banishes a card I may play
+        const { s, P, O, Z } = fresh(['Nami, Headstrong', 'Noxus Hopeful', 'Akali, Brash']);
+        const nm = card(s, 'nm', 'Nami, Headstrong', P); s.bfs[0].units[P].push(nm); s.fxQueue = [{ who: 'self', kind: 'namiNext', by: P, card: 'Nami, Headstrong', src: 'nm' }]; g._test.runFx(s);
+        Z.hand.push(card(s, 'nh', 'Noxus Hopeful', P)); cast(s, P, O, 'nh', []); const nh = g.find(s, 'nh').c;
+        assert.equal(nh.ex, false, 'Nami: ready'); assert.ok(nh.buff > 0, 'Nami: buffed');
+        const top = Z.main[0]; s.fxQueue = [{ who: 'self', kind: 'anvil', by: P, card: 'Akali, Brash', src: 'nm' }]; g._test.runFx(s);
+        assert.equal(Z.banish[0], top); assert.equal(top.anvil, P, 'Akali: the banished card can be played');
+      }
       { // Stalwart Goatherd kills a gear costing 4 or less; Kai'Sa, Rebel gives spells [Reaction] in her showdown
         const { s, P, O, Z } = fresh(['Stalwart Goatherd', 'Bottled Constellation', 'Glowstone', "Kai'Sa, Rebel", 'Cleave']);
         s.players[O].zones.base.push(card(s, 'bc', 'Bottled Constellation', O), card(s, 'gs', 'Glowstone', O));

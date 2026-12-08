@@ -1740,6 +1740,7 @@ function cardMenu(e, iid) {
     // Gardens of Becoming: a unit there may exhaust to gain 1 XP
     onBoard && mine && d && d.type === 'Unit' && L.zone === 'bf' && bfName(L.bf) === 'Gardens of Becoming' && !c.ex ? ['Gardens of Becoming : s’épuiser, +1 XP', () => send({ type: 'bfAbility', bf: L.bf, iid })] : null,
     ...(inHand && /\[Repeat\]/.test(txt) ? repeatLabels(txt).map((lb, k, all) => [`✦ Jouer avec Repeat${all.length > 1 ? ` ×${k + 1}` : ''} (payez ${lb} en plus)`, () => playCard(iid, { repeat: all.length > 1 ? k + 1 : true })]) : []),
+    L.zone === 'banish' && mine && c.anvil ? ['✦ Jouer cette carte bannie (jusqu’à votre fin de tour)', () => { closeModal(); playCard(iid); }] : null,
     L.zone === 'trash' && mine && c.dfb ? ['✦ Rejouer depuis la défausse (1 puissance)', () => { closeModal(); send({ type: 'play', iid }); }] : null,
     L.zone === 'trash' && mine && d && d.name === 'Undying Legion' ? ['✦ Jouer depuis la défausse ([Legion] : 3 énergie + 1 Fury)', () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     L.zone === 'trash' && mine && /\[Flow\]/.test(txt) ? [`✦ Jouer depuis la défausse (Flow : ${costLabel(txt, 'Flow')})`, () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,

@@ -787,7 +787,7 @@ const MAY = (text, fx, o = {}) => SELF({ kind: 'may', text, fx, ...o });
 const ME = o => T(o.op, { side: 'friendly', self: true, ...o });
 const ATK_DEF = fx => ({ attack: fx, defend: fx });
 const CHAMP_FX = {
-  'Akali, Brash': { move1: [SELF({ kind: 'add', cost: { e: 1, p: [null] } })], move2: [SELF({ kind: 'remind', text: 'bannissez la carte du dessus de votre deck : vous pouvez la jouer jusqu’à votre prochaine phase de fin' })] },
+  'Akali, Brash': { move1: [SELF({ kind: 'add', cost: { e: 1, p: [null] } })], move2: [SELF({ kind: 'anvil' })] },
   'Akali, Deadly Weapon': { move: [T('dmg', { n: 1, nEmp: 2, where: 'bf', opt: true })] },
   'Ambessa, Respected and Feared': { attack: [T('kill', { side: 'enemy', where: 'here', lessThanSrc: true, needEmp: true })] },
   'Aphelios, Exalted': { attach: [SELF({ kind: 'mode', n: 1, unique: true, opts: [
@@ -826,7 +826,7 @@ const CHAMP_FX = {
   'Lux, Illuminated': { playSpell: [ME({ op: 'might', n: 3, cond: 'cost5' })] },
   'Miss Fortune, Captain': { move1: [T('ready', { side: 'friendly', notSelf: true, exOnly: true, opt: true })] },
   'Mordekaiser, Dominating': { attack: [MAY('Défausser 1 carte pour tuer une unité ?', [SELF({ kind: 'discard', n: 1 }), T('kill', {})], { cond: 'hand' })] },
-  'Nami, Headstrong': { hold: [SELF({ kind: 'remind', text: 'la prochaine unité que vous jouez ce tour est redressée et buffée' })] },
+  'Nami, Headstrong': { hold: [SELF({ kind: 'namiNext' })] },
   'Nasus, Guardian of Knowledge': { enemyDiesHere: [SELF({ kind: 'channel', n: 1, ex: true, once: true })] },
   'Pyke, Returned': { enemyDies: [SELF({ kind: 'token', name: 'Gold', n: 1, ex: true, once: true, cond: 'selfAtBf' })] },
   'Qiyana, Victorious': { conquer: [SELF({ kind: 'mode', n: 1, opts: [{ label: 'Piocher 1', fx: [SELF({ kind: 'draw', n: 1 })] }, { label: 'Canaliser 1 rune épuisée', fx: [SELF({ kind: 'channel', n: 1, ex: true })] }] })] },
@@ -1083,4 +1083,8 @@ const DATA_FIX = {
 };
 const fixCard = c => { const f = c && DATA_FIX[c.name]; return f ? { ...c, ...(f.type ? { type: f.type } : {}), ...(f.text ? { text: f.text(c.text || '') } : {}) } : c; };
 
-module.exports = { fixCard, kwAuras, altCost, CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
+// Standard ban list (Radiance update effective November 23, 2026, plus earlier bans): coded in case they come back, never put in a deck
+const BANNED = ['Riven, Broken Blade', "Zhonya's Hourglass", 'Stellacorn Herder', 'Nocturne, Horrifying', 'Rhasa the Sunderer',
+  'Brynhir Thundersong', 'Dazzling Aurora', 'Baited Hook', "Emperor's Dais", 'Star Spring', 'Stacked Deck', "Reaver's Row"];
+
+module.exports = { BANNED, fixCard, kwAuras, altCost, CHAMP_FX, repeatCosts, statics, deployKw, showOff, DEPLOY_FX, LEGEND_FX, extraCost, BF_FX, abilities, auras, triggerFx, CARD_FX, parseCost, kwCost, cardCost, sumCost, planCost, tokensIn, deathTokens, SYNTH_TOKENS, kw, spellFx, planPay, combat, domOf, playFx, entersReady };
