@@ -1149,6 +1149,21 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
         Z.base.push(card(s, 'cs', 'Clanging Sentry', P)); const bb = card(s, 'bb', 'Bubble Bot', P); Z.base.push(bb); assert.ok(g.kwOf(s, bb).disarm >= 1, 'Mech Disarm');
         Z.base.push(card(s, 'wc', 'Watchful Curator', P)); assert.equal(g.deflectCost(s, O, 'bn', null), 1, 'gear Deflect');
       }
+      { const { s, P, O, Z } = fresh(['Elnuk Herd', 'Sett, Kingpin']); const st = card(s, 'st', 'Sett, Kingpin', P); Z.base.push(st); const m0 = g.hp(s, st);
+        Z.hand.push(card(s, 'eh', 'Elnuk Herd', P)); assert.equal(g.apply(s, { type: 'play', seat: P, iid: 'eh' }), null); g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+        assert.equal(g.hp(s, st), m0 + 3, 'Elnuk Herd from hand: +3'); }
+      { const { s, P, O, Z } = fresh(['Elnuk Herd', 'Sett, Kingpin']); const st = card(s, 'st', 'Sett, Kingpin', P); s.bfs[0].units[P].push(st); const m0 = g.hp(s, st);
+        const eh = card(s, 'eh', 'Elnuk Herd', P); eh.hidT = 0; s.turn = 3; s.bfs[0].hidden = [eh]; const r = g.apply(s, { type: 'play', seat: P, iid: 'eh' }); g.apply(s, { type: 'chainPass', seat: O }); g.apply(s, { type: 'chainResolve', seat: P });
+        assert.equal(r, null); assert.equal(g.hp(s, st), m0 + 3, 'Elnuk Herd from hidden: +3'); assert.equal(g.find(s, 'eh').zone, 'main', 'recycled'); }
+      for (const [ans, why] of [['Discipline', 'pump the targeted unit'], ['Frigid Touch', 'shrink the attacker']]) { // the AI answers Rampage on its unit in base
+        const { s, P, O, Z } = fresh(['Rampage', 'Sett, Kingpin', 'Noxus Hopeful', ans]);
+        const st = card(s, 'st', 'Sett, Kingpin', P), nh = card(s, 'nh', 'Noxus Hopeful', O); Z.base.push(st); s.players[O].zones.base.push(nh);
+        const rn = all.find(c => c.name === by(ans).domain[0] + ' Rune'); s.cd[rn.id] = rn; s.players[O].zones.runes = Z.runes.map((r, i) => ({ iid: 'or' + i, cid: rn.id, owner: O, ex: false })); s.players[O].zones.hand.push(card(s, 'an', ans, O));
+        s.auto[P] = false; assert.equal(g.apply(s, { type: 'play', seat: P, iid: (Z.hand.push(card(s, 'rp', 'Rampage', P)), 'rp'), targets: ['st', 'nh'] }), null); s.auto[P] = true;
+        const a = AI.next(s, O, 'hard', {}); assert.equal(a && a.type === 'play' && a.iid, 'an', 'AI answers Rampage: ' + why + ' ' + JSON.stringify(a));
+        assert.equal(g.apply(s, { ...a, seat: O, p: O }), null); for (let k = 0; k < 6 && s.chain && s.chain.length; k++) { g.apply(s, { type: 'chainPass', seat: s.chain[s.chain.length - 1].cb.by === P ? O : P }); g.apply(s, { type: 'chainResolve', seat: P }); g.apply(s, { type: 'chainResolve', seat: O }); }
+        assert.equal(g.find(s, 'nh').zone, 'base', 'its unit survives (' + ans + ')');
+      }
       { // Stalwart Goatherd kills a gear costing 4 or less; Kai'Sa, Rebel gives spells [Reaction] in her showdown
         const { s, P, O, Z } = fresh(['Stalwart Goatherd', 'Bottled Constellation', 'Glowstone', "Kai'Sa, Rebel", 'Cleave']);
         s.players[O].zones.base.push(card(s, 'bc', 'Bottled Constellation', O), card(s, 'gs', 'Glowstone', O));

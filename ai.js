@@ -1188,12 +1188,19 @@ function trickPlan(s, m, i, att, me, d, src) {
 // harm a spell on the stack would do to `me` (its declared targets included)
 function threatOf(s, me, top) {
   const d = G.cd(s, top), fx = R.playFx(d), tg = (top.cb.targets || []).slice();
-  let v = 0, hit = null;
+  let v = 0, hit = null, mark = null;
   for (const e of fx) {
     if (e.kind === 'target') {
       const id = tg.shift(), f = id && G.find(s, id);
+      if (e.op === 'mark') mark = f && ['base', 'bf'].includes(f.zone) ? f.c : null;
       if (!f || f.p !== me) continue;
       const c = f.c, left = G.lethal(s, c) - (c.dmg || 0);
+      // Rampage, Last Breath...: the marked enemy unit hits mine for its Might (+ the spell's pump)
+      if (['duel', 'strike'].includes(e.op) && mark && mark.owner !== me) {
+        const n = G.hp(s, mark) + (e.markMight || 0) + (e.markMightPaid && top.cb.paidExtra ? e.markMightPaid : 0);
+        if (n >= left) { v += worth(s, c); hit = hit || { id, e: { ...e, op: 'dmg', n }, from: mark.iid }; }
+        continue;
+      }
       if (['kill', 'hand', 'deck'].includes(e.op) || (['dmg', 'dmgSplash'].includes(e.op) && e.n >= left)) { v += worth(s, c); hit = hit || { id, e }; }
       else if (e.op === 'recall' || e.op === 'stun') v += 1;
     } else if (e.kind === 'pick' && e.from === 'oppHand') v += s.players[me].zones.hand.length > 1 ? 2.2 : 0.5; // Sabotage: my whole hand seen and my best card gone
@@ -1242,6 +1249,16 @@ function react(s, me, level, top) {
       const saves = e.op === 'blink' || (e.op === 'hand' && th.hit.e.op !== 'hand' && G.cd(s, c).supertype !== 'Token') || (e.op === 'recall' && f.zone === 'bf' && th.hit.e.where === 'bf') || (['might', 'double'].includes(e.op) && toughness > incoming);
       if (saves && ['hand', 'recall'].includes(e.op) && s.showdown && f.zone === 'bf' && f.bf === s.showdown.bf && !keepsFight(s, me, top, c)) continue;
       if (saves && worth(s, c) >= (x.d.energy || 0) * 0.6) return { type: 'play', iid: x.c.iid, targets: [c.iid], bf: f.zone === 'bf' ? f.bf : undefined };
+    }
+    // the hit comes from an enemy unit (Rampage): remove that unit and the spell does nothing
+    const src = th.hit.from && G.find(s, th.hit.from);
+    if (src) for (const x of cards) {
+      if (x.d.type !== 'Spell') continue;
+      const e = R.playFx(x.d).find(y => y.kind === 'target' && y.side !== 'friendly');
+      if (!e || !G.candidates(s, me, { ...e, src: x.c.iid }).includes(src.c.iid)) continue;
+      const left = G.lethal(s, src.c) - (src.c.dmg || 0);
+      const shrinks = e.op === 'might' && typeof e.n === 'number' && e.n < 0 && incoming + e.n < G.lethal(s, c) - (c.dmg || 0); // Decree of Insight: its Might too low to kill mine
+      if (['kill', 'hand', 'deck', 'banish'].includes(e.op) || (['dmg', 'dmgSplash'].includes(e.op) && e.n >= left) || shrinks) return { type: 'play', iid: x.c.iid, targets: [src.c.iid], bf: src.zone === 'bf' ? src.bf : undefined };
     }
   }
   return s.showdown ? combatTrick(s, me, level, true) : null;
