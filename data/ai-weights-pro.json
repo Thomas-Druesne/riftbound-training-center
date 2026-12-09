@@ -1,8 +1,8 @@
 {
  "profile": "pro",
  "menu": "hard",
- "updated": "2026-12-08T14:15:13.774Z",
- "games": 1472,
+ "updated": "2026-12-09T17:03:25.917Z",
+ "games": 5952,
  "history": [
   {
    "date": "2026-12-08",
@@ -15,12 +15,20 @@
    "change": "st_near 2 → 2.366, ev_might 0.6 → 0.763",
    "score": 0.552,
    "games": 192
+  },
+  {
+   "date": "2026-12-09",
+   "change": "bv_gank 0.687 → 0.692, ev_drew 0.8 → 0.735, st_hand 0.8 → 0.597",
+   "score": 0.552,
+   "games": 192
   }
  ],
  "weights": {
   "ev_might": 0.763,
+  "ev_drew": 0.735,
   "st_near": 2.366,
+  "st_hand": 0.597,
   "st_runes": 0.254,
-  "bv_gank": 0.687
+  "bv_gank": 0.692
  }
 }
