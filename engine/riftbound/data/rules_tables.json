@@ -1,0 +1,8823 @@
+{
+ "CARD_FX": {
+  "Avalanche": [
+   {
+    "kind": "aoeAll",
+    "n": 3,
+    "scope": "base",
+    "side": "all"
+   }
+  ],
+  "Back to Back": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "distinct": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "distinct": true
+   }
+  ],
+  "Bellows Breath": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true,
+    "sameLoc": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true,
+    "sameLoc": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true,
+    "sameLoc": true
+   }
+  ],
+  "Block": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "shield",
+    "n": 3,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "tank": true
+   }
+  ],
+  "Blood Rush": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Bonds of Strength": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 1,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "distinct": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 1,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "distinct": true
+   }
+  ],
+  "Brawl": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": "might",
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Cannon Barrage": [
+   {
+    "kind": "aoeAll",
+    "n": 2,
+    "scope": "combat",
+    "side": "enemy"
+   }
+  ],
+  "Challenge": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Rampage": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "markMightPaid": 2
+   }
+  ],
+  "Marching Orders": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Clash of Giants": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Charm": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "anyLoc": true
+   }
+  ],
+  "Cleave": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": 3,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Crescent Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmgSplash",
+    "n": 4,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "splash": 1
+   }
+  ],
+  "Cull the Weak": [
+   {
+    "kind": "sacrifice",
+    "n": 1,
+    "who": "opp"
+   },
+   {
+    "kind": "sacrifice",
+    "n": 1,
+    "who": "self"
+   }
+  ],
+  "Death from Below": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "dfbMark"
+   }
+  ],
+  "Decree of Rage": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 4,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "dom": "Calm"
+   }
+  ],
+  "Decree of Unity": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "dom": "Chaos"
+   }
+  ],
+  "Decree of Insight": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": -5,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "dom": "Body"
+   }
+  ],
+  "Defy": [
+   {
+    "kind": "counter",
+    "maxE": 4,
+    "maxP": 1
+   }
+  ],
+  "Hush": [
+   {
+    "kind": "counter",
+    "minP": 2
+   }
+  ],
+  "Not So Fast": [
+   {
+    "kind": "counter",
+    "mine": true
+   }
+  ],
+  "Riposte": [
+   {
+    "kind": "counter",
+    "store": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": "stored",
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "En Garde": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 1,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "alone": 1
+   }
+  ],
+  "Thwonk!": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "any",
+    "where": "attacking",
+    "max": null
+   }
+  ],
+  "Fight or Flight": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Flash": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "friendly",
+    "where": "bf",
+    "max": null,
+    "opt": true,
+    "distinct": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "friendly",
+    "where": "bf",
+    "max": null,
+    "opt": true,
+    "distinct": true
+   }
+  ],
+  "Flurry of Blades": [
+   {
+    "kind": "aoeAll",
+    "n": 1,
+    "scope": "bf",
+    "side": "all"
+   }
+  ],
+  "For Demacia!": [
+   {
+    "kind": "bfBuff",
+    "shield": 2,
+    "mine": true
+   }
+  ],
+  "Siphon Power, Viktor": [
+   {
+    "kind": "bfBuff",
+    "friendly": 1,
+    "enemy": -1,
+    "floor1": true
+   }
+  ],
+  "Moonfall": [
+   {
+    "kind": "bfBuff",
+    "enemy": -2,
+    "mine": true,
+    "pull": true
+   }
+  ],
+  "Keeper's Verdict": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "deck",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "ownerTop": true
+   }
+  ],
+  "Last Stand": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "double",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Dominus": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "double",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "dominus": true
+   }
+  ],
+  "On the Hunt": [
+   {
+    "kind": "readyAll"
+   }
+  ],
+  "Raucous Anthem": [
+   {
+    "kind": "readyAll"
+   },
+   {
+    "kind": "allMight",
+    "n": 3
+   }
+  ],
+  "Piercing Light": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "distinct": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true
+   }
+  ],
+  "Portal Rescue": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "base"
+   }
+  ],
+  "Thrill of the Hunt": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "any"
+   }
+  ],
+  "Temporal Breach": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "to": "same"
+   }
+  ],
+  "Ride the Wind": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "ready": true
+   }
+  ],
+  "Hunker Down": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "noMove": true
+   },
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Right of Conquest": [
+   {
+    "kind": "draw",
+    "n": 1,
+    "per": "bfCtrl"
+   }
+  ],
+  "Scorched Earth": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 5,
+    "side": "any",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Show of Strength": [
+   {
+    "kind": "draw",
+    "n": 0,
+    "per": "mighty"
+   }
+  ],
+  "Singularity": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 6,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 6,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true
+   }
+  ],
+  "Star-Crossed": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Thermo Beam": [
+   {
+    "kind": "killGearAll"
+   }
+  ],
+  "Twilight Step": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": 3
+   }
+  ],
+  "Unchecked Power": [
+   {
+    "kind": "exhaustAll"
+   },
+   {
+    "kind": "aoeAll",
+    "n": 12,
+    "scope": "bf",
+    "side": "all"
+   }
+  ],
+  "Wind and Ghosts": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "banishMax": 3
+   }
+  ],
+  "Invert Timelines": [
+   {
+    "kind": "wheel",
+    "n": 4
+   }
+  ],
+  "Shuriken Flip": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "opt": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Ntofo Strikes": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "shield",
+    "n": 2,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "setMark": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": "markShield",
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Stacked Deck": [
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Called Shot": [
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Lightning Rush": [
+   {
+    "kind": "pick",
+    "from": "top",
+    "n": 3,
+    "then": "hand",
+    "restTo": "trash",
+    "any": true
+   }
+  ],
+  "Against the Odds": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "friendly",
+    "where": "bf",
+    "max": null,
+    "perEnemy": true
+   }
+  ],
+  "Solari Chief": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stunOrKill",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Switcheroo": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "swap",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "sameLoc": true,
+    "distinct": true
+   }
+  ],
+  "Tideturner": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "swapPlaces",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "notSelf": true,
+    "opt": true
+   }
+  ],
+  "Decree of Focus": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 4,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Fizz, Trickster": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Spell"
+     ],
+     "maxE": 3
+    },
+    "then": "playFree",
+    "recycle": true,
+    "payPower": true
+   }
+  ],
+  "Bedeviling Stranger": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "crowd": 4,
+    "opt": true
+   }
+  ],
+  "Gem Jammer": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kwTurn",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "kw": "ganking"
+   }
+  ],
+  "Patched Porobot": [
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1,
+    "cond": "gear3"
+   }
+  ],
+  "Edge of Night": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "attach",
+    "n": 0,
+    "side": "friendly",
+    "where": "here",
+    "max": null,
+    "ifHidden": true
+   }
+  ],
+  "Repulse": [
+   {
+    "who": "self",
+    "kind": "counter",
+    "mine": true
+   }
+  ],
+  "Time Warp": [
+   {
+    "who": "self",
+    "kind": "extraTurn"
+   }
+  ],
+  "Tomb-Raider Barbara": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "gear": true,
+    "cond": "runes7",
+    "disempFirst": true
+   }
+  ],
+  "Elder Dragon": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true,
+    "diffLoc": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true,
+    "diffLoc": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "distinct": true,
+    "diffLoc": true
+   }
+  ],
+  "Trifarian Captain": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 4,
+    "filter": {
+     "types": [
+      "Unit",
+      "Gear"
+     ],
+     "maxE": 3,
+     "maxP": 1
+    },
+    "then": "hand"
+   }
+  ],
+  "Unyielding Spirit": [
+   {
+    "who": "self",
+    "kind": "noSpellDmg"
+   }
+  ],
+  "Kinkou Initiate": [
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1,
+    "cond": "otherMight5"
+   }
+  ],
+  "Acceptable Losses": [
+   {
+    "who": "self",
+    "kind": "sacGear"
+   }
+  ],
+  "Kennen, Keeper of Balance": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Payer 2 énergie pour étourdir une unité ?",
+    "pay": {
+     "e": 2,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "stun",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Turn to Dust": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "tempo",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gear": true
+   }
+  ],
+  "Vanguard Captain": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Recruit",
+    "n": 2,
+    "here": true,
+    "cond": "legion"
+   }
+  ],
+  "Scrapyard Champion": [
+   {
+    "who": "self",
+    "kind": "discard",
+    "n": 2,
+    "cond": "legion"
+   },
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 2,
+    "cond": "legion"
+   }
+  ],
+  "Hard Bargain": [
+   {
+    "who": "self",
+    "kind": "counterUnless",
+    "e": 2
+   }
+  ],
+  "Mischievous Marai": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "enemy",
+    "where": "here",
+    "max": null,
+    "atBf": true
+   }
+  ],
+  "Emperor's Divide": [
+   {
+    "who": "self",
+    "kind": "bfRecall"
+   }
+  ],
+  "Evelynn, Entrancing": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "to": "here",
+    "opt": true,
+    "notHere": true,
+    "ifHidden": true
+   }
+  ],
+  "Sprite Queen": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Sprite",
+    "n": 1,
+    "ready": true
+   }
+  ],
+  "Annie, Stubborn": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Spell"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Arise!": [
+   {
+    "who": "self",
+    "kind": "arise"
+   }
+  ],
+  "Stalwart Goatherd": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Détruire un équipement de coût 4 ou moins ?",
+    "cond": "anyGear",
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "gear": true,
+      "maxE": 4
+     }
+    ]
+   }
+  ],
+  "Buhru Captain": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Piocher 1 carte ? (Non : buffer cette unité)",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 1
+     }
+    ],
+    "elseFx": [
+     {
+      "who": "self",
+      "kind": "buff",
+      "me": true
+     }
+    ]
+   }
+  ],
+  "Herald of the Emperor": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "setMight",
+    "n": 5,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Dragon Form": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "setMight",
+    "n": 5,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Momentary Companion": [
+   {
+    "who": "self",
+    "kind": "selfTemp",
+    "cond": "notMyTurn"
+   }
+  ],
+  "Mordekaiser, Dominating": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Défausser 1 carte pour détruire une unité ?",
+    "cond": "hand",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "discard",
+      "n": 1
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Poro Herder": [
+   {
+    "who": "self",
+    "kind": "buff",
+    "me": true,
+    "cond": "poro"
+   },
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1,
+    "cond": "poro"
+   }
+  ],
+  "Rebuttal": [
+   {
+    "who": "self",
+    "kind": "counter",
+    "maxE": 4,
+    "steal": true
+   }
+  ],
+  "Relentless Pursuit": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "markMoved": true,
+    "pursuit": true
+   },
+   {
+    "who": "self",
+    "kind": "pursuit"
+   }
+  ],
+  "Safety Inspector": [
+   {
+    "who": "self",
+    "kind": "sacrifice"
+   },
+   {
+    "who": "opp",
+    "kind": "sacrifice"
+   }
+  ],
+  "Shadow Dash": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "toMine": true,
+    "dash": true
+   }
+  ],
+  "Void Assault": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Aspiring Engineer": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Gear"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "An Offer You Can't Refuse": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "gear": true
+   },
+   {
+    "who": "opp",
+    "kind": "token",
+    "name": "Gold",
+    "n": 1,
+    "ex": true
+   }
+  ],
+  "Card Sharp": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Gold",
+    "n": 1,
+    "ex": true
+   }
+  ],
+  "Factory Recall": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gear": true
+   }
+  ],
+  "Ivern, Nurturer": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 3,
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Janna, Savior": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "enemy",
+    "where": "here",
+    "max": null,
+    "atBf": true
+   }
+  ],
+  "Poppy, Paragon": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "self": true,
+    "cond": "oppNear"
+   },
+   {
+    "who": "self",
+    "kind": "xp",
+    "n": 3,
+    "cond": "oppNear"
+   }
+  ],
+  "Tibbers, Annie": [
+   {
+    "who": "self",
+    "kind": "aoeAll",
+    "n": 3,
+    "scope": "bf"
+   }
+  ],
+  "Cataclysm": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Cemetery Attendant": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Downwell": [
+   {
+    "who": "self",
+    "kind": "massBounce",
+    "max": 99
+   }
+  ],
+  "Kennen, Storm of Shuriken": [
+   {
+    "who": "self",
+    "kind": "burn",
+    "n": 2
+   }
+  ],
+  "Lacerate": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "lacerate",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Ornn, Blacksmith": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 4,
+    "filter": {
+     "types": [
+      "Gear"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Remember the Fallen": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit",
+      "Gear"
+     ],
+     "maxE": 3,
+     "maxP": 1
+    },
+    "then": "playFree"
+   },
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit",
+      "Gear"
+     ],
+     "maxE": 3,
+     "maxP": 1
+    },
+    "then": "playFree"
+   },
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit",
+      "Gear"
+     ],
+     "maxE": 3,
+     "maxP": 1
+    },
+    "then": "playFree"
+   }
+  ],
+  "Spectral Matron": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ],
+     "maxE": 3,
+     "maxP": 1
+    },
+    "then": "playFree"
+   }
+  ],
+  "The Harrowing": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "playFree"
+   }
+  ],
+  "Undying Loyalty": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ],
+     "maxE": 2,
+     "maxP": 1
+    },
+    "then": "playFree"
+   }
+  ],
+  "Temptation": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Shakedown": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 6,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Pyke, Dockside Butcher": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "self": true,
+    "cond": "paidExtra"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "self": true,
+    "cond": "paidExtra"
+   }
+  ],
+  "Blast Corps Cadet": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Sea Monkey": [
+   {
+    "who": "self",
+    "kind": "buff",
+    "me": true,
+    "cond": "paidExtra"
+   }
+  ],
+  "Gust Monk": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Akshan, Mischievous": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "steal",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "gear": true,
+    "cond": "paidExtra"
+   }
+  ],
+  "Clockwork Keeper": [
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1,
+    "cond": "paidExtra"
+   }
+  ],
+  "Crescent Guardian": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "self": true,
+    "cond": "paidExtra"
+   }
+  ],
+  "Imperial Decree": [
+   {
+    "who": "self",
+    "kind": "decree"
+   }
+  ],
+  "Tactical Retreat": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "retreat",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Alpha Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "alpha",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Fox-Fire, Ahri": [
+   {
+    "who": "self",
+    "kind": "foxfire"
+   }
+  ],
+  "Stormbringer, Volibear": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "storm",
+    "n": 0,
+    "side": "friendly",
+    "where": "base",
+    "max": null
+   }
+  ],
+  "Hostile Takeover": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "takeover",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Mirror Image": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mirror",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Keeper of Masks": [
+   {
+    "who": "self",
+    "kind": "copiesOfMe",
+    "n": 2
+   }
+  ],
+  "Dragon's Rage, Lee Sin": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "markMoved": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "atMark": true
+   }
+  ],
+  "Friendship": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 1,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "perTags": [
+     "Bird",
+     "Cat",
+     "Dog",
+     "Poro"
+    ]
+   }
+  ],
+  "Bullet Time, Miss Fortune": [
+   {
+    "who": "self",
+    "kind": "bulletTime"
+   }
+  ],
+  "Void Rush": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 2,
+    "then": "playDisc",
+    "disc": 2,
+    "restTo": "hand"
+   }
+  ],
+  "Acceleration Gate": [
+   {
+    "who": "self",
+    "kind": "readyAny",
+    "n": 4
+   }
+  ],
+  "Profiteer": [
+   {
+    "who": "self",
+    "kind": "profiteer"
+   }
+  ],
+  "Albus Ferros": [
+   {
+    "who": "self",
+    "kind": "albus"
+   }
+  ],
+  "Amateur Demolitionist": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Bomb",
+    "n": 1
+   }
+  ],
+  "Ziggs, Short-Fused": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Bomb",
+    "n": 1
+   }
+  ],
+  "Satchel Charge": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Bomb",
+    "n": 1
+   }
+  ],
+  "Bard, Mercurial": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Épuiser votre légende pour déplacer vos unités vers un champ de bataille libre ?",
+    "cond": "legendReady",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "bardMove"
+     }
+    ]
+   }
+  ],
+  "Blast Cone": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "opt": true
+   }
+  ],
+  "Blind Fury": [
+   {
+    "who": "self",
+    "kind": "blindFury"
+   }
+  ],
+  "Drakehound Packmaster": [
+   {
+    "who": "self",
+    "kind": "blindFury"
+   }
+  ],
+  "Brynhir Thundersong": [
+   {
+    "who": "self",
+    "kind": "muzzle"
+   }
+  ],
+  "Call to Battle": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "toCtrl": true,
+    "markMoved": true
+   },
+   {
+    "who": "self",
+    "kind": "callToBattle"
+   }
+  ],
+  "Cataclysmic Duel": [
+   {
+    "who": "self",
+    "kind": "cataclysm"
+   }
+  ],
+  "Clocktower Guardian": [
+   {
+    "who": "self",
+    "kind": "predict",
+    "n": 3
+   }
+  ],
+  "Conscription": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Dépenser 5 XP pour choisir n’importe quelle unité ennemie ?",
+    "cond": "xp5",
+    "ai": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "xp",
+      "n": -5
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "conscript",
+      "n": 0,
+      "side": "enemy",
+      "where": "bf",
+      "max": null
+     }
+    ],
+    "elseFx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "conscript",
+      "n": 0,
+      "side": "enemy",
+      "where": "bf",
+      "max": 3
+     }
+    ]
+   }
+  ],
+  "Convergent Mutation": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "copyMight",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Crumbling Sands": [
+   {
+    "who": "self",
+    "kind": "counter",
+    "cond": "oppSpell2"
+   }
+  ],
+  "Cursed Sarcophagus": [
+   {
+    "who": "self",
+    "kind": "sarcoBanish"
+   }
+  ],
+  "Decree of Discord": [
+   {
+    "who": "self",
+    "kind": "decree5"
+   }
+  ],
+  "Demon Shade": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "demonShade",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Divine Judgment": [
+   {
+    "who": "self",
+    "kind": "judgment"
+   }
+  ],
+  "Double Trouble": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 3,
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Dropboarder": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "self": true,
+    "cond": "gear2"
+   }
+  ],
+  "Endless Riches": [
+   {
+    "who": "self",
+    "kind": "riches"
+   }
+  ],
+  "Fading Memories": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "tempo",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Fae Dragon": [
+   {
+    "who": "self",
+    "kind": "buffN",
+    "n": 4
+   }
+  ],
+  "Fate Weaver": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 4,
+    "filter": {
+     "types": [
+      "Spell"
+     ],
+     "minE": 4
+    },
+    "then": "hand"
+   }
+  ],
+  "Firebrand Raider": [
+   {
+    "who": "opp",
+    "kind": "readyAll"
+   }
+  ],
+  "Frostcoat Cub": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": -2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Gentle Gemdragon": [
+   {
+    "who": "self",
+    "kind": "readyRunes",
+    "n": 2
+   }
+  ],
+  "Heedless Resurrection": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ],
+     "leKilled": true
+    },
+    "then": "playFree",
+    "payPower": false
+   }
+  ],
+  "Here to Help": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "hand",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "playDisc",
+    "disc": 3,
+    "toCtrlBf": true
+   }
+  ],
+  "High Note": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": "negExhausted",
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Illaoi, Prophet of the Great Kraken": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Tentacle",
+    "n": 1
+   }
+  ],
+  "Jayce, Man of Progress": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Détruire un de vos équipements pour jouer un équipement de votre main sans payer son énergie ?",
+    "cond": "anyGearMine",
+    "ai": false,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true
+     },
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "hand",
+      "filter": {
+       "types": [
+        "Gear"
+       ],
+       "maxE": 7
+      },
+      "then": "playFree",
+      "payPower": true
+     }
+    ]
+   }
+  ],
+  "Kadregrin the Infernal": [
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 0,
+    "per": "mighty"
+   }
+  ],
+  "Ki Barrier": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "prevent",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "amount": 7
+   }
+  ],
+  "King's Edict": [
+   {
+    "who": "self",
+    "kind": "edict"
+   }
+  ],
+  "Kinkou Monk": [
+   {
+    "who": "self",
+    "kind": "buffN",
+    "n": 2,
+    "other": true
+   }
+  ],
+  "Lord Broadmane": [
+   {
+    "who": "self",
+    "kind": "allKw",
+    "kw": "assault",
+    "n": 1,
+    "notSelf": true
+   }
+  ],
+  "Lotus Trap": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dblDmg",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Masa, Crashing Thunder": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Nami, Headstrong": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Morbid Return": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Morgana, Vindictive": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": "marked",
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Mysterious Chronomancer": [
+   {
+    "who": "self",
+    "kind": "predict",
+    "n": 2
+   }
+  ],
+  "Mystic Reversal": [
+   {
+    "who": "self",
+    "kind": "takeSpell"
+   }
+  ],
+  "Ocean Drake": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "opt": true,
+    "notTag": "Dragon",
+    "notSelf": true
+   }
+  ],
+  "Overt Operation": [
+   {
+    "who": "self",
+    "kind": "overt"
+   }
+  ],
+  "Party Favors": [
+   {
+    "who": "self",
+    "kind": "party"
+   }
+  ],
+  "Possession": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "conscript",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Promising Future": [
+   {
+    "who": "self",
+    "kind": "promise"
+   }
+  ],
+  "Reinforce": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 5,
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "playDisc",
+    "disc": 5
+   }
+  ],
+  "Wild Claw": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 5,
+    "filter": {
+     "types": [
+      "Unit",
+      "Gear"
+     ]
+    },
+    "then": "playDisc",
+    "disc": 5,
+    "thenEmp": true
+   }
+  ],
+  "Resonating Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "toCtrl": true,
+    "plusMight": 2
+   }
+  ],
+  "Royal Entourage": [
+   {
+    "who": "self",
+    "kind": "entourage"
+   }
+  ],
+  "Runeblade Anvil": [
+   {
+    "who": "self",
+    "kind": "anvil"
+   }
+  ],
+  "Scrutinizing Sergeant": [
+   {
+    "who": "self",
+    "kind": "xp",
+    "n": 0,
+    "per": "units"
+   }
+  ],
+  "Seraphine, Not Alone": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Recruit",
+    "n": 1
+   }
+  ],
+  "Shadows of the Past": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand"
+   },
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Shimmering Swimmer": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Détruire une de vos unités ou équipements pour infliger 2 à une unité ?",
+    "cond": "unitsAny",
+    "ai": false,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "notSelf": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "dmg",
+      "n": 2,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Siren's Song": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "movedThisTurn": true
+   }
+  ],
+  "Soulgorger": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "playFree",
+    "payPower": true
+   }
+  ],
+  "Spirit of the Forge": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Renvoyer un de vos équipements en main (Spirit of the Forge se redresse et gagne sa valeur en force) ?",
+    "cond": "anyGearMine",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "forge"
+     }
+    ]
+   }
+  ],
+  "Starhound": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ],
+     "tags": [
+      "Bird",
+      "Cat",
+      "Dog",
+      "Poro"
+     ]
+    },
+    "then": "hand"
+   }
+  ],
+  "Stoic Ferryman": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "here",
+    "max": null,
+    "notSelf": true,
+    "to": "base",
+    "opt": true
+   }
+  ],
+  "Strike Down": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "equipped": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "strike",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "detach": true
+   }
+  ],
+  "Suave Negotiator": [
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1
+   },
+   {
+    "who": "opp",
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Tricksy Tentacles": [
+   {
+    "who": "self",
+    "kind": "tentacles"
+   }
+  ],
+  "Whirlwind": [
+   {
+    "who": "self",
+    "kind": "whirlwind"
+   }
+  ],
+  "Wildclaw Shaman": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Dépenser un buff pour buffer et redresser Wildclaw Shaman ?",
+    "cond": "buffed",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "spendBuff"
+     },
+     {
+      "who": "self",
+      "kind": "buff",
+      "me": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "ready",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "self": true
+     }
+    ]
+   }
+  ],
+  "Windsinger": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": 3,
+    "notSelf": true,
+    "opt": true
+   }
+  ],
+  "Zaun Punk": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Détruire un de vos équipements pour détruire un équipement ?",
+    "cond": "anyGearMine",
+    "ai": false,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "gear": true
+     }
+    ]
+   }
+  ],
+  "Zed, From the Shadows": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Défausser 1 carte pour un jeton Shadow Clone ?",
+    "cond": "hand",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "discard",
+      "n": 1
+     },
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Shadow Clone",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Shadow@0": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "attacking",
+    "max": null,
+    "atBf": true
+   }
+  ],
+  "Arcane Shift": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 3,
+    "side": "enemy",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Chronobreak": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same",
+    "opt": true,
+    "distinct": true,
+    "pay1": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same",
+    "opt": true,
+    "distinct": true,
+    "pay1": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same",
+    "opt": true,
+    "distinct": true,
+    "pay1": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same",
+    "opt": true,
+    "distinct": true,
+    "pay1": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same",
+    "opt": true,
+    "distinct": true,
+    "pay1": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "blink",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "same",
+    "opt": true,
+    "distinct": true,
+    "pay1": true
+   }
+  ],
+  "Counter Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "prevent",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Curtain Call": [
+   {
+    "who": "self",
+    "kind": "mode",
+    "n": 1,
+    "unique": true,
+    "opts": [
+     {
+      "label": "Piocher 1",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "draw",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "label": "Infliger 2 à une unité sur un champ de bataille",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "dmg",
+        "n": 2,
+        "side": "any",
+        "where": "bf",
+        "max": null
+       }
+      ]
+     },
+     {
+      "label": "Infliger 3 à une unité dans une base",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "dmg",
+        "n": 3,
+        "side": "any",
+        "where": "base",
+        "max": null
+       }
+      ]
+     },
+     {
+      "label": "Donner −4 force ce tour à une unité sur un champ de bataille",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "might",
+        "n": -4,
+        "side": "any",
+        "where": "bf",
+        "max": null
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Danger Zone": [
+   {
+    "who": "self",
+    "kind": "allMight",
+    "n": 1,
+    "tag": "Mech"
+   }
+  ],
+  "Death Mark": [
+   {
+    "who": "self",
+    "kind": "burn",
+    "n": 3
+   },
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Shadow Clone",
+    "n": 1
+   }
+  ],
+  "Defiant Dance": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": -2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "distinct": true
+   }
+  ],
+  "Encore": [
+   {
+    "who": "self",
+    "kind": "mode",
+    "n": 2,
+    "opts": [
+     {
+      "label": "Infliger 2 à une unité",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "dmg",
+        "n": 2,
+        "side": "any",
+        "where": "any",
+        "max": null
+       }
+      ]
+     },
+     {
+      "label": "Jouer deux jetons Recruit 1 force",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "token",
+        "name": "Recruit",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "label": "Jusqu'à deux unités +1 force ce tour",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "might",
+        "n": 1,
+        "side": "any",
+        "where": "any",
+        "max": null,
+        "opt": true
+       },
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "might",
+        "n": 1,
+        "side": "any",
+        "where": "any",
+        "max": null,
+        "opt": true,
+        "distinct": true
+       }
+      ]
+     },
+     {
+      "label": "Regarder les 2 cartes du dessus, en piocher 1",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "pick",
+        "from": "top",
+        "n": 2,
+        "then": "hand",
+        "any": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Hexplosive Minefield": [
+   {
+    "who": "self",
+    "kind": "minefield"
+   }
+  ],
+  "Highlander, Yi": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "retreat",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Last Breath, Yasuo": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "strike",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "readyMark": true
+   }
+  ],
+  "Last Caress": [
+   {
+    "who": "self",
+    "kind": "lastCaress"
+   }
+  ],
+  "Lilting Lullaby": [
+   {
+    "who": "self",
+    "kind": "counter",
+    "silence": true
+   }
+  ],
+  "Noxian Guillotine, Darius": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "doom",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "notLegion"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "legion"
+   }
+  ],
+  "Public Execution": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "lessThanMark": true
+   }
+  ],
+  "Realm of Death": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "markMight": 2,
+    "preMight": -2
+   }
+  ],
+  "Showstopper, Sett": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "base",
+    "max": null,
+    "buffFirst": true
+   }
+  ],
+  "Siphoning Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 4,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "n7": 7,
+    "deathChannel": true
+   }
+  ],
+  "Zenith Blade, Leona": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "setMark": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "to": "atMark",
+    "opt": true
+   }
+  ],
+  "Shurelya's Requiem": [
+   {
+    "who": "self",
+    "kind": "readyAll"
+   }
+  ],
+  "Guerilla Warfare, Teemo": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "hidden": true
+    },
+    "then": "hand"
+   },
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "hidden": true
+    },
+    "then": "hand"
+   },
+   {
+    "who": "self",
+    "kind": "freeHide"
+   }
+  ],
+  "Sanction": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "empTurn",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Tornado Warrior": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "empTurn",
+    "n": 0,
+    "side": "any",
+    "where": "here",
+    "max": null,
+    "ifHidden": true,
+    "opt": true
+   }
+  ],
+  "Raging Firebrand": [
+   {
+    "who": "self",
+    "kind": "spellDisc",
+    "n": 5
+   }
+  ],
+  "Wuju Apprentice": [
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 1,
+    "cond": "xp6"
+   }
+  ],
+  "Gutter Guardian": [
+   {
+    "who": "self",
+    "kind": "add",
+    "cost": {
+     "e": 0,
+     "p": [
+      null
+     ]
+    },
+    "cond": "showedOff"
+   }
+  ],
+  "The Empyrean": [
+   {
+    "who": "self",
+    "kind": "predict",
+    "n": "showPower",
+    "cond": "showedOff"
+   },
+   {
+    "who": "self",
+    "kind": "draw",
+    "n": 2,
+    "cond": "showedOff"
+   }
+  ],
+  "Battle Preparations": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "readyRunes",
+    "n": 2,
+    "cond": "showedOff"
+   }
+  ],
+  "Rousing Display": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Recruit",
+    "n": 2,
+    "cond": "notShowedOff"
+   },
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Recruit",
+    "n": 4,
+    "cond": "showedOff"
+   }
+  ],
+  "Primordial Roar": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": "showMight",
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "showedOff"
+   }
+  ],
+  "Incorrigible Construct": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "self": true,
+    "cond": "showedOff"
+   }
+  ],
+  "Forgotten Relic": [
+   {
+    "who": "self",
+    "kind": "relicBurn"
+   }
+  ],
+  "Jayce, Brilliant Inventor": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "notSelf": true,
+    "opt": true
+   }
+  ],
+  "Elnuk Herd": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 3,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "notSelf": true
+   },
+   {
+    "who": "self",
+    "kind": "recycleSelf",
+    "ifHidden": true
+   }
+  ],
+  "Blitzcrank, Impassive": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "to": "here",
+    "opt": true,
+    "notHere": true
+   }
+  ],
+  "Walking Roost": [
+   {
+    "kind": "token",
+    "who": "opp",
+    "name": "Bird",
+    "n": 1
+   }
+  ],
+  "Chakram Dancer": [
+   {
+    "kind": "allKw",
+    "kw": "shield",
+    "n": 1,
+    "here": true,
+    "notSelf": true
+   }
+  ],
+  "Iridescent Avian": [],
+  "Retreat": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "hand",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "channel",
+    "n": 1,
+    "ex": true
+   }
+  ],
+  "Disintegrate": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 3,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "ifKill": [
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Hidden Blade": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "ctrlDraw": 2
+   }
+  ],
+  "Meditation": [
+   {
+    "kind": "draw",
+    "n": 1
+   },
+   {
+    "kind": "draw",
+    "n": 1,
+    "cond": "paidExtra"
+   }
+  ],
+  "Stand United": [
+   {
+    "kind": "buff"
+   },
+   {
+    "kind": "buffPlus"
+   }
+  ],
+  "Confront": [
+   {
+    "kind": "enterReady"
+   },
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Mobilize": [
+   {
+    "kind": "channel",
+    "n": 1,
+    "ex": true,
+    "elseDraw": 1
+   }
+  ],
+  "Catalyst of Aeons": [
+   {
+    "kind": "channel",
+    "n": 2,
+    "ex": true,
+    "elseDraw": 1
+   }
+  ],
+  "Sabotage": [
+   {
+    "kind": "pick",
+    "from": "oppHand",
+    "filter": {
+     "notTypes": [
+      "Unit"
+     ]
+    },
+    "then": "recycle",
+    "reveal": true
+   }
+  ],
+  "Mindsplitter": [
+   {
+    "kind": "pick",
+    "from": "oppHand",
+    "then": "discard",
+    "reveal": true
+   }
+  ],
+  "Peak Guardian": [
+   {
+    "kind": "buff",
+    "me": true
+   },
+   {
+    "kind": "buffHere"
+   }
+  ],
+  "Scrapheap": [
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Gentlemen's Duel": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 3,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "setMark": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "duel",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Bushwhack": [
+   {
+    "kind": "enterReady"
+   },
+   {
+    "kind": "token",
+    "name": "Gold",
+    "n": 1,
+    "ex": true
+   }
+  ],
+  "Detonate": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gear": true,
+    "ctrlDraw": 2
+   }
+  ],
+  "Angle Shot": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "equipToggle",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Sudden Storm": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "nAttacking": 4
+   }
+  ],
+  "Pickpocket": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gear": true,
+    "opt": true,
+    "maxE": 1,
+    "ifKill": [
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Gold",
+      "n": 1,
+      "ex": true
+     }
+    ]
+   }
+  ],
+  "Guards!": [
+   {
+    "kind": "token",
+    "name": "Sand Soldier",
+    "n": 1
+   },
+   {
+    "kind": "may",
+    "text": "Payer 1 puissance Order pour redresser le Sand Soldier ?",
+    "pay": {
+     "e": 0,
+     "p": [
+      [
+       "Order"
+      ]
+     ]
+    },
+    "fx": [
+     {
+      "who": "self",
+      "kind": "readyToken",
+      "name": "Sand Soldier"
+     }
+    ]
+   }
+  ],
+  "Blood Money": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "bf",
+    "max": 2,
+    "gold": true
+   }
+  ],
+  "Rally the Troops": [
+   {
+    "kind": "rally"
+   },
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Smite": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 3,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "smite": true
+   }
+  ],
+  "Monster Harpoon": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "nHidden": 4
+   }
+  ],
+  "Dancing Grenade": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null
+   }
+  ],
+  "Combat Experience": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 1,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "lv6": 3
+   }
+  ],
+  "Smoke and Mirrors": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "swapWithMark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "diffLoc": true
+   },
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
+  "Disposal Order": [
+   {
+    "kind": "mode",
+    "n": 1,
+    "opts": [
+     {
+      "label": "Recycler 3 cartes des défausses adverses",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "recycleOppTrash",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "label": "Piocher 1",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "draw",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Stare Down": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "stareDown"
+   },
+   {
+    "kind": "xp",
+    "n": 1
+   }
+  ],
+  "Insightful Investigator": [
+   {
+    "who": "opp",
+    "kind": "reveal"
+   },
+   {
+    "kind": "may",
+    "text": "Dépenser 2 XP pour choisir une carte de sa main : il la défausse et pioche 1 ?",
+    "cond": "xp2",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "xp",
+      "n": -2
+     },
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "oppHand",
+      "then": "discardDraw"
+     }
+    ]
+   }
+  ],
+  "Bone Skewer": [
+   {
+    "kind": "boneSkewer"
+   }
+  ],
+  "Consult the Heavens": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "shield",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "predict",
+    "n": 1
+   }
+  ],
+  "Burn Away": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "banish",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "unitOrGear": 3
+   },
+   {
+    "kind": "burn",
+    "n": 2
+   }
+  ],
+  "Improvised Projectile": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "gear": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": "markE",
+    "side": "any",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Rally for War": [
+   {
+    "kind": "rallyWar"
+   }
+  ],
+  "Command: Attack": [
+   {
+    "kind": "mode",
+    "n": 1,
+    "opts": [
+     {
+      "label": "Déplacer un équipement [Deploy] allié vers un champ de bataille",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "moveDeploy"
+       }
+      ]
+     },
+     {
+      "label": "Regarder les 5 cartes du dessus : prendre un équipement",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "pick",
+        "from": "top",
+        "n": 5,
+        "filter": {
+         "types": [
+          "Gear"
+         ]
+        },
+        "then": "hand"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Consuming Curse": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "perTrashName": 1
+   }
+  ],
+  "Clairvoyance": [
+   {
+    "kind": "predict",
+    "n": 5
+   },
+   {
+    "kind": "draw",
+    "n": 2
+   }
+  ],
+  "Guttural Roar": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "tgtEmp": 4
+   }
+  ],
+  "Decree of Strength": [
+   {
+    "kind": "pick",
+    "from": "oppHand",
+    "filter": {
+     "dom": "Mind"
+    },
+    "then": "recycle",
+    "reveal": true
+   }
+  ],
+  "Vault Breaker": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gank": true
+   }
+  ],
+  "Skyward Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "anyLoc": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "cond": "xp6"
+   }
+  ],
+  "Isolate": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "isolate": true
+   }
+  ],
+  "Existential Dread": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "attacking",
+    "max": null,
+    "dread": true
+   }
+  ],
+  "Shadow's Call": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "tempo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "noTemp": true
+   },
+   {
+    "kind": "draw",
+    "n": 2
+   }
+  ],
+  "Ashe, Focused": [
+   {
+    "kind": "pick",
+    "from": "oppHand",
+    "then": "asheBanish",
+    "reveal": true
+   }
+  ],
+  "Sett, Brawler": [
+   {
+    "kind": "buff",
+    "me": true
+   }
+  ]
+ },
+ "TRIG_FX": {
+  "Lucian, Merciless": {
+   "conquer": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "any",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Clocktower Guardian": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 3
+    }
+   ],
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "top",
+     "n": 1,
+     "then": "playFree",
+     "payPower": true,
+     "restTo": "banish"
+    }
+   ]
+  },
+  "Dramatic Visionary": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 2
+    }
+   ]
+  },
+  "Ekko, Recurrent": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "recycleDead"
+    },
+    {
+     "who": "self",
+     "kind": "readyRunes",
+     "n": 99
+    }
+   ]
+  },
+  "Glasc Mixologist": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "trash",
+     "filter": {
+      "types": [
+       "Unit"
+      ],
+      "maxE": 3,
+      "maxP": 1
+     },
+     "then": "playFree"
+    }
+   ]
+  },
+  "Kog'Maw, Caustic": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "aoeHere",
+     "n": 4
+    }
+   ]
+  },
+  "Lonely Poro": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "diedAlone"
+    }
+   ]
+  },
+  "Loyal Poro": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "notAlone"
+    }
+   ]
+  },
+  "Mournful Spirit": {
+   "deathknell": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "kill",
+     "n": 0,
+     "side": "any",
+     "where": "here",
+     "max": null,
+     "opt": true
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "kill",
+     "n": 0,
+     "side": "any",
+     "where": "here",
+     "max": null,
+     "gear": true,
+     "opt": true
+    }
+   ]
+  },
+  "Rift Herald": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "top",
+     "n": 3,
+     "filter": {
+      "types": [
+       "Unit"
+      ]
+     },
+     "then": "hand"
+    }
+   ],
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "hand",
+     "filter": {
+      "types": [
+       "Unit"
+      ]
+     },
+     "then": "playFree",
+     "payPower": true
+    }
+   ]
+  },
+  "Sprite Fountain": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Sprite",
+     "n": 1,
+     "ready": true
+    }
+   ]
+  },
+  "The Zero Drive": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "banishDead"
+    }
+   ]
+  },
+  "Unsung Hero": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 2,
+     "cond": "wasMighty"
+    }
+   ]
+  },
+  "Forgefire Cape": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "aoeEnemyHere",
+     "n": 2
+    }
+   ],
+   "defend": [
+    {
+     "who": "self",
+     "kind": "aoeEnemyHere",
+     "n": 2
+    }
+   ]
+  },
+  "Hextech Gauntlets": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "excess3"
+    }
+   ]
+  },
+  "Daisy!": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "stun",
+     "n": 0,
+     "side": "enemy",
+     "where": "here",
+     "max": null,
+     "cond": "fourTags"
+    }
+   ]
+  },
+  "Bomb": {
+   "deathknell": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 2,
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    },
+    {
+     "who": "self",
+     "kind": "killBombsHere"
+    }
+   ]
+  },
+  "Irresistible Faefolk": {
+   "move": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "moveTo",
+     "n": 0,
+     "side": "enemy",
+     "where": "any",
+     "max": null,
+     "to": "here",
+     "opt": true,
+     "notHere": true
+    }
+   ]
+  },
+  "Adaptatron": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Détruire un équipement pour buffer Adaptatron ?",
+     "cond": "anyGear",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "kill",
+       "n": 0,
+       "side": "any",
+       "where": "any",
+       "max": null,
+       "gear": true
+      },
+      {
+       "who": "self",
+       "kind": "buff",
+       "me": true
+      }
+     ]
+    }
+   ]
+  },
+  "Eclipse Herald": {
+   "stunEnemy": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Wraith of Echoes": {
+   "allyDies": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "once": true
+    }
+   ]
+  },
+  "Scrapheap": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ],
+   "discardMe": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Treasure Trove": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    },
+    {
+     "who": "self",
+     "kind": "channel",
+     "n": 1,
+     "ex": true
+    }
+   ]
+  },
+  "Flame Chompers": {
+   "discardMe": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Fury pour jouer Flame Chompers depuis la défausse ?",
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Fury"
+       ]
+      ]
+     },
+     "fx": [
+      {
+       "who": "self",
+       "kind": "playMe"
+      }
+     ]
+    }
+   ]
+  },
+  "Ava Achiever": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Mind pour jouer ici une carte [Hidden] de votre main, sans payer son coût ?",
+     "cond": "hiddenInHand",
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Mind"
+       ]
+      ]
+     },
+     "fx": [
+      {
+       "who": "self",
+       "kind": "pick",
+       "from": "hand",
+       "filter": {
+        "hidden": true
+       },
+       "then": "playFree",
+       "here": true
+      }
+     ]
+    }
+   ]
+  },
+  "Mushroom Pouch": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "hiddenAtBf"
+    }
+   ]
+  },
+  "Dazzling Aurora": {
+   "endTurn": [
+    {
+     "who": "self",
+     "kind": "aurora"
+    }
+   ]
+  },
+  "Fresh Beans": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "may",
+     "cond": "showdown",
+     "exMe": true,
+     "text": "Épuiser Fresh Beans pour piocher 1 ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "Ephemeral Ward": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "killMe"
+    }
+   ]
+  },
+  "Strigian Oracle": {
+   "exhausted": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 1
+    }
+   ]
+  },
+  "Raving Witness": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "ravingWitness"
+    }
+   ]
+  },
+  "Explosimian": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "bomb",
+     "n": 3
+    }
+   ]
+  },
+  "Reckless Innovator": {
+   "exhausted": [
+    {
+     "who": "self",
+     "kind": "mode",
+     "n": 1,
+     "opts": [
+      {
+       "label": "Un jeton Gold épuisé",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "token",
+         "name": "Gold",
+         "n": 1,
+         "ex": true
+        }
+       ]
+      },
+      {
+       "label": "Payer 1 puissance Chaos pour piocher 1",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "may",
+         "text": "Payer 1 puissance Chaos pour piocher 1 ?",
+         "pay": {
+          "e": 0,
+          "p": [
+           [
+            "Chaos"
+           ]
+          ]
+         },
+         "fx": [
+          {
+           "who": "self",
+           "kind": "draw",
+           "n": 1
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Lulu, Whimsical": {
+   "move": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "setMight",
+     "n": 4,
+     "side": "any",
+     "where": "any",
+     "max": null,
+     "notSelf": true,
+     "opt": true
+    }
+   ]
+  },
+  "Mechanical Bandit": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "bandit"
+    }
+   ]
+  },
+  "Gravity Field": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Demacian Illuminators": {
+   "allyDies": [
+    {
+     "who": "self",
+     "kind": "buff"
+    }
+   ]
+  },
+  "Fretful Feline": {
+   "readied": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Kennen, Keeper of Balance": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 2 énergie pour étourdir une unité ?",
+     "pay": {
+      "e": 2,
+      "p": []
+     },
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "stun",
+       "n": 0,
+       "side": "any",
+       "where": "any",
+       "max": null
+      }
+     ]
+    }
+   ]
+  },
+  "Kennen, Storm of Shuriken": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "kennenFlow"
+    }
+   ]
+  },
+  "Forgotten Relic": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "relicBurn"
+    }
+   ]
+  },
+  "Blade Twirler": {
+   "move": [
+    {
+     "who": "opp",
+     "kind": "burn",
+     "n": 1,
+     "cond": "firstMove"
+    }
+   ]
+  },
+  "Forsaken Baccai": {
+   "begin": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "fewerRunes"
+    }
+   ]
+  },
+  "Oasis Raider": {
+   "begin": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "fewerRunes"
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "kwTurn",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "fewerRunes"
+    }
+   ]
+  },
+  "Baccai Reaper": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Fury pour gagner [Assault 2] ce tour ?",
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Fury"
+       ]
+      ]
+     },
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "assault",
+       "n": 2,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "self": true
+      }
+     ]
+    }
+   ]
+  },
+  "Eclipse Dragon": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "runes4"
+    }
+   ]
+  },
+  "Affectionate Poro": {
+   "combatEnd": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "notHurt"
+    }
+   ]
+  },
+  "Mournful Witness": {
+   "combatEnd": [
+    {
+     "who": "self",
+     "kind": "empowerSelf"
+    }
+   ]
+  },
+  "Pakaa Protector": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "pakaa"
+    }
+   ]
+  },
+  "Apprentice Mage": {
+   "empowered": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 2
+    }
+   ]
+  },
+  "Tail-Cloaked Matriarch": {
+   "empowered": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "trash",
+     "filter": {
+      "types": [
+       "Unit"
+      ],
+      "maxE": 3,
+      "maxP": 1
+     },
+     "then": "playFree"
+    }
+   ]
+  },
+  "Kharox": {
+   "empowered": [
+    {
+     "who": "opp",
+     "kind": "burn",
+     "n": 3
+    },
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "oppTrash",
+     "filter": {
+      "types": [
+       "Unit"
+      ]
+     },
+     "then": "playFree"
+    }
+   ]
+  },
+  "Dame the Despoiler": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dame",
+     "n": 0,
+     "side": "any",
+     "where": "here",
+     "max": null,
+     "notSelf": true,
+     "needEmp": true
+    }
+   ],
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dame",
+     "n": 0,
+     "side": "any",
+     "where": "here",
+     "max": null,
+     "notSelf": true,
+     "needEmp": true
+    }
+   ]
+  },
+  "Zed, Without a Sound": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Shadow Clone",
+     "n": 1
+    }
+   ]
+  },
+  "Shadow Order Disciple": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Brûler 1 carte (le dessus de votre deck à la défausse) pour gagner +1 force ce tour ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "burn",
+       "n": 1
+      },
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "might",
+       "n": 1,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "self": true
+      }
+     ]
+    }
+   ]
+  },
+  "Karma, Channeler": {
+   "recycle": [
+    {
+     "who": "self",
+     "kind": "buff"
+    }
+   ]
+  },
+  "Yeti Brawler": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Gold",
+     "n": 2,
+     "ex": true,
+     "cond": "excess3"
+    }
+   ]
+  },
+  "Blighted Battleaxe": {
+   "endTurn": []
+  },
+  "Enthusiastic Promoter": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "buffHere",
+     "all": true
+    }
+   ]
+  },
+  "Scuttle Crab": {
+   "deathknell": [
+    {
+     "who": "opp",
+     "kind": "reveal"
+    },
+    {
+     "who": "self",
+     "kind": "xp",
+     "n": 1
+    }
+   ]
+  },
+  "Icevale Archer": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour donner -1 force à une unité ici ce tour ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "might",
+       "n": -1,
+       "side": "any",
+       "where": "here",
+       "max": null
+      }
+     ]
+    }
+   ]
+  },
+  "Hwei, Brooding Painter": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    },
+    {
+     "who": "self",
+     "kind": "discard",
+     "n": 1,
+     "then": "hwei"
+    }
+   ]
+  },
+  "Blue Sentinel": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "add",
+     "cost": {
+      "e": 0,
+      "p": [
+       null
+      ]
+     }
+    }
+   ]
+  },
+  "Gutter Palace": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "gutter"
+    }
+   ]
+  },
+  "Imposing Challenger": {
+   "move": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "recall",
+     "n": 0,
+     "side": "enemy",
+     "where": "here",
+     "max": null,
+     "lessThanSrc": true,
+     "anyLoc": true,
+     "bfOnly": true,
+     "opt": true
+    }
+   ]
+  },
+  "Blood Rose": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour gagner 1 XP (Blood Rose) ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "fx": [
+      {
+       "who": "self",
+       "kind": "xp",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "Sinister Poro": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour renvoyer une unité ennemie ici à sa base ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "recall",
+       "n": 0,
+       "side": "enemy",
+       "where": "here",
+       "max": null
+      }
+     ]
+    }
+   ]
+  },
+  "LeBlanc, Fragmented": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    },
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "inBegin"
+    }
+   ]
+  },
+  "Atakhan": {
+   "attack": [
+    {
+     "who": "opp",
+     "kind": "sacrifice",
+     "n": 1,
+     "here": true
+    }
+   ]
+  },
+  "Guardian of the Passage": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "trash",
+     "filter": {
+      "types": [
+       "Unit",
+       "Gear"
+      ]
+     },
+     "then": "hand"
+    }
+   ]
+  },
+  "Apprentice Smith": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "topIf",
+     "type": "Gear"
+    }
+   ]
+  },
+  "Overzealous Fan": {
+   "defend": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Détruire Overzealous Fan pour renvoyer une unité attaquante à sa base ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "killMe"
+      },
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "recall",
+       "n": 0,
+       "side": "enemy",
+       "where": "here",
+       "max": null
+      }
+     ]
+    }
+   ]
+  },
+  "Harpoon Squad": {
+   "moveFrom": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "fromBf"
+    }
+   ]
+  },
+  "Last Rites": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "trash",
+     "filter": {
+      "types": [
+       "Unit"
+      ]
+     },
+     "then": "playPaid"
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "trash",
+     "filter": {
+      "types": [
+       "Unit"
+      ]
+     },
+     "then": "playPaid"
+    }
+   ]
+  },
+  "Altar of Memories": {
+   "allyDies": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Altar of Memories : piocher 1, puis remettre une carte de votre main sous votre deck ?",
+     "exMe": true,
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      },
+      {
+       "who": "self",
+       "kind": "pick",
+       "from": "hand",
+       "any": true,
+       "then": "toDeck"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CHAMP_FX": {
+  "Akali, Brash": {
+   "move1": [
+    {
+     "who": "self",
+     "kind": "add",
+     "cost": {
+      "e": 1,
+      "p": [
+       null
+      ]
+     }
+    }
+   ],
+   "move2": [
+    {
+     "who": "self",
+     "kind": "anvil"
+    }
+   ]
+  },
+  "Akali, Deadly Weapon": {
+   "move": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 1,
+     "side": "any",
+     "where": "bf",
+     "max": null,
+     "nEmp": 2,
+     "opt": true
+    }
+   ]
+  },
+  "Ambessa, Respected and Feared": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "kill",
+     "n": 0,
+     "side": "enemy",
+     "where": "here",
+     "max": null,
+     "lessThanSrc": true,
+     "needEmp": true
+    }
+   ]
+  },
+  "Aphelios, Exalted": {
+   "attach": [
+    {
+     "who": "self",
+     "kind": "mode",
+     "n": 1,
+     "unique": true,
+     "opts": [
+      {
+       "label": "Redresser 2 runes",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "readyRunes",
+         "n": 2
+        }
+       ]
+      },
+      {
+       "label": "Canaliser 1 rune épuisée",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "channel",
+         "n": 1,
+         "ex": true
+        }
+       ]
+      },
+      {
+       "label": "Buffer une unité alliée",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "buff"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Azir, Sovereign": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Déplacer vos jetons unités sur ce champ de bataille ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "tokensHere"
+      }
+     ],
+     "cond": "tokensElsewhere"
+    }
+   ]
+  },
+  "Blitzcrank, Impassive": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "meHand"
+    }
+   ]
+  },
+  "Darius, Trifarian": {
+   "secondCard": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Diana, Lunari": {
+   "showdown": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie : Predict, puis révéler la carte du dessus (un sort va en main) ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "predict",
+       "n": 1
+      },
+      {
+       "who": "self",
+       "kind": "ravenbloom"
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Dr. Mundo, Expert": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "recycleTrash",
+     "n": 3
+    }
+   ]
+  },
+  "Draven, Vanquisher": {
+   "winCombat": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Gold",
+     "n": 1,
+     "ex": true
+    }
+   ],
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Fury pour +2 force ce tour ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "might",
+       "n": 2,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "self": true
+      }
+     ],
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Fury"
+       ]
+      ]
+     }
+    }
+   ],
+   "defend": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Fury pour +2 force ce tour ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "might",
+       "n": 2,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "self": true
+      }
+     ],
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Fury"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "Draven, Audacious": {
+   "firstWin": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "once": true
+    }
+   ],
+   "dieCombat": [
+    {
+     "who": "opp",
+     "kind": "scorePt"
+    }
+   ]
+  },
+  "Evelynn, In Control": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "hiddenMineHere"
+    }
+   ]
+  },
+  "Evelynn, Consuming": {
+   "playHidden": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Fiora, Worthy": {
+   "allyMighty": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Order pour redresser l’unité devenue Mighty ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyIid"
+      }
+     ],
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Order"
+       ]
+      ]
+     },
+     "cond": "iidEx"
+    }
+   ]
+  },
+  "Illaoi, Prophet of the Great Kraken": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Tentacle",
+     "n": 1
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Tentacle",
+     "n": 1
+    }
+   ]
+  },
+  "Irelia, Fervent": {
+   "readied": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Ivern, Friend to All": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "fourTags"
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "fourTags"
+    }
+   ]
+  },
+  "Jarvan IV, Martial Paragon": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "channel",
+     "n": 1,
+     "ex": true,
+     "cond": "deployHere"
+    }
+   ]
+  },
+  "Jarvan IV, Royal Heir": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "moveTo",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "to": "here",
+     "opt": true,
+     "notHere": true
+    }
+   ]
+  },
+  "Jax, Unrelenting": {
+   "attach": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour piocher 1 ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Jayce, Hammer in Hand": {
+   "readied": [
+    {
+     "who": "self",
+     "kind": "mode",
+     "n": 1,
+     "opts": [
+      {
+       "label": "[Assault 2] ce tour",
+       "fx": [
+        {
+         "kind": "target",
+         "who": "self",
+         "op": "assault",
+         "n": 2,
+         "side": "friendly",
+         "where": "any",
+         "max": null,
+         "self": true
+        }
+       ]
+      },
+      {
+       "label": "[Deflect 2] ce tour",
+       "fx": [
+        {
+         "kind": "target",
+         "who": "self",
+         "op": "kwTurn",
+         "n": 0,
+         "side": "friendly",
+         "where": "any",
+         "max": null,
+         "self": true,
+         "kwk": "deflect"
+        }
+       ]
+      },
+      {
+       "label": "[Ganking] ce tour",
+       "fx": [
+        {
+         "kind": "target",
+         "who": "self",
+         "op": "kwTurn",
+         "n": 0,
+         "side": "friendly",
+         "where": "any",
+         "max": null,
+         "self": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Jinx, Rebel": {
+   "discard": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Kai'Sa, Evolutionary": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "trash",
+     "filter": {
+      "types": [
+       "Spell"
+      ],
+      "ltPts": true
+     },
+     "then": "playFree",
+     "recycle": true,
+     "payPower": true
+    }
+   ]
+  },
+  "Katarina, Reckless": {
+   "hide": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ],
+   "playHidden": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 2,
+     "side": "enemy",
+     "where": "any",
+     "max": null
+    }
+   ]
+  },
+  "K'Sante, Dauntless": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "shield",
+     "n": "shield",
+     "side": "friendly",
+     "where": "here",
+     "max": null
+    }
+   ],
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "shield",
+     "n": "shield",
+     "side": "friendly",
+     "where": "here",
+     "max": null
+    }
+   ]
+  },
+  "Kha'Zix, Evolving Hunter": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Dépenser 3 XP pour infliger ma force à une unité ennemie ici ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "xp",
+       "n": -3
+      },
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "dmg",
+       "n": "srcMight",
+       "side": "enemy",
+       "where": "here",
+       "max": null
+      }
+     ],
+     "cond": "xp3"
+    }
+   ]
+  },
+  "Kha'Zix, Mutating Horror": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "enemyAlone"
+    },
+    {
+     "who": "self",
+     "kind": "xp",
+     "n": 2,
+     "cond": "enemyAlone"
+    }
+   ],
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "enemyAlone"
+    },
+    {
+     "who": "self",
+     "kind": "xp",
+     "n": 2,
+     "cond": "enemyAlone"
+    }
+   ]
+  },
+  "Lillia, Fae Fawn": {
+   "moveFrom": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Sprite",
+     "n": 1,
+     "here": true,
+     "tmp": true
+    }
+   ]
+  },
+  "Lillia, Protector of Dreams": {
+   "playToken": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Lucian, Gunslinger": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": "srcAssault",
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    }
+   ]
+  },
+  "Lux, Illuminated": {
+   "playSpell": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 3,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "cost5"
+    }
+   ]
+  },
+  "Miss Fortune, Captain": {
+   "move1": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "notSelf": true,
+     "exOnly": true,
+     "opt": true
+    }
+   ]
+  },
+  "Mordekaiser, Dominating": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Défausser 1 carte pour tuer une unité ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "discard",
+       "n": 1
+      },
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "kill",
+       "n": 0,
+       "side": "any",
+       "where": "any",
+       "max": null
+      }
+     ],
+     "cond": "hand"
+    }
+   ]
+  },
+  "Nami, Headstrong": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "namiNext"
+    }
+   ]
+  },
+  "Nasus, Guardian of Knowledge": {
+   "enemyDiesHere": [
+    {
+     "who": "self",
+     "kind": "channel",
+     "n": 1,
+     "ex": true,
+     "once": true
+    }
+   ]
+  },
+  "Pyke, Returned": {
+   "enemyDies": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Gold",
+     "n": 1,
+     "ex": true,
+     "once": true,
+     "cond": "selfAtBf"
+    }
+   ]
+  },
+  "Qiyana, Victorious": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "mode",
+     "n": 1,
+     "opts": [
+      {
+       "label": "Piocher 1",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "draw",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "label": "Canaliser 1 rune épuisée",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "channel",
+         "n": 1,
+         "ex": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Rek'Sai, Swarm Queen": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Révéler les 2 cartes du dessus de votre deck et en jouer une ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "pick",
+       "from": "top",
+       "n": 2,
+       "then": "playPaid"
+      }
+     ]
+    }
+   ]
+  },
+  "Rell, Magnetic": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "hand",
+     "filter": {
+      "types": [
+       "Gear"
+      ],
+      "maxE": 2
+     },
+     "then": "playFree"
+    }
+   ]
+  },
+  "Renekton, Rage Fueled": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "aoeEnemyHere",
+     "n": 2,
+     "cond": "runes<=4"
+    }
+   ]
+  },
+  "Riven, Broken Blade": {
+   "exhausted": [
+    {
+     "who": "self",
+     "kind": "buff",
+     "me": true
+    }
+   ]
+  },
+  "Riven, Deserter": {
+   "otherExhausted": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Riven, Shattered": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": "perEquip2",
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    }
+   ]
+  },
+  "Rumble, Hotheaded": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "cond": "rumble",
+     "text": "Recycler une autre unité alliée pour jouer un Mech de votre défausse (coût réduit de sa force) ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "deck",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "notSelf": true,
+       "store": true
+      },
+      {
+       "who": "self",
+       "kind": "pick",
+       "from": "trash",
+       "filter": {
+        "types": [
+         "Unit"
+        ],
+        "tags": [
+         "Mech"
+        ]
+       },
+       "then": "playDisc",
+       "disc": "stored"
+      }
+     ]
+    }
+   ]
+  },
+  "Seraphine, Not Alone": {
+   "exhausted": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Recruit",
+     "n": 1
+    }
+   ]
+  },
+  "Shen, Scourge of Shadows": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "oneOtherHere"
+    }
+   ]
+  },
+  "Shen, Leader of the Kinkou Order": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "oneOtherHere"
+    }
+   ]
+  },
+  "Sivir, Ambitious": {
+   "conquer": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": "excess",
+     "side": "enemy",
+     "where": "any",
+     "max": null,
+     "opt": true,
+     "cond": "excess5"
+    }
+   ]
+  },
+  "Sona, Harmonious": {
+   "endTurn": [
+    {
+     "who": "self",
+     "kind": "readyRunes",
+     "n": 4,
+     "cond": "selfAtBf"
+    }
+   ]
+  },
+  "Swain, Visionary": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "swain"
+    }
+   ]
+  },
+  "Teemo, Strategist": {
+   "defend": [
+    {
+     "who": "self",
+     "kind": "teemoReveal"
+    }
+   ]
+  },
+  "Tryndamere, Barbarian": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "excess5"
+    }
+   ]
+  },
+  "Twisted Fate, Gambler": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "tfRune"
+    }
+   ]
+  },
+  "Vayne, Hunter": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour reprendre Vayne en main ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "meHand"
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "ai": false
+    }
+   ]
+  },
+  "Viktor, Innovator": {
+   "oppTurnPlay": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Recruit",
+     "n": 1
+    }
+   ]
+  },
+  "Viktor, Leader": {
+   "allyDies": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Recruit",
+     "n": 1,
+     "cond": "deadNotRecruit"
+    }
+   ]
+  },
+  "Volibear, Furious": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 1,
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 1,
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 1,
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 1,
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    },
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": 1,
+     "side": "enemy",
+     "where": "here",
+     "max": null
+    }
+   ]
+  },
+  "Volibear, Imposing": {
+   "oppMoves": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Warwick, Hunter": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "killDamagedHere"
+    }
+   ]
+  },
+  "Yasuo, Windrider": {
+   "move3": [
+    {
+     "who": "self",
+     "kind": "scorePt"
+    }
+   ]
+  },
+  "Yone, Blademaster": {
+   "conquer": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": "srcMight",
+     "side": "enemy",
+     "where": "base",
+     "max": null,
+     "cond": "wasOpen"
+    }
+   ]
+  },
+  "Yuumi, Magical Cat": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 3,
+     "side": "friendly",
+     "where": "here",
+     "max": null,
+     "notSelf": true,
+     "tank": true
+    }
+   ],
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 3,
+     "side": "friendly",
+     "where": "here",
+     "max": null,
+     "notSelf": true,
+     "tank": true
+    }
+   ]
+  },
+  "Ziggs, Explosive": {
+   "defend": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Tuer un de vos équipements pour +2 force ce tour ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "sacGear"
+      },
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "might",
+       "n": 2,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "self": true
+      }
+     ],
+     "cond": "anyGearMine"
+    }
+   ]
+  }
+ },
+ "BF_FX": {
+  "Zaun Warrens": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "discard",
+     "n": 1
+    },
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Seat of Power": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 0,
+     "per": "bfCtrlOther"
+    }
+   ]
+  },
+  "Sigil of the Storm": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "recycleRune"
+    }
+   ]
+  },
+  "Minefield": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "burn",
+     "n": 2
+    }
+   ]
+  },
+  "Ruined Monastery": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Défausser 1 carte et canaliser 1 rune épuisée ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "discard",
+       "n": 1
+      },
+      {
+       "who": "self",
+       "kind": "channel",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "cond": "hand"
+    }
+   ]
+  },
+  "Targon's Peak": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "readyRunesEnd",
+     "n": 2
+    }
+   ]
+  },
+  "Treasure Hoard": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour un jeton Gold épuisé ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Gold",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Hall of Legends": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour redresser votre légende ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyLegend"
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Protective Sands": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour piocher 1 ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "cond": "runes<=4"
+    }
+   ]
+  },
+  "Sunken Temple": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour piocher 1 ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "cond": "mightyHere"
+    }
+   ]
+  },
+  "Monastery of Hirana": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Dépenser un buff pour piocher 1 ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "spendBuff"
+      },
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "cond": "buffed"
+    }
+   ]
+  },
+  "The Candlelit Sanctum": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 2
+    }
+   ]
+  },
+  "Altar to Unity": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Recruit",
+     "n": 1
+    }
+   ]
+  },
+  "Amateur Recital": {
+   "hold": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "recall",
+     "n": 0,
+     "side": "any",
+     "where": "bf",
+     "max": null,
+     "opt": true
+    }
+   ]
+  },
+  "Cosmic Vista": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "scorePt",
+     "cond": "runeDeckEmpty"
+    }
+   ]
+  },
+  "Grove of the God-Willow": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Hallowed Tomb": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "champBack"
+    }
+   ]
+  },
+  "Navori Fighting Pit": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "buff",
+     "here": true
+    }
+   ]
+  },
+  "Power Nexus": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 4 puissance pour marquer 1 point ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "scorePt"
+      }
+     ],
+     "pay": {
+      "e": 0,
+      "p": [
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    }
+   ]
+  },
+  "Reckoner's Arena": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "unitsConquer"
+    }
+   ]
+  },
+  "Shadow Temple": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "burn",
+     "n": 3
+    }
+   ]
+  },
+  "Startipped Peak": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Canaliser 1 rune épuisée ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "channel",
+       "n": 1,
+       "ex": true
+      }
+     ]
+    }
+   ]
+  },
+  "The Papertree": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "channel",
+     "n": 1,
+     "ex": true
+    },
+    {
+     "who": "opp",
+     "kind": "channel",
+     "n": 1,
+     "ex": true
+    }
+   ]
+  },
+  "The Grand Plaza": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "winIf",
+     "units": 7
+    }
+   ]
+  },
+  "Reaver's Row": {
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "recall",
+     "n": 0,
+     "side": "friendly",
+     "where": "here",
+     "max": null,
+     "opt": true
+    }
+   ]
+  },
+  "Emperor's Dais": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie : renvoyer une de vos unités ici dans votre main et jouer un Sand Soldier (2) ici ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "hand",
+       "n": 0,
+       "side": "friendly",
+       "where": "here",
+       "max": null
+      },
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Sand Soldier",
+       "n": 1,
+       "here": true
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "cond": "unitsHere",
+     "ai": false
+    }
+   ]
+  },
+  "Firelights' Hideout": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "accelNext"
+    }
+   ]
+  },
+  "Trapping Grounds": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Bird",
+     "n": 1,
+     "cond": "excess3"
+    }
+   ]
+  },
+  "Veiled Temple": {
+   "conquer": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "gear": true,
+     "exOnly": true,
+     "opt": true,
+     "detachAsk": true
+    }
+   ]
+  },
+  "The Academy": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "academy"
+    }
+   ]
+  },
+  "Vaults of Helia": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "vaults"
+    }
+   ]
+  },
+  "Black Rose Sanctum": {
+   "unitDies": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Recruit",
+     "n": 1
+    }
+   ]
+  },
+  "Ripper's Bay": {
+   "bounce": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour canaliser 1 rune épuisée ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "channel",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Star Spring": {
+   "playUnitFirst": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "recall",
+     "n": 0,
+     "side": "friendly",
+     "where": "here",
+     "max": null,
+     "opt": true
+    }
+   ]
+  },
+  "Rakelstake": {
+   "playHereFirst": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 1
+    }
+   ]
+  },
+  "Valley of Idols": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour buffer l’unité jouée ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "buff",
+       "me": true
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Abandoned Hall": {
+   "playSpell": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "here",
+     "max": null,
+     "opt": true,
+     "cond": "unitsHere"
+    }
+   ]
+  },
+  "Forgotten Library": {
+   "playSpell": [
+    {
+     "who": "self",
+     "kind": "predict",
+     "n": 1,
+     "cond": "ctrlSpent4"
+    }
+   ]
+  },
+  "The Dreaming Tree": {
+   "chooseFriendly": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Durand Memorial": {
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "shield",
+     "n": 0,
+     "side": "friendly",
+     "where": "here",
+     "max": null,
+     "tank": true
+    }
+   ]
+  },
+  "Fortified Position": {
+   "defend": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "shield",
+     "n": 2,
+     "side": "friendly",
+     "where": "here",
+     "max": null
+    }
+   ]
+  },
+  "Ravenbloom Conservatory": {
+   "defend": [
+    {
+     "who": "self",
+     "kind": "ravenbloom"
+    }
+   ]
+  },
+  "Threshold of the Gray": {
+   "combat": [
+    {
+     "who": "self",
+     "kind": "add",
+     "cost": {
+      "e": 1,
+      "p": []
+     }
+    },
+    {
+     "who": "opp",
+     "kind": "add",
+     "cost": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Frozen Fortress": {
+   "beginAll": [
+    {
+     "who": "self",
+     "kind": "aoeHere",
+     "n": 1
+    }
+   ]
+  },
+  "Dusk Rose Lab": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Détruire une de vos unités ici pour piocher 1 ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "kill",
+       "n": 0,
+       "side": "friendly",
+       "where": "here",
+       "max": null
+      },
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "cond": "unitsHere",
+     "ai": false
+    }
+   ]
+  },
+  "Obelisk of Power": {
+   "firstBegin": [
+    {
+     "who": "self",
+     "kind": "channel",
+     "n": 1
+    }
+   ]
+  },
+  "The Arena's Greatest": {
+   "firstBegin": [
+    {
+     "who": "self",
+     "kind": "scorePt"
+    }
+   ]
+  },
+  "Bandle Scouts' Academy": {
+   "hide": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Gold",
+     "n": 1,
+     "ex": true
+    }
+   ]
+  }
+ },
+ "LEGEND_FX": {
+  "Rengar, Pridestalker": {
+   "playUnit": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "any",
+     "where": "any",
+     "max": null
+    }
+   ]
+  },
+  "Rek'Sai, Void Burrower": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Rek'Sai pour révéler les 2 cartes du dessus et en jouer une ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "pick",
+       "from": "top",
+       "n": 2,
+       "then": "playPaid"
+      }
+     ],
+     "exMe": true
+    }
+   ]
+  },
+  "Garen, Might of Demacia": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 2,
+     "cond": "units4here"
+    }
+   ]
+  },
+  "Irelia, Blade Dancer": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour redresser Irelia ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "cond": "legendEx",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyLegend"
+      }
+     ]
+    }
+   ],
+   "chooseFriendly": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Irelia et payer 1 puissance pour redresser cette unité ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyIid"
+      }
+     ],
+     "exMe": true,
+     "pay": {
+      "e": 0,
+      "p": [
+       null
+      ]
+     },
+     "cond": "iidEx"
+    }
+   ]
+  },
+  "LeBlanc, Deceiver": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Défausser 1 carte et épuiser LeBlanc pour copier une unité ici ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "discard",
+       "n": 1
+      },
+      {
+       "who": "self",
+       "kind": "reflectHere"
+      }
+     ],
+     "exMe": true,
+     "cond": "handUnitsHere"
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Défausser 1 carte et épuiser LeBlanc pour copier une unité ici ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "discard",
+       "n": 1
+      },
+      {
+       "who": "self",
+       "kind": "reflectHere"
+      }
+     ],
+     "exMe": true,
+     "cond": "handUnitsHere"
+    }
+   ]
+  },
+  "Vex, Gloomist": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Vex pour piocher 1 ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "exMe": true
+    }
+   ]
+  },
+  "Renata Glasc, Chem-Baroness": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Renata pour un jeton Gold épuisé ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Gold",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "exMe": true
+    }
+   ]
+  },
+  "Poppy, Keeper of the Hammer": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "xp",
+     "n": 1
+    }
+   ]
+  },
+  "Draven, Glorious Executioner": {
+   "winCombat": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Kha'Zix, Voidreaver": {
+   "winCombat": [
+    {
+     "who": "self",
+     "kind": "xp",
+     "n": 1
+    }
+   ]
+  },
+  "Annie, Dark Child": {
+   "endTurn": [
+    {
+     "who": "self",
+     "kind": "readyRunes",
+     "n": 2
+    }
+   ]
+  },
+  "Jinx, Loose Cannon": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "hand<=1"
+    }
+   ]
+  },
+  "Lux, Lady of Luminosity": {
+   "playSpell": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1,
+     "cond": "cost5"
+    }
+   ]
+  },
+  "Nasus, Curator of the Sands": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Nasus pour redresser 2 runes ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyRunes",
+       "n": 2
+      }
+     ],
+     "exMe": true,
+     "cond": "cost7"
+    }
+   ],
+   "activate": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Nasus pour redresser 2 runes ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyRunes",
+       "n": 2
+      }
+     ],
+     "exMe": true,
+     "cond": "cost7"
+    }
+   ],
+   "playGear": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Nasus pour redresser 2 runes ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyRunes",
+       "n": 2
+      }
+     ],
+     "exMe": true,
+     "cond": "cost7"
+    }
+   ]
+  },
+  "Volibear, Relentless Storm": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Volibear pour canaliser 1 rune épuisée ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "channel",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "exMe": true,
+     "cond": "mightyPlayed"
+    }
+   ]
+  },
+  "Evelynn, Agony's Embrace": {
+   "playHidden": [
+    {
+     "who": "self",
+     "kind": "seq",
+     "cond": "oncePerTurn",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      },
+      {
+       "who": "self",
+       "kind": "discard",
+       "n": 1,
+       "cond": "notMyTurn"
+      }
+     ]
+    }
+   ]
+  },
+  "Leona, Radiant Dawn": {
+   "stunEnemy": [
+    {
+     "who": "self",
+     "kind": "buff"
+    }
+   ]
+  },
+  "Sivir, Battle Mistress": {
+   "enemyDies": [
+    {
+     "who": "self",
+     "kind": "readyLegend"
+    }
+   ],
+   "recycleRune": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Sivir pour un jeton Gold épuisé ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Gold",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "exMe": true
+    }
+   ]
+  },
+  "Ivern, Green Father": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Ivern pour remplacer ce champ de bataille par Brush ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "brush"
+      }
+     ],
+     "exMe": true
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Ivern pour remplacer ce champ de bataille par Brush ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "brush"
+      }
+     ],
+     "exMe": true
+    }
+   ]
+  },
+  "Jarvan IV, Exemplar of Demacia": {
+   "playGear": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Jarvan et payer 1 puissance pour déplacer une unité alliée ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "moveTo",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null
+      }
+     ],
+     "exMe": true,
+     "pay": {
+      "e": 0,
+      "p": [
+       null
+      ]
+     },
+     "cond": "deployGear"
+    }
+   ]
+  },
+  "Fiora, Grand Duelist": {
+   "becomeMighty": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Fiora pour canaliser 1 rune épuisée ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "channel",
+       "n": 1,
+       "ex": true
+      }
+     ],
+     "exMe": true
+    }
+   ]
+  },
+  "Jhin, Virtuoso": {
+   "playSpell": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Bannir ce sort avec Jhin ? (4 sorts bannis : ils vont à la défausse, canaliser 4 runes, piocher 1)",
+     "cond": "spent4",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "jhinMark"
+      }
+     ]
+    }
+   ]
+  },
+  "Sett, The Boss": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "readyLegend",
+     "cond": "legendEx"
+    }
+   ]
+  },
+  "Vi, Piltover Enforcer": {
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Vi pour redresser une unité ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "ready",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null
+      }
+     ],
+     "exMe": true,
+     "cond": "excess3"
+    }
+   ]
+  },
+  "Orianna, Lady of Clockwork": {
+   "mainStart": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour animer un équipement (unité de force = son coût en énergie) ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "cond": "oriGear",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "animate",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "gear": true
+      }
+     ]
+    }
+   ]
+  },
+  "Yordle, Heart of the Tempest": {
+   "playNotHand": [
+    {
+     "who": "self",
+     "kind": "empowerMe",
+     "cond": "legendNotEmp"
+    }
+   ]
+  },
+  "Zed, Master of Shadows": {
+   "banishOwn": [
+    {
+     "who": "self",
+     "kind": "empowerMe",
+     "cond": "legendNotEmp"
+    }
+   ]
+  },
+  "Ambessa, Matriarch of War": {
+   "empowerOther": [
+    {
+     "who": "self",
+     "kind": "empowerMe",
+     "cond": "legendNotEmp"
+    }
+   ]
+  },
+  "Mel, Soul's Reflection": {
+   "empowerOther": [
+    {
+     "who": "self",
+     "kind": "empowerMe",
+     "cond": "legendNotEmp"
+    }
+   ]
+  },
+  "Dog, Curator of the Sands": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Nasus pour redresser 2 runes ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyRunes",
+       "n": 2
+      }
+     ],
+     "exMe": true,
+     "cond": "cost7"
+    }
+   ],
+   "activate": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Nasus pour redresser 2 runes ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyRunes",
+       "n": 2
+      }
+     ],
+     "exMe": true,
+     "cond": "cost7"
+    }
+   ],
+   "playGear": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Nasus pour redresser 2 runes ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "readyRunes",
+       "n": 2
+      }
+     ],
+     "exMe": true,
+     "cond": "cost7"
+    }
+   ]
+  }
+ },
+ "LEGEND_AB": {
+  "Miss Fortune, Bounty Hunter": [
+   {
+    "text": "Give a unit [Ganking] this turn.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kwTurn",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Shen, Eye of Twilight": [
+   {
+    "text": "Give a friendly unit [Tank] this turn.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "action": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "shield",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "tank": true
+     }
+    ]
+   }
+  ],
+  "Yasuo, Unforgiven": [
+   {
+    "text": "Move a friendly unit to or from its base.",
+    "cost": {
+     "e": 2,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "moveTo",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "to": "toggle"
+     }
+    ]
+   }
+  ],
+  "Jax, Grandmaster at Arms": [
+   {
+    "text": "Attach a detached Equipment you control to a unit you control.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "mark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true,
+      "equip": "detached"
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "attachMark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     }
+    ]
+   },
+   {
+    "text": "Attach an attached Equipment you control to a unit you control.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "mark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true,
+      "equip": "attached"
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "attachMark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Kha'Zix, Voidreaver": [
+   {
+    "text": "[Buff] a unit.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "xp": 1,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "buff"
+     }
+    ]
+   },
+   {
+    "text": "Move an exhausted friendly unit from a battlefield to its base.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "xp": 2,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "moveTo",
+      "n": 0,
+      "side": "friendly",
+      "where": "bf",
+      "max": null,
+      "exOnly": true,
+      "to": "base"
+     }
+    ]
+   }
+  ],
+  "K'Sante, Pride of Nazumah": [
+   {
+    "text": "Give a friendly unit [Assault] equal to its [Shield] this turn.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "assault",
+      "n": "shield",
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Teemo, Swift Scout": [
+   {
+    "text": "Put a Teemo unit you own into your hand from your Champion Zone or the board.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "fx": [
+     {
+      "who": "self",
+      "kind": "teemoHome"
+     }
+    ]
+   }
+  ],
+  "Yordle, Heart of the Tempest": [
+   {
+    "text": "Give a unit [Assault 2] this turn.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "action": true,
+    "disemp": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "assault",
+      "n": 2,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Yordle, Hexplosives Expert": [
+   {
+    "text": "Play a Bomb gear token to a battlefield.",
+    "cost": {
+     "e": 1,
+     "p": [
+      null
+     ]
+    },
+    "fx": [
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Bomb",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Akali, Rogue Assassin": [
+   {
+    "text": "If it's your turn, move a friendly unit in a showdown to base and if I'm [Empowered], ready it.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "action": true,
+    "useIf": "myTurn",
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "moveTo",
+      "n": 0,
+      "side": "friendly",
+      "where": "combat",
+      "max": null,
+      "to": "base",
+      "readyIfEmp": true
+     }
+    ]
+   }
+  ],
+  "Ekko, Boy Who Shattered Time": [
+   {
+    "text": "Empower me.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "notEmp": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "empowerMe"
+     }
+    ]
+   },
+   {
+    "text": "Reduce the cost of the next unit you play this turn by 2 Energy and 1 Power and give it \"Kill me at end of turn.\"",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "disemp": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "unitDisc",
+      "e": 2,
+      "p": 1
+     }
+    ]
+   }
+  ],
+  "Jayce, Defender of Tomorrow": [
+   {
+    "text": "Ready a gear.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "ready",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true
+     }
+    ]
+   },
+   {
+    "text": "Ready 2 gear.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "needEmp": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "ready",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "ready",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true,
+      "distinct": true
+     }
+    ]
+   }
+  ],
+  "Pyke, Bloodharbor Ripper": [
+   {
+    "text": "Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "hand",
+      "n": 0,
+      "side": "friendly",
+      "where": "bf",
+      "max": null
+     },
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Gold",
+      "n": 1,
+      "ex": true
+     }
+    ]
+   }
+  ],
+  "Cursed Sarcophagus": [
+   {
+    "text": "Play a unit banished with this.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "fx": [
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "banish",
+      "filter": {
+       "types": [
+        "Unit"
+       ],
+       "sarco": true
+      },
+      "then": "playFree"
+     }
+    ]
+   }
+  ],
+  "Scrutinizing Scope": [
+   {
+    "text": "Reveal the top card of your Main Deck: the opponent guesses its type; right, recycle it; wrong, draw it.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "fx": [
+     {
+      "who": "self",
+      "kind": "scope"
+     }
+    ]
+   }
+  ],
+  "Azir, Emperor of the Sands": [
+   {
+    "text": "Play a 2 Might Sand Soldier unit token to your base. Use only if you've played an Equipment this turn.",
+    "cost": {
+     "e": 1,
+     "p": []
+    },
+    "useIf": "playedEquip",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Sand Soldier",
+      "n": 1,
+      "wm": true
+     }
+    ]
+   }
+  ]
+ },
+ "AB_FLAGS": {
+  "Lillia, Bashful Bloom": [
+   {
+    "costLess": "temporary"
+   }
+  ],
+  "Darius, Hand of Noxus": [
+   {
+    "useIf": "playedCard"
+   }
+  ],
+  "Ezreal, Prodigal Explorer": [
+   {
+    "useIf": "chose2"
+   }
+  ],
+  "Mel, Soul's Reflection": [
+   {
+    "disemp": true,
+    "other": false
+   }
+  ],
+  "Ambessa, Matriarch of War": [
+   {
+    "disemp": true,
+    "other": false
+   }
+  ],
+  "Zed, Master of Shadows": [
+   {
+    "disemp": true,
+    "other": false
+   }
+  ],
+  "Arena Bar": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "buff",
+      "exOnly": true
+     }
+    ]
+   }
+  ],
+  "Unlicensed Armory": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "armory",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     }
+    ],
+    "payOther": "discard1"
+   }
+  ],
+  "Ravenborn Tome": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "tome"
+     }
+    ]
+   }
+  ],
+  "Treasure Trove": [
+   {
+    "fx": [],
+    "kill": true
+   }
+  ],
+  "Baited Hook": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     },
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "top",
+      "n": 5,
+      "filter": {
+       "types": [
+        "Unit"
+       ],
+       "maxMightKilled": 1
+      },
+      "then": "playFree",
+      "toBanishFirst": true
+     }
+    ]
+   }
+  ],
+  "Vi, Destructive": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "might",
+      "n": 1,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "self": true
+     }
+    ],
+    "payOther": "recycle1"
+   }
+  ],
+  "Forge of the Future": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "recycleAnyTrash",
+      "n": 4
+     }
+    ]
+   }
+  ],
+  "Temporal Portal": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "academy"
+     }
+    ]
+   }
+  ],
+  "Ekko, Revolutionary": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "blink",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "self": true,
+      "to": "base"
+     }
+    ]
+   }
+  ],
+  "Angler Wyrm": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "anglerPull"
+     }
+    ]
+   }
+  ],
+  "Transpositionist": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "hand",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "storeMight": true
+     },
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "hand",
+      "filter": {
+       "types": [
+        "Unit"
+       ],
+       "ltStored": true
+      },
+      "then": "playFree"
+     }
+    ]
+   }
+  ],
+  "K'Sante, Pride of Nazumah": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "assault",
+      "n": "shield",
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Tools of Empire": [
+   {
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "might",
+      "n": 2,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "nEmp": 4
+     }
+    ]
+   }
+  ],
+  "Platewyrm Egg": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "add",
+      "cost": {
+       "e": 1,
+       "p": []
+      },
+      "empCost": {
+       "e": 2,
+       "p": []
+      }
+     }
+    ]
+   }
+  ],
+  "Hextech Formula": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "empowerGear"
+     }
+    ]
+   }
+  ],
+  "Glowstone": [
+   {
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "disemp": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "glowstone"
+     }
+    ]
+   }
+  ],
+  "Zed, Without a Sound": [
+   {
+    "action": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "swapPlaces",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "named": "Shadow Clone"
+     }
+    ]
+   }
+  ],
+  "Vi, Hotheaded": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "double",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "self": true
+     }
+    ]
+   }
+  ],
+  "Megatusk": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "gankHere"
+     }
+    ]
+   }
+  ],
+  "Scryer's Bloom": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "predict",
+      "n": 2
+     },
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 1
+     },
+     {
+      "who": "self",
+      "kind": "xp",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Gutter Palace": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Bird",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "The List": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "might",
+      "n": -2,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "tagSrc": true
+     }
+    ]
+   }
+  ],
+  "Azir, Ascendant": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "swapPlaces",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "notSelf": true
+     }
+    ],
+    "once": true
+   }
+  ]
+ },
+ "DEPLOY_FX": {
+  "Blossoming Dreamroot": {
+   "win": [
+    {
+     "who": "self",
+     "kind": "draw",
+     "n": 1
+    }
+   ]
+  },
+  "Concert Poster": {
+   "play": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour un jeton Recruit dans votre base ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Recruit",
+       "n": 1
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ],
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour un jeton Recruit dans votre base ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Recruit",
+       "n": 1
+      }
+     ],
+     "pay": {
+      "e": 1,
+      "p": []
+     }
+    }
+   ]
+  },
+  "Demacian Standard": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "here",
+     "max": null
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Reprendre Demacian Standard en main ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "selfHand"
+      }
+     ],
+     "ai": false
+    }
+   ]
+  },
+  "Detonation Amplifier": {
+   "play": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Détruire une autre de vos unités pour piocher 1 ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "kill",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null
+      },
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ],
+     "ai": false,
+     "cond": "unitsAny"
+    }
+   ]
+  },
+  "Dockside Lock-Up": {
+   "play": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "lockup",
+     "n": 0,
+     "side": "any",
+     "where": "here",
+     "max": null
+    }
+   ],
+   "hold": [
+    {
+     "who": "self",
+     "kind": "lockupRelease"
+    }
+   ]
+  },
+  "Hunting Blind": {
+   "play": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "moveTo",
+     "n": 0,
+     "side": "enemy",
+     "where": "any",
+     "max": null,
+     "to": "here",
+     "opt": true,
+     "notHere": true
+    }
+   ]
+  },
+  "Pillaged Armory": {
+   "play": [
+    {
+     "who": "self",
+     "kind": "buff"
+    }
+   ],
+   "conquer": [
+    {
+     "who": "self",
+     "kind": "buff"
+    }
+   ]
+  },
+  "Portable Portal": {
+   "play": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Body pour redresser une unité ici ?",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "ready",
+       "n": 0,
+       "side": "any",
+       "where": "here",
+       "max": null
+      }
+     ],
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Body"
+       ]
+      ]
+     },
+     "cond": "unitsHereAny"
+    }
+   ]
+  },
+  "Resource Extractor": {
+   "endTurn": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Gold",
+     "n": 1,
+     "ex": true
+    }
+   ]
+  },
+  "The Ball": {
+   "play": [
+    {
+     "who": "self",
+     "kind": "ballChoice"
+    }
+   ]
+  },
+  "The Good Stuff": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "selfHand"
+    }
+   ]
+  }
+ },
+ "BANNED": [
+  "Riven, Broken Blade",
+  "Zhonya's Hourglass",
+  "Stellacorn Herder",
+  "Nocturne, Horrifying",
+  "Rhasa the Sunderer",
+  "Brynhir Thundersong",
+  "Dazzling Aurora",
+  "Baited Hook",
+  "Emperor's Dais",
+  "Star Spring",
+  "Stacked Deck",
+  "Reaver's Row"
+ ],
+ "SYNTH_TOKENS": [
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "",
+   "img": "https://riftbound.org/storage/cards/ven/ven-t03.webp",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-mech",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-mech",
+   "name": "Mech",
+   "might": 3,
+   "tags": [
+    "Mech"
+   ]
+  },
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "",
+   "img": "https://riftbound.org/storage/cards/sfd/sfd-t02.webp",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-sand-soldier",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-sand-soldier",
+   "name": "Sand Soldier",
+   "might": 2,
+   "tags": [
+    "Sand Soldier"
+   ]
+  },
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "",
+   "img": "https://riftbound.org/storage/cards/ven/ven-t06.webp",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-tentacle",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-tentacle",
+   "name": "Tentacle",
+   "might": 1,
+   "tags": [
+    "Bilgewater"
+   ]
+  },
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "",
+   "img": "https://riftbound.org/storage/cards/ven/ven-t05.webp",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-shadow-clone",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-shadow-clone",
+   "name": "Shadow Clone",
+   "might": 0,
+   "tags": []
+  },
+  {
+   "type": "Gear",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "",
+   "img": "https://riftbound.org/storage/cards/rad/rad-t02.webp",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-bomb",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-bomb",
+   "name": "Bomb",
+   "might": null,
+   "tags": []
+  },
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "",
+   "img": "",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-recruit",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-recruit",
+   "name": "Recruit",
+   "might": 1,
+   "tags": []
+  },
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "[Deflect]",
+   "img": "",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-bird",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-bird",
+   "name": "Bird",
+   "might": 1,
+   "tags": [
+    "Bird"
+   ]
+  },
+  {
+   "type": "Unit",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "[Temporary]",
+   "img": "",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-sprite",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-sprite",
+   "name": "Sprite",
+   "might": 3,
+   "tags": []
+  },
+  {
+   "type": "Gear",
+   "supertype": "Token",
+   "domain": [],
+   "energy": null,
+   "power": null,
+   "text": "Kill this, :rb_exhaust:: [Reaction] — [Add] :rb_rune_rainbow:.",
+   "img": "",
+   "rarity": "Token",
+   "set": "TOK",
+   "code": "tok-gold",
+   "alt": false,
+   "landscape": false,
+   "id": "tok-gold",
+   "name": "Gold",
+   "might": null,
+   "tags": []
+  }
+ ],
+ "DATA_FIX": {
+  "Consult the Heavens": {
+   "type": "Spell",
+   "text": null
+  },
+  "Supernova": {
+   "type": "Spell",
+   "text": null
+  },
+  "Burn Away": {
+   "type": "Spell",
+   "text": null
+  },
+  "Rally for War": {
+   "type": "Spell",
+   "text": null
+  },
+  "Command: Attack": {
+   "type": "Spell",
+   "text": null
+  },
+  "Ephemeral Ward": {
+   "type": "Gear",
+   "text": null
+  },
+  "Improvised Projectile": {
+   "type": "Spell",
+   "text": null
+  },
+  "Zero Point Inflection": {
+   "type": "Gear",
+   "text": null
+  },
+  "Nazuman Ntofo": {
+   "type": null,
+   "text": "equipPrefix"
+  }
+ }
+}

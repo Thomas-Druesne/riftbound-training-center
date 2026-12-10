@@ -1,0 +1,386 @@
+"""test.js, real-card section (data/cards.json + data/decks.json), ported to pytest. The AI-vs-AI benchmark at the top of
+that section is left out (the AI is not ported yet)."""
+import re
+
+from riftbound import game as g
+from riftbound import rules as R
+from riftbound.jsobj import O
+from helpers import A, J, get, mkc, new_game, other, pregame, real
+
+
+def by(n):
+    return get(n)
+
+
+def mk():
+    allc, decks = real()
+    s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
+    pregame(s)
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker'):
+        s.cd[by(n).id] = by(n)
+    for p in ('p1', 'p2'):
+        for r in s.players[p].zones.runes:
+            r.ex = False
+    return s
+
+
+def card(s, iid, n, p):
+    return mkc(iid, by(n).id, p)
+
+
+def take_unit(s, p, pred=None):
+    """z.main.find(unit [&& pred]) taken out of the deck."""
+    z = s.players[p].zones
+    c = next(x for x in z.main if g.cd(s, x).type == 'Unit' and (pred is None or pred(x)))
+    z.main.remove(c)
+    return c
+
+
+def text(s, c):
+    return g.cd(s, c).text or ''
+
+
+def test_hiding_is_not_playing():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    s.auto = O(p1=False, p2=False)
+    Z.legend = [card(s, 'rg', 'Rengar, Pridestalker', P)]
+    u = take_unit(s, P)
+    s.bfs[0].units[P].append(u)
+    s.bfs[0].ctrl = P
+    Z.hand.append(card(s, 'el', 'Elnuk Herd', P))
+    n = len(s.log)
+    assert A(s, type='hide', seat=P, iid='el', bf=0) is None
+    assert not any('Rengar' in l.msg for l in s.log[n:]), 'no trigger when hiding'
+    s.turn += 1
+    assert A(s, type='play', seat=P, iid='el') is None
+    assert any('Rengar, Pridestalker (légende)' in l.msg for l in s.log), 'the trigger comes when it is played from face down'
+
+
+def test_hextech_ray_fizzles_on_blinked_unit():
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=False, p2=False)
+    s.active = Ai
+    Z = s.players[H].zones
+    u = take_unit(s, H)
+    u.iid = 'vic'
+    s.bfs[0].units[H].append(u)
+    s.bfs[0].ctrl = H
+    s.players[Ai].zones.hand.append(card(s, 'ray', 'Hextech Ray', Ai))
+    Z.hand.append(card(s, 'thr', 'Thrill of the Hunt', H))
+    assert A(s, type='play', seat=Ai, iid='ray', targets=['vic']) is None
+    assert A(s, type='play', seat=H, iid='thr', targets=['vic']) is None
+    A(s, type='chainPass', seat=Ai)
+    A(s, type='chainResolve', seat=H)
+    assert s.pending and s.pending.kind == 'bf', 'Thrill: choose where it comes back'
+    assert A(s, type='resolve', seat=H, bf=1) is None
+    A(s, type='chainPass', seat=H)
+    A(s, type='chainResolve', seat=Ai)
+    f = g.find(s, 'vic')
+    assert f and f.zone == 'bf' and f.bf == 1 and not f.c.dmg, 'Hextech Ray fizzles: the unit was banished and replayed'
+
+
+def test_locked_zones():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    r = Z.runes[0]
+    u = next(c for c in Z.main if g.cd(s, c).type == 'Unit')
+    Z.legend = [card(s, 'lgz', 'Rengar, Pridestalker', P)]
+
+    def mvz(iid, to, free=None):
+        return A(s, type='move', seat=P, iid=iid, to=dict(p=P, **to), free=free) or ''
+    assert 'légende reste' in mvz('lgz', {'zone': 'hand'}, True), 'the legend stays'
+    assert 'seule la légende' in mvz(u.iid, {'zone': 'legend'}, True), 'nothing else in the legend zone'
+    assert 'seules les runes' in mvz(u.iid, {'zone': 'runes'}, True), 'no unit in the rune pool'
+    assert 'seules les runes' in mvz(u.iid, {'zone': 'runeDeck'}, True), 'no unit in the rune deck'
+    assert 'une rune ne va' in mvz(r.iid, {'zone': 'trash'}, True), 'a rune does not go to the trash'
+    assert A(s, type='move', seat=P, iid=r.iid, to={'p': P, 'zone': 'runeDeck'}) is None, 'a rune goes back to the rune deck'
+
+
+def test_look_top_recycle():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    top = [c.iid for c in Z.main[:3]]
+    assert A(s, type='look', seat=P, n=3) is None
+    assert s.pending.cards == top
+    assert g.viewFor(s, other(P)).pending.cards == [], 'the opponent does not see them'
+    assert A(s, type='resolve', seat=P, iids=[top[0]]) is None
+    assert Z.main[-1].iid == top[0], 'recycled to the bottom'
+
+
+def _unit_m(s, p, iid, m):
+    c = take_unit(s, p)
+    c.iid = iid
+    s.cd['M' + str(m)] = O(g.cd(s, c), might=m, text='')
+    c.cid = 'M' + str(m)
+    return c
+
+
+def test_switcheroo_from_hiding_swaps_mights():
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    for n in ('Switcheroo', 'Tideturner', 'Fizz, Trickster'):
+        s.cd[by(n).id] = by(n)
+    s.auto = O(p1=True, p2=True)
+    mine, big = _unit_m(s, H, 'small', 2), _unit_m(s, Ai, 'big', 6)
+    s.bfs[0].units[H].append(mine)
+    s.bfs[0].ctrl = H
+    s.bfs[0].hidden = [O(card(s, 'sw', 'Switcheroo', H), fd=True, hidT=1)]
+    s.active = Ai
+    s.turn = 5
+    big.ex = False
+    s.players[Ai].zones.base.append(big)
+    assert A(s, type='move', seat=Ai, iid='big', to={'bf': 0, 'side': Ai}) is None
+    assert s.showdown, 'showdown'
+    if s.showdown.focus == Ai:
+        A(s, type='pass', seat=Ai)
+    before = [g.hp(s, mine), g.hp(s, big)]
+    assert A(s, type='play', seat=H, iid='sw', targets=['small', 'big']) is None, 'the hidden Switcheroo is cast'
+    A(s, type='chainPass', seat=Ai)
+    if len(s.chain):
+        A(s, type='chainResolve', seat=H)
+    assert [g.hp(s, mine), g.hp(s, big)] == [before[1], before[0]], 'Mights swapped'
+    while s.showdown:
+        assert A(s, type='pass', seat=s.showdown.focus) is None
+    assert [g.find(s, 'small').zone, g.find(s, 'big').zone] == ['bf', 'trash'], 'my unit survives, theirs dies'
+
+
+def test_face_down_card_chooses_at_its_battlefield():
+    s = mk()
+    P = s.active
+    Op = other(P)
+    s.cd[by('Switcheroo').id] = by('Switcheroo')
+    s.auto = O(p1=True, p2=True)
+    s.turn = 5
+
+    def put(p, iid, bf):
+        c = take_unit(s, p)
+        c.iid = iid
+        s.bfs[bf].units[p].append(c)
+    put(P, 'a0', 0)
+    put(Op, 'b0', 0)
+    put(P, 'a1', 1)
+    put(Op, 'b1', 1)
+    s.bfs[0].hidden = [O(card(s, 'sw', 'Switcheroo', P), fd=True, hidT=1)]
+    assert sorted(g.candidates(s, P, O(R.playFx(by('Switcheroo'))[0], src='sw'))) == ['a0', 'b0'], 'only the units at its battlefield'
+    assert A(s, type='play', seat=P, iid='sw', targets=['a1', 'b1']) is None
+    A(s, type='chainPass', seat=Op)
+    if s.chain and len(s.chain):
+        A(s, type='chainResolve', seat=P)
+    assert s.pending and s.pending.kind == 'target', 'the targets declared elsewhere are refused: asked again'
+    assert sorted(s.pending.opts) == ['a0', 'b0']
+
+
+def test_tideturner_and_fizz_recycles_spell():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    for n in ('Tideturner', 'Fizz, Trickster', 'Switcheroo'):
+        s.cd[by(n).id] = by(n)
+    s.auto = O(p1=True, p2=True)
+    for r in Z.runes:
+        r.ex = False
+    u = take_unit(s, P)
+    Z.base.append(u)
+    s.bfs[0].ctrl = P
+    s.bfs[0].hidden = [O(card(s, 'tt', 'Tideturner', P), fd=True, hidT=0)]
+    s.turn = 3
+    assert A(s, type='play', seat=P, iid='tt', targets=[u.iid]) is None
+    if s.pending and s.pending.kind == 'target':
+        A(s, type='resolve', seat=P, iids=[u.iid])
+    assert g.find(s, 'tt').zone == 'base'
+    assert g.find(s, u.iid).bf == 0, 'places swapped'
+    Z.trash.append(card(s, 'sw2', 'Switcheroo', P))
+    Z.hand.append(card(s, 'fz', 'Fizz, Trickster', P))
+    while len(Z.runes) < 6:
+        Z.runes.append(O(Z.runes[0], iid='xr' + str(len(Z.runes))))
+    for r in Z.runes:
+        r.ex = False
+    s.players[P].pool = O(e=9, p=['any', 'any', 'any'])
+    assert A(s, type='play', seat=P, iid='fz') is None
+    assert s.pending and s.pending.kind == 'pick'
+    assert A(s, type='resolve', seat=P, iids=['sw2']) is None
+    assert s.chain[-1].iid == 'sw2', 'Switcheroo cast from the trash'
+    A(s, type='chainPass', seat=other(P))
+    A(s, type='chainResolve', seat=P)
+    assert Z.main[-1].iid == 'sw2', 'then recycled'
+
+
+def test_reksai_conquer_reveals_and_plays():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    for n in ("Rek'Sai, Void Burrower", 'Draven, Glorious Executioner'):
+        s.cd[by(n).id] = by(n)
+    s.auto = O(p1=True, p2=True)
+    for r in Z.runes:
+        r.ex = False
+    Z.legend = [card(s, 'lg', "Rek'Sai, Void Burrower", P)]
+    u = take_unit(s, P, lambda c: not re.search(r'conquer|move', text(s, c), re.I))
+    u.ex = False
+    Z.base.append(u)
+    cheap = next(i for i, c in enumerate(Z.main) if g.cd(s, c).type in ('Unit', 'Gear') and (g.cd(s, c).energy or 0) <= 2 and not g.cd(s, c).power)
+    Z.main.insert(0, Z.main.pop(cheap))
+    assert A(s, type='move', seat=P, iid=u.iid, to={'bf': 0, 'side': P}) is None
+    assert s.pending and s.pending.kind == 'confirm', "Rek'Sai asks on conquer"
+    assert A(s, type='resolve', seat=P, yes=True) is None
+    assert Z.legend[0].ex, "Rek'Sai exhausted"
+    assert s.pending and s.pending.kind == 'pick', 'choose among the top 2'
+    assert len(s.pending.top) == 2, 'both revealed cards are shown'
+    top = s.pending.cards[0]
+    other2 = next(i for i in s.pending.top if i != top)
+    played0 = s.played[P]
+    assert A(s, type='resolve', seat=P, iids=[top]) is None
+    assert g.find(s, top).zone in ('base', 'bf'), 'the card is played'
+    assert s.played[P] == played0 + 1, 'it counts as a card played this turn ([Legion])'
+    assert Z.main[-1].iid == other2, 'the other one is recycled'
+
+
+def _fury_runes(s, P, n):
+    Z = s.players[P].zones
+    fury = next(c for c in real()[0] if c.name == 'Fury Rune')
+    s.cd[fury.id] = fury
+    while len(Z.runes) < n:
+        Z.runes.append(O(iid='fr' + str(len(Z.runes)), cid=fury.id, owner=P, ex=False))
+
+
+def test_decree_retreat_pyke():
+    s = mk()
+    P = s.active
+    Op = other(P)
+    Z = s.players[P].zones
+    for n in ('Imperial Decree', 'Tactical Retreat', 'Pyke, Dockside Butcher'):
+        s.cd[by(n).id] = by(n)
+    s.auto = O(p1=False, p2=False)
+
+    def take(p, iid):
+        c = take_unit(s, p, lambda x: (g.cd(s, x).might or 0) >= 3 and not re.search('Deathknell', text(s, x), re.I))
+        c.iid = iid
+        c.ex = False
+        return c
+    a, b = take(P, 'ua'), take(Op, 'ub')
+    s.bfs[0].units[P].append(a)
+    s.bfs[1].units[Op].append(b)
+    Z.hand.append(card(s, 'dec', 'Imperial Decree', P))
+    assert A(s, type='play', seat=P, iid='dec') is None
+    A(s, type='chainPass', seat=Op)
+    assert A(s, type='damage', seat=P, iid='ub', n=1) is None
+    assert g.find(s, 'ub').zone == 'trash', 'Imperial Decree: 1 damage kills'
+    Z.hand.append(card(s, 'tr', 'Tactical Retreat', P))
+    assert A(s, type='play', seat=P, iid='tr', targets=['ua']) is None
+    A(s, type='chainPass', seat=Op)
+    A(s, type='damage', seat=P, iid='ua', n=9)
+    assert [g.find(s, 'ua').zone, g.find(s, 'ua').c.ex] == ['base', True], 'Tactical Retreat: healed, exhausted, recalled'
+    s.auto = O(p1=True, p2=True)
+    for r in Z.runes:
+        r.ex = False
+    _fury_runes(s, P, 8)
+    Z.hand.append(card(s, 'pk', 'Pyke, Dockside Butcher', P))
+    assert A(s, type='play', seat=P, iid='pk') is None
+    pk = g.find(s, 'pk').c
+    assert not pk.ex and g.hp(s, pk) == (by('Pyke, Dockside Butcher').might or 0) + 2, 'Pyke: additional cost paid, ready and +2'
+
+
+def test_baron_nashor():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    rune = next(c for c in real()[0] if c.name == 'Chaos Rune')
+    s.cd[rune.id] = rune
+    for n in ('Baron Nashor', 'Baron Pit'):
+        s.cd[by(n).id] = by(n)
+    s.auto = O(p1=True, p2=True)
+    Z.runes = [O(iid='cr' + str(i), cid=rune.id, owner=P, ex=False) for i in range(12)]
+    Z.hand.append(card(s, 'baron', 'Baron Nashor', P))
+    assert A(s, type='play', seat=P, iid='baron') is None, 'Baron is payable with 12 runes'
+    assert len(Z.runes) == 9, '3 runes recycled'
+    assert len(s.bfs) == 3 and s.cd[s.bfs[2].card.cid].name == 'Baron Pit'
+    assert g.find(s, 'baron').bf == 2, 'Baron enters Baron Pit'
+    assert 'baron' not in g.candidates(s, other(P), O(side='enemy', where='any')), 'not chosen by enemy spells'
+
+
+def test_equipment_keywords_action_timing_faefolk():
+    s = mk()
+    P = s.active
+    Op = other(P)
+    Z = s.players[P].zones
+    for n in ('Blade of the Exile', 'Irresistible Faefolk'):
+        s.cd[by(n).id] = by(n)
+    s.auto = O(p1=False, p2=False)
+    u = take_unit(s, P, lambda c: 'Ganking' not in text(s, c))
+    u.ex = False
+    s.bfs[0].units[P].append(u)
+    s.bfs[0].ctrl = P
+    assert A(s, type='move', seat=P, iid=u.iid, to={'bf': 1, 'side': P}), 'no Ganking: no battlefield to battlefield move'
+    Z.base.append(O(card(s, 'boe', 'Blade of the Exile', P), att=u.iid))
+    assert A(s, type='move', seat=P, iid=u.iid, to={'bf': 1, 'side': P}) is None, 'Blade of the Exile gives [Ganking]'
+    act = next(c for c in real()[0] if c.type == 'Spell' and re.match(r'\[Action\]', c.text or '') and '[Reaction]' not in (c.text or ''))
+    s.cd[act.id] = act
+    s.players[Op].zones.hand.append(mkc('act', act.id, Op))
+    assert A(s, type='play', seat=Op, iid='act'), "[Action] is not playable on the opponent's turn outside a showdown"
+    e = take_unit(s, Op)
+    s.players[Op].zones.base.append(e)
+    Z.base.append(card(s, 'fae', 'Irresistible Faefolk', P))
+    assert A(s, type='move', seat=P, iid='fae', to={'bf': 0, 'side': P}) is None
+    assert s.pending and s.pending.kind == 'target', 'Faefolk: choose an enemy unit'
+    assert A(s, type='resolve', seat=P, iids=[e.iid]) is None
+    assert g.find(s, e.iid).bf == 0, 'the enemy unit is pulled to that battlefield'
+
+
+def test_elnuk_herd_from_face_down_recycled():
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    s.auto = O(p1=False, p2=False)
+    u = take_unit(s, P)
+    s.bfs[0].units[P].append(u)
+    s.bfs[0].ctrl = P
+    Z.hand.append(card(s, 'el2', 'Elnuk Herd', P))
+    assert A(s, type='hide', seat=P, iid='el2', bf=0) is None
+    s.turn += 1
+    assert A(s, type='play', seat=P, iid='el2') is None
+    if s.pending:
+        A(s, type='resolve', seat=P, iids=[u.iid])
+    assert Z.main[-1].iid == 'el2', 'Elnuk Herd recycled'
+
+
+def _bf_game(bfn, auto_mode):
+    s = mk()
+    P = s.active
+    Z = s.players[P].zones
+    s.cd[by(bfn).id] = by(bfn)
+    s.bfs[0].card.cid = by(bfn).id
+    s.auto = O(p1=auto_mode, p2=auto_mode)
+    u = take_unit(s, P, lambda c: not re.search(r'conquer|move|attack', text(s, c), re.I))
+    u.ex = False
+    Z.base.append(u)
+    s.bfs[0].units.p1 = []
+    s.bfs[0].units.p2 = []
+    s.bfs[0].ctrl = None
+    return s, P, Z, u
+
+
+def test_battlefields_zaun_monastery_manual_log():
+    s, P, Z, u = _bf_game('Zaun Warrens', True)
+    hand = len(Z.hand)
+    assert A(s, type='move', seat=P, iid=u.iid, to={'bf': 0, 'side': P}) is None
+    assert s.pending and s.pending.kind == 'discard', 'Zaun Warrens: discard first'
+    assert A(s, type='resolve', seat=P, iids=[Z.hand[0].iid]) is None
+    assert len(Z.hand) == hand, 'then draw 1'
+    s, P, Z, u = _bf_game('Ruined Monastery', True)
+    runes = len(Z.runes)
+    A(s, type='move', seat=P, iid=u.iid, to={'bf': 0, 'side': P})
+    assert s.pending and s.pending.kind == 'confirm', 'Ruined Monastery asks'
+    assert A(s, type='resolve', seat=P, yes=True) is None
+    assert s.pending.kind == 'discard'
+    A(s, type='resolve', seat=P, iids=[Z.hand[0].iid])
+    assert len(Z.runes) == runes + 1
+    assert Z.runes[-1].ex, 'channeled exhausted'
+    s, P, Z, u = _bf_game('Zaun Warrens', False)
+    A(s, type='move', seat=P, iid=u.iid, to={'bf': 0, 'side': P})
+    A(s, type='conquer', seat=P, bf=0)
+    assert not s.pending and any(re.search(r'Zaun Warrens \(conquête.*À appliquer à la main', l.msg) for l in s.log), 'manual mode: written in the log'
