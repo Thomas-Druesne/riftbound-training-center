@@ -663,9 +663,11 @@ function planPay(runes, card, extraE = 0, extraP = 0) {
 // units: [{dmg, stun, tank, backline}] mutable; hp(u) = effective might in this role.
 // Lethal damage is the unit's Might, at least 1 (a 0 Might unit needs 1). Tank first, Backline last.
 const lethal = (u, hp) => Math.max(1, hp(u));
-function assign(dmg, units, hp) {
-  const rank = u => (u.tank ? 0 : u.backline ? 2 : 1);
-  const order = units.slice().sort((a, b) => rank(a) - rank(b) || (lethal(a, hp) - a.dmg) - (lethal(b, hp) - b.dmg));
+// ord: the assigning player's kill order (unit iids); Tank still first and Backline last, unlisted units after,
+// cheapest to kill first. Each unit gets lethal damage before the next one gets any
+function assign(dmg, units, hp, ord) {
+  const rank = u => (u.tank ? 0 : u.backline ? 2 : 1), at = u => { const i = (ord || []).indexOf(u.c && u.c.iid); return i < 0 ? 1e3 : i; };
+  const order = units.slice().sort((a, b) => rank(a) - rank(b) || at(a) - at(b) || (lethal(a, hp) - a.dmg) - (lethal(b, hp) - b.dmg));
   for (const u of order) {
     if (dmg <= 0) break;
     const need = lethal(u, hp) - u.dmg;
@@ -675,11 +677,11 @@ function assign(dmg, units, hp) {
   }
 }
 // Resolve one combat. A = attackers, D = defenders. Returns {deadA, deadD} (mutates dmg).
-function combat(A, D, hpA, hpD) {
+function combat(A, D, hpA, hpD, ordA, ordD) { // ordA: the attacker's kill order among D, ordD: the defender's among A
   const dA = A.filter(u => !u.stun).reduce((t, u) => t + hpA(u), 0);
   const dD = D.filter(u => !u.stun).reduce((t, u) => t + hpD(u), 0);
-  assign(dA, D, hpD);
-  assign(dD, A, hpA);
+  assign(dA, D, hpD, ordA);
+  assign(dD, A, hpA, ordD);
   return { deadA: A.filter(u => u.dmg >= lethal(u, hpA)), deadD: D.filter(u => u.dmg >= lethal(u, hpD)) };
 }
 

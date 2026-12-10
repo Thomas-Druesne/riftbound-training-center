@@ -1206,6 +1206,41 @@ function renderPrompt(P, v) {
     P.classList.add('show');
     return;
   }
+  if (q.kind === 'assign') { // combat damage: click the enemy units in the order they die; Tank first, Backline last (game.js dmgChoice)
+    const key = 'prompt|assign|' + q.bf + q.opts.join();
+    if (P.dataset.key === key && P.classList.contains('show')) return;
+    P.dataset.key = key; P.innerHTML = '';
+    const order = [], grp = id => (q.tank.includes(id) ? 0 : q.backline.includes(id) ? 2 : 1);
+    const bfc = v.bfs[q.bf] && v.bfs[q.bf].card, bfName = (bfc && cardOf(bfc) || {}).name || T('Champ de bataille');
+    const fill = () => { // same fill as rules.js assign: each unit lethal before the next
+      const at = id => { const i = order.indexOf(id); return i < 0 ? 1e3 : i; }, got = {};
+      let n = q.n;
+      for (const id of q.opts.slice().sort((a, b) => grp(a) - grp(b) || at(a) - at(b) || q.need[a] - q.need[b])) { const k = Math.min(n, q.need[id]); got[id] = k; n -= k; }
+      return got;
+    };
+    const build = () => {
+      const got = fill();
+      return h('div', { class: 'pg' },
+        h('div', { class: 'pg-step' }, `${T('Combat')} · ${bfName}`),
+        h('h2', {}, `${T('Répartissez')} ${q.n} ${T('dégâts de combat')}`),
+        h('p', {}, T('Cliquez sur les unités ennemies dans l’ordre où vous voulez les détruire. Chacune reçoit ses dégâts mortels avant la suivante ; les unités [Tank] d’abord, [Backline] en dernier.')),
+        h('div', { class: 'pg-cards pred assign' }, q.opts.map(id => {
+          const L = locate(id), c = L && L.c, d = c && cardOf(c); if (!d) return null;
+          const dies = q.need[id] > 0 && got[id] >= q.need[id], k = order.indexOf(id);
+          const el = cardView(d, { cls: dies ? 'toss' : '' }); el.onmouseenter = () => showPreview(d, c);
+          el.onclick = () => { if (k >= 0) order.splice(k, 1); else order.push(id); draw(); };
+          return h('div', { class: 'pred-slot' + (dies ? ' down' : '') },
+            h('div', { class: 'pred-pos' }, `${k >= 0 ? `${k + 1} · ` : ''}${dies ? T('Détruite') : got[id] ? `${got[id]}/${q.need[id]} ${T('dégât(s)')}` : `${T('Épargnée')} · ${T('Mortel')} ${q.need[id]}`}${grp(id) === 0 ? ' · Tank' : grp(id) === 2 ? ' · Backline' : ''}`),
+            el);
+        })),
+        h('div', { class: 'pg-actions' },
+          h('button', { class: 'btn big', onclick: () => send({ type: 'resolve', iids: [] }) }, T('Auto (le plus de destructions)')),
+          h('button', { class: 'btn gold big', onclick: () => send({ type: 'resolve', iids: order.slice() }) }, T('Valider'))));
+    };
+    const draw = () => { const old = P.querySelector('.pg'), n = build(); if (old) old.replaceWith(n); else P.prepend(n); };
+    draw(); P.classList.add('show');
+    return;
+  }
   if (q.kind === 'predict') { // the top of my deck: each card stays on top (left = the top card, arrows reorder) or goes under the deck
     const key = 'prompt|predict|' + q.card + q.cards.join();
     if (P.dataset.key === key && P.classList.contains('show')) return;

@@ -1285,6 +1285,19 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
       assert.equal(g.find(s, 'a1').zone, 'trash'); assert.equal(g.find(s, 'a2').zone, 'trash');
       assert.equal(s.players[P].zones.base.filter(c => g.cd(s, c).name === 'Recruit').length, 1, 'Black Rose Sanctum: one Recruit a turn');
     }
+    { // combat damage: the attacker chooses which defender its 3 damage kills; a [Tank] takes it first (no choice)
+      for (const tank of [false, true]) {
+        const { s, P, O, unit } = legendGame('Annie, Dark Child'); s.bfs[0].units[P] = []; s.bfs[0].units[O] = [];
+        const might = (c, m) => { c.tb = m - g.hp(s, c); return c; };
+        might(unit('a1', 0, P), 3); might(unit('d1', 0, O), 2); might(unit('d2', 0, O), 2); if (tank) g.find(s, 'd1').c.tt = true;
+        assert.equal(g.apply(s, { type: 'fight', seat: P, bf: 0, att: P }), null);
+        if (tank) { assert.ok(!s.pending, 'Tank: no choice'); assert.equal(g.find(s, 'd1').zone, 'trash'); continue; }
+        assert.equal(s.pending && s.pending.kind, 'assign', 'the attacker assigns its damage'); assert.equal(s.pending.to, P);
+        assert.ok(g.apply(s, { type: 'endTurn', seat: P }), 'the fight waits for the choice');
+        assert.equal(g.apply(s, { type: 'resolve', seat: P, iids: ['d2'] }), null);
+        assert.equal(g.find(s, 'd2').zone, 'trash'); assert.equal(g.find(s, 'd1').zone, 'bf', 'd1 survives');
+      }
+    }
     { // Back-Alley Bar: a unit moving away gets +1 Might this turn
       const { s, P, unit } = legendGame('Annie, Dark Child'); setBf(s, 0, 'Back-Alley Bar'); const u = unit('m1', 0, P); s.bfs[0].ctrl = P;
       assert.equal(g.apply(s, { type: 'move', seat: P, iid: 'm1', to: { p: P, zone: 'base' } }), null); assert.equal(u.tb, 1);

@@ -24,6 +24,7 @@ function human(v, me) {
     if (q.kind === 'mode') return { type: 'resolve', modes: q.opts.slice(0, q.n).map(o => o.i) };
     if (q.kind === 'confirm') return { type: 'resolve', yes: true };
     if (q.kind === 'target') return { type: 'resolve', iids: q.opt ? [] : [q.opts[0]] };
+    if (q.kind === 'assign') return { type: 'resolve', iids: q.opts.slice().reverse() }; // combat damage: a kill order other than the default
     if (q.kind === 'discard') return { type: 'resolve', iids: z.hand.slice(0, q.n).map(c => c.iid) };
     const mine = [...z.base, ...v.bfs.flatMap(b => b.units[me])].filter(c => (byId[c.cid] || {}).type === 'Unit' && c.iid !== q.exclude);
     return { type: 'resolve', iids: mine.slice(0, 1).map(c => c.iid) };

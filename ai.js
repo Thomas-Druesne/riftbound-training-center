@@ -877,6 +877,18 @@ function pregame(s, me, level) {
 // Answer a prompt aimed at the AI: discard the least useful cards / lose the weakest unit.
 function answer(s, me, level) {
   const q = s.pending;
+  if (q.kind === 'assign') { // combat damage: the set of enemy units worth the most that the damage can kill
+    if (level === 'easy') return { type: 'resolve', iids: [] };
+    const ids = q.opts.filter(id => q.need[id] > 0), grp = id => (q.tank.includes(id) ? 0 : q.backline.includes(id) ? 2 : 1);
+    let best = { v: -1, ids: [] };
+    for (let m = 1; m < 1 << Math.min(ids.length, 10); m++) { // a set is reachable if every unit of a lower group dies too
+      const set = ids.filter((id, i) => m >> i & 1), cost = set.reduce((t, id) => t + q.need[id], 0), top = Math.max(...set.map(grp));
+      if (cost > q.n || ids.some(id => grp(id) < top && !set.includes(id))) continue;
+      const v = set.reduce((t, id) => { const f = G.find(s, id); return t + (f ? worth(s, f.c) : 0); }, 0);
+      if (v > best.v) best = { v, ids: set };
+    }
+    return { type: 'resolve', iids: best.ids };
+  }
   if (q.kind === 'confirm') {
     // [Weaponmaster]: no rune spent equipping a unit that can't act this turn (and can be removed before it does)
     const eq = q.fx && (q.fx.fx || []).some(e => e.kind === 'equipBest'), u = eq && q.fx.src && G.find(s, q.fx.src);

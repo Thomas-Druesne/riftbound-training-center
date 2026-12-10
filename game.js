@@ -201,6 +201,17 @@ function champReady(s, p, c, d) {
   }
 }
 const lethal = (s, c) => ((s.decree === s.turn || c.doom === s.turn) && (c.dmg || 0) > 0 ? 1 : Math.max(1, hp(s, c)));
+// does the order of n combat damage among these wrapped units change who dies? Damage fills Tank units, then the
+// others, then Backline: there is a choice only inside the group where it runs out, among two or more units
+function dmgChoice(s, n, W) {
+  for (const g of [0, 1, 2]) {
+    if (n <= 0) return false;
+    const us = W.filter(u => (u.tank ? 0 : u.backline ? 2 : 1) === g && lethal(s, u.c) > u.dmg), need = us.reduce((t, u) => t + lethal(s, u.c) - u.dmg, 0);
+    if (n < need) return us.length > 1;
+    n -= need;
+  }
+  return false;
+}
 // deal damage to a unit (prevention: "the next time it would be dealt damage this turn, prevent it")
 function hurt(s, c, n) {
   if (n > 0) c.hurtT = s.turn;
@@ -681,7 +692,7 @@ function closeShowdown(s) {
   const bf = s.bfs[sd.bf], both = bf.units[sd.att].some(c => cd(s, c).type === 'Unit') && bf.units[other(sd.att)].some(c => cd(s, c).type === 'Unit');
   (s.sdDone || (s.sdDone = [])).push(sd.bf);
   if (!auto(s, sd.att)) log(s, both ? '↳ Combat à résoudre à la main (dégâts, morts, contrôle). Le bouton ⚔ fait le calcul si vous le souhaitez.' : '↳ Fin de l’affrontement : contrôle et points à la main.');
-  else if (both) act(s, { type: 'fight', bf: sd.bf, att: sd.att }, sd.att);
+  else if (both) { act(s, { type: 'fight', bf: sd.bf, att: sd.att }, sd.att); if (s.fightWait) { s.fightWait.then = s.fightWait.then || 'next'; return; } }
   else if (bf.units[sd.att].length && !bf.units[other(sd.att)].length) { syncCtrl(s); if (bf.ctrl !== sd.att) conquer(s, sd.bf, sd.att); }
   nextShowdown(s);
 }
@@ -2745,6 +2756,15 @@ function act(s, a, who) {
       } else if (q.kind === 'bf') {
         if (!q.opts.includes(a.bf)) return 'Choisissez un champ de bataille';
         s.pending = null; bfEffect(s, q.fx, a.bf, q.to);
+      } else if (q.kind === 'assign') { // combat damage: the kill order chosen (empty: the cheapest kills first)
+        if (ids.some(id => !q.opts.includes(id))) return 'Choisissez des unités ennemies de ce combat';
+        const fw = s.fightWait; s.pending = null;
+        if (ids.length) log(s, `${seatName(s, q.to)} vise d’abord ${ids.map(id => name(s, find(s, id).c)).join(', puis ')}.`);
+        if (fw) {
+          fw.ord[q.to] = ids;
+          act(s, { type: 'fight', bf: fw.bf }, fw.att);
+          if (!s.fightWait) { if (fw.then === 'next') nextShowdown(s); else if (fw.then === 'endTurn') act(s, { type: 'endTurn' }, s.active); }
+        }
       } else if (q.kind === 'target' && q.opt && !ids.length) log(s, `${seatName(s, q.to)} ne choisit pas de cible (${q.card}).`);
       else if (ids.length !== q.n) return `Choisissez ${q.n} carte${q.n > 1 ? 's' : ''}`;
       else if (q.kind === 'target') {
@@ -2792,13 +2812,14 @@ function act(s, a, who) {
     case 'tbuff': { const f = find(s, a.iid); if (!f) return 'carte introuvable'; f.c.tb = (f.c.tb || 0) + (Number(a.n) || 0); log(s, `${name(s, f.c)} gagne +${a.n} force ce tour.`); return null; }
     case 'fight': { // resolve combat at a battlefield; attacker = player who arrived (a.att) or acting player
       const bf = s.bfs[a.bf]; if (!bf) return 'champ de bataille inconnu';
+      const fw = s.fightWait && s.fightWait.bf === a.bf ? s.fightWait : null; // resumed once the players chose their kills
       if (s.showdown && s.showdown.bf === a.bf) s.showdown = null; // forced resolution closes the showdown
-      const att = a.att || who, def = other(att);
+      const att = fw ? fw.att : a.att || who, def = other(att);
       const A = bf.units[att], D = bf.units[def];
       const isU = c => cd(s, c).type === 'Unit', ctrl0 = bf.ctrl;
-      if (!A.some(isU) || !D.some(isU)) return 'Il faut des unités des deux côtés';
+      if (!A.some(isU) || !D.some(isU)) { s.fightWait = null; return 'Il faut des unités des deux côtés'; }
       // [Disarm N]: when attacking, an enemy unit here gets -N Might this turn (the strongest one)
-      for (const c of A.filter(isU)) {
+      if (!fw) for (const c of A.filter(isU)) {
         const n = auto(s, att) && kwOf(s, c).disarm, t = n && D.filter(isU).sort((x, y) => hp(s, y, 'd') - hp(s, x, 'd'))[0];
         if (t) { t.tb = (t.tb || 0) - n; log(s, `${name(s, c)} désarme ${name(s, t)} (−${n} force ce tour).`); }
       }
@@ -2809,7 +2830,19 @@ function act(s, a, who) {
       const inFight = [...A, ...D].filter(isU);
       const before = { a: WA.filter(u => !u.stun).reduce((t, u) => t + hp(s, u.c, 'a'), 0), d: WD.filter(u => !u.stun).reduce((t, u) => t + hp(s, u.c, 'd'), 0) };
       s.excess = { turn: s.turn, bf: a.bf, p: att, n: Math.max(0, before.a - WD.reduce((t, u) => t + Math.max(0, lethal(s, u.c) - u.dmg), 0)) };
-      const { deadA, deadD } = R.combat(WA, WD, u => hp(s, u.c, 'a'), u => hp(s, u.c, 'd'));
+      // each player chooses which enemy units take their damage (rule 465), when the order changes who dies:
+      // the attacker first, then the defender. The fight waits on the prompt and resumes here
+      const fwo = fw || { bf: a.bf, att, ord: {} };
+      for (const [P, n, W] of [[att, before.a, WD], [def, before.d, WA]]) {
+        if (fwo.ord[P] || !dmgChoice(s, n, W)) continue;
+        s.fightWait = fwo;
+        s.pending = { kind: 'assign', to: P, n, bf: a.bf, card: 'Combat', opts: W.map(u => u.c.iid),
+          need: Object.fromEntries(W.map(u => [u.c.iid, Math.max(0, lethal(s, u.c) - u.dmg)])), tank: W.filter(u => u.tank).map(u => u.c.iid), backline: W.filter(u => u.backline).map(u => u.c.iid) };
+        log(s, `${seatName(s, P)} répartit ses ${n} dégâts de combat : choisissez quelles unités ennemies détruire.`);
+        return null;
+      }
+      s.fightWait = null;
+      const { deadA, deadD } = R.combat(WA, WD, u => hp(s, u.c, 'a'), u => hp(s, u.c, 'd'), fwo.ord[att], fwo.ord[def]);
       const saved = new Set();
       s.fighting = a.bf;
       for (const u of [...WA, ...WD]) {
@@ -2933,8 +2966,14 @@ function act(s, a, who) {
       // Expiration: clear damage, stuns and "this turn" buffs, pass turn
       // a showdown left open at end of turn is resolved now (active player attacks)
       if (s.chain && s.chain.length) return 'Résolvez d’abord la pile.';
-      while (s.showdown) closeShowdown(s);
-      if (auto(s, s.active)) s.bfs.forEach((b, i) => { if (b.units.p1.some(c => cd(s, c).type === 'Unit') && b.units.p2.some(c => cd(s, c).type === 'Unit')) act(s, { type: 'fight', bf: i, att: s.active }, s.active); });
+      // a fight waiting on a damage assignment: the turn ends once it is resolved (the 'resolve' of the prompt)
+      const waitFight = () => { if (!s.fightWait) return false; s.fightWait.then = 'endTurn'; return true; };
+      while (s.showdown && !s.fightWait) closeShowdown(s);
+      if (waitFight()) return null;
+      if (auto(s, s.active)) for (const [i, b] of s.bfs.entries()) {
+        if (b.units.p1.some(c => cd(s, c).type === 'Unit') && b.units.p2.some(c => cd(s, c).type === 'Unit')) act(s, { type: 'fight', bf: i, att: s.active }, s.active);
+        if (waitFight()) return null;
+      }
       for (const g of s.players[s.active].zones.base.filter(g => cd(s, g).name === 'Glowstone')) { // "At the end of your turn, kill this and deal 5 to all units you control"
         const gf = find(s, g.iid); if (gf) kill(s, gf); log(s, `Glowstone explose : 5 dégâts à chaque unité de ${seatName(s, s.active)}.`);
         for (const u of unitsOf(s, s.active)) { hurt(s, u, 5); if ((u.dmg || 0) >= lethal(s, u)) { const uf = find(s, u.iid); if (uf) kill(s, uf); } } syncCtrl(s);

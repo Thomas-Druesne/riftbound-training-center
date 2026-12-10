@@ -1057,6 +1057,10 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .pred-slot.down .pred-pos { color: #9fb3c8; }
 .pred-btns { display: flex; gap: 4px; }
 .pred-slot .card { cursor: default; }
+/* combat damage: the enemy units clicked in kill order; a killed one is stamped like a discard, in its own words */
+.pg-cards.assign .pred-slot .card { cursor: pointer; }
+.pg-cards.assign .card.toss::after { content: 'DÉTRUITE'; }
+.pg-cards.assign .pred-slot.down .pred-pos { color: var(--red); }
 /* end of a match: a new match with other decks */
 .endbox .end-decks { display: flex; gap: 14px; justify-content: center; width: 100%; margin-bottom: 6px; animation: fadeUp .25s ease both; }
 .endbox .end-decks label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted, #9fb3c8); text-align: left; }
