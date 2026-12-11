@@ -139,7 +139,22 @@ def jsum(xs):
 
 
 def srt(arr, cmp):
-    return jsort(arr, cmp)
+    """Array.prototype.sort(cmp) as V8 does it, also when cmp is inconsistent (a NaN value compares as 0 both ways):
+    arrays of up to 7 items get a plain binary insertion sort, longer ones TimSort (what Python's own sort does)."""
+    if len(arr) > 7:
+        return jsort(arr, cmp)
+    for i in range(1, len(arr)):
+        piv, lo, hi = arr[i], 0, i
+        while lo < hi:
+            mid = (lo + hi) >> 1
+            r = cmp(piv, arr[mid])
+            if r == r and r is not None and r < 0:
+                hi = mid
+            else:
+                lo = mid + 1
+        arr[lo + 1:i + 1] = arr[lo:i]
+        arr[lo] = piv
+    return arr
 
 
 def first(arr):
@@ -268,7 +283,7 @@ def _lethal(u, hp):
 def _assign(dmg, units, hp):
     def rank(u):
         return 0 if u.tank else 2 if u.backline else 1
-    order = jsort(list(units), lambda a, b: jor(rank(a) - rank(b), jor(1e3 - 1e3, (_lethal(a, hp) - a.dmg) - (_lethal(b, hp) - b.dmg))))
+    order = srt(list(units), lambda a, b: jor(rank(a) - rank(b), jor(1e3 - 1e3, (_lethal(a, hp) - a.dmg) - (_lethal(b, hp) - b.dmg))))
     for u in order:
         if dmg <= 0:
             break
