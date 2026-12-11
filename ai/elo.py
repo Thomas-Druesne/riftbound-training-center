@@ -25,6 +25,7 @@ _W = {}
 def _init(pro_ms):
     import torch
     torch.set_num_threads(1)
+    _W['pro_ms'] = pro_ms
     _W['bridge'] = Bridge(pro_ms)
     _W['nets'] = {}
 
@@ -44,7 +45,12 @@ def _game(job):
     g = data()['good']
     d1, d2 = r.choice(g), r.choice(g)
     seat = 'p1' if i % 2 == 0 else 'p2'
-    res = play({seat: _agent(a), other(seat): _agent(b)}, d1, d2, seed=5 * 10 ** 6 + i, bridge=_W['bridge'], check_every=50)
+    try:
+        res = play({seat: _agent(a), other(seat): _agent(b)}, d1, d2, seed=5 * 10 ** 6 + i, bridge=_W['bridge'], check_every=50)
+    except (ValueError, OSError):  # the Node bridge died: restart it and replay the same game (see arena._game)
+        _W['bridge'].close()
+        _W['bridge'] = Bridge(_W['pro_ms'])
+        res = play({seat: _agent(a), other(seat): _agent(b)}, d1, d2, seed=5 * 10 ** 6 + i, bridge=_W['bridge'], check_every=50)
     if res['desync']:
         return a, b, None
     return a, b, 1.0 if res['winner'] == seat else 0.0 if res['winner'] else 0.5

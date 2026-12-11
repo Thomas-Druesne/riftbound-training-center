@@ -213,6 +213,7 @@ def _init(model, level, pro_ms, threads):
     from model import load
     _W['net'] = load(model) if model else None
     _W['level'] = level
+    _W['pro_ms'] = pro_ms
     _W['bridge'] = Bridge(pro_ms)
 
 
@@ -225,7 +226,14 @@ def _game(i):
     js = JSAgent(_W['bridge'], _W['level'])
     agents = {net_seat: me, other(net_seat): js}
     t0 = time.time()
-    res = play(agents, d1, d2, seed=i, bridge=_W['bridge'], check_every=50)
+    try:
+        res = play(agents, d1, d2, seed=i, bridge=_W['bridge'], check_every=50)
+    except (ValueError, OSError):
+        # the Node bridge died (rare, seen once in ~8000 games): restart it and replay the same game
+        _W['bridge'].close()
+        _W['bridge'] = Bridge(_W['pro_ms'])
+        js.bridge = _W['bridge']
+        res = play(agents, d1, d2, seed=i, bridge=_W['bridge'], check_every=50)
     res.update(i=i, seat=net_seat, sec=time.time() - t0)
     return res
 
