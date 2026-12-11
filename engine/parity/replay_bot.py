@@ -98,9 +98,11 @@ def replay_game(tr):
     return n, None
 
 
-def run_file(path):
+def run_file(path, upto=None):
     out = []
     for tr in games_in(path):
+        if upto is not None and tr.i > upto:
+            break
         t0 = time.time()
         n, div = replay_game(tr)
         out.append(dict(i=tr.i, n=n, lv=dict(tr.lv), div=div, sec=time.time() - t0, crash=tr.end.crash))
@@ -120,10 +122,11 @@ def main():
     t0 = time.time()
     res = []
     if args.game is not None:
-        for p in files:  # the whole file up to that game: same cache history
-            for r in run_file(p):
-                if r['i'] == args.game:
-                    res.append(r)
+        for p in files:  # the file holding that game, replayed up to it: same cache history
+            if not any(tr.i == args.game for tr in games_in(p)):
+                continue
+            res = [r for r in run_file(p, args.game) if r['i'] == args.game]
+            break
     else:
         with Pool(args.workers) as pool:
             for r in pool.imap_unordered(run_file, files):

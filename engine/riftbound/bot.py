@@ -200,8 +200,8 @@ def rnd(n):
 
 
 def jkey(o):
-    """JSON.stringify of a flat object (undefined values left out, integral floats as integers)."""
-    return tuple((k, int(v) if isinstance(v, float) and v.is_integer() else v) for k, v in o.items() if v is not None)
+    """JSON.stringify of a flat object (a None value is a JS null and stays: undefined keys are absent; integral floats as integers)."""
+    return tuple((k, int(v) if isinstance(v, float) and v.is_integer() else v) for k, v in o.items())
 
 
 def mkey(moves):
@@ -384,7 +384,10 @@ def oppTrick(s, me):
         if t.op == 'might' and isnum(t.n) and t.n < 0:
             return O(k='shrink', n=-t.n)
         if t.side != 'friendly' and t.op in ('dmg', 'kill', 'stun'):
-            return O(k=t.op, n=t.n if isnum(t.n) else 0, max=t.max)
+            o = O(k=t.op, n=t.n if isnum(t.n) else 0)
+            if 'max' in t:  # max: null (kept by JSON.stringify) and an absent max (dropped) are two different tricks
+                o['max'] = t['max']
+            return o
         return None
     shown = [x for x in (kind(c) for c in z.hand if c.rev) if x is not None]
     pool = [*[c for c in z.hand if not c.rev], *z.main]
