@@ -1,15 +1,26 @@
 # Riftbound Training Center
 
-Simulateur local du jeu de cartes Riftbound : partie contre une IA (adversaire débutant / adversaire confirmé / Pro Player) ou contre un joueur (même PC ou réseau local), en BO1 ou en BO3 avec sideboard entre les manches (à partir de la 2ᵉ manche, le perdant de la précédente choisit qui commence). Interface en français ou en anglais (Options ⚙, avec les volumes des sons).
+Simulateur local du jeu de cartes Riftbound : partie contre une IA (adversaire débutant / adversaire confirmé / confirmé (IA qui apprend) / Pro Player) ou contre un joueur (même PC ou réseau local), en BO1 ou en BO3 avec sideboard entre les manches (à partir de la 2ᵉ manche, le perdant de la précédente choisit qui commence). Interface en français ou en anglais (Options ⚙, avec les volumes des sons).
 
-Niveaux de l'IA : le débutant joue de façon gloutonne, le confirmé cherche la meilleure attaque et dépense ses runes au mieux, le Pro Player simule en plus chaque tour (plusieurs plans de tour, plusieurs attaques dont les plus agressives, et avant chaque carte jouée plusieurs choix de carte, joués deux tours plus loin sur des copies de la partie où la main adverse est tirée au hasard) et garde le meilleur.
+Niveaux de l'IA : le débutant joue de façon gloutonne, le confirmé cherche la meilleure attaque et dépense ses runes au mieux, le Pro Player simule en plus chaque tour (plusieurs plans de tour, plusieurs attaques dont les plus agressives, et avant chaque carte jouée plusieurs choix de carte, joués deux tours plus loin sur des copies de la partie où la main adverse est tirée au hasard) et garde le meilleur. L'IA qui apprend est un réseau de neurones (`ai/models/best.pt`, voir `reports/ai-learning.md`) : solide mais prenable, entre le confirmé et le Pro.
 
 ## Lancer
 
-Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent. Aucune dépendance à installer.
+Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent et Python 3.12 avec les paquets du serveur :
 
-- Windows : double-clic sur `Riftbound Training Center.exe` (ou `Lancer.bat`).
-- Ailleurs : `npm start`, puis ouvrir http://localhost:3000
+```
+pip install -r server/requirements.txt
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+```
+
+(`torch` sert uniquement au niveau « IA qui apprend » ; sans carte NVIDIA, `pip install torch` suffit, le réseau tourne alors sur le processeur.)
+
+- Windows : double-clic sur `Riftbound Training Center.exe` (ou `Lancer.bat`) : lance le serveur et ouvre le navigateur.
+- Ailleurs : `npm start`, puis ouvrir http://localhost:3000 (`PORT=3001 npm start` pour un autre port).
+
+`npm start` construit l'interface React (`web/` vers `web/dist`) si elle manque ou si ses sources ont changé, puis lance
+le serveur Python (`python -m server`). L'ancien serveur Node et l'ancienne interface (`public/`) restent disponibles :
+`npm run start:js`.
 
 ## En ligne (multijoueur à distance)
 
@@ -76,7 +87,12 @@ et `LEG=1` (compte les capacités de légendes).
 
 | Fichier | Rôle |
 |---|---|
-| `server.js` | Serveur HTTP + SSE, salons, tours de l'IA |
+| `start.js` | `npm start` : construit `web/dist` si besoin, lance `python -m server` |
+| `server/` | Serveur Python (FastAPI), serveur par défaut ; même protocole que `server.js` |
+| `engine/riftbound/` | Moteur et IA heuristique en Python (`bot.py`) |
+| `web/` | Interface React (défaut) |
+| `ai/` | IA qui apprend (PyTorch) : modèle `ai/models/best.pt` |
+| `server.js` | Ancien serveur HTTP + SSE (Node), `npm run start:js` |
 | `game.js` | Moteur de jeu (actions, pile, affrontements, combat, effets) |
 | `rules.js` | Lecture des textes de cartes : mots-clés, coûts, effets (`CARD_FX` pour les cartes écrites à la main) |
 | `ai.js` | IA |

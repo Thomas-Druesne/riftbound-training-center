@@ -825,6 +825,8 @@ async def api_action(req: Request):
         return jres(403, {'error': 'Siège non autorisé'})
     if r.mode == 'pvp':
         a.p = a.seat  # against a human, a player only ever acts for their own seat
+        if a.type == 'endTurn' and r.state.active != a.seat:  # the engine does not check it (sandbox): never end the opponent's turn
+            return jres(400, {'error': 'Ce n’est pas votre tour.'})
         # undo: only your own last action, never a move the opponent made since
         if a.type == 'undo':
             h = r.state.history or []

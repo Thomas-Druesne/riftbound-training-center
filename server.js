@@ -390,6 +390,7 @@ http.createServer(async (req, res) => {
       if (!seatOk(r, a.seat, a.key)) return json(res, 403, { error: 'Siège non autorisé' });
       if (r.mode === 'pvp') {
         a.p = a.seat; // against a human, a player only ever acts for their own seat
+        if (a.type === 'endTurn' && r.state.active !== a.seat) return json(res, 400, { error: 'Ce n’est pas votre tour.' }); // the engine does not check it (sandbox)
         // undo: only your own last action, never a move the opponent made since
         if (a.type === 'undo') {
           const h = r.state.history || [], last = h.length && JSON.parse(h[h.length - 1])._by;

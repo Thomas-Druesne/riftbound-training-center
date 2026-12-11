@@ -197,7 +197,7 @@ function Hud() {
 }
 // bottom docks: draw / channel on the left, ready all / end turn on the right
 function Docks() {
-  const v = S.v, main = v.stage === 'main', locked = !!(v.ai && v.active === v.ai.seat && !v.winner) ? ' locked' : '';
+  const v = S.v, main = v.stage === 'main', locked = !v.winner && (v.ai ? v.active === v.ai.seat : v.mode === 'pvp' && v.active !== S.me) ? ' locked' : '';
   return <>
     <div className={'dock l' + locked} id="dock-l">{main ? <>
       <button className="btn " onClick={() => send({ type: 'draw', n: 1 })}>Piocher<Kbd k="D" /></button>

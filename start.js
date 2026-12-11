@@ -13,7 +13,7 @@ function newest(p) {
   return Math.max(0, ...fs.readdirSync(p).map(f => newest(path.join(p, f))));
 }
 function run(cmd, args, cwd) {
-  const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: win });
+  const r = spawnSync([cmd, ...args].join(' '), { cwd, stdio: 'inherit', shell: true }); // npm is a .cmd on Windows: needs a shell
   if (r.status !== 0) { console.error(`\n  Echec : ${cmd} ${args.join(' ')}`); process.exit(r.status || 1); }
 }
 
