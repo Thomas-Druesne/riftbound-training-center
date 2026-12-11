@@ -151,7 +151,7 @@ def main():
     ap.add_argument('--gate-games', type=int, default=200)
     ap.add_argument('--gate-win', type=float, default=0.55)
     ap.add_argument('--eval-every', type=int, default=15)
-    ap.add_argument('--eval-games', type=int, default=100)
+    ap.add_argument('--eval-games', type=int, default=200)
     ap.add_argument('--pro-ms', type=int, default=100)
     ap.add_argument('--log', default=os.path.join(HERE, 'runs', 'selfplay.jsonl'))
     ap.add_argument('--resume', action='store_true')
@@ -215,7 +215,7 @@ def main():
                 log(args.log, ev='gate', it=it, cand=os.path.basename(cand), vs=os.path.basename(league[-2] if keep else league[-1]), score=score, kept=keep, league=len(league))
             if it % args.eval_every == 0:
                 for lv in ('easy', 'normal', 'hard'):
-                    r = evaluate(best_path, lv, args.eval_games, workers=args.workers, pro_ms=args.pro_ms, start=it * 10000)
+                    r = evaluate(best_path, lv, args.eval_games, workers=args.workers, pro_ms=args.pro_ms, start=0)  # same games every time: a paired, less noisy trend
                     log(args.log, ev='eval', it=it, model=os.path.basename(league[-1]), **r)
     save(net, cur_path, it=it, league=league)
     log(args.log, ev='end', it=it, league=len(league))
