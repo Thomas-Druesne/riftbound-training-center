@@ -212,6 +212,7 @@ def main():
                 if keep:
                     league.append(cand)
                     shutil.copy(cand, best_path)
+                    save(net, cur_path, it=it, league=league)  # a resume must know the new league member
                 log(args.log, ev='gate', it=it, cand=os.path.basename(cand), vs=os.path.basename(league[-2] if keep else league[-1]), score=score, kept=keep, league=len(league))
             if it % args.eval_every == 0:
                 for lv in ('easy', 'normal', 'hard'):
