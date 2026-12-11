@@ -66,8 +66,10 @@ La première exécution de `npm start` lance aussi `npm install` dans `web/` (25
 | `node test.js` (worktree propre) | **OK** : reducer OK, hard vs easy 8-2, normal vs easy 6-3-1, self-check OK |
 | e2e serveur Python, niveau normal (`SERVER=server/e2e-shim.js node e2e.js 6 normal`) | **6/6** sans blocage |
 | e2e serveur Python, niveau learn (`... node e2e.js 6 learn`) | **6/6** sans blocage (0/6 avant le correctif stdin, voir plus bas) |
-| e2e serveur Python, niveau Pro (`... node e2e.js 6 hard`) | voir la section « Régression finale » |
-| e2e serveur Node (`node e2e.js 6 normal`) | voir la section « Régression finale » |
+| e2e serveur Python, niveau learn, après le correctif PvP | **6/6** |
+| e2e serveur Node (`node e2e.js 6 normal`), après le correctif PvP | **6/6** |
+| e2e serveur Python, niveau Pro, seuil d'arrêt de l'e2e à 4 s | 2/6 : « blocages » qui sont en fait des réflexions du Pro de plus de 4 s (3 serveurs e2e en parallèle sur la machine) |
+| même e2e niveau Pro, seuil porté à 30 s (copie locale d'`e2e.js`, fichier non modifié) | **4/4** sans blocage : le Pro est lent, mais ne bloque pas |
 | IA qui apprend contre `bot.py` normal, à travers le code du serveur (40 parties, graines et decks de l'arène) | **25/40 = 62,5 %**, cohérent avec les 63,5 % de la phase 4 |
 | PvP par l'API : `endTurn` du joueur inactif | 400 « Ce n'est pas votre tour. » ; le joueur actif passe bien la main |
 
@@ -105,5 +107,6 @@ C'est bien un « joueur confirmé » solide : nettement au-dessus du niveau norm
 - Le premier coup d'une partie à ce niveau prend environ 2,5 s (chargement de `torch` et du modèle), une seule fois par lancement du serveur.
 - Deux onglets du même navigateur partagent `localStorage` : un nouvel onglet reprend automatiquement la partie du premier (même comportement que l'ancienne interface). Pour jouer en PvP sur un même PC, utiliser deux navigateurs (ou une fenêtre privée).
 - Après la victoire, le plateau reste jouable en bac à sable (comportement d'origine du moteur) : le score peut encore monter si on continue de jouer.
+- **Le Pro Player reste lent en Python** (problème connu de la phase 2 : 1,3 s par décision en moyenne, jusqu'à 9 s). Comme dans `server.js`, chaque coup est calculé deux fois (un coup d'œil pour régler la pause d'animation, puis le choix réel après la pause), donc l'attente peut doubler. Le serveur ne gèle plus, mais le joueur attend. Piste si besoin : réutiliser le coup d'œil quand l'état n'a pas bougé pendant la pause.
 - Le déploiement render.com (`render.yaml`) reste sur `node server.js` : l'offre gratuite Node n'a pas Python.
 - Problèmes déjà connus et hors périmètre : `jsort` et NaN dans `jsobj.py`, `pytest` sur `ai/` (collision de `replay.py`).
