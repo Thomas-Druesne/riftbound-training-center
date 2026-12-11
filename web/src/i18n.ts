@@ -28,7 +28,8 @@ const EN = {
   'Base de cartes non chargée.': 'Card database not loaded.', 'Deck importé': 'Deck imported', 'variantes': 'variants',
   'Unité': 'Unit', 'Sort': 'Spell', 'Équipement': 'Gear', 'Champ de bataille': 'Battlefield', 'Rune': 'Rune', 'Jeton': 'Token',
   // lobby
-  'Contre l’IA': 'Against the AI', 'Contre un joueur': 'Against a player', 'Adversaire débutant': 'Beginner opponent', 'Adversaire confirmé': 'Skilled opponent', 'Pro Player': 'Pro Player',
+  'Contre l’IA': 'Against the AI', 'Contre un joueur': 'Against a player', 'Adversaire débutant': 'Beginner opponent', 'Adversaire confirmé': 'Skilled opponent', 'Pro Player': 'Pro Player', 'Confirmé (IA qui apprend)': 'Skilled (learning AI)',
+  'Un réseau de neurones entraîné contre lui-même : solide, imprévisible, mais prenable.': 'A neural network trained against itself: solid, unpredictable, but beatable.',
   'Joue simplement : prend les champs de bataille, lance quelques sorts, fait des erreurs.': 'Plays simply: takes battlefields, casts a few spells, makes mistakes.',
   'Joue bien : sorts au bon moment, contres, réactions en combat, retrait ciblé.': 'Plays well: spells at the right time, counters, combat reactions, targeted removal.',
   'Impitoyable : calcule chaque attaque et la riposte, ne gaspille rien, punit chaque erreur.': 'Ruthless: computes every attack and the counter-attack, wastes nothing, punishes every mistake.',

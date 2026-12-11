@@ -81,9 +81,9 @@ class RandomAgent:
 class NetAgent:
     """The network: the legal action with the highest score (greedy) or one sampled from its policy."""
 
-    def __init__(self, net, greedy=True, temp=1.0, name='net', record=None):
+    def __init__(self, net, greedy=True, temp=1.0, name='net', record=None, device='cpu'):
         import torch
-        self.torch, self.net, self.greedy, self.temp, self.name = torch, net, greedy, temp, name
+        self.torch, self.net, self.greedy, self.temp, self.name, self.device = torch, net, greedy, temp, name, device
         self.record = record  # list: (seat, encoded decision, chosen index, log prob, value) appended per decision
 
     def act(self, s, p):
@@ -98,7 +98,7 @@ class NetAgent:
         from model import single
         rec = encode(s, p, acts)
         with self.torch.no_grad():
-            lg, v = self.net(single(rec))
+            lg, v = self.net(single(rec, self.device))
         lg = lg[0].float()
         if self.greedy:
             i = int(lg.argmax())

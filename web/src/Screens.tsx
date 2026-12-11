@@ -164,6 +164,7 @@ const ICONS = {
 const LEVELS = [
   ['easy', 'Adversaire débutant', 'Joue simplement : prend les champs de bataille, lance quelques sorts, fait des erreurs.'],
   ['normal', 'Adversaire confirmé', 'Joue bien : sorts au bon moment, contres, réactions en combat, retrait ciblé.'],
+  ['learn', 'Confirmé (IA qui apprend)', 'Un réseau de neurones entraîné contre lui-même : solide, imprévisible, mais prenable.'],
   ['hard', 'Pro Player', 'Impitoyable : calcule chaque attaque et la riposte, ne gaspille rien, punit chaque erreur.'],
 ];
 const RANDOM = '__random';

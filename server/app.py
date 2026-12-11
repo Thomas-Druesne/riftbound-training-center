@@ -1,8 +1,10 @@
 """Riftbound Training Center - local server, Python port of server.js (FastAPI).
 Serves the UI, caches card DATA (no images), stores decks, and syncs games over SSE (/api/events) - same routes and
 same messages as server.js, so public/ works unchanged. /api/ws pushes the same messages over a WebSocket.
-Everything runs on the event loop thread, like Node: the engine and the AI are never touched from two threads."""
+The engine runs on the event loop thread, like Node. The AI thinks in one worker thread on a snapshot of the state, so a slow
+decision (the Pro bot, the network) never freezes other requests or SSE."""
 import asyncio
+import concurrent.futures
 import contextlib
 import json
 import math
@@ -220,13 +222,15 @@ def deck_by_id(id_):
 other = game.other
 rooms = {}
 TAG_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-LEVELS = {'easy': 'Adversaire débutant', 'normal': 'Adversaire confirmé', 'hard': 'Pro Player'}
+LEVELS = {'easy': 'Adversaire débutant', 'normal': 'Adversaire confirmé', 'learn': 'Confirmé (IA qui apprend)', 'hard': 'Pro Player'}
+LEARN_MODEL = os.path.join(ROOT, 'ai', 'models', 'best.pt')
 
 
 class Room:
     def __init__(self, tag, mode, bo):
         self.tag, self.mode, self.state = tag, mode, game.newState()
         self.clients, self.ai, self.decks, self.timer, self.seen, self.keys = [], None, O(), None, now(), {}
+        self.ver = 0  # bumped on every broadcast: an AI decision computed on an older state is thrown away
         self.humanAuto, self.chooser = None, None
         self.match = O(bo=3 if bo == 3 else 1, wins=O(p1=0, p2=0), game=1, counted=None, ready=O(), base=O(), usedBf=O(p1=[], p2=[]))
 
@@ -276,6 +280,7 @@ async def sweep():
 
 
 def broadcast(r):
+    r.ver += 1
     count_win(r)
     on = lambda seat: any(c.seat == seat for c in r.clients)  # noqa: E731
     m = r.match
@@ -369,17 +374,67 @@ AI_DELAY = {'pass': 1400, 'chainPass': 1400, 'chainResolve': 1100, 'resolve': 14
             'move': 1000, 'chooseBf': 2000, 'callParity': 1800, 'chooseFirst': 1800, 'rollDice': 1600, 'mulligan': 2400}  # slow enough to follow each action on screen
 
 
-# The AI's next action. A bug in the AI must never freeze the game: fall back to the safe move (let the spell
-# resolve, pass, answer the prompt, end the turn).
+_learn = []
+
+
+def learn_agent():
+    """The learning AI (ai/models/best.pt, phase 4), loaded once on first use, on the GPU when there is one.
+    None when it cannot load (torch missing...): the level then plays as bot.py normal."""
+    if not _learn:
+        try:
+            sys.path.insert(0, os.path.join(ROOT, 'ai'))
+            import torch
+            from arena import NetAgent
+            from model import load
+            dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+            net = load(LEARN_MODEL, dev)
+            net.eval()
+            _learn.append(NetAgent(net, device=dev))
+            print(f'IA qui apprend chargée ({dev})', flush=True)
+        except Exception:
+            print('IA qui apprend indisponible (joue comme le niveau normal):', traceback.format_exc(), file=sys.stderr, flush=True)
+            _learn.append(None)
+    return _learn[0]
+
+
+def snapshot(s):
+    """A copy of the state the AI thread can read while the event loop goes on (like bot.py's own clones)."""
+    c = AI.sclone(O({k: v for k, v in s.items() if k not in ('history', 'log')}), skip=('cd',))
+    c.history, c.log = [], []
+    return c
+
+
+# The AI's next action, computed in the AI thread on a snapshot. A bug in the AI must never freeze the game: fall back
+# to the safe move (let the spell resolve, pass, answer the prompt, end the turn).
 # peek: only look (AI.next advances the AI's plan in mem, so a look uses a copy)
-def ai_next(r, peek=False):
-    s, me = r.state, r.ai.seat
+# learn: the network picks among the legal actions; anything it has no answer for (or an action of it the engine
+# refused) goes to bot.py at normal level, with a fresh memory (its queued plan would be stale after network moves).
+def ai_next(r, s, peek=False):
+    me = r.ai.seat
     try:
+        if r.ai.level == 'learn':
+            a = None
+            if not r.ai.errors and learn_agent():
+                try:
+                    a = learn_agent().act(s, me)
+                except Exception:
+                    print('Learning AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
+            return a if a is not None else AI.next(s, me, 'normal', O())
         return AI.next(s, me, r.ai.level, AI.sclone(r.ai.mem) if peek else r.ai.mem)
     except Exception:
         print('AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
         r.ai.mem = O()
-        return ai_fallback(r)
+        return ai_fallback(r, s)
+
+
+_ai_pool = concurrent.futures.ThreadPoolExecutor(1, 'ai')  # one thread: bot.py keeps module state (PLAN, caches)
+
+
+async def ai_think(r, peek=False):
+    """(action, fresh): fresh is False when the state changed while the AI was thinking."""
+    ver = r.ver
+    a = await asyncio.get_running_loop().run_in_executor(_ai_pool, ai_next, r, snapshot(r.state), peek)
+    return a, ver == r.ver and r.tag in rooms
 
 
 def _units(s, me):
@@ -387,8 +442,8 @@ def _units(s, me):
 
 
 # the simplest legal move: answer a prompt (decline / first choices), let the stack resolve, pass, end the turn
-def ai_fallback(r):
-    s, me = r.state, r.ai.seat
+def ai_fallback(r, s=None):
+    s, me = s or r.state, r.ai.seat
     top = s.chain[-1] if s.chain else None
     q = s.pending
     if q:
@@ -427,38 +482,51 @@ def auto_pass(r):
     return not game.apply(s, O(type='chainPass', seat=h, p=h))
 
 
+# r.timer: the AI's task for this room (look, pause, choose again, play), cancelled by clear_timer
 def ai_tick(r):
     if not r.ai or r.timer or r.tag not in rooms:
         return
-    if auto_pass(r):
-        broadcast(r)
-    first = ai_next(r, True)
-    if not first:
-        return
+    r.timer = asyncio.ensure_future(ai_loop(r))
 
-    def fire():
-        r.timer = None
-        if r.tag not in rooms:
-            return
-        act = ai_next(r)
-        if not act:
-            return
-        err = game.apply(r.state, O(act, seat=r.ai.seat, p=r.ai.seat))
-        if err:
-            r.ai.mem.q = []
-            AI.forget()  # replan from the current board (not the same refused choice again)
-            r.ai.errors += 1
-            if r.ai.errors > 6:  # keeps being refused: take the simplest legal move so the game never hangs
-                print('AI refused 7x:', jdump(act), err, file=sys.stderr, flush=True)
-                r.ai.errors, r.ai.mem = 0, O()
-                fb = ai_fallback(r)
-                if fb:
-                    game.apply(r.state, O(fb, seat=r.ai.seat, p=r.ai.seat))
-        else:
-            r.ai.errors = 0
-        broadcast(r)
-        ai_tick(r)
-    r.timer = asyncio.get_running_loop().call_later((AI_DELAY.get(first.type) or 1000) * AI_SPEED / 1000, fire)
+
+async def ai_loop(r):
+    me = asyncio.current_task()
+    try:
+        while r.tag in rooms:
+            if auto_pass(r):
+                broadcast(r)
+            first, fresh = await ai_think(r, True)
+            if not fresh:
+                continue
+            if not first:
+                return
+            await asyncio.sleep((AI_DELAY.get(first.type) or 1000) * AI_SPEED / 1000)
+            act, fresh = await ai_think(r)
+            if not fresh:
+                continue
+            if not act:
+                return
+            err = game.apply(r.state, O(act, seat=r.ai.seat, p=r.ai.seat))
+            if err:
+                r.ai.mem.q = []
+                AI.forget()  # replan from the current board (not the same refused choice again)
+                r.ai.errors += 1
+                if r.ai.errors > 6:  # keeps being refused: take the simplest legal move so the game never hangs
+                    print('AI refused 7x:', jdump(act), err, file=sys.stderr, flush=True)
+                    r.ai.errors, r.ai.mem = 0, O()
+                    fb = ai_fallback(r)
+                    if fb:
+                        game.apply(r.state, O(fb, seat=r.ai.seat, p=r.ai.seat))
+            else:
+                r.ai.errors = 0
+            broadcast(r)
+    except asyncio.CancelledError:
+        pass
+    except Exception:
+        print('AI loop error:', traceback.format_exc(), file=sys.stderr, flush=True)
+    finally:
+        if r.timer is me:
+            r.timer = None
 
 
 # ---------- http ----------
