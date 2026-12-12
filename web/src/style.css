@@ -308,7 +308,7 @@ body::before { content: ''; position: fixed; inset: 0; background:
 .mode:hover i { transform: scale(1.15); text-shadow: 0 0 16px var(--gold); }
 .mode.on { border-color: var(--gold); box-shadow: 0 0 30px #f5c84b33, inset 0 -3px 0 var(--gold); }
 .mode-panel { width: min(760px, 92vw); padding: 26px; border: 1px solid var(--line2); border-radius: 6px; background: linear-gradient(180deg, #0c1b2cdd, #070f1add); display: flex; flex-direction: column; align-items: center; gap: 20px; animation: popIn .45s var(--ease); }
-.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
 .lvl { padding: 16px; border: 1px solid var(--line2); border-radius: 5px; background: #0a1626; text-align: center; display: flex; flex-direction: column; gap: 6px; transition: transform .5s var(--ease), border-color .4s, box-shadow .5s var(--ease), background .4s; }
 .lvl b { font-family: var(--f-title); font-size: 18px; }
 .lvl span { font-size: 12.5px; color: var(--mut); line-height: 1.35; }
