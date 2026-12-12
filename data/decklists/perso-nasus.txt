@@ -7,35 +7,36 @@ Champion:
 1 Nasus, Ascended
 Main Deck:
 2 Back Off
-2 Bellows Breath
+3 Bellows Breath
 1 Charm
-1 Consult the Past
-3 Defy
+2 Defy
 3 Discipline
-2 En Garde
 3 Find Your Center
 1 Life from Stone
-3 Lonely Poro
-3 Ravenbloom Student
+1 Ravenbloom Student
+2 Retreat
 3 Scuttle Crab
+3 Steel Paws
+2 Strigian Oracle
 3 Stupefy
-1 Tasty Faefolk
-2 Temporal Breach
+3 Temporal Breach
 3 The Empyrean
 3 Thousand-Tailed Watcher
+1 Time Warp
 Battlefields:
+1 Forgotten Monument
 1 Rockfall Path
 1 Startipped Peak
-1 Targon's Peak
 Rune Pool:
 6 Calm Rune
 6 Mind Rune
 Sideboard:
-1 Bellows Breath
 1 Decree of Focus
-2 Decree of Insight
+1 Decree of Insight
+1 Defy
 1 Hush
 1 Not So Fast
+1 Retreat
 2 Tomb-Raider Barbara
 1 Twilight Shroud
 1 Vilemaw
