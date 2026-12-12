@@ -288,6 +288,10 @@ def playFx(card, ctx=None):
         if before.rfind('OPTX') > before.rfind('.'):
             e.opt = True
     jsort(fx, lambda a, b: a.at - b.at)
+    rep = ex(r'^\s*Do this (\d+|two|three|four|five|six) times:', nopar(text), 'i')  # Falling Star, Icathian Rain: the whole effect again
+    if rep and fx:
+        n = int(rep.group(1)) if rep.group(1).isdigit() else NUM.get(rep.group(1).lower(), 1)
+        fx = [O(e, at=e.at + k * 1000) for k in range(n) for e in fx]
     _fx_cache[key] = fx
     return fx
 

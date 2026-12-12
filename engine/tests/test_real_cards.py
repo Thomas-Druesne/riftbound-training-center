@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -384,3 +384,30 @@ def test_battlefields_zaun_monastery_manual_log():
     A(s, type='move', seat=P, iid=u.iid, to={'bf': 0, 'side': P})
     A(s, type='conquer', seat=P, bf=0)
     assert not s.pending and any(re.search(r'Zaun Warrens \(conquête.*À appliquer à la main', l.msg) for l in s.log), 'manual mode: written in the log'
+
+
+def test_falling_star_hits_twice():
+    """"Do this 2 times: Deal 3 to a unit": 3 + 3 on the same unit, or on two units; a missing second target is asked."""
+    def run(targets, n_units=2):
+        s = mk()
+        H, Ai = 'p1', 'p2'
+        s.auto = O(p1=False, p2=False)
+        s.active = H
+        for k in range(n_units):
+            u = take_unit(s, Ai)
+            u.iid, u.dmg, u.buff = f'v{k}', 0, 10  # sturdy: the damage stays readable
+            s.bfs[0].units[Ai].append(u)
+        s.players[H].zones.hand.append(card(s, 'fs', 'Falling Star', H))
+        assert A(s, type='play', seat=H, iid='fs', targets=targets) is None
+        A(s, type='chainPass', seat=Ai)
+        A(s, type='chainResolve', seat=H)
+        return s
+    dmg = lambda s, i: (g.find(s, i).c.dmg or 0) if g.find(s, i) and g.find(s, i).zone == 'bf' else 'gone'  # noqa: E731
+    s = run(['v0', 'v0'])
+    assert dmg(s, 'v0') == 6 and dmg(s, 'v1') == 0, 'both hits on the same unit'
+    s = run(['v0', 'v1'])
+    assert dmg(s, 'v0') == 3 and dmg(s, 'v1') == 3, 'one hit each'
+    s = run(['v0'])
+    assert s.pending and s.pending.kind == 'target', 'second hit: asked'
+    assert A(s, type='resolve', seat='p1', iids=['v0']) is None
+    assert dmg(s, 'v0') == 6

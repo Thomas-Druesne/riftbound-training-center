@@ -16,12 +16,14 @@ export function playCard(iid: string, extra: any = {}) {
   const d = cardOf((locate(iid) || {}).c), n = targetCount(d), rep = !!d && /\[Repeat\]/.test(d.text || '') && !/Choose one/i.test(d.text || '');
   if (!n && !rep) return askExtra(iid, d, extra, x => send({ type: 'play', iid, ...x }));
   // [Repeat] spells always open the bar: paying the extra cost is a switch there (the repeat's targets are picked too)
-  S.cast = { iid, extra, n, picks: [], rep: rep && costLabel(d!.text, 'Repeat') };
+  S.cast = { iid, extra, n, picks: [], rep: rep && costLabel(d!.text, 'Repeat'), dup: !!d && /^\s*Do this \w+ times:/i.test(d.text || '') };
   hideMenu(); bump();
 }
 export function aimToggle(id: string) {
   const c = S.cast, i = c.picks.indexOf(id);
-  if (i >= 0) c.picks.splice(i, 1); else { if (c.picks.length >= aimN(c)) c.picks.shift(); c.picks.push(id); }
+  // "Do this N times" (Falling Star): each click adds the unit again until all hits are placed; then a click takes one back
+  if (c.dup && (c.picks.length < aimN(c) || i < 0)) { if (c.picks.length >= aimN(c)) c.picks.shift(); c.picks.push(id); }
+  else if (i >= 0) c.picks.splice(i, 1); else { if (c.picks.length >= aimN(c)) c.picks.shift(); c.picks.push(id); }
   bump();
 }
 // [Deflect] on the enemy units picked: the extra Power the caster pays

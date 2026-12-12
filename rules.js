@@ -495,8 +495,16 @@ function playFx(card, ctx = {}) {
   if ((m = /\bburn (\d+)/i.exec(t))) add(m.index, { kind: 'burn', n: +m[1], who: 'self' });
   for (const e of fx) { const before = t.slice(0, Math.max(0, e.at)); if (before.lastIndexOf('OPTX') > before.lastIndexOf('.')) e.opt = true; }
   fx.sort((a, b) => a.at - b.at);
-  fxCache.set(key, fx);
-  return fx;
+  // Falling Star, Icathian Rain: "Do this N times:" plays the whole effect again
+  const rep = /^\s*Do this (\d+|two|three|four|five|six) times:/i.exec(text);
+  let out = fx;
+  if (rep && fx.length) {
+    const n = /^\d+$/.test(rep[1]) ? +rep[1] : NUM[rep[1].toLowerCase()] || 1;
+    out = [];
+    for (let k = 0; k < n; k++) for (const e of fx) out.push({ ...e, at: e.at + k * 1000 });
+  }
+  fxCache.set(key, out);
+  return out;
 }
 // Triggered abilities of a unit or gear: the effects of "When I attack, ...", "When I conquer, ...", "[Deathknell] — ..."
 // (ev: attack | defend | conquer | hold | move | deathknell), read with the same parser as a spell.

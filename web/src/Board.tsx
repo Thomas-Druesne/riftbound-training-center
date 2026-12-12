@@ -258,6 +258,7 @@ function AimBar() {
   return <div id="aimbar" className="center" style={pos ? { left: Math.min(pos.x, innerWidth - 40), top: Math.min(pos.y, innerHeight - 40) } : undefined}>
     <b>{`${c.kind === 'activate' ? '⚡' : '🎯'} ${d ? d.name : 'Sort'}`}</b>{c.label ? <i>{c.label}</i> : null}
     {c.n ? <span>{`Cliquez sur ${aimN(c) > 1 ? `jusqu’à ${aimN(c)} cibles` : 'la cible'} sur le plateau (${c.picks.length}/${aimN(c)}).`}</span> : null}
+    {c.dup ? <span>{T('Une même unité peut être choisie plusieurs fois : un clic par coup.')}</span> : null}
     {defl ? <span className="defl">{`Deflect : +${defl} ◆ au choix à payer.`}</span> : null}
     {c.rep ? <button className={'btn rep' + (c.extra.repeat ? ' on' : '')} title="Payer le coût Repeat pour lancer l’effet une seconde fois"
       onClick={() => { c.extra = { ...c.extra, repeat: !c.extra.repeat }; while (c.picks.length > aimN(c)) c.picks.pop(); S.cast = { ...c }; bump(); }}>{`${c.extra.repeat ? '☑' : '☐'} ✦ Repeat (+${c.rep})`}</button> : null}
