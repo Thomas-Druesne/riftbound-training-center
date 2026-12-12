@@ -162,10 +162,9 @@ const ICONS = {
     <path d="M40 6h-6L14 26l6 6 20-20Z" fill="currentColor" fillOpacity=".15" /><path d="M20 32l4 4M14 26l-4-4M17 35l-7 7M13 31l-7 7" /></svg>,
 };
 const LEVELS = [
-  ['easy', 'Adversaire débutant', 'Joue simplement : prend les champs de bataille, lance quelques sorts, fait des erreurs.'],
-  ['normal', 'Adversaire confirmé', 'Joue bien : sorts au bon moment, contres, réactions en combat, retrait ciblé.'],
-  ['learn', 'Confirmé (IA qui apprend)', 'Un réseau de neurones entraîné contre lui-même : solide, imprévisible, mais prenable.'],
-  ['hard', 'Pro Player', 'Impitoyable : calcule chaque attaque et la riposte, ne gaspille rien, punit chaque erreur.'],
+  ['easy', 'Adversaire débutant', 'L’IA qui apprend, en version brouillonne : elle fait pas mal d’erreurs.'],
+  ['normal', 'Adversaire confirmé', 'L’IA qui apprend, en version solide : quelques erreurs, pas trop.'],
+  ['hard', 'Pro Player', 'L’IA qui apprend, sans retenue : elle joue toujours son meilleur coup.'],
 ];
 const RANDOM = '__random';
 function DeckSelect({ value, onChange, first }: { value: string; onChange: (v: string) => void; first: string }) {
@@ -176,7 +175,7 @@ function DeckSelect({ value, onChange, first }: { value: string; onChange: (v: s
 }
 export function Lobby() {
   const [mode, setMode] = useState<string>(() => (['ai', 'pvp'].includes(local.get('mode', 'ai')) ? local.get('mode', 'ai') : 'ai'));
-  const [level, setLevel] = useState<string>(local.get('level', 'normal'));
+  const [level, setLevel] = useState<string>(() => (LEVELS.some(l => l[0] === local.get('level', 'normal')) ? local.get('level', 'normal') : 'normal'));
   const [deck, setDeck] = useState<string>(local.get('deck', '')), [aiDeck, setAiDeck] = useState<string>(local.get('aiDeck', ''));
   const [bo, setBo] = useState<number>(local.get('bo', 1)), [name, setName] = useState(S.name), [tag, setTag] = useState('');
   const anim = useRef(false);

@@ -1,6 +1,6 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
 numpy>=1.26
-# torch (learning AI level "Confirmé (IA qui apprend)"), with CUDA for the GPU:
+# torch (the learning AI behind the three levels), with CUDA for the GPU:
 #   pip install torch --index-url https://download.pytorch.org/whl/cu128
-# without torch the other levels still work; the learning AI then plays as bot.py normal
+# without torch the levels still work: they then play with bot.py (the rules-based AI)

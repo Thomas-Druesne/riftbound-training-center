@@ -72,9 +72,21 @@ async function fetchOfficial() {
   return items.map(officialSlim);
 }
 
+// The gallery now serves some battlefields as a portrait scan (744x1039, art turned sideways): keep the previous
+// landscape art of the card when we have one, so cards and playmats are not drawn rotated.
+const imgDims = u => { const m = /(\d+)x(\d+)/.exec(u || ''); return m ? [+m[1], +m[2]] : null; };
+const portrait = u => { const d = imgDims(u); return !!d && d[1] > d[0]; };
+function keepLandscapeArt(out) {
+  let prev = [];
+  try { prev = JSON.parse(fs.readFileSync(CARDS_FILE, 'utf8')); } catch {}
+  const old = new Map(prev.map(c => [c.id, c.img]));
+  for (const c of out) if (c.landscape && portrait(c.img) && old.has(c.id) && !portrait(old.get(c.id))) c.img = old.get(c.id);
+  return out;
+}
+
 async function fetchAllCards() {
   try {
-    const out = await fetchOfficial();
+    const out = keepLandscapeArt(await fetchOfficial());
     fs.writeFileSync(CARDS_FILE, JSON.stringify(out));
     return out;
   } catch (e) { console.warn('Galerie officielle indisponible, repli sur Riftcodex :', e.message); }
@@ -86,6 +98,7 @@ async function fetchAllCards() {
     pages = j.pages;
     out.push(...j.items.map(slim));
   }
+  keepLandscapeArt(out);
   fs.writeFileSync(CARDS_FILE, JSON.stringify(out));
   return out;
 }

@@ -1,8 +1,8 @@
 # Riftbound Training Center
 
-Simulateur local du jeu de cartes Riftbound : partie contre une IA (adversaire débutant / adversaire confirmé / confirmé (IA qui apprend) / Pro Player) ou contre un joueur (même PC ou réseau local), en BO1 ou en BO3 avec sideboard entre les manches (à partir de la 2ᵉ manche, le perdant de la précédente choisit qui commence). Interface en français ou en anglais (Options ⚙, avec les volumes des sons).
+Simulateur local du jeu de cartes Riftbound : partie contre une IA (adversaire débutant / adversaire confirmé / Pro Player) ou contre un joueur (même PC ou réseau local), en BO1 ou en BO3 avec sideboard entre les manches (à partir de la 2ᵉ manche, le perdant de la précédente choisit qui commence). Interface en français ou en anglais (Options ⚙, avec les volumes des sons).
 
-Niveaux de l'IA : le débutant joue de façon gloutonne, le confirmé cherche la meilleure attaque et dépense ses runes au mieux, le Pro Player simule en plus chaque tour (plusieurs plans de tour, plusieurs attaques dont les plus agressives, et avant chaque carte jouée plusieurs choix de carte, joués deux tours plus loin sur des copies de la partie où la main adverse est tirée au hasard) et garde le meilleur. L'IA qui apprend est un réseau de neurones (`ai/models/best.pt`, voir `reports/ai-learning.md`) : solide mais prenable, entre le confirmé et le Pro.
+Niveaux de l'IA : les trois niveaux sont la même IA qui apprend (un réseau de neurones, `ai/models/best.pt`, voir `reports/ai-learning.md`), bridée par des erreurs volontaires. Le débutant en fait pas mal (coups tirés au hasard ou peu probables), le confirmé quelques-unes, le Pro Player aucune : il joue toujours son meilleur coup. Sur 200 parties contre l'ancienne IA « confirmé » (`ai.js`), ils gagnent 24 %, 49 % et 58,5 %. Chaque nouvel entraînement du réseau renforce les trois niveaux. Sans `torch`, ils jouent avec l'IA à règles portée en Python (`engine/riftbound/bot.py`) : glouton pour le débutant, meilleure attaque pour le confirmé, simulation de plusieurs tours pour le Pro.
 
 ## Lancer
 
@@ -13,7 +13,7 @@ pip install -r server/requirements.txt
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
 
-(`torch` sert uniquement au niveau « IA qui apprend » ; sans carte NVIDIA, `pip install torch` suffit, le réseau tourne alors sur le processeur.)
+(`torch` fait tourner l'IA qui apprend, utilisée par les trois niveaux ; sans carte NVIDIA, `pip install torch` suffit, le réseau tourne alors sur le processeur.)
 
 - Windows : double-clic sur `Riftbound Training Center.exe` (ou `Lancer.bat`) : lance le serveur et ouvre le navigateur.
 - Ailleurs : `npm start`, puis ouvrir http://localhost:3000 (`PORT=3001 npm start` pour un autre port).

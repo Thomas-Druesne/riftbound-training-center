@@ -313,10 +313,9 @@ body::before { content: ''; position: fixed; inset: 0; background:
 .lvl b { font-family: var(--f-title); font-size: 18px; }
 .lvl span { font-size: 12.5px; color: var(--mut); line-height: 1.35; }
 .lvl:hover { transform: translateY(-3px); }
-.lvl.easy b { color: #8fe8c8; } .lvl.normal b { color: var(--gold2); } .lvl.hard b { color: #ff8a9a; } .lvl.learn b { color: #ffd84a; }
+.lvl.easy b { color: #8fe8c8; } .lvl.normal b { color: var(--gold2); } .lvl.hard b { color: #ff8a9a; }
 .lvl.on.easy { border-color: #2fbf8f; box-shadow: 0 0 22px #2fbf8f44; background: #0b2420; }
 .lvl.on.normal { border-color: var(--gold); box-shadow: 0 0 22px #f5c84b44; background: #1d1a10; }
-.lvl.on.learn { border-color: #ffd84a; box-shadow: 0 0 22px #ffd84a55; background: #221d08; }
 .lvl.on.hard { border-color: var(--red); box-shadow: 0 0 22px #e8405755; background: #2a0f16; }
 .form { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .form label { display: flex; flex-direction: column; gap: 6px; color: var(--mut); font-size: 13px; min-width: 240px; }

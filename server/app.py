@@ -164,6 +164,25 @@ def fetch_official():
     return [official_slim(c) for c in found[0]]
 
 
+def _portrait(u):
+    m = re.search(r'(\d+)x(\d+)', u or '')
+    return bool(m) and int(m.group(2)) > int(m.group(1))
+
+
+def keep_landscape_art(out):
+    """The gallery now serves some battlefields as a portrait scan (744x1039, art turned sideways): keep the previous
+    landscape art of the card when we have one, so cards and playmats are not drawn rotated (as in server.js)."""
+    try:
+        with open(CARDS_FILE, encoding='utf-8') as f:
+            old = {c['id']: c.get('img') for c in json.loads(f.read())}
+    except Exception:
+        old = {}
+    for c in out:
+        if c.get('landscape') and _portrait(c.get('img')) and old.get(c['id']) and not _portrait(old[c['id']]):
+            c['img'] = old[c['id']]
+    return out
+
+
 def fetch_all_cards():
     try:
         out = fetch_official()
@@ -175,6 +194,7 @@ def fetch_all_cards():
             pages = j['pages']
             out += [slim(c) for c in j['items']]
             page += 1
+    keep_landscape_art(out)
     with open(CARDS_FILE, 'w', encoding='utf-8') as f:
         f.write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     return out
@@ -222,7 +242,12 @@ def deck_by_id(id_):
 other = game.other
 rooms = {}
 TAG_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-LEVELS = {'easy': 'Adversaire débutant', 'normal': 'Adversaire confirmé', 'learn': 'Confirmé (IA qui apprend)', 'hard': 'Pro Player'}
+LEVELS = {'easy': 'Adversaire débutant', 'normal': 'Adversaire confirmé', 'hard': 'Pro Player'}
+# The three levels are the same learning AI (best.pt), held back by deliberate mistakes: sampling temperature (None =
+# always its best move) and the share of random legal moves. Measured over 200 games against ai.js normal (2026-12-12):
+# easy 24 %, normal 49 %, hard 58.5 %. Every new training run of best.pt makes all three stronger.
+NET_LEVELS = {'easy': dict(temp=2.0, eps=0.3), 'normal': dict(temp=1.0, eps=0.08), 'hard': dict(temp=None, eps=0.0)}
+NET_TURN_CAP = 60
 LEARN_MODEL = os.path.join(ROOT, 'ai', 'models', 'best.pt')
 
 
@@ -374,27 +399,34 @@ AI_DELAY = {'pass': 1400, 'chainPass': 1400, 'chainResolve': 1100, 'resolve': 14
             'move': 1000, 'chooseBf': 2000, 'callParity': 1800, 'chooseFirst': 1800, 'rollDice': 1600, 'mulligan': 2400}  # slow enough to follow each action on screen
 
 
-_learn = []
+_net = []
+_agents = {}
 
 
-def learn_agent():
-    """The learning AI (ai/models/best.pt, phase 4), loaded once on first use, on the GPU when there is one.
-    None when it cannot load (torch missing...): the level then plays as bot.py normal."""
-    if not _learn:
+def learn_agent(level):
+    """The learning AI at a menu level (ai/models/best.pt, loaded once on first use, on the GPU when there is one).
+    None when it cannot load (torch missing...): the levels then play as bot.py."""
+    if not _net:
         try:
             sys.path.insert(0, os.path.join(ROOT, 'ai'))
             import torch
-            from arena import NetAgent
             from model import load
             dev = 'cuda' if torch.cuda.is_available() else 'cpu'
             net = load(LEARN_MODEL, dev)
             net.eval()
-            _learn.append(NetAgent(net, device=dev))
+            _net.append((net, dev))
             print(f'IA qui apprend chargée ({dev})', flush=True)
         except Exception:
-            print('IA qui apprend indisponible (joue comme le niveau normal):', traceback.format_exc(), file=sys.stderr, flush=True)
-            _learn.append(None)
-    return _learn[0]
+            print('IA qui apprend indisponible (les niveaux jouent avec bot.py):', traceback.format_exc(), file=sys.stderr, flush=True)
+            _net.append(None)
+    if not _net[0] or level not in NET_LEVELS:
+        return None
+    if level not in _agents:
+        from arena import NetAgent
+        net, dev = _net[0]
+        t = NET_LEVELS[level]['temp']
+        _agents[level] = NetAgent(net, greedy=t is None, temp=t or 1.0, eps=NET_LEVELS[level]['eps'], device=dev)
+    return _agents[level]
 
 
 def snapshot(s):
@@ -407,19 +439,24 @@ def snapshot(s):
 # The AI's next action, computed in the AI thread on a snapshot. A bug in the AI must never freeze the game: fall back
 # to the safe move (let the spell resolve, pass, answer the prompt, end the turn).
 # peek: only look (AI.next advances the AI's plan in mem, so a look uses a copy)
-# learn: the network picks among the legal actions; anything it has no answer for (or an action of it the engine
-# refused) goes to bot.py at normal level, with a fresh memory (its queued plan would be stale after network moves).
+# The network picks among the legal actions; anything it has no answer for (or an action of it the engine refused)
+# goes to bot.py at the same level, with a fresh memory (its queued plan would be stale after network moves).
 def ai_next(r, s, peek=False):
     me = r.ai.seat
     try:
-        if r.ai.level == 'learn':
-            a = None
-            if not r.ai.errors and learn_agent():
-                try:
-                    a = learn_agent().act(s, me)
-                except Exception:
-                    print('Learning AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
-            return a if a is not None else AI.next(s, me, 'normal', O())
+        a, net = None, learn_agent(r.ai.level)
+        if not peek:  # its mistakes can wander (a unit moved back and forth): past NET_TURN_CAP decisions in a turn, bot.py finishes it
+            r.ai.net_n = r.ai.net_n + 1 if r.ai.net_turn == s.turn else 1
+            r.ai.net_turn = s.turn
+        if net and not r.ai.errors and (r.ai.net_n or 0) <= NET_TURN_CAP:
+            try:
+                a = net.act(s, me)
+            except Exception:
+                print('Learning AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
+        if a is not None:
+            return a
+        if net:
+            return AI.next(s, me, r.ai.level, O())
         return AI.next(s, me, r.ai.level, AI.sclone(r.ai.mem) if peek else r.ai.mem)
     except Exception:
         print('AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
@@ -428,6 +465,7 @@ def ai_next(r, s, peek=False):
 
 
 _ai_pool = concurrent.futures.ThreadPoolExecutor(1, 'ai')  # one thread: bot.py keeps module state (PLAN, caches)
+_ai_pool.submit(learn_agent, 'normal')  # load the network at start: the AI's first move would otherwise wait for torch + CUDA
 
 
 async def ai_think(r, peek=False):
@@ -654,7 +692,7 @@ async def api_create(req: Request):
     r.decks.p2 = d2
     r.match.base.p2 = d2.cards
     level = a.level if isinstance(a.level, str) and a.level in LEVELS else 'normal'
-    r.ai = O(seat='p2', level=level, mem=O(), errors=0)
+    r.ai = O(seat='p2', level=level, mem=O(), errors=0, net_turn=0, net_n=0)
     r.state.seats.p2 = O(name=LEVELS[level])
     await start_room(r)
     return jres(200, {'tag': r.tag, 'seat': 'p1', 'key': key})
