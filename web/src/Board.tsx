@@ -5,7 +5,7 @@ import { S, T, local, other, cardOf, pname, useApp, createStore, bump } from './
 import { DOM_COLORS, backKind } from './cards';
 import { CardFace, Preview, MuteButton, OptionsButton } from './ui';
 import { send, locate, eqOn, mightShown, attachedShown, checkEnd, reconnect, scoreBump, baronStore } from './sync';
-import { aimable, aimN, aimEnd, tokenMenu, pileClick, pileMenu, undo, endTurn, flashBf } from './actions';
+import { aimable, aimN, aimEnd, deflectOf, tokenMenu, pileClick, pileMenu, undo, endTurn, flashBf } from './actions';
 import { play as playFlip } from './flip';
 import { sfx } from './sfx';
 import { drag } from './input';
@@ -254,7 +254,7 @@ function AimBar() {
   const L = locate(c.iid); if (!L) return null;
   const d = cardOf(L.c), pos = local.get<{ x: number; y: number } | null>('aimPos', null);
   // [Deflect] on the enemy units picked: extra Power paid with the card
-  const defl = [...new Set<string>(c.picks)].reduce((t, id) => { const l = locate(id); return t + (l && (l.p || l.side) !== S.me && l.c.kw ? l.c.kw.deflect || 0 : 0); }, 0);
+  const defl = deflectOf(c.picks);
   return <div id="aimbar" className="center" style={pos ? { left: Math.min(pos.x, innerWidth - 40), top: Math.min(pos.y, innerHeight - 40) } : undefined}>
     <b>{`${c.kind === 'activate' ? '⚡' : '🎯'} ${d ? d.name : 'Sort'}`}</b>{c.label ? <i>{c.label}</i> : null}
     {c.n ? <span>{`Cliquez sur ${aimN(c) > 1 ? `jusqu’à ${aimN(c)} cibles` : 'la cible'} sur le plateau (${c.picks.length}/${aimN(c)}).`}</span> : null}

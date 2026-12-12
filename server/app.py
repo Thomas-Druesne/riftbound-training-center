@@ -14,6 +14,7 @@ import re
 import secrets
 import socket
 import sys
+import threading
 import time
 import traceback
 import urllib.request
@@ -27,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 from riftbound import bot as AI  # noqa: E402
 from riftbound import game  # noqa: E402
 from riftbound import rules as R  # noqa: E402
-from riftbound.jsobj import O, loads, truthy  # noqa: E402
+from riftbound.jsobj import O, dumps, loads, truthy  # noqa: E402
 
 PORT = int(os.environ.get('PORT') or 0) or 3000
 PUB = os.path.normpath(os.path.join(ROOT, os.environ.get('STATIC_DIR') or 'public'))  # STATIC_DIR=web/dist serves the React client
@@ -243,12 +244,20 @@ other = game.other
 rooms = {}
 TAG_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 LEVELS = {'easy': 'Adversaire débutant', 'normal': 'Adversaire confirmé', 'hard': 'Pro Player'}
-# The three levels are the same learning AI (best.pt), held back by deliberate mistakes: sampling temperature (None =
-# always its best move) and the share of random legal moves. Measured over 200 games against ai.js normal (2026-12-12):
-# easy 24 %, normal 49 %, hard 58.5 %. Every new training run of best.pt makes all three stronger.
-NET_LEVELS = {'easy': dict(temp=2.0, eps=0.3), 'normal': dict(temp=1.0, eps=0.08), 'hard': dict(temp=None, eps=0.0)}
+# The three levels are the learning AI, held back in human ways (no random moves: a spell that would change nothing
+# is never cast, see ai/actions.useful):
+# - Débutant: the younger network (imitation of the old Pro, before any self-play), choosing among its 3 likeliest moves;
+# - Confirmé: the trained network with a short look-ahead (ai/search.py), slightly wrong on close calls (noise);
+# - Pro Player: the trained network with the full look-ahead: before each real choice it plays out its likely moves on
+#   guessed copies of the game (the opponent's hidden hand redrawn) and keeps the best.
+# Every training run of best.pt (ai/selfplay.py, ai/expert.py) makes Confirmé and Pro Player stronger.
+NET_LEVELS = {
+    'easy': dict(model='imitation.pt', temp=1.0, topk=3),
+    'normal': dict(model='best.pt', search=dict(budget_ms=500, min_guesses=2, max_guesses=3, top=4, depth=8, noise=0.08)),
+    'hard': dict(model='best.pt', search=dict(budget_ms=1500, min_guesses=2, max_guesses=8)),
+}
 NET_TURN_CAP = 60
-LEARN_MODEL = os.path.join(ROOT, 'ai', 'models', 'best.pt')
+MODELS_DIR = os.path.join(ROOT, 'ai', 'models')
 
 
 class Room:
@@ -399,33 +408,64 @@ AI_DELAY = {'pass': 1400, 'chainPass': 1400, 'chainResolve': 1100, 'resolve': 14
             'move': 1000, 'chooseBf': 2000, 'callParity': 1800, 'chooseFirst': 1800, 'rollDice': 1600, 'mulligan': 2400}  # slow enough to follow each action on screen
 
 
-_net = []
+_nets = {}
 _agents = {}
+_load_lock = threading.Lock()
 
 
-def learn_agent(level):
-    """The learning AI at a menu level (ai/models/best.pt, loaded once on first use, on the GPU when there is one).
-    None when it cannot load (torch missing...): the levels then play as bot.py."""
-    if not _net:
-        try:
-            sys.path.insert(0, os.path.join(ROOT, 'ai'))
-            import torch
-            from model import load
-            dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-            net = load(LEARN_MODEL, dev)
-            net.eval()
-            _net.append((net, dev))
-            print(f'IA qui apprend chargée ({dev})', flush=True)
-        except Exception:
-            print('IA qui apprend indisponible (les niveaux jouent avec bot.py):', traceback.format_exc(), file=sys.stderr, flush=True)
-            _net.append(None)
-    if not _net[0] or level not in NET_LEVELS:
+def learn_agent(level, wait=True):
+    """The learning AI at a menu level (networks in ai/models, each loaded once, on the GPU when there is one).
+    None when it cannot load (torch missing...): the level then plays with bot.py."""
+    cfg = NET_LEVELS.get(level)
+    if not cfg:
         return None
-    if level not in _agents:
+    if level in _agents:
+        return _agents[level]
+    if not _load_lock.acquire(blocking=wait):  # still loading at start-up: this move is bot.py's, the game never stalls
+        return None
+    try:
+        return _load_agent(level, cfg)
+    finally:
+        _load_lock.release()
+
+
+_targeters = {}
+
+
+def target_agent(agent):
+    """The network alone (greedy), for the targets a spell declares when cast: a second search there would double
+    the Pro's thinking time."""
+    if not hasattr(agent, 'budget'):  # NetAgent levels: already the network alone
+        return agent
+    if id(agent) not in _targeters:
         from arena import NetAgent
-        net, dev = _net[0]
-        t = NET_LEVELS[level]['temp']
-        _agents[level] = NetAgent(net, greedy=t is None, temp=t or 1.0, eps=NET_LEVELS[level]['eps'], device=dev)
+        _targeters[id(agent)] = NetAgent(agent.net, greedy=True, device=agent.device)
+    return _targeters[id(agent)]
+
+
+def _load_agent(level, cfg):
+    if level in _agents:
+        return _agents[level]
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'ai'))
+        import torch
+        from model import load
+        dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        if cfg['model'] not in _nets:
+            net = load(os.path.join(MODELS_DIR, cfg['model']), dev)
+            net.eval()
+            _nets[cfg['model']] = net
+            print(f"IA qui apprend chargée : {cfg['model']} ({dev})", flush=True)
+        net = _nets[cfg['model']]
+        if cfg.get('search'):
+            from search import SearchAgent
+            _agents[level] = SearchAgent(net, dev, **cfg['search'])
+        else:
+            from arena import NetAgent
+            _agents[level] = NetAgent(net, greedy=False, temp=cfg['temp'], topk=cfg['topk'], prune=True, device=dev)
+    except Exception:
+        print('IA qui apprend indisponible (le niveau joue avec bot.py):', traceback.format_exc(), file=sys.stderr, flush=True)
+        _agents[level] = None
     return _agents[level]
 
 
@@ -444,19 +484,27 @@ def snapshot(s):
 def ai_next(r, s, peek=False):
     me = r.ai.seat
     try:
-        a, net = None, learn_agent(r.ai.level)
+        a, net = None, learn_agent(r.ai.level, wait=False)
         if not peek:  # its mistakes can wander (a unit moved back and forth): past NET_TURN_CAP decisions in a turn, bot.py finishes it
             r.ai.net_n = r.ai.net_n + 1 if r.ai.net_turn == s.turn else 1
             r.ai.net_turn = s.turn
         if net and not r.ai.errors and (r.ai.net_n or 0) <= NET_TURN_CAP:
             try:
-                a = net.act(s, me)
+                key = (s.turn, s.rev, me)  # the server looks (peek) then acts on the same position: search once
+                if r.ai.cache and r.ai.cache[0] == key:
+                    a = loads(dumps(r.ai.cache[1]))
+                else:
+                    a = net.act(s, me)
+                    if a is not None and not s.pending:
+                        from actions import declare_targets
+                        a = declare_targets(target_agent(net), s, me, a)  # targets shown as arrows while the spell waits on the stack
+                    r.ai.cache = (key, a and loads(dumps(a)))
             except Exception:
                 print('Learning AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
         if a is not None:
             return a
-        if net:
-            return AI.next(s, me, r.ai.level, O())
+        if net:  # the network had no move (past the turn cap...): bot.py's quick rule-based level, not its slow Pro search
+            return AI.next(s, me, 'normal', O())
         return AI.next(s, me, r.ai.level, AI.sclone(r.ai.mem) if peek else r.ai.mem)
     except Exception:
         print('AI error:', traceback.format_exc(), file=sys.stderr, flush=True)
@@ -465,7 +513,8 @@ def ai_next(r, s, peek=False):
 
 
 _ai_pool = concurrent.futures.ThreadPoolExecutor(1, 'ai')  # one thread: bot.py keeps module state (PLAN, caches)
-_ai_pool.submit(learn_agent, 'normal')  # load the network at start: the AI's first move would otherwise wait for torch + CUDA
+# load the networks at start, off the AI thread: the pre-game moves (bot.py) never wait for torch + CUDA
+threading.Thread(target=lambda: [learn_agent(k) for k in NET_LEVELS], daemon=True, name='ai-preload').start()
 
 
 async def ai_think(r, peek=False):

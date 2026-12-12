@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const cards = require('./data/cards.json');
 const byId = Object.fromEntries(cards.map(c => [c.id, c]));
 const PORT = 3900 + Math.floor(Math.random() * 90), B = `http://localhost:${PORT}`;
-const GAMES = +process.argv[2] || 6, LEVEL = process.argv[3] || 'normal', STALL_MS = 4000;
+const GAMES = +process.argv[2] || 6, LEVEL = process.argv[3] || 'normal', STALL_MS = +process.env.STALL_MS || 4000; // the Pro Player searches ~2 s per real choice: STALL_MS=10000 tells a slow move from a hang
 const other = p => (p === 'p1' ? 'p2' : 'p1');
 const post = (p, b) => fetch(B + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
 const wait = ms => new Promise(r => setTimeout(r, ms));

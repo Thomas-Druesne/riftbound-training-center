@@ -24,9 +24,21 @@ export function aimToggle(id: string) {
   if (i >= 0) c.picks.splice(i, 1); else { if (c.picks.length >= aimN(c)) c.picks.shift(); c.picks.push(id); }
   bump();
 }
-export function aimEnd(go?: boolean) {
+// [Deflect] on the enemy units picked: the extra Power the caster pays
+export const deflectOf = (picks: string[]) => [...new Set<string>(picks)].reduce((t, id) => { const l = locate(id); return t + (l && (l.p || l.side) !== S.me && l.c.kw ? l.c.kw.deflect || 0 : 0); }, 0);
+export function aimEnd(go?: boolean, deflOk?: boolean) {
   const c = S.cast; S.cast = null; bump();
   if (!go || !c) return;
+  const defl = deflOk ? 0 : deflectOf(c.picks);
+  if (defl) { // asked on the choice screen: yes casts it, no goes back to the targets
+    const names = [...new Set<string>(c.picks)].map(id => locate(id)).filter((l: any) => l && (l.p || l.side) !== S.me && l.c.kw && l.c.kw.deflect).map((l: any) => (cardOf(l.c) || {} as any).name);
+    const back = (yes: boolean) => { closeModal(); S.cast = c; bump(); if (yes) aimEnd(true, true); };
+    return openModal(() => <div className="pg">
+      <div className="pg-step">{T('Deflect')}</div><h2>{T('Voulez-vous payer le Deflect ?')}</h2>
+      <p>{`${names.join(', ')} : +${defl} ◆ ${T('(une rune de puissance à recycler, au choix)')}. ${(S.v.auto || {})[S.me] ? T('Le mode auto la paie pour vous.') : T('À payer à la main avec vos runes.')}`}</p>
+      <div className="pg-actions"><button className="btn big" onClick={() => back(false)}>{T('Non, changer de cible')}</button><button className="btn gold big" onClick={() => back(true)}>{T('Oui, payer')}</button></div>
+    </div>);
+  }
   const done = (x: any) => send({ type: c.kind || 'play', iid: c.iid, targets: c.picks, ...x });
   if (c.kind === 'activate') return done(c.extra);
   askExtra(c.iid, cardOf((locate(c.iid) || {}).c), c.extra, done);

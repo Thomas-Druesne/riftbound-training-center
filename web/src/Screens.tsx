@@ -162,9 +162,9 @@ const ICONS = {
     <path d="M40 6h-6L14 26l6 6 20-20Z" fill="currentColor" fillOpacity=".15" /><path d="M20 32l4 4M14 26l-4-4M17 35l-7 7M13 31l-7 7" /></svg>,
 };
 const LEVELS = [
-  ['easy', 'Adversaire débutant', 'L’IA qui apprend, en version brouillonne : elle fait pas mal d’erreurs.'],
-  ['normal', 'Adversaire confirmé', 'L’IA qui apprend, en version solide : quelques erreurs, pas trop.'],
-  ['hard', 'Pro Player', 'L’IA qui apprend, sans retenue : elle joue toujours son meilleur coup.'],
+  ['easy', 'Adversaire débutant', 'Une jeune version de l’IA qui apprend : joue des coups plausibles, rate les bonnes réactions.'],
+  ['normal', 'Adversaire confirmé', 'L’IA qui apprend, réfléchit un peu avant chaque coup : quelques erreurs sur les choix serrés.'],
+  ['hard', 'Pro Player', 'L’IA qui apprend, simule chaque choix en devinant votre main : ne pardonne rien.'],
 ];
 const RANDOM = '__random';
 function DeckSelect({ value, onChange, first }: { value: string; onChange: (v: string) => void; first: string }) {

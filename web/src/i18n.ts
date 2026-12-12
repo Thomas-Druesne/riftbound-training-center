@@ -29,9 +29,9 @@ const EN = {
   'Unité': 'Unit', 'Sort': 'Spell', 'Équipement': 'Gear', 'Champ de bataille': 'Battlefield', 'Rune': 'Rune', 'Jeton': 'Token',
   // lobby
   'Contre l’IA': 'Against the AI', 'Contre un joueur': 'Against a player', 'Adversaire débutant': 'Beginner opponent', 'Adversaire confirmé': 'Skilled opponent', 'Pro Player': 'Pro Player',
-  'L’IA qui apprend, en version brouillonne : elle fait pas mal d’erreurs.': 'The learning AI, sloppy version: it makes quite a few mistakes.',
-  'L’IA qui apprend, en version solide : quelques erreurs, pas trop.': 'The learning AI, solid version: a few mistakes, not too many.',
-  'L’IA qui apprend, sans retenue : elle joue toujours son meilleur coup.': 'The learning AI, unrestrained: it always plays its best move.',
+  'Une jeune version de l’IA qui apprend : joue des coups plausibles, rate les bonnes réactions.': 'A young version of the learning AI: plays plausible moves, misses the right reactions.',
+  'L’IA qui apprend, réfléchit un peu avant chaque coup : quelques erreurs sur les choix serrés.': 'The learning AI, thinks a little before each move: a few mistakes on close calls.',
+  'L’IA qui apprend, simule chaque choix en devinant votre main : ne pardonne rien.': 'The learning AI, plays out every choice while guessing your hand: forgives nothing.',
   'Votre deck': 'Your deck', 'Deck de l’IA': 'AI deck', 'Même deck que vous': 'Same deck as you', '— Votre deck —': '— Your deck —', '🎲 Aléatoire': '🎲 Random',
   'Format': 'Format', 'BO1 (une partie)': 'BO1 (one game)', 'BO3 (deux manches gagnantes)': 'BO3 (best of three)', 'Lancer la partie': 'Start the game',
   'Votre nom': 'Your name', 'Créer une partie': 'Create a game', 'Un tag est généré : donnez-le à votre adversaire.': 'A tag is generated: give it to your opponent.',
@@ -94,7 +94,7 @@ const EN = {
   'Infliger 2 à une unité sur un champ de bataille': 'Deal 2 to a unit at a battlefield', 'Infliger 3 à une unité dans une base': 'Deal 3 to a unit at a base',
   'Donner −4 force ce tour à une unité sur un champ de bataille': 'Give a unit at a battlefield -4 Might this turn', 'Infliger 2 à une unité': 'Deal 2 to a unit',
   'Jouer deux jetons Recruit 1 force': 'Play two 1 Might Recruit tokens', "Jusqu'à deux unités +1 force ce tour": 'Up to two units get +1 Might this turn',
-  'Regarder les 2 cartes du dessus, en piocher 1': 'Look at the top 2 cards, draw 1', 'Le Puits du Baron surgit au centre du champ de bataille': 'The Baron Pit rises in the middle of the battlefield', 'DÉFENSEUR': 'DEFENDER', 'Tout garder': 'Keep all', 'Valider': 'Confirm', 'Voir le plateau': 'View the board', 'Déjà joué dans ce match': 'Already played this match', 'Revenir au choix': 'Back to the choice', 'Fermer': 'Close', 'Vide': 'Empty', 'Mélanger et fermer': 'Shuffle and close',
+  'Regarder les 2 cartes du dessus, en piocher 1': 'Look at the top 2 cards, draw 1', 'Le Puits du Baron surgit au centre du champ de bataille': 'The Baron Pit rises in the middle of the battlefield', 'DÉFENSEUR': 'DEFENDER', 'Tout garder': 'Keep all', 'Valider': 'Confirm', 'Voir le plateau': 'View the board', 'Déjà joué dans ce match': 'Already played this match', 'Revenir au choix': 'Back to the choice', 'Voulez-vous payer le Deflect ?': 'Pay the Deflect?', '(une rune de puissance à recycler, au choix)': '(one power rune of your choice to recycle)', 'Le mode auto la paie pour vous.': 'Auto mode pays it for you.', 'À payer à la main avec vos runes.': 'Pay it by hand with your runes.', 'Non, changer de cible': 'No, change target', 'Annuler ma dernière action (Ctrl+Z). Ce que l’adversaire a joué depuis est annulé aussi.': 'Undo my last action (Ctrl+Z). What the opponent played since is undone too.', 'Fermer': 'Close', 'Vide': 'Empty', 'Mélanger et fermer': 'Shuffle and close',
   'Ordre : du dessus vers le dessous. Glissez une carte vers le plateau ou clic droit pour la déplacer.': 'Order: top to bottom. Drag a card to the board or right-click it to move it.',
   'Glissez une carte vers le plateau ou clic droit pour la déplacer.': 'Drag a card to the board or right-click it to move it.',
   // pre-game

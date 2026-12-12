@@ -336,3 +336,142 @@ def match(acts, a):
         return -1
     loose = [i for i, b in enumerate(acts) if b.type == a.type and b.iid == a.iid and a.iid is not None]
     return loose[0] if len(loose) == 1 else -1
+
+
+def _board(s, p, iid):
+    """The whole game state as plain data, minus what any play changes: the log, undo history, counters, the chain
+    and prompts (settled), p's rune pool (the cost), p's own deck order (Predict-only effects don't count) and the
+    played card itself. Any other difference is an effect."""
+    import json
+    cd, h, lg = s.cd, s.history, s.log
+    s.cd, s.history, s.log = None, [], []
+    try:
+        d = json.loads(dumps(s))
+    finally:
+        s.cd, s.history, s.log = cd, h, lg
+    # shortcut: the per-turn play counters are left out, so a spell cast only to enable a "played N spells" card counts
+    # as pointless; worth tracking if a deck relies on it
+    for k in ('log', 'history', 'rev', 'seq', 'iid', 'chain', 'pending', 'showdown', 'cd', 'lastAct', 'focus', 'typesT', 'played', 'spentP', 'spells'):
+        d.pop(k, None)
+    me = d['players'][p]
+    me.pop('pool', None)
+    me['zones'].pop('runes', None)
+    me['zones'].pop('runeDeck', None)
+    me['zones']['main'] = len(me['zones'].get('main') or [])
+
+    def strip(x):
+        if isinstance(x, dict):
+            return {k: strip(v) for k, v in x.items() if not (isinstance(v, dict) and v.get('iid') == iid)}
+        if isinstance(x, list):
+            return [strip(v) for v in x if not (isinstance(v, dict) and v.get('iid') == iid)]
+        return x
+    return strip(d)
+
+
+def _settle(c, p, limit=40):
+    """Lets the chain and prompts resolve (both sides pass, prompts get their first answer, a real one for the caster)."""
+    for _ in range(limit):
+        if c.winner or (not c.chain and not c.pending):
+            return
+        q = actors(c)
+        if not q:
+            return
+        who = q[0]
+        cands = candidates(c, who)
+        if c.pending and who == p:  # the caster's own choices: a real answer first (an optional target left empty does nothing)
+            cands.sort(key=lambda a: not (a.iids or a.modes or a.bf is not None or a.yes))
+        for a in cands:
+            a.seat = a.p = who
+            if not G.apply(c, a):
+                break
+        else:
+            return
+        del c.history[:]
+
+
+def pointless(s, p, a):
+    """A spell / ability that changes nothing that matters once it has resolved (a counter with no spell to counter,
+    a move or bounce with no reason, a buff with no unit): the caster only pays its cost. Units, moves, passes and
+    prompt answers are never pointless."""
+    if a.type != 'play':  # abilities often only make energy for the next play: never judged on their own
+        return False
+    f = G.find(s, a.iid)
+    if not f or not f.c or G.cd(s, f.c).type != 'Spell':
+        return False
+    t = clone(s)
+    rng = G.RNG[0]
+    G.RNG[0] = random.Random(1).random
+    try:
+        before = _board(s, p, a.iid)
+        b = O(a)
+        b.seat = b.p = p
+        if G.apply(t, b):
+            return False
+        _settle(t, p)
+        after = _board(t, p, a.iid)
+    except Exception:
+        return False
+    finally:
+        G.RNG[0] = rng
+    return before == after
+
+
+def useful(s, p, acts):
+    """acts minus the pointless spells / abilities (all of them when every action would be pointless)."""
+    keep = [a for a in acts if not pointless(s, p, a)]
+    return keep or acts
+
+
+def declare_targets(agent, s, p, a):
+    """A spell cast without targets gets them declared up front, like a human player does (the opponent then sees the
+    arrows while the spell is on the stack): the cast is tried on a copy, the agent answers the spell's 'target'
+    prompts there, and the units it picked become the play's targets. The play is returned unchanged when the spell
+    asks no target, or when the engine refuses the declared ones."""
+    if a is None or a.type != 'play' or a.targets:
+        return a
+    f = G.find(s, a.iid)
+    if not f or not f.c or G.cd(s, f.c).type != 'Spell':
+        return a
+    rng = G.RNG[0]
+    G.RNG[0] = random.Random(2).random
+    picks = []
+    try:
+        c = clone(s)
+        b = O(a)
+        b.seat = b.p = p
+        if G.apply(c, b):
+            return a
+        for _ in range(60):
+            if c.winner or not any(x.iid == a.iid for x in c.chain or []):
+                break
+            q = c.pending
+            if q:
+                if q.to != p or q.kind != 'target':
+                    break  # another kind of choice first (modes, costs...): leave the targets to the prompt
+                r = agent.act(c, p)
+                if not r:
+                    break
+                picks += list(r.iids or [])
+                r.seat = r.p = p
+                if G.apply(c, r):
+                    break
+            else:
+                who = actors(c)
+                if not who:
+                    break
+                for x in candidates(c, who[0]):  # pass / resolve until the spell resolves
+                    x.seat = x.p = who[0]
+                    if x.type in ('chainPass', 'chainResolve', 'pass') and not G.apply(c, x):
+                        break
+                else:
+                    break
+            del c.history[:]
+    except Exception:
+        return a
+    finally:
+        G.RNG[0] = rng
+    if not picks:
+        return a
+    t = O(a, targets=picks)
+    t.seat = t.p = p
+    return a if refused(s, t) else t

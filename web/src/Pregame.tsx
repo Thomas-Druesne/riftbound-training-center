@@ -4,6 +4,7 @@ import { S, T, other, cardOf, pname, toast } from './lib';
 import { CardView, showPreview } from './ui';
 import { send, locate, dice } from './sync';
 import { sfx } from './sfx';
+import { undo } from './actions';
 
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const FACE_ROT: Record<number, string> = { 1: 'rotateX(0deg) rotateY(0deg)', 6: 'rotateX(0deg) rotateY(180deg)', 3: 'rotateX(0deg) rotateY(-90deg)', 4: 'rotateX(0deg) rotateY(90deg)', 5: 'rotateX(-90deg) rotateY(0deg)', 2: 'rotateX(90deg) rotateY(0deg)' };
@@ -200,7 +201,10 @@ export function Pregame() {
     const peeking = peek === key;
     return <div className={'pregame show' + (peeking ? ' peek' : '')} id="pregame">
       <Prompt key={key} q={v.pending} />
-      <button className="btn peek-btn" onClick={() => setPeek(peeking ? null : key)}>{peeking ? '↩ ' + T('Revenir au choix') : '👁 ' + T('Voir le plateau')}</button>
+      <div className="pg-top">
+        {v.canUndo ? <button className="btn undo-btn" title={T('Annuler ma dernière action (Ctrl+Z). Ce que l’adversaire a joué depuis est annulé aussi.')} onClick={() => { setPeek(null); undo(); }}>↶ {T('Annuler')}</button> : null}
+        <button className="btn peek-btn" onClick={() => setPeek(peeking ? null : key)}>{peeking ? '↩ ' + T('Revenir au choix') : '👁 ' + T('Voir le plateau')}</button>
+      </div>
     </div>;
   } else if (v.stage && v.stage !== 'main') { body = <Stage />; key = 'stage|' + v.stage; }
   if (!body) return <div className="pregame" id="pregame" />;

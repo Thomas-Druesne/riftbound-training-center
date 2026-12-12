@@ -80,12 +80,13 @@ class RandomAgent:
 
 class NetAgent:
     """The network: the legal action with the highest score (greedy) or one sampled from its policy.
-    eps: share of decisions played at random among the legal actions (the menu levels' deliberate mistakes)."""
+    eps: share of decisions played at random among the legal actions; topk: sampling only among the k likeliest
+    actions (human-like mistakes: a plausible move that is not the best, never an absurd one)."""
 
-    def __init__(self, net, greedy=True, temp=1.0, name='net', record=None, device='cpu', eps=0.0, seed=None):
+    def __init__(self, net, greedy=True, temp=1.0, name='net', record=None, device='cpu', eps=0.0, seed=None, topk=0, prune=False):
         import torch
         self.torch, self.net, self.greedy, self.temp, self.name, self.device = torch, net, greedy, temp, name, device
-        self.eps, self.rng = eps, random.Random(seed)
+        self.eps, self.rng, self.topk, self.prune = eps, random.Random(seed), topk, prune  # prune: drop pointless spells (actions.useful)
         self.record = record  # list: (seat, encoded decision, chosen index, log prob, value) appended per decision
 
     def act(self, s, p):
@@ -94,6 +95,9 @@ class NetAgent:
         acts = legal(s, p)
         if not acts:
             return None
+        if self.prune and len(acts) > 1:
+            from actions import useful
+            acts = useful(s, p, acts)
         if len(acts) == 1 and self.record is None:
             return acts[0]
         if self.eps and self.rng.random() < self.eps:
@@ -107,7 +111,10 @@ class NetAgent:
         if self.greedy:
             i = int(lg.argmax())
         else:
-            i = int(self.torch.multinomial(self.torch.softmax(lg / self.temp, 0), 1))
+            sl = lg
+            if self.topk and len(lg) > self.topk:
+                sl = lg.masked_fill(lg < self.torch.topk(lg, self.topk).values[-1], -1e9)
+            i = int(self.torch.multinomial(self.torch.softmax(sl / self.temp, 0), 1))
         if self.record is not None and len(acts) > 1:
             lp = float(self.torch.log_softmax(lg, 0)[i])
             self.record.append((p, rec, i, lp, float(v[0])))
@@ -211,14 +218,14 @@ def play(agents, d1, d2, seed, bridge=None, check_every=0, max_steps=5000):
 _W = {}
 
 
-def _init(model, level, pro_ms, threads, temp=None, eps=0.0):
+def _init(model, level, pro_ms, threads, temp=None, eps=0.0, topk=0, prune=False):
     import torch
     torch.set_num_threads(threads)
     from model import load
     _W['net'] = load(model) if model else None
     _W['level'] = level
     _W['pro_ms'] = pro_ms
-    _W['temp'], _W['eps'] = temp, eps
+    _W['temp'], _W['eps'], _W['topk'], _W['prune'] = temp, eps, topk, prune
     _W['bridge'] = Bridge(pro_ms)
 
 
@@ -228,7 +235,7 @@ def _game(i):
     g = data()['good']
     d1, d2 = r.choice(g), r.choice(g)
     t = _W.get('temp')
-    me = NetAgent(_W['net'], greedy=not t, temp=t or 1.0, eps=_W.get('eps', 0.0), seed=i) if _W['net'] else RandomAgent(i)
+    me = NetAgent(_W['net'], greedy=not t, temp=t or 1.0, eps=_W.get('eps', 0.0), seed=i, topk=_W.get('topk', 0), prune=_W.get('prune', False)) if _W['net'] else RandomAgent(i)
     js = JSAgent(_W['bridge'], _W['level'])
     agents = {net_seat: me, other(net_seat): js}
     t0 = time.time()
@@ -244,10 +251,10 @@ def _game(i):
     return res
 
 
-def evaluate(model, level, games, workers=8, pro_ms=None, start=0, threads=1, temp=None, eps=0.0):
+def evaluate(model, level, games, workers=8, pro_ms=None, start=0, threads=1, temp=None, eps=0.0, topk=0, prune=False):
     """Win rate of the model (None: random legal moves) against ai.js at a menu level; seats alternate."""
     out = []
-    with Pool(workers, initializer=_init, initargs=(model, level, pro_ms, threads, temp, eps)) as pool:
+    with Pool(workers, initializer=_init, initargs=(model, level, pro_ms, threads, temp, eps, topk, prune)) as pool:
         for r in pool.imap_unordered(_game, range(start, start + games)):
             out.append(r)
     ok = [r for r in out if not r['desync']]
@@ -268,8 +275,10 @@ def main():
     ap.add_argument('--start', type=int, default=0)
     ap.add_argument('--temp', type=float, default=None, help='sample from the policy at this temperature (default: greedy)')
     ap.add_argument('--eps', type=float, default=0.0, help='share of random legal moves')
+    ap.add_argument('--topk', type=int, default=0, help='sample only among the k likeliest actions')
+    ap.add_argument('--prune', action='store_true', help='drop pointless spells first')
     args = ap.parse_args()
-    r = evaluate(args.model, args.level, args.games, args.workers, args.pro_ms, args.start, temp=args.temp, eps=args.eps)
+    r = evaluate(args.model, args.level, args.games, args.workers, args.pro_ms, args.start, temp=args.temp, eps=args.eps, topk=args.topk, prune=args.prune)
     print(json.dumps(r))
 
 
