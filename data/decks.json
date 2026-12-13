@@ -3083,7 +3083,7 @@
   "id": "comp-kai-sa-daughter-of-the-void",
   "competitive": true,
   "name": "Kai'Sa",
-  "source": "CC Jey - Showdown Budapest, 8e (Showdowns Budapest et Manila, 28-29 nov. 2026)",
+  "source": "Kai'Sa - ma liste (Liste personnelle)",
   "legendName": "Kai'Sa, Daughter of the Void",
   "banReplaced": [],
   "cards": {
@@ -3095,7 +3095,7 @@
    ],
    "champion": [
     {
-     "id": "ogn-039-298",
+     "id": "ven-sp1-006",
      "n": 1
     }
    ],
@@ -3106,7 +3106,11 @@
     },
     {
      "id": "rad-003-167",
-     "n": 2
+     "n": 3
+    },
+    {
+     "id": "ven-003-166",
+     "n": 1
     },
     {
      "id": "ogn-029-298",
@@ -3114,7 +3118,7 @@
     },
     {
      "id": "sfd-021-221",
-     "n": 1
+     "n": 2
     },
     {
      "id": "ogn-009-298",
@@ -3122,23 +3126,23 @@
     },
     {
      "id": "ogn-087-298",
-     "n": 2
+     "n": 3
     },
     {
      "id": "ogn-012-298",
      "n": 3
     },
     {
+     "id": "ven-012-166",
+     "n": 1
+    },
+    {
      "id": "sfd-069-221",
      "n": 3
     },
     {
-     "id": "ogn-105-298",
-     "n": 1
-    },
-    {
      "id": "ogn-014-298",
-     "n": 3
+     "n": 1
     },
     {
      "id": "ogn-093-298",
@@ -3162,10 +3166,6 @@
     },
     {
      "id": "ogn-122-298",
-     "n": 2
-    },
-    {
-     "id": "ogn-024-298",
      "n": 1
     }
    ],
@@ -3175,7 +3175,7 @@
      "n": 1
     },
     {
-     "id": "ogn-291-298",
+     "id": "sfd-216-221",
      "n": 1
     },
     {
@@ -3185,12 +3185,12 @@
    ],
    "runes": [
     {
-     "id": "ogn-007-298",
-     "n": 6
+     "id": "ven-r01",
+     "n": 7
     },
     {
-     "id": "ogn-089-298",
-     "n": 6
+     "id": "ven-r03",
+     "n": 5
     }
    ],
    "side": [
