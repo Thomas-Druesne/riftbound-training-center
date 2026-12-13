@@ -1,7 +1,19 @@
 // Self-check: node test.js  (reducer rules + AI vs AI games when the card cache exists)
 const assert = require('assert');
+{ let x = 20261213; Math.random = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; } // seeded shuffles: a test never depends on which unit the deck gives
 const fs = require('fs');
-const g = require('./game');
+const G0 = require('./game');
+// Tests written before rule 344.2: an action that opens a non-combat showdown (units arriving where no enemy is) is
+// followed by both players passing, so the arriving player conquers as before. ai.js keeps the real engine.
+const g = { ...G0, apply(s, a) { const e = G0.apply(s, a); if (!e && a.type !== 'pass') settle(s); return e; } };
+function settle(s) {
+  for (let k = 0; k < 6; k++) {
+    const sd = s.showdown;
+    if (!sd || (s.chain && s.chain.length) || s.pending || (s.fxQueue && s.fxQueue.length)) return;
+    if (['p1', 'p2'].every(q => s.bfs[sd.bf].units[q].some(c => G0.cd(s, c).type === 'Unit'))) return;
+    G0.apply(s, { type: 'pass', seat: sd.focus });
+  }
+}
 const AI = require('./ai');
 
 const cards = [
@@ -742,7 +754,8 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     const s = mk(), P = s.active, O = other(P), Z = s.players[P].zones;
     for (const n of ['Blade of the Exile', 'Irresistible Faefolk']) s.cd[by(n).id] = by(n);
     s.auto = { p1: false, p2: false };
-    const u = Z.main.find(c => g.cd(s, c).type === 'Unit' && !/Ganking/.test(g.cd(s, c).text || '')); Z.main.splice(Z.main.indexOf(u), 1); u.ex = false; s.bfs[0].units[P].push(u); s.bfs[0].ctrl = P;
+    const u = Z.main.find(c => g.cd(s, c).type === 'Unit' && !/Ganking|When I move/.test(g.cd(s, c).text || '')); // no move trigger (Traveling Merchant would wait for a choice)
+    Z.main.splice(Z.main.indexOf(u), 1); u.ex = false; s.bfs[0].units[P].push(u); s.bfs[0].ctrl = P;
     assert.ok(g.apply(s, { type: 'move', seat: P, iid: u.iid, to: { bf: 1, side: P } }), 'no Ganking: no battlefield to battlefield move');
     Z.base.push({ ...card(s, 'boe', 'Blade of the Exile', P), att: u.iid });
     assert.equal(g.apply(s, { type: 'move', seat: P, iid: u.iid, to: { bf: 1, side: P } }), null, 'Blade of the Exile gives [Ganking]');

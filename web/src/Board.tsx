@@ -236,16 +236,20 @@ function Stack({ tg }: { tg: Set<string> }) {
           {top.cb.fx ? <button className="btn sm" title="Retire le sort de la pile sans appliquer son effet (à faire à la main)" onClick={() => send({ type: 'chainResolve', apply: false })}>Sans effet</button> : null}</>
         : <><small>Répondez avec une [Reaction] (glissez-la sur le plateau), ou :</small><button className="btn gold" onClick={() => send({ type: 'chainPass' })}>Laisser résoudre</button></>}</>;
   } else if (sd) {
-    info = <><b>{`⚔ Affrontement · ${bfName(sd.bf)}`}</b><span>{` (${pname(sd.att)} attaque)`}</span>
-      {sd.focus === me ? <><small>{sd.fresh && sd.att === me ? 'Ajoutez des attaquants, jouez une [Action]/[Reaction], ou :' : 'À vous : jouez une [Action]/[Reaction], ou :'}</small>
-        <button className="btn gold" onClick={() => send({ type: 'pass' })}>{sd.passes ? 'Passer (combat)' : 'Passer'}</button></> : <Think t={`${pname(sd.focus)} a la main`} />}</>;
+    // combat when both players have units there; otherwise a non-combat showdown (rule 344.2): the newcomer conquers after
+    const b = v.bfs[sd.bf], fight = !!b && [me, other(me)].every(q => (b.units[q] || []).some((c: any) => (cardOf(c) || {} as any).type === 'Unit'));
+    const end = fight ? 'combat' : 'conquête';
+    info = <><b>{`${fight ? '⚔ Combat' : '⚑ Affrontement'} · ${bfName(sd.bf)}`}</b><span>{fight ? ` (${pname(sd.att)} attaque)` : ` (${pname(sd.att)} arrive, sans combat)`}</span>
+      <ol className="sd-steps">{['Actions et réactions', fight ? 'Dégâts du combat' : 'Conquête'].map((x, k) => <li key={k} className={k === 0 ? 'on' : ''}>{x}</li>)}</ol>
+      {sd.focus === me ? <><small>{sd.fresh && sd.att === me ? `Ajoutez des ${fight ? 'attaquants' : 'unités'}, jouez une [Action]/[Reaction], ou :` : 'À vous : jouez une [Action]/[Reaction], ou :'}</small>
+        <button className="btn gold" onClick={() => send({ type: 'pass' })}>{sd.passes ? `Passer (${end})` : 'Passer'}</button></> : <Think t={`${pname(sd.focus)} a la main`} />}</>;
   }
-  // centred on the screen, or where the player dragged it last (kept for the next games)
-  const pos = top && local.get<{ x: number; y: number } | null>('stackPos', null);
-  return <div className={'chainbox' + (top || sd ? ' show' : '') + (top ? ' center' : '')} id="stack" style={{ left: pos ? pos.x : '', top: pos ? pos.y : '' }}>
+  // a floating window in the middle of the screen, or where the player dragged it last (each window its own spot)
+  const key = top ? 'stackPos' : 'sdPos', pos = (top || sd) && local.get<{ x: number; y: number } | null>(key, null);
+  return <div className={'chainbox' + (top || sd ? ' show center' : '') + (!top && sd ? ' sd' : '')} id="stack" style={{ left: pos ? pos.x : '', top: pos ? pos.y : '' }}>
     <div className="st-cards" data-z="chain">{list(v.chain || [], 'chain', tg)}</div>
     <div className="st-info">{info}</div>
-    <Grab target={() => document.getElementById('stack')} storeKey="stackPos" what="la fenêtre de pile" />
+    <Grab key={key} target={() => document.getElementById('stack')} storeKey={key} what={top ? 'la fenêtre de pile' : 'la fenêtre d’affrontement'} />
   </div>;
 }
 // targeting bar: in the middle of the screen like the stack panel, movable by its handle (position remembered)

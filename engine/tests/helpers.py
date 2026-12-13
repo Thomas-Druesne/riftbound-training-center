@@ -34,8 +34,21 @@ def other(p):
 
 
 def A(s, **a):
-    """g.apply(s, {...}) with the seat as `seat`."""
-    return g.apply(s, J(a))
+    """g.apply(s, {...}) with the seat as `seat`. An action that opens a non-combat showdown (rule 344.2: units
+    arriving at a battlefield with no enemy) is followed by both players passing, so they conquer as before."""
+    err = g.apply(s, J(a))
+    if not err and a.get('type') != 'pass':
+        settle(s)
+    return err
+
+
+def settle(s):
+    """Both players pass an open non-combat showdown with nothing on the chain."""
+    for _ in range(6):
+        sd = s.showdown
+        if not sd or s.chain or s.pending or s.fxQueue or g._combatAt(s, sd.bf):
+            return
+        g.apply(s, J({'type': 'pass', 'seat': sd.focus}))
 
 
 def new_game(d1, d2, cs):

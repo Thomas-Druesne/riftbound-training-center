@@ -304,7 +304,7 @@ def bgear(bf, p):
 
 
 def roleOf(s, p, bf):
-    return ('a' if p == s.showdown.att else 'd') if (s.showdown and bf is not None and s.showdown.bf == bf) else None
+    return ('a' if p == s.showdown.att else 'd') if (s.showdown and bf is not None and s.showdown.bf == bf and _combatAt(s, bf)) else None  # no roles in a non-combat showdown
 
 
 _PER_GEAR = re.compile(r'I have \+(\d+) :rb_might: for each friendly gear')
@@ -1378,18 +1378,20 @@ def huntXp(s, b, p, why):
 
 
 def arrive(s, b, side, quiet=False):
+    """Rule 344: a battlefield contested by arriving units opens a showdown, a combat one when enemy units are there.
+    Without enemy units it is a non-combat showdown (344.2): both players may still play [Action]/[Reaction] cards
+    before the arriving player conquers (348.2)."""
     bf = s.bfs[b]
-    if not len(bf.units[other(side)]):
-        if bf.ctrl == side:
-            return
-        if auto(s, side):
-            conquer(s, b, side)
-        elif not quiet:
-            log(s, f"↳ {name(s, bf.card) if bf.card else 'Champ de bataille'} libre : prenez-en le contrôle à la main (⚑, +1 point).")
-    else:
-        if s.sdDone:
-            s.sdDone = [i for i in s.sdDone if i != b]
-        openShowdown(s, b, side)
+    if not len(bf.units[other(side)]) and bf.ctrl == side:
+        return
+    if s.sdDone:
+        s.sdDone = [i for i in s.sdDone if i != b]
+    openShowdown(s, b, side)
+
+
+def _combatAt(s, b):
+    bf = s.bfs[b]
+    return all(any(cd(s, c).type == 'Unit' for c in bf.units[q]) for q in SEATS)
 
 
 def auto(s, p):
@@ -1401,7 +1403,13 @@ def openShowdown(s, b, att):
         return
     bf = s.bfs[b]
     s.showdown = O(bf=b, att=att, focus=att, passes=0, fresh=True, last=None)
-    log(s, f"⚔ Affrontement sur {name(s, bf.card) if bf.card else 'le champ de bataille'} : {seatName(s, att)} attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.")
+    where = name(s, bf.card) if bf.card else 'le champ de bataille'
+    if not _combatAt(s, b):  # non-combat showdown (rule 344.2): no attack / defend triggers
+        log(s, f"⚑ Affrontement sans combat sur {where} : {seatName(s, att)} arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite {seatName(s, att)} conquiert.")
+        for c in list(bf.units[att]):
+            trigger(s, c, 'showdown', att, b)
+        return
+    log(s, f"⚔ Affrontement sur {where} : {seatName(s, att)} attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.")
     for c in list(bf.units[att]):
         trigger(s, c, 'attack', att, b)
     for g in list(gearAt(s, b, att)):
@@ -1444,6 +1452,11 @@ def nextShowdown(s):
     for i, b in enumerate(s.bfs):
         if not inc(done, i) and any(cd(s, c).type == 'Unit' for c in b.units.p1) and any(cd(s, c).type == 'Unit' for c in b.units.p2):
             openShowdown(s, i, s.active)
+            return
+    for i, b in enumerate(s.bfs):  # still contested without enemies (units arrived during another showdown)
+        q = next((q for q in SEATS if any(cd(s, c).type == 'Unit' for c in b.units[q]) and not b.units[other(q)]), None)
+        if q and not inc(done, i) and b.ctrl != q and auto(s, q):
+            openShowdown(s, i, q)
             return
 
 
@@ -5297,8 +5310,9 @@ def playCard(s, who, a, opt=None):
     (bgear(s.bfs[deployAt], p) if deployAt is not None else s.bfs[toBf].units[p] if (toBf is not None and d.type == 'Unit') else pl.zones.base).append(c)
     log(s, f'✦ {seatName(s, p)} joue {S(d.name)}{how}.')
     if toBf is not None and d.type == 'Unit':
+        sd0 = s.showdown
         arrive(s, toBf, p)
-        if s.showdown and s.showdown.bf == toBf:  # rule 464.2.c.3.a: a unit arriving mid-combat joins it (Vi, Peacekeeper ambushed in attacks)
+        if sd0 and sd0 is s.showdown and sd0.bf == toBf and _combatAt(s, toBf):  # rule 464.2.c.3.a: a unit arriving mid-combat joins it (Vi, Peacekeeper ambushed in attacks)
             trigger(s, c, 'attack' if s.showdown.att == p else 'defend', p, toBf)
     at_ = deployAt if deployAt is not None else toBf if (toBf is not None and d.type == 'Unit') else None
     if at_ is not None and idx(s.bfs, at_):
@@ -5573,7 +5587,7 @@ def _act_move(s, a, who, W):
             fxq(s).append(O(who='self', kind='may', text=f'Déplacer Stealthy Pursuer avec {name(s, c)} ?', fx=[O(who='self', kind='followMove', loc=dst)], by=f.p, card='Stealthy Pursuer', src=u.iid))
         if a.to.bf is not None and f.p:
             unitsEv(s, other(f.p), 'oppMoves', O(), lambda u: bfOf(s, u) != a.to.bf)
-        if sd0 and sd0 is s.showdown and sd0.bf == a.to.bf:  # joins the combat (rule 464.2.c.3.a), even after the first movers
+        if sd0 and sd0 is s.showdown and sd0.bf == a.to.bf and _combatAt(s, a.to.bf):  # joins the combat (rule 464.2.c.3.a), even after the first movers
             trigger(s, c, 'attack' if sd0.att == f.p else 'defend', f.p, a.to.bf)
         if not s.fxRun and s.fxQueue and len(s.fxQueue):
             runFx(s)

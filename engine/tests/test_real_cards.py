@@ -311,7 +311,7 @@ def test_equipment_keywords_action_timing_faefolk():
     for n in ('Blade of the Exile', 'Irresistible Faefolk'):
         s.cd[by(n).id] = by(n)
     s.auto = O(p1=False, p2=False)
-    u = take_unit(s, P, lambda c: 'Ganking' not in text(s, c))
+    u = take_unit(s, P, lambda c: 'Ganking' not in text(s, c) and 'When I move' not in text(s, c))  # a move trigger (Traveling Merchant) would wait for a choice
     u.ex = False
     s.bfs[0].units[P].append(u)
     s.bfs[0].ctrl = P
@@ -456,6 +456,36 @@ def test_vi_ambushed_into_attack_stuns():
     s.players[H].zones.hand.append(card(s, 'vi', 'Vi, Peacekeeper', H))
     assert A(s, type='play', seat=H, iid='vi', to=O(bf=0)) is None
     assert g.find(s, 'e0').c.st, 'ambushed Vi stuns'
+
+
+def test_non_combat_showdown_lets_opponent_respond():
+    """Rule 344.2 / 348.2: units arriving at a battlefield with no enemy open a showdown; the opponent may answer
+    (Hextech Ray kills the newcomer) and the battlefield is conquered only once both have passed."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=True, p2=True)
+    s.active = H
+    s.started = s.turn
+    for zp in (H, Ai):
+        for b in s.bfs:
+            b.units[zp] = []
+        s.bfs[0].ctrl = None
+    u = take_unit(s, H, lambda x: 0 < (g.cd(s, x).might or 0) <= 3)
+    u.iid, u.ex = 'u', False
+    s.players[H].zones.base.append(u)
+    sc = s.players[H].score
+    assert g.apply(s, O(type='move', seat=H, iid='u', to=O(bf=0, side=H))) is None
+    assert s.showdown and s.showdown.bf == 0 and s.bfs[0].ctrl != H, 'no instant conquest'
+    assert s.showdown.focus == H
+    assert g.apply(s, O(type='pass', seat=H)) is None
+    s.players[Ai].pool = O(e=5, p=['any'] * 3)
+    s.players[Ai].zones.hand.append(card(s, 'hr', 'Hextech Ray', Ai))
+    assert g.apply(s, O(type='play', seat=Ai, iid='hr', targets=['u'])) is None, 'the opponent answers the arrival'
+    g.apply(s, O(type='chainPass', seat=H)) or g.apply(s, O(type='chainResolve', seat=Ai))
+    assert g.find(s, 'u').zone == 'trash'
+    while s.showdown and not s.chain:
+        assert g.apply(s, O(type='pass', seat=s.showdown.focus)) is None
+    assert s.players[H].score == sc and s.bfs[0].ctrl != H, 'nothing left to conquer'
 
 
 def test_manual_gold_pays_power():

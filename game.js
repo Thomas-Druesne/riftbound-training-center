@@ -98,7 +98,7 @@ function selfStatic(s, c) {
 const gearAt = (s, b, p) => ((s.bfs[b] && s.bfs[b].gear) || {})[p] || [];
 const bgear = (bf, p) => ((bf.gear || (bf.gear = { p1: [], p2: [] }))[p]);
 // attacker / defender: units of the attacking / other player at the battlefield of the showdown
-const roleOf = (s, p, bf) => (s.showdown && bf != null && s.showdown.bf === bf ? (p === s.showdown.att ? 'a' : 'd') : null);
+const roleOf = (s, p, bf) => (s.showdown && bf != null && s.showdown.bf === bf && combatAt(s, bf) ? (p === s.showdown.att ? 'a' : 'd') : null); // no roles in a non-combat showdown
 function hp(s, c, role) {
   const d = cd(s, c), k = kwOf(s, c);
   const eq = gearOn(s, c).reduce((t, g) => t + (cd(s, g).might || 0) * (d.name === 'Gearhead' ? 2 : 1) + selfStatic(s, g).might + (cd(s, g).name === 'Brutalizer' && g.attT === s.turn ? 2 : 0), 0);
@@ -661,14 +661,16 @@ function huntXp(s, b, p, why) {
   if (xp) { s.players[p].xp = (s.players[p].xp || 0) + xp; (s.xpT || (s.xpT = {}))[p] = s.turn; log(s, `${seatName(s, p)} gagne ${xp} XP (Hunt, ${why}).`); }
 }
 // unit arrives at a battlefield: empty of enemies -> conquer, otherwise a showdown is pending
+// Rule 344: a battlefield contested by arriving units opens a showdown, a combat one when enemy units are there.
+// Without enemy units it is a non-combat showdown (344.2): both players may still play [Action]/[Reaction] cards
+// before the arriving player conquers (348.2).
 function arrive(s, b, side, quiet) {
   const bf = s.bfs[b];
-  if (!bf.units[other(side)].length) {
-    if (bf.ctrl === side) return;
-    if (auto(s, side)) conquer(s, b, side);
-    else if (!quiet) log(s, `↳ ${bf.card ? name(s, bf.card) : 'Champ de bataille'} libre : prenez-en le contrôle à la main (⚑, +1 point).`);
-  } else { if (s.sdDone) s.sdDone = s.sdDone.filter(i => i !== b); openShowdown(s, b, side); }
+  if (!bf.units[other(side)].length && bf.ctrl === side) return;
+  if (s.sdDone) s.sdDone = s.sdDone.filter(i => i !== b);
+  openShowdown(s, b, side);
 }
+const combatAt = (s, b) => ['p1', 'p2'].every(q => s.bfs[b].units[q].some(c => cd(s, c).type === 'Unit'));
 // Seats played by the AI: they pay and resolve their card effects automatically. Humans do it by hand.
 const auto = (s, p) => !!(s.auto && s.auto[p]);
 // Showdown (rules 341-348, 464): units of both players at a battlefield. The attacker gets Focus first;
@@ -677,7 +679,13 @@ function openShowdown(s, b, att) {
   if (s.showdown) return; // one at a time; the others open once this one is over
   const bf = s.bfs[b];
   s.showdown = { bf: b, att, focus: att, passes: 0, fresh: true, last: null };
-  log(s, `⚔ Affrontement sur ${bf.card ? name(s, bf.card) : 'le champ de bataille'} : ${seatName(s, att)} attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.`);
+  const where = bf.card ? name(s, bf.card) : 'le champ de bataille';
+  if (!combatAt(s, b)) { // non-combat showdown (rule 344.2): no attack / defend triggers
+    log(s, `⚑ Affrontement sans combat sur ${where} : ${seatName(s, att)} arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite ${seatName(s, att)} conquiert.`);
+    for (const c of bf.units[att].slice()) trigger(s, c, 'showdown', att, b);
+    return;
+  }
+  log(s, `⚔ Affrontement sur ${where} : ${seatName(s, att)} attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.`);
   for (const c of bf.units[att].slice()) trigger(s, c, 'attack', att, b);
   for (const g of gearAt(s, b, att).slice()) deployTrigger(s, g, 'attack', att, b);
   for (const c of bf.units[other(att)].slice()) trigger(s, c, 'defend', other(att), b);
@@ -700,7 +708,12 @@ function closeShowdown(s) {
 function nextShowdown(s) {
   if (s.showdown) return;
   const i = s.bfs.findIndex((b, k) => !(s.sdDone || []).includes(k) && b.units.p1.some(c => cd(s, c).type === 'Unit') && b.units.p2.some(c => cd(s, c).type === 'Unit'));
-  if (i >= 0) openShowdown(s, i, s.active);
+  if (i >= 0) return openShowdown(s, i, s.active);
+  // still contested without enemies (units arrived during another showdown)
+  for (const [k, b] of s.bfs.entries()) {
+    const q = ['p1', 'p2'].find(q => b.units[q].some(c => cd(s, c).type === 'Unit') && !b.units[other(q)].length);
+    if (q && !(s.sdDone || []).includes(k) && b.ctrl !== q && auto(s, q)) return openShowdown(s, k, q);
+  }
 }
 // Resolve the top of the stack. AI cards: full effects. Human cards: only what the opponent decides or reveals.
 function resolveTop(s) {
@@ -2360,7 +2373,10 @@ function playCard(s, who, a, opt = {}) {
   if (hc != null) { (s.bfs[hc].hunt || (s.bfs[hc].hunt = {}))[p] = s.turn; if (ai && !fromHidden && !opt.free) log(s, `Hunters' Circle : ${d.name} coûte 1 énergie de moins.`); }
   (deployAt != null ? bgear(s.bfs[deployAt], p) : toBf != null && d.type === 'Unit' ? s.bfs[toBf].units[p] : pl.zones.base).push(c);
   log(s, `✦ ${seatName(s, p)} joue ${d.name}${how}.`);
-  if (toBf != null && d.type === 'Unit') arrive(s, toBf, p);
+  if (toBf != null && d.type === 'Unit') {
+    const sd0 = s.showdown; arrive(s, toBf, p);
+    if (sd0 && sd0 === s.showdown && sd0.bf === toBf && combatAt(s, toBf)) trigger(s, c, sd0.att === p ? 'attack' : 'defend', p, toBf); // rule 464.2.c.3.a
+  }
   { const at = deployAt != null ? deployAt : toBf != null && d.type === 'Unit' ? toBf : null; if (at != null && s.bfs[at]) bfPlayed(s, at, p, c, d); }
   if (s.showdown && s.showdown.last === p) s.showdown.focus = other(p);
   // Vex, Apathetic: "When an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it this turn."
@@ -2503,7 +2519,7 @@ function act(s, a, who) {
         for (const u of from.filter(u => u !== c && cd(s, u).name === 'Stealthy Pursuer'))
           (s.fxQueue || (s.fxQueue = [])).push({ who: 'self', kind: 'may', text: `Déplacer Stealthy Pursuer avec ${name(s, c)} ?`, fx: [{ who: 'self', kind: 'followMove', loc: dest }], by: f.p, card: 'Stealthy Pursuer', src: u.iid });
         if (a.to.bf != null && f.p) unitsEv(s, other(f.p), 'oppMoves', {}, u => bfOf(s, u) !== a.to.bf);
-        if (sd0 && sd0 === s.showdown && sd0.fresh && sd0.att === f.p && sd0.bf === a.to.bf) trigger(s, c, 'attack', f.p, a.to.bf);
+        if (sd0 && sd0 === s.showdown && sd0.bf === a.to.bf && combatAt(s, a.to.bf)) trigger(s, c, sd0.att === f.p ? 'attack' : 'defend', f.p, a.to.bf); // joins the combat (rule 464.2.c.3.a)
         if (!s.fxRun && s.fxQueue && s.fxQueue.length) runFx(s);
       }
       return null;
