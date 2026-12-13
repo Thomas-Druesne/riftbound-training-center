@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -411,3 +411,65 @@ def test_falling_star_hits_twice():
     assert s.pending and s.pending.kind == 'target', 'second hit: asked'
     assert A(s, type='resolve', seat='p1', iids=['v0']) is None
     assert dmg(s, 'v0') == 6
+
+
+def test_star_crossed_needs_both_targets():
+    """Rule 355.8: Star-Crossed needs a friendly AND an enemy unit to be played."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=False, p2=False)
+    s.active = H
+    for zp in (H, Ai):
+        for b in s.bfs:
+            b.units[zp] = []
+        s.players[zp].zones.base = [x for x in s.players[zp].zones.base if g.cd(s, x).type != 'Unit']
+    e = take_unit(s, Ai)
+    e.iid = 'e0'
+    s.bfs[0].units[Ai].append(e)
+    s.players[H].zones.hand.append(card(s, 'sc', 'Star-Crossed', H))
+    assert A(s, type='play', seat=H, iid='sc', targets=['e0']) is not None, 'no friendly unit: refused'
+    m = take_unit(s, H)
+    m.iid = 'm0'
+    s.bfs[0].units[H].append(m)
+    assert A(s, type='play', seat=H, iid='sc', targets=['m0', 'e0']) is None
+
+
+def test_vi_ambushed_into_attack_stuns():
+    """Rule 464.2.c.3.a: Vi, Peacekeeper played by Ambush into her own attack becomes an attacker: "When I attack" stuns."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=False, p2=False)
+    s.active = H
+    s.started = s.turn
+    for zp in (H, Ai):
+        for b in s.bfs:
+            b.units[zp] = []
+    e = take_unit(s, Ai)
+    e.iid, e.buff = 'e0', 10
+    s.bfs[0].units[Ai].append(e)
+    s.bfs[0].ctrl = Ai
+    w = card(s, 'w', 'Vi, Peacekeeper', H)
+    w.ex = False
+    s.players[H].zones.base.append(w)
+    assert A(s, type='move', seat=H, iid='w', to=O(bf=0, side=H)) is None
+    e.st = False  # the first Vi's stun, undone: the second one must stun on her own
+    s.players[H].zones.hand.append(card(s, 'vi', 'Vi, Peacekeeper', H))
+    assert A(s, type='play', seat=H, iid='vi', to=O(bf=0)) is None
+    assert g.find(s, 'e0').c.st, 'ambushed Vi stuns'
+
+
+def test_manual_gold_pays_power():
+    """Manual mode: a Gold's power in the pool pays the card's power cost (Thousand-Tailed Watcher), the rest by hand."""
+    s = mk()
+    H = 'p1'
+    s.auto = O(p1=False, p2=False)
+    s.active = H
+    s.started = s.turn
+    gd = card(s, 'gd', 'Gold', H)
+    gd.ex = False
+    s.players[H].zones.base.append(gd)
+    assert A(s, type='gold', seat=H, iid='gd') is None
+    assert s.players[H].pool.p == ['any']
+    s.players[H].zones.hand.append(card(s, 'w', 'Thousand-Tailed Watcher', H))
+    assert A(s, type='play', seat=H, iid='w', accel=False) is None
+    assert s.players[H].pool.p == [], 'the Gold paid the Mind power'

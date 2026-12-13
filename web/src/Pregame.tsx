@@ -51,19 +51,22 @@ function Mulligan() {
     {done ? <Wait t="En attente de l’adversaire…" />
       : <div className="pg-actions"><button className="btn gold big" onClick={() => { send({ type: 'mulligan', iids: sel }); setMull([]); }}>{n ? `Renvoyer ${n} carte${n > 1 ? 's' : ''}` : 'Garder ma main'}</button></div>}</>;
 }
+function BfPick() {
+  const v = S.v, me = S.me, op = other(me), mine = v.bfPick[me];
+  const [sel, setSel] = useState<string | null>(null); // a click selects, the button confirms: time to think it over
+  return <><div className="pg-step">Étape 1 sur 3</div><h2>Choisissez votre champ de bataille</h2>
+    <p>{mine ? `Votre choix est fait. ${pname(op)} choisit le sien…` : 'Parmi les champs de bataille de votre deck, choisissez celui qui sera en jeu, puis validez.'}</p>
+    <div className="pg-cards">{[...v.bfOpts[me], ...((v.bfUsed || {})[me] || [])].map((cid: string) => {
+      const c = S.byId[cid];
+      if (!v.bfOpts[me].includes(cid)) return <CardView key={cid} c={c} cls="nopick" title={T('Déjà joué dans ce match')} onMouseEnter={() => showPreview(c)}><div className="used-tag">{T('Déjà joué dans ce match')}</div></CardView>;
+      return <CardView key={cid} c={c} cls={(mine || sel) === cid ? 'picked' : ''} onMouseEnter={() => showPreview(c)} onClick={mine ? undefined : () => { setSel(cid); sfx.click(); }} />;
+    })}</div>
+    {mine ? <Wait t="En attente de l’adversaire…" />
+      : <div className="pg-actions"><button className="btn gold big" disabled={!sel} onClick={() => sel && send({ type: 'chooseBf', cid: sel })}>{T('Valider ce champ de bataille')}</button></div>}</>;
+}
 function Stage() {
   const v = S.v, me = S.me, op = other(me);
-  if (v.stage === 'bf') {
-    const mine = v.bfPick[me];
-    return <><div className="pg-step">Étape 1 sur 3</div><h2>Choisissez votre champ de bataille</h2>
-      <p>{mine ? `Votre choix est fait. ${pname(op)} choisit le sien…` : 'Parmi les champs de bataille de votre deck, choisissez celui qui sera en jeu.'}</p>
-      <div className="pg-cards">{[...v.bfOpts[me], ...((v.bfUsed || {})[me] || [])].map((cid: string) => {
-        const c = S.byId[cid];
-        if (!v.bfOpts[me].includes(cid)) return <CardView key={cid} c={c} cls="nopick" title={T('Déjà joué dans ce match')} onMouseEnter={() => showPreview(c)}><div className="used-tag">{T('Déjà joué dans ce match')}</div></CardView>;
-        return <CardView key={cid} c={c} cls={mine === cid ? 'picked' : ''} onMouseEnter={() => showPreview(c)} onClick={mine ? undefined : () => send({ type: 'chooseBf', cid })} />;
-      })}</div>
-      {mine ? <Wait t="En attente de l’adversaire…" /> : null}</>;
-  }
+  if (v.stage === 'bf') return <BfPick />;
   if (v.stage === 'dice') {
     const d = v.dice, caller = d.caller === me, otherCall = d.call && (d.call === 'pair' ? 'impair' : 'pair');
     const sub = d.chooser // BO3, games 2 and 3: no die, the loser of the previous game chooses

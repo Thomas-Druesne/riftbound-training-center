@@ -3713,6 +3713,147 @@
     "n": 1
    }
   ],
+  "Lost to the Sands": [
+   {
+    "who": "self",
+    "kind": "mode",
+    "n": 1,
+    "opts": [
+     {
+      "label": "Infliger 4 à une unité sur un champ de bataille",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "dmg",
+        "n": 4,
+        "side": "any",
+        "where": "bf",
+        "max": null
+       }
+      ]
+     },
+     {
+      "label": "Détruire un équipement",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "kill",
+        "n": 0,
+        "side": "any",
+        "where": "any",
+        "max": null,
+        "gear": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Rocket Barrage": [
+   {
+    "who": "self",
+    "kind": "mode",
+    "n": 1,
+    "opts": [
+     {
+      "label": "Infliger 4 à une unité dans une base",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "dmg",
+        "n": 4,
+        "side": "any",
+        "where": "base",
+        "max": null
+       }
+      ]
+     },
+     {
+      "label": "Détruire un équipement",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "kill",
+        "n": 0,
+        "side": "any",
+        "where": "any",
+        "max": null,
+        "gear": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Mesmerize": [
+   {
+    "who": "self",
+    "kind": "mode",
+    "n": 1,
+    "opts": [
+     {
+      "label": "Renvoyer une unité alliée dans la main",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "hand",
+        "n": 0,
+        "side": "friendly",
+        "where": "any",
+        "max": null
+       }
+      ]
+     },
+     {
+      "label": "Donner −2 force ce tour à une unité ennemie",
+      "fx": [
+       {
+        "kind": "target",
+        "who": "self",
+        "op": "might",
+        "n": -2,
+        "side": "enemy",
+        "where": "any",
+        "max": null
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "Flurry of Feathers": [
+   {
+    "who": "self",
+    "kind": "mode",
+    "n": 1,
+    "opts": [
+     {
+      "label": "Contrer un sort",
+      "fx": [
+       {
+        "kind": "counter"
+       }
+      ]
+     },
+     {
+      "label": "Jouer quatre jetons Bird 1 force avec [Deflect]",
+      "fx": [
+       {
+        "who": "self",
+        "kind": "token",
+        "name": "Bird",
+        "n": 4
+       }
+      ]
+     }
+    ]
+   }
+  ],
   "Disposal Order": [
    {
     "kind": "mode",

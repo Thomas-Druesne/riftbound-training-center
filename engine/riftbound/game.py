@@ -2936,7 +2936,7 @@ def _fx_equipBest(s, e, to, T):
     for g in gear:
         cost = R.kwCost(cd(s, g).text, 'Equip') or O(e=0, p=[])
         less = O(e=cost.e, p=cost.p[1:])
-        if not e.free and auto(s, to) and not pay(s, to, less):
+        if not e.free and not charge(s, to, less):
             continue
         g.att = u.c.iid
         log(s, f"{name(s, g)} est attaché à {name(s, u.c)} ({S(e.card)}{'' if e.free else ', Weaponmaster'}).")
@@ -3468,7 +3468,7 @@ def applyTarget(s, e, iid, p):
     if e.n in ('stored', 'markShield'):
         mk_ = s.fxMark and find(s, s.fxMark)
         e = O(e, n=(s.fxStore or 0) if e.n == 'stored' else ((kwOf(s, mk_.c).shield or 0) + (mk_.c.ts or 0)) if mk_ else 0)
-    if e.pay1 and auto(s, p) and not pay(s, p, O(e=0, p=[None])):
+    if e.pay1 and not charge(s, p, O(e=0, p=[None])):
         return log(s, f'{seatName(s, p)} ne peut plus payer de puissance ({S(e.card)}).')
     if e.lv6 and (s.players[p].xp or 0) >= 6:
         e = O(e, n=e.lv6)
@@ -4068,7 +4068,7 @@ def bfEffect(s, e, b, p):
         pl = s.players[p]
         can = len(runesOf(s, p)) + len((pl.pool or _EMPTY).get('p') or [])
         x = min(can, jmax(*[lethal(s, c) - (c.dmg or 0) for c in en]))
-        if x <= 0 or (auto(s, p) and not pay(s, p, O(e=0, p=[None] * x))):
+        if x <= 0 or (not charge(s, p, O(e=0, p=[None] * x))):
             return
         if s.noSpellDmg is not None and s.noSpellDmg == s.turn:
             return log(s, f'Dégâts prévenus ({S(e.card)}).')
@@ -4251,6 +4251,33 @@ def huntAt(s, p, d, k, a, toBf):
     if i is None or not idx(s.bfs, i) or p != s.active or bfName(s, i) != "Hunters' Circle":
         return None
     return None if (s.bfs[i].hunt or _EMPTY).get(p) == s.turn else i
+
+
+def poolPay(s, p, cost):
+    """Manual mode: the pool (a Gold, ...) pays what it can of the cost, the player pays the rest by hand.
+    Returns (energy, power) taken from the pool."""
+    pool = s.players[p].pool
+    if not pool or not cost:
+        return 0, 0
+    ue = min(pool.e or 0, cost.e or 0)
+    pool.e -= ue
+    used = []
+    for st in sorted(cost.p or [], key=lambda x: len(x) if x else 9):
+        i = next((k for k, d in enumerate(pool.p) if k not in used and (not st or d == 'any' or d in st)), -1)
+        if i >= 0:
+            used.append(i)
+    pool.p = [x for k, x in enumerate(pool.p) if k not in used]
+    if ue or used:
+        log(s, f"{seatName(s, p)} paie avec sa réserve : {' + '.join(x for x in [f'{ue} énergie' if ue else '', f'{len(used)} puissance' if used else ''] if x)}.")
+    return ue, len(used)
+
+
+def charge(s, p, cost):
+    """Auto: pay the whole cost (False when impossible). Manual: the pool pays what it can, the rest is paid by hand."""
+    if auto(s, p):
+        return pay(s, p, cost)
+    poolPay(s, p, cost)
+    return True
 
 
 def pay(s, p, cost):
@@ -4959,6 +4986,11 @@ def playCard(s, who, a, opt=None):
         return 'Une carte est sur la pile : seules les cartes [Reaction] peuvent y répondre.'
     if not opt.fx and s.showdown and not (quick or k.action):
         return 'Affrontement en cours : seules les cartes [Action] ou [Reaction] se jouent.'
+    if d.type == 'Spell' and not opt.fx:  # rule 355.8: every target needs a valid choice (Star-Crossed needs a friendly AND an enemy unit)
+        miss = next((e for e in R.playFx(d, O(legion=bool(s.played and (s.played.get(p) or 0) > 0), xp=s.players[p].xp or 0, hand=f.zone == 'hand'))
+                     if e.kind == 'target' and not e.opt and not e.cond and not len(candidates(s, p, O(e, src=c.iid, atMark=False, diffLoc=False, lessThanMark=False)))), None)  # filters tied to an earlier choice: checked as it resolves
+        if miss:
+            return f'{S(d.name)} : il faut une cible valide pour chacun de ses choix ({"unité alliée" if miss.side == "friendly" else "unité ennemie" if miss.side == "enemy" else "cible"} manquante).'
     if toBf is not None and d.type == 'Unit':
         bf = idx(s.bfs, toBf)
         if not bf:
@@ -5100,6 +5132,8 @@ def playCard(s, who, a, opt=None):
             cost = R.sumCost(cost, xc)
             paidExtra = True
         paid = pay(s, p, cost)
+    elif not opt.free and not fromHidden and not opt.fx:  # manual: a Gold in the pool pays its share
+        poolPay(s, p, R.sumCost(R.cardCost(d), accCost if (hasAcc and d.type == 'Unit' and a.accel) else None))
     so = R.showOff(d.text)
     show = None
     if so:
@@ -5256,6 +5290,8 @@ def playCard(s, who, a, opt=None):
     log(s, f'✦ {seatName(s, p)} joue {S(d.name)}{how}.')
     if toBf is not None and d.type == 'Unit':
         arrive(s, toBf, p)
+        if s.showdown and s.showdown.bf == toBf:  # rule 464.2.c.3.a: a unit arriving mid-combat joins it (Vi, Peacekeeper ambushed in attacks)
+            trigger(s, c, 'attack' if s.showdown.att == p else 'defend', p, toBf)
     at_ = deployAt if deployAt is not None else toBf if (toBf is not None and d.type == 'Unit') else None
     if at_ is not None and idx(s.bfs, at_):
         bfPlayed(s, at_, p, c, d)
@@ -5529,8 +5565,8 @@ def _act_move(s, a, who, W):
             fxq(s).append(O(who='self', kind='may', text=f'Déplacer Stealthy Pursuer avec {name(s, c)} ?', fx=[O(who='self', kind='followMove', loc=dst)], by=f.p, card='Stealthy Pursuer', src=u.iid))
         if a.to.bf is not None and f.p:
             unitsEv(s, other(f.p), 'oppMoves', O(), lambda u: bfOf(s, u) != a.to.bf)
-        if sd0 and sd0 is s.showdown and sd0.fresh and sd0.att == f.p and sd0.bf == a.to.bf:
-            trigger(s, c, 'attack', f.p, a.to.bf)
+        if sd0 and sd0 is s.showdown and sd0.bf == a.to.bf:  # joins the combat (rule 464.2.c.3.a), even after the first movers
+            trigger(s, c, 'attack' if sd0.att == f.p else 'defend', f.p, a.to.bf)
         if not s.fxRun and s.fxQueue and len(s.fxQueue):
             runFx(s)
     return None
@@ -5666,7 +5702,7 @@ def _act_equip(s, a, who, W):
     cost = R.kwCost(cd(s, g.c).text, 'Equip') or O(e=0, p=[])
     if cd(s, g.c).name == 'Hextech Gauntlets':
         cost = O(cost, e=max(0, cost.e - hp(s, u.c)))
-    if auto(s, who) and not pay(s, who, cost):
+    if not charge(s, who, cost):
         return f'Pas assez de runes pour équiper ({costText(cost)}).'
     g.c.att = u.c.iid
     trigger(s, u.c, 'attach', who, bfIdx(s, u.c))
@@ -5730,6 +5766,8 @@ def _act_activate(s, a, who, W):
             return f'Il faut {S(ab.xp)} XP.'
         if (abCost.e or len(abCost.p)) and not pay(s, who, abCost):
             return f'Pas assez de runes ({costText(abCost)}).'
+    elif abCost.e or len(abCost.p):
+        poolPay(s, who, abCost)
     if pilt:
         ens(s, 'pilt')[who] = s.turn
         log(s, f'Piltovan Forge : la capacité de {S(d.name)} coûte 1 énergie de moins.')
@@ -5790,7 +5828,7 @@ def _act_bfAbility(s, a, who, W):
         u = ens(b, 'used')
         if u.get(who) == s.turn:
             return 'Black Market : une fois par tour.'
-        if auto(s, who) and not pay(s, who, O(e=0, p=[None, None])):
+        if not charge(s, who, O(e=0, p=[None, None])):
             return 'Black Market : il faut 2 puissance (au choix).'
         u[who] = s.turn
         k = draw(s, who, 1)
@@ -5840,7 +5878,7 @@ def _act_empower(s, a, who, W):
     egg = cd(s, f.c).name == 'Platewyrm Egg'
     if egg and f.c.ex:
         return 'Platewyrm Egg doit être redressé pour être Empowered.'
-    if auto(s, who) and not pay(s, who, cost):
+    if not charge(s, who, cost):
         return f'Pas assez de runes pour Empower ({costText(cost)}).'
     if egg:
         f.c.ex = True
@@ -5864,7 +5902,7 @@ def _act_dominus(s, a, who, W):
         return 'Cette capacité s’active pendant votre tour, hors affrontement.'
     if not f.c.ex:
         return f'{name(s, f.c)} est déjà prêt.'
-    if auto(s, who) and not pay(s, who, O(e=0, p=[None, None])):
+    if not charge(s, who, O(e=0, p=[None, None])):
         return 'Pas assez de runes (2 puissance).'
     f.c.ex = False
     log(s, f'{W} paie 2 puissance : {name(s, f.c)} se redresse (Dominus).')

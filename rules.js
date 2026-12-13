@@ -382,6 +382,11 @@ Object.assign(CARD_FX, {
   'Dancing Grenade': [T('dmg', { n: 2 })],
   'Combat Experience': [T('might', { n: 1, lv6: 3 })],
   'Smoke and Mirrors': [T('mark', { side: 'friendly' }), T('swapWithMark', { side: 'friendly', diffLoc: true }), { kind: 'draw', n: 1 }],
+  // "Choose one —A.B." without bullets in the card data: the text parser only read the last mode
+  'Lost to the Sands': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Infliger 4 à une unité sur un champ de bataille', fx: [T('dmg', { n: 4, where: 'bf' })] }, { label: 'Détruire un équipement', fx: [T('kill', { gear: true })] }] }],
+  'Rocket Barrage': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Infliger 4 à une unité dans une base', fx: [T('dmg', { n: 4, where: 'base' })] }, { label: 'Détruire un équipement', fx: [T('kill', { gear: true })] }] }],
+  'Mesmerize': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Renvoyer une unité alliée dans la main', fx: [T('hand', { side: 'friendly' })] }, { label: 'Donner −2 force ce tour à une unité ennemie', fx: [T('might', { n: -2, side: 'enemy' })] }] }],
+  'Flurry of Feathers': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Contrer un sort', fx: [{ kind: 'counter' }] }, { label: 'Jouer quatre jetons Bird 1 force avec [Deflect]', fx: [{ who: 'self', kind: 'token', name: 'Bird', n: 4 }] }] }],
   'Disposal Order': [{ kind: 'mode', n: 1, opts: [{ label: 'Recycler 3 cartes des défausses adverses', fx: [{ who: 'self', kind: 'recycleOppTrash', n: 3 }] }, { label: 'Piocher 1', fx: [{ who: 'self', kind: 'draw', n: 1 }] }] }],
   'Stare Down': [T('mark', { side: 'friendly' }), { kind: 'stareDown' }, { kind: 'xp', n: 1 }],
   'Insightful Investigator': [{ who: 'opp', kind: 'reveal' }, { kind: 'may', text: 'Dépenser 2 XP pour choisir une carte de sa main : il la défausse et pioche 1 ?', cond: 'xp2', fx: [{ who: 'self', kind: 'xp', n: -2 }, { who: 'self', kind: 'pick', from: 'oppHand', then: 'discardDraw' }] }],

@@ -98,7 +98,7 @@ const EN = {
   'Ordre : du dessus vers le dessous. Glissez une carte vers le plateau ou clic droit pour la déplacer.': 'Order: top to bottom. Drag a card to the board or right-click it to move it.',
   'Glissez une carte vers le plateau ou clic droit pour la déplacer.': 'Drag a card to the board or right-click it to move it.',
   // pre-game
-  'Choix des champs de bataille': 'Battlefield choice', 'Qui commence ?': 'Who goes first?', 'Mulligan': 'Mulligan', 'Choisissez votre champ de bataille': 'Choose your battlefield',
+  'Choix des champs de bataille': 'Battlefield choice', 'Qui commence ?': 'Who goes first?', 'Mulligan': 'Mulligan', 'Choisissez votre champ de bataille': 'Choose your battlefield', 'Valider ce champ de bataille': 'Confirm this battlefield', 'Parmi les champs de bataille de votre deck, choisissez celui qui sera en jeu, puis validez.': 'From your deck’s battlefields, choose the one that will be in play, then confirm.',
   'Parmi les champs de bataille de votre deck, choisissez celui qui sera en jeu.': 'Choose which of your deck’s battlefields will be in play.',
   'Choisissez pair ou impair : le dé est lancé aussitôt. Si le résultat correspond, vous commencez.': 'Choose even or odd: the die is rolled at once. If the result matches, you go first.',
   'Pair': 'Even', 'Impair': 'Odd', 'pair': 'even', 'impair': 'odd', 'En attente': 'Waiting', 'Lancer le dé': 'Roll the die', 'Commencer la partie': 'Start the game',
