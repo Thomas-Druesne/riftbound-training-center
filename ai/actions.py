@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 
 from riftbound import game as G  # noqa: E402
 from riftbound import rules as R  # noqa: E402
+from riftbound import bot as AI  # noqa: E402
 from riftbound.jsobj import O, loads, dumps  # noqa: E402
 
 SEATS = ('p1', 'p2')
@@ -494,7 +495,7 @@ def pointless(s, p, a, legacy=False):
     with no attack to follow (Gust), a move that only feeds a unit to a bigger one, an equip on a unit that cannot
     fight this turn. Passes, unit plays and prompt answers are never pointless."""
     if a.type == 'move' and not legacy:
-        return _suicide(s, p, a)
+        return _suicide(s, p, a) or (a.to and a.to.bf is not None and AI.breachBait(s, p, a.to.bf))
     if a.type == 'equip' and not legacy:
         return _early_equip(s, p, a)
     if a.type != 'play':  # abilities often only make energy for the next play: never judged on their own

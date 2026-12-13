@@ -4381,6 +4381,20 @@ def runesOf(s, p):
     return [O(iid=r.iid, ex=r.ex, dom=idx(cd(s, r).domain or [], 0)) for r in s.players[p].zones.runes]
 
 
+# a counter needs a spell on the stack it can counter (Defy with an empty stack would only waste itself)
+def counterable(s, e, p):
+    t = s.chain and last(s.chain)
+    if not t or not t.cb:
+        return False
+    td = cd(s, t)
+    tp, te = td.power or 0, td.energy or 0
+    if (e.maxE is not None and te > e.maxE) or (e.maxP is not None and tp > e.maxP) or (e.minP is not None and tp < e.minP):
+        return False
+    if any(u.emp and cd(s, u).name == 'Mel, Newly Awakened' for u in unitsOf(s, t.cb.by)):
+        return False
+    return not e.mine or any((find(s, i) or _EMPTY).get('p') == p for i in (t.cb.targets or []))
+
+
 def find(s, iid):
     for p in SEATS:
         zs = s.players[p].zones
@@ -5031,6 +5045,9 @@ def playCard(s, who, a, opt=None):
                      if e.kind == 'target' and (not e.opt or drawer) and not e.cond and not len(candidates(s, p, O(e, src=c.iid, atMark=False, diffLoc=False, lessThanMark=False)))), None)  # filters tied to an earlier choice: checked as it resolves
         if miss:
             return f'{S(d.name)} : il faut une cible valide pour chacun de ses choix ({"unité alliée" if miss.side == "friendly" else "unité ennemie" if miss.side == "enemy" else "cible"} manquante).'
+        ctr = next((e for e in pfx if e.kind in ('counter', 'counterUnless')), None)
+        if ctr and not counterable(s, ctr, p):
+            return f'{S(d.name)} : aucun sort sur la pile qu’il peut contrer.'
     if toBf is not None and d.type == 'Unit':
         bf = idx(s.bfs, toBf)
         if not bf:

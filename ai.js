@@ -5,6 +5,13 @@
 const PROFILE = { easy: 'normal', normal: 'hard', hard: 'pro' };
 const hardish = l => l === 'hard' || l === 'pro';
 const noUnitsHere = (s, i) => s.bfs[i] && s.bfs[i].card && G.cd(s, s.bfs[i].card).name === 'Rockfall Path'; // "Units can't be played here"
+// a Rockfall Path I hold, no enemy there: a unit sent there gains nothing and Temporal Breach would banish it for good
+function breachBait(s, me, i) {
+  const b = s.bfs[i], op = other(me);
+  if (!noUnitsHere(s, i) || b.ctrl !== me || b.units[op].some(u => isUnit(s, u))) return false;
+  const z = s.players[op].zones, live = [...z.main, ...z.hand, ...s.bfs.flatMap(bb => (bb.hidden || []).filter(c => c.owner === op))];
+  return live.some(c => G.cd(s, c).name === 'Temporal Breach');
+}
 // the turn plan chosen by the pro's look-ahead (see planTurn): flags read by phaseMain / phaseAttack
 let PLAN = {};
 let SIM = 0; // > 0 while the pro simulates (no look-ahead inside a look-ahead)
@@ -432,9 +439,10 @@ function phaseAttack(s, me, level) {
   } else if (PLAN.noAttack) moves = [];
   else { m.pro = level === 'pro'; if (m.pro) { m.retreat = true; m.boost = oppBoost(s, me); } m.aggro = !!PLAN.aggro; if (hardish(level) && !SIM) m.tricks = trickList(s, me); if (hardish(level)) m.risk = oppTrick(s, me); moves = level === 'pro' && !SIM ? proAttack(s, me, m) : searchAttack(m, me); }
   // units that only work at a battlefield ("if / while I'm at a battlefield": Astral Heron...) don't wait in base:
-  // they go and hold a battlefield with no enemy units (mine first, then an empty one)
+  // they go and hold a battlefield with no enemy units: one to conquer first, then mine
+  // (never a Rockfall Path I hold while Temporal Breach can still come: it would banish the unit for good)
   if (level !== 'easy') {
-    const safe = s.bfs.map((b, i) => i).filter(i => !s.bfs[i].units[other(me)].some(u => isUnit(s, u))).sort((a, b) => (s.bfs[b].ctrl === me) - (s.bfs[a].ctrl === me));
+    const safe = s.bfs.map((b, i) => i).filter(i => !s.bfs[i].units[other(me)].some(u => isUnit(s, u)) && !breachBait(s, me, i)).sort((a, b) => (s.bfs[a].ctrl === me) - (s.bfs[b].ctrl === me));
     for (const u of s.players[me].zones.base) {
       if (!safe.length || u.ex || !isUnit(s, u) || moves.some(mv => mv.iid === u.iid) || !/(if|while) I'm at a battlefield/i.test(G.cd(s, u).text || '')) continue;
       moves = [...moves, { iid: u.iid, to: safe[0] }];

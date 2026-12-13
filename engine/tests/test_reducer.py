@@ -342,9 +342,8 @@ def test_card_effects_real_texts():
     s3.players.p1.zones.hand.append(_rk('fs', 'Falling Star', 'p1'))
     s3.players.p2.zones.hand.extend([_rk('df', 'Defy', 'p2'), _rk('hu', 'Hush', 'p2')])
     cast(s3, 'p1', 'fs', ['b1', 'b2'])
-    cast(s3, 'p2', 'df', [])
-    pas(s3, 'p2')
-    assert len(s3.chain) == 1, 'Defy cannot counter a 2-Power spell'
+    assert 'contrer' in (A(s3, type='play', seat='p2', iid='df', targets=[]) or ''), 'Defy cannot counter a 2-Power spell: refused'
+    assert len(s3.chain) == 1
     cast(s3, 'p2', 'hu', [])
     pas(s3, 'p2')
     assert len(s3.chain) == 0, 'Hush counters it'

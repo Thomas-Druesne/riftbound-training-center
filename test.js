@@ -382,8 +382,8 @@ assert.equal(s.bfs[1].ctrl, 'p2', 'undo restores the combat');
     s3.bfs[0].units.p2.push(mkc('b1', 'U', 'p2'), mkc('b2', 'U', 'p2'));
     s3.players.p1.zones.hand.push(mkc('fs', 'Falling Star', 'p1')); s3.players.p2.zones.hand.push(mkc('df', 'Defy', 'p2'), mkc('hu', 'Hush', 'p2'));
     cast(s3, 'p1', 'fs', ['b1', 'b2']);
-    cast(s3, 'p2', 'df', []); pass(s3, 'p2');
-    assert.equal(s3.chain.length, 1, 'Defy cannot counter a 2-Power spell');
+    assert.match(g.apply(s3, { type: 'play', seat: 'p2', iid: 'df', targets: [] }) || '', /contrer/, 'Defy cannot counter a 2-Power spell: refused');
+    assert.equal(s3.chain.length, 1);
     cast(s3, 'p2', 'hu', []); pass(s3, 'p2');
     assert.equal(s3.chain.length, 0, 'Hush counters it'); assert.equal(s3.bfs[0].units.p2.length, 2);
     // Cannon Barrage: 2 to every enemy unit in the combat only

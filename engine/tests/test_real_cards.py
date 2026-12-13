@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade', 'Lucian, Merciless', 'Cloth Armor', 'Salvage', 'Stupefy', 'Deathgrip', 'Life from Stone', 'Sacrifice'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade', 'Lucian, Merciless', 'Cloth Armor', 'Salvage', 'Stupefy', 'Deathgrip', 'Life from Stone', 'Sacrifice', 'Defy', 'Hush'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -462,6 +462,21 @@ def test_draw_spells_need_a_target():
     s.bfs[0].units[Ai].append(e)
     s.chain = []
     assert A(s, type='play', seat=H, iid='x1', targets=['e0']) is None, 'Stupefy: an enemy unit is a target'
+
+
+def test_counter_needs_a_spell_on_the_stack():
+    """Defy with an empty stack would only waste itself (an AI cast it so): a counter needs a spell it can counter."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    _bare(s)
+    s.players[H].zones.hand += [card(s, 'df', 'Defy', H), card(s, 'hu', 'Hush', H)]
+    s.chain = []
+    assert 'contrer' in (A(s, type='play', seat=H, iid='df') or ''), 'Defy: refused with an empty stack'
+    sp = card(s, 'sp', 'Stupefy', Ai)
+    sp.cb = O(by=Ai, targets=[], seen=False)
+    s.chain = [sp]
+    assert 'contrer' in (A(s, type='play', seat=H, iid='hu') or ''), 'Hush: Stupefy costs less than 2 Power'
+    assert A(s, type='play', seat=H, iid='df') is None, 'Defy: counters Stupefy'
 
 
 def test_deathgrip_kills_one_friend_to_pump_another():

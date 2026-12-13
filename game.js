@@ -1428,6 +1428,15 @@ const SRC_N = {
   excess: s => (s.excess && s.excess.turn === s.turn ? s.excess.n : 0),
   shield: (s, me, c) => (kwOf(s, c).shield || 0) + (c.ts || 0),
 };
+// a counter needs a spell on the stack it can counter (Defy with an empty stack would only waste itself)
+function counterable(s, e, p) {
+  const t = s.chain && s.chain[s.chain.length - 1];
+  if (!t || !t.cb) return false;
+  const td = cd(s, t), tp = td.power || 0, te = td.energy || 0;
+  if ((e.maxE != null && te > e.maxE) || (e.maxP != null && tp > e.maxP) || (e.minP != null && tp < e.minP)) return false;
+  if (unitsOf(s, t.cb.by).some(u => u.emp && cd(s, u).name === 'Mel, Newly Awakened')) return false;
+  return !e.mine || (t.cb.targets || []).some(i => { const f = find(s, i); return f && f.p === p; });
+}
 function applyTarget(s, e, iid, p) {
   if (e.src && e.src !== iid) { // each target actually hit, for the client's arrows (abilities, effects chosen on resolution)
     s.aimSeq = (s.aimSeq || 0) + 1;
@@ -2231,6 +2240,8 @@ function playCard(s, who, a, opt = {}) {
     if (pfx.some(e => e.kind === 'target' && e.op === 'deathgrip') && unitsOf(s, p).filter(u => cd(s, u).type === 'Unit').length < 2) return `${d.name} : il faut deux unités alliées (une à tuer, une qui gagne sa force).`;
     const miss = pfx.find(e => e.kind === 'target' && (!e.opt || drawer) && !e.cond && !candidates(s, p, { ...e, src: c.iid, atMark: false, diffLoc: false, lessThanMark: false }).length);
     if (miss) return `${d.name} : il faut une cible valide pour chacun de ses choix (${miss.side === 'friendly' ? 'unité alliée' : miss.side === 'enemy' ? 'unité ennemie' : 'cible'} manquante).`;
+    const ctr = pfx.find(e => e.kind === 'counter' || e.kind === 'counterUnless');
+    if (ctr && !counterable(s, ctr, p)) return `${d.name} : aucun sort sur la pile qu’il peut contrer.`;
   }
   // location (rule 355.2): units go to your base or a battlefield you control; Ambush adds battlefields
   // where you have units; a card played from hiding stays at its battlefield

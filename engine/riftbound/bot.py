@@ -39,6 +39,19 @@ def noUnitsHere(s, i):
     return bool(b and b.card and G.cd(s, b.card).name == 'Rockfall Path')
 
 
+def breachBait(s, me, i):
+    """A Rockfall Path I already hold, with no enemy there: a unit sent there gains nothing, and Temporal Breach would
+    banish it for good (it can't be played back there). Judged while the opponent's deck still has a Breach out of its
+    trash and banishment."""
+    b = idx(s.bfs, i)
+    if not noUnitsHere(s, i) or b.ctrl != me or any(isUnit(s, u) for u in b.units[other(me)]):
+        return False
+    op = other(me)
+    z = s.players[op].zones
+    live = [c for k in ('main', 'hand') for c in z[k]] + [c for bb in s.bfs for c in (bb.hidden or []) if c.owner == op]
+    return any(G.cd(s, c).name == 'Temporal Breach' for c in live)
+
+
 # ---- weights ----
 DEF0 = dict(ev_might=0.6, ev_units=0.3, ev_ctrl=1.5, ev_drew=0.8, st_near=2, st_ctrl=2.5, st_might=0.6, st_hand=0.8, st_runes=0.3,
             uv_kw=1.2, uv_tank=1, uv_gank=0.5, bv_gank=0.6, uv_champ=1, uv_ready=0.8, uv_adv=1.5, marginLethal=2.5)
@@ -755,8 +768,10 @@ def phaseAttack(s, me, level):
         if hardish(level):
             m.risk = oppTrick(s, me)
         moves = proAttack(s, me, m) if (level == 'pro' and not SIM) else searchAttack(m, me)
-    # units that only work at a battlefield go and hold a battlefield with no enemy units (mine first, then an empty one)
-    safe = srt([i for i in range(len(s.bfs)) if not any(isUnit(s, u) for u in s.bfs[i].units[other(me)])], lambda a, b: int(s.bfs[b].ctrl == me) - int(s.bfs[a].ctrl == me))
+    # units that only work at a battlefield go and hold a battlefield with no enemy units: one to conquer first, then mine
+    # (never a Rockfall Path I hold while Temporal Breach can still come: it would banish the unit for good)
+    safe = srt([i for i in range(len(s.bfs)) if not any(isUnit(s, u) for u in s.bfs[i].units[other(me)]) and not breachBait(s, me, i)],
+               lambda a, b: int(s.bfs[a].ctrl == me) - int(s.bfs[b].ctrl == me))
     for u in s.players[me].zones.base:
         if not safe or u.ex or not isUnit(s, u) or any(mv.iid == u.iid for mv in moves) or not _AT_BF.search(G.cd(s, u).text or ''):
             continue
