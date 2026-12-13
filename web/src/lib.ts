@@ -42,6 +42,7 @@ export const S: {
   lastActive: string | null; lastScores: Record<string, number>; autoSync?: string;
   endFor?: string | null; endHidden?: string | null; siding?: boolean; diceSeen?: string | null; diceShownFor?: string | null;
   shownRoom?: string | null; shownSeq?: string; bfSeen?: { room: string | null; n: number }; baronDone?: string; soundRev?: number;
+  tourBack?: boolean; // the game is a tournament match: leaving it goes back to the bracket
 } = {
   cards: [], byId: {}, byName: {}, byCode: {}, decks: [], curDeck: null, dbStatus: 'Chargement…',
   seat: local.get('seat', 'spec'), name: local.get('name', ''), room: null, key: null,

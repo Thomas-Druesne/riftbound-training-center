@@ -52,13 +52,15 @@ export const dice: { until: number; v: View | null } = { until: 0, v: null };
 
 function onState(v: View) {
   const prev = S.v;
-  if (v.phase === 'none') { connect(null, null); S.v = null; if (S.screen === 'game') show('menu'); else bump(); return; }
+  const home = () => { const to = S.tourBack ? 'tour' : 'menu'; S.tourBack = false; show(to); };
+  if (v.phase === 'none') { connect(null, null); S.v = null; if (S.screen === 'game') home(); else bump(); return; }
   if (v.phase === 'ended') {
     connect(null, null); S.v = null;
-    if (S.screen === 'game') { banner('Partie terminée'); setTimeout(() => show('menu'), 1600); }
+    if (S.screen === 'game') { banner('Partie terminée'); setTimeout(home, 1600); }
     return;
   }
   snapshot(); // FLIP: card positions before the new state is drawn
+  S.tourBack = !!(v as any).tour;
   S.v = v;
   if (v.phase === 'lobby') { bump(); return; }
   if (S.seat === 'p1' || S.seat === 'p2') S.me = S.seat;
@@ -149,8 +151,8 @@ function EndBox() {
     {waiting ? <p className="end-wait">{T('En attente de l’adversaire…')}</p> : null}
     <div className="row end-actions">{picking ? <PickDecks bo={m.bo} boLabel={bo} ai={!!v.ai} back={() => setPicking(false)} /> : <>
       <button className="btn" onClick={() => { S.endHidden = endKey(v); closeModal(); }}>{T('Voir le plateau')}</button>
-      <button className="btn danger" onClick={() => { closeModal(); send({ type: 'quit' }); }}>{T('Menu principal')}</button>
-      {again ? <>
+      {(v as any).tour && over ? null : <button className="btn danger" onClick={() => { closeModal(); send({ type: 'quit' }); }}>{T((v as any).tour ? 'Abandonner le match' : 'Menu principal')}</button>}
+      {(v as any).tour && over ? <button className="btn gold" onClick={() => { closeModal(); send({ type: 'quit' }); }}>{T('Retour au tournoi')}</button> : again ? <>
         <button className="btn" disabled={waiting} onClick={() => next({})}>{T('Partie suivante')}</button>
         <button className="btn gold" disabled={waiting || !v.myDeck} onClick={openSideboard}>{T('Sideboard et partie suivante')}</button>
       </> : <>

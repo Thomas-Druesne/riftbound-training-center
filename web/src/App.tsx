@@ -1,7 +1,7 @@
 // Root: every screen stays mounted (they fade with .screen.active), overlays on top.
 import { useEffect } from 'react';
 import { S, useApp, local } from './lib';
-import { Title, Menu, Decks, LobbyScreen } from './Screens';
+import { Title, Menu, Decks, LobbyScreen, TourScreen } from './Screens';
 import { Game, Arrows } from './Board';
 import { Modal, Toast, Banner, Zoom, ContextMenu, MuteButton, OptionsButton } from './ui';
 import { RevealPop, BaronIntro } from './Overlays';
@@ -23,6 +23,7 @@ export function App() {
     <Menu />
     <Decks />
     <LobbyScreen />
+    <TourScreen />
     <section id="scr-game" className={'screen' + (S.screen === 'game' ? ' active' : '')}>
       <Game />
       <Banner />

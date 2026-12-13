@@ -30,6 +30,8 @@ from riftbound import game  # noqa: E402
 from riftbound import rules as R  # noqa: E402
 from riftbound.jsobj import O, dumps, loads, truthy  # noqa: E402
 
+from . import tournament as tour  # noqa: E402
+
 PORT = int(os.environ.get('PORT') or 0) or 3000
 PUB = os.path.normpath(os.path.join(ROOT, os.environ.get('STATIC_DIR') or 'public'))  # STATIC_DIR=web/dist serves the React client
 DATA = os.path.join(ROOT, 'data')
@@ -266,6 +268,7 @@ class Room:
         self.clients, self.ai, self.decks, self.timer, self.seen, self.keys = [], None, O(), None, now(), {}
         self.ver = 0  # bumped on every broadcast: an AI decision computed on an older state is thrown away
         self.humanAuto, self.chooser = None, None
+        self.tour, self.tourDone = None, False  # tournament match: (tournament id, round, match); the human is p1
         self.match = O(bo=3 if bo == 3 else 1, wins=O(p1=0, p2=0), game=1, counted=None, ready=O(), base=O(), usedBf=O(p1=[], p2=[]))
 
 
@@ -318,8 +321,11 @@ def broadcast(r):
     count_win(r)
     on = lambda seat: any(c.seat == seat for c in r.clients)  # noqa: E731
     m = r.match
+    if r.tour and not r.tourDone and (m.wins.p1 * 2 > m.bo or m.wins.p2 * 2 > m.bo):
+        r.tourDone = True
+        tour.human_result(*r.tour, m.wins.p1, m.wins.p2)
     extra = {'room': r.tag, 'mode': r.mode, 'ai': r.ai and {'seat': r.ai.seat, 'level': r.ai.level}, 'online': {'p1': on('p1'), 'p2': on('p2')},
-             'match': {'bo': m.bo, 'wins': m.wins, 'game': m.game, 'ready': m.ready}}
+             'match': {'bo': m.bo, 'wins': m.wins, 'game': m.game, 'ready': m.ready}, 'tour': bool(r.tour)}
     # each player also gets their own current deck list (sideboarding between games)
     for c in list(r.clients):
         d = r.decks.get(c.seat)
@@ -631,6 +637,7 @@ def lan_urls():
 
 @contextlib.asynccontextmanager
 async def lifespan(_app):
+    tour.load()
     task = asyncio.ensure_future(sweep())
     yield
     task.cancel()
@@ -806,6 +813,69 @@ async def api_next(req: Request):
     return jres(200, {'ok': True})
 
 
+# ---------- tournament (server/tournament.py): the human's matches are rooms against the AI ----------
+@app.get('/api/tournament')
+async def api_tour():
+    return jres(200, {'tour': tour.view(tour.current())})
+
+
+@app.post('/api/tournament/create')
+async def api_tour_create(req: Request):
+    a = await body(req)
+    d = deck_by_id(a.deckId)
+    if not d:
+        return jres(400, {'error': 'Choisissez un deck'})
+    pool = [O(id=x.id, name=x.name) for x in read_decks() if not x.get('personal') and x.get('cards') and x.cards.get('main')]
+    if not pool:
+        return jres(400, {'error': 'Aucun deck pour les adversaires'})
+    try:
+        size, bo = int(a.size), (3 if a.bo in (3, '3') else 1)
+    except (TypeError, ValueError):
+        return jres(400, {'error': 'Taille de tournoi invalide'})
+    level = a.level if isinstance(a.level, str) and a.level in LEVELS else 'normal'
+    try:
+        T = tour.new(jstr(a.name)[:24] or 'Joueur 1', O(id=d.id, name=d.name), size, level, bo, pool)
+    except ValueError as e:
+        return jres(400, {'error': str(e)})
+    return jres(200, {'tour': tour.view(T)})
+
+
+@app.post('/api/tournament/play')
+async def api_tour_play(req: Request):
+    """The human's next match: its room (the same one again after a page reload), created when needed."""
+    a = await body(req)
+    T = tour.current()
+    v = tour.view(T)
+    if not v or not v['next']:
+        return jres(409, {'error': 'Pas de match à jouer pour l’instant'})
+    n = v['next']
+    r = rooms.get(n['room']) if n['room'] else None
+    if r and r.state.phase != 'ended' and not r.tourDone:
+        return jres(200, {'tag': r.tag, 'seat': 'p1', 'key': r.keys['p1']})
+    me, op = T['players'][0], T['players'][n['op']]
+    d1, d2 = deck_by_id(me['deck']), deck_by_id(op['deck'])
+    if not d1 or not d2:
+        return jres(400, {'error': 'Deck du tournoi introuvable'})
+    r = make_room('ai', T['bo'])
+    r.tour = (T['id'], n['round'], n['match'])
+    r.state.seats.p1 = O(name=me['name'])
+    r.humanAuto = O(p1=a.auto is not False)
+    r.decks.p1, r.decks.p2 = d1, d2
+    r.match.base.p1, r.match.base.p2 = d1.cards, d2.cards
+    key = new_key(r, 'p1')
+    r.ai = O(seat='p2', level=T['level'], mem=O(), errors=0, net_turn=0, net_n=0)
+    r.state.seats.p2 = O(name=op['name'])
+    tour.set_room(T['id'], n['round'], n['match'], r.tag)
+    await start_room(r)
+    return jres(200, {'tag': r.tag, 'seat': 'p1', 'key': key})
+
+
+@app.post('/api/tournament/drop')
+async def api_tour_drop():
+    tour.drop()
+    return jres(200, {'ok': True})
+
+
 def _subscribe(req_params):
     r = rooms.get(req_params.get('room'))
     # without its key a seat only gets the spectator's view (no hand)
@@ -921,6 +991,9 @@ async def api_action(req: Request):
             if last != a.seat:
                 return jres(400, {'error': 'Contre un joueur, on ne peut annuler que sa propre dernière action.'})
             a.mine = False
+    if a.type == 'quit' and r.tour and not r.tourDone:  # leaving a tournament match: it is lost
+        r.tourDone = True
+        tour.human_result(*r.tour, r.match.wins.p1, max(r.match.wins.p2, r.match.bo // 2 + 1))
     err = game.apply(r.state, a)
     if err:
         return jres(400, {'error': err})

@@ -6,3 +6,4 @@ Thumbs.db
 # local Claude Code settings
 .claude/settings.local.json
 reports/
+data/tournament.json*

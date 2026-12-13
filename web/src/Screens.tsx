@@ -35,6 +35,7 @@ export function Menu() {
       <div className="logo-sub">Training Center</div>
       <nav className="menu">
         <button className="mbtn" onClick={() => show('lobby')}><span>Jouer</span><em>Contre l'IA ou contre un joueur avec un tag</em></button>
+        <button className="mbtn" onClick={() => show('tour')}><span>Tournoi</span><em>8 à 64 joueurs, élimination directe</em></button>
         <button className="mbtn" onClick={() => show('decks')}><span>Mes decks</span><em>Importer, construire, gérer vos listes</em></button>
         <button className="mbtn" id="btn-refresh" onClick={async () => {
           S.dbStatus = 'Mise à jour depuis Riftcodex…'; bump();
@@ -247,5 +248,76 @@ export function LobbyScreen() {
   return <section id="scr-lobby" className={scr('lobby')}>
     <header className="topnav"><button className="back" onClick={() => show('menu')}>← Menu</button><h2>Jouer</h2></header>
     <Lobby />
+  </section>;
+}
+
+/* ================= tournament: register, then the bracket (server/tournament.py) ================= */
+type TourP = { name: string; deck: string; deckName: string; me: boolean };
+type TourM = { a: number | null; b: number | null; w: number | null; score: number[] | null; room: string | null };
+type Tour = { id: string; size: number; level: string; bo: number; players: TourP[]; rounds: TourM[][]; champion: number | null;
+  next: { round: number; match: number; op: number } | null; out: number | null; done: number; total: number };
+const roundName = (k: number, n: number) => ['Finale', 'Demi-finales', 'Quarts de finale', 'Huitièmes de finale', 'Seizièmes de finale', 'Trente-deuxièmes de finale'][n - k - 1];
+function TourRegister({ onDone }: { onDone: (t: Tour) => void }) {
+  const [deck, setDeck] = useState<string>(local.get('deck', '')), [size, setSize] = useState<number>(local.get('tourSize', 16));
+  const [level, setLevel] = useState<string>(local.get('tourLevel', 'normal')), [bo, setBo] = useState<number>(local.get('tourBo', 1)), [name, setName] = useState(S.name);
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    if (!deck) return toast('Choisissez votre deck');
+    const id = deck === RANDOM ? (S.decks[Math.floor(Math.random() * S.decks.length)] || {} as any).id : deck;
+    setBusy(true);
+    try { const r = await api('/api/tournament/create', { body: { name: S.name || 'Joueur 1', deckId: id, size, level, bo } }); onDone(r.tour); }
+    catch (e: any) { toast(e.message); }
+    setBusy(false);
+  };
+  return <div className="lobby tour-reg">
+    <div className="form"><label>Votre nom<input placeholder="Votre nom" value={name} onChange={e => { setName(e.target.value); S.name = e.target.value; local.set('name', S.name); }} /></label>
+      <label>Votre deck<DeckSelect value={deck} onChange={v => { setDeck(v); local.set('deck', v); }} first="— Votre deck —" /></label>
+      <label>{T('Format')}<select value={bo} onChange={e => { setBo(+e.target.value); local.set('tourBo', +e.target.value); }}>{[1, 3].map(n => <option key={n} value={n}>{n === 1 ? T('BO1 (une partie)') : T('BO3 (deux manches gagnantes)')}</option>)}</select></label></div>
+    <div className="tour-sizes">{[8, 16, 32, 64].map(n => <button key={n} className={'lvl' + (size === n ? ' on' : '')} onClick={() => { setSize(n); local.set('tourSize', n); }}><b>{n}</b><span>{`joueurs · ${Math.log2(n)} tours`}</span></button>)}</div>
+    <div className="levels">{LEVELS.map(([k, t, d]) => <button key={k} className={'lvl ' + k + (level === k ? ' on' : '')} onClick={() => { setLevel(k); local.set('tourLevel', k); }}><b>{T(t)}</b><span>{T(d)}</span></button>)}</div>
+    <p className="tour-note">Tous vos adversaires ont ce niveau. Les matchs entre joueurs IA se jouent en même temps que les vôtres.</p>
+    <button className="btn gold big" disabled={busy} onClick={go}>{busy ? 'Inscription…' : 'S’inscrire et lancer le tournoi'}</button>
+  </div>;
+}
+function Bracket({ t }: { t: Tour }) {
+  const P = (i: number | null, m: TourM, side: 0 | 1) => {
+    if (i == null) return <div className="tp tbd">—</div>;
+    const p = t.players[i], won = m.w === i, lost = m.w != null && m.w !== i;
+    return <div className={'tp' + (p.me ? ' me' : '') + (won ? ' won' : '') + (lost ? ' lost' : '')}><b>{p.name}</b><i>{p.deckName}</i>{m.score ? <em>{m.score[side]}</em> : null}</div>;
+  };
+  return <div className="bracket">{t.rounds.map((rd, k) => <div className="bcol" key={k}><h4>{roundName(k, t.rounds.length)}</h4>
+    <div className="bmatches">{rd.map((m, i) => <div key={i} className={'bm' + (m.a === 0 || m.b === 0 ? ' mine' : '') + (m.w == null && m.a != null && m.b != null ? ' live' : '')}>{P(m.a, m, 0)}{P(m.b, m, 1)}</div>)}</div>
+  </div>)}</div>;
+}
+export function TourScreen() {
+  const [t, setT] = useState<Tour | null | undefined>(undefined);
+  useEffect(() => {
+    if (S.screen !== 'tour') return;
+    let on = true;
+    const poll = () => api('/api/tournament').then(r => on && setT(r.tour)).catch(() => {});
+    poll(); const id = setInterval(poll, 2000);
+    return () => { on = false; clearInterval(id); };
+  }, [S.screen]);
+  const play = async () => {
+    try { const autoOn = local.get('autoDefault', true); local.set('auto', autoOn); const r = await api('/api/tournament/play', { body: { auto: autoOn } }); S.tourBack = true; connect(r.tag, r.seat, r.key); S.me = r.seat; }
+    catch (e: any) { toast(e.message); }
+  };
+  const drop = async () => { if (t && t.champion == null && t.out == null && !confirm('Abandonner ce tournoi ?')) return; await api('/api/tournament/drop', { method: 'POST' }); setT(null); };
+  let status: any = null;
+  if (t) {
+    const n = t.rounds.length, champ = t.champion != null ? t.players[t.champion] : null, lvl = (LEVELS.find(l => l[0] === t.level) || [])[1];
+    const op = t.next ? t.players[t.next.op] : null;
+    status = <div className="tour-status">
+      <div className="tour-meta">{`${t.size} joueurs · ${lvl} · BO${t.bo} · ${t.done}/${t.total} matchs joués`}</div>
+      {champ ? <h3 className={champ.me ? 'champ me' : 'champ'}>{champ.me ? '🏆 Vous remportez le tournoi !' : `🏆 ${champ.name} remporte le tournoi (${champ.deckName})`}</h3>
+        : t.out != null ? <h3>{`Éliminé en ${roundName(t.out, n).toLowerCase()}.${t.champion == null ? ' La suite du tableau se joue…' : ''}`}</h3>
+          : op ? <><h3>{`${roundName(t.next!.round, n)} : vous contre ${op.name} (${op.deckName})`}</h3><button className="btn gold big" onClick={play}>Jouer mon match</button></>
+            : <h3 className="wait-h"><span className="spinner sm" />En attente de votre prochain adversaire…</h3>}
+      <button className="btn sm" onClick={drop}>{champ || t.out != null ? 'Nouveau tournoi' : 'Abandonner le tournoi'}</button>
+    </div>;
+  }
+  return <section id="scr-tour" className={scr('tour')}>
+    <header className="topnav"><button className="back" onClick={() => show('menu')}>← Menu</button><h2>Tournoi</h2></header>
+    {t === undefined ? null : t ? <div className="tour">{status}<Bracket t={t} /></div> : <TourRegister onDone={setT} />}
   </section>;
 }
