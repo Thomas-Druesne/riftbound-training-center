@@ -864,7 +864,7 @@ async def api_tour_play(req: Request):
     r.match.base.p1, r.match.base.p2 = d1.cards, d2.cards
     key = new_key(r, 'p1')
     r.ai = O(seat='p2', level=T['level'], mem=O(), errors=0, net_turn=0, net_n=0)
-    r.state.seats.p2 = O(name=op['name'])
+    r.state.seats.p2 = O(name=f"{op['name']} ({op['deckName']})")
     tour.set_room(T['id'], n['round'], n['match'], r.tag)
     await start_room(r)
     return jres(200, {'tag': r.tag, 'seat': 'p1', 'key': key})

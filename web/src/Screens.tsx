@@ -283,7 +283,7 @@ function Bracket({ t }: { t: Tour }) {
   const P = (i: number | null, m: TourM, side: 0 | 1) => {
     if (i == null) return <div className="tp tbd">—</div>;
     const p = t.players[i], won = m.w === i, lost = m.w != null && m.w !== i;
-    return <div className={'tp' + (p.me ? ' me' : '') + (won ? ' won' : '') + (lost ? ' lost' : '')}><b>{p.name}</b><i>{p.deckName}{p.tier && p.tier !== 'C' ? <span className={'tier t' + p.tier}>{p.tier}</span> : null}</i>{m.score ? <em>{m.score[side]}</em> : null}</div>;
+    return <div className={'tp' + (p.me ? ' me' : '') + (won ? ' won' : '') + (lost ? ' lost' : '')}><b>{`${p.name} (${p.deckName})`}</b><i>{p.tier && p.tier !== 'C' ? <span className={'tier t' + p.tier}>{`Tier ${p.tier}`}</span> : 'Peu joué'}</i>{m.score ? <em>{m.score[side]}</em> : null}</div>;
   };
   return <div className="bracket">{t.rounds.map((rd, k) => <div className="bcol" key={k}><h4>{roundName(k, t.rounds.length)}</h4>
     <div className="bmatches">{rd.map((m, i) => <div key={i} className={'bm' + (m.a === 0 || m.b === 0 ? ' mine' : '') + (m.w == null && m.a != null && m.b != null ? ' live' : '')}>{P(m.a, m, 0)}{P(m.b, m, 1)}</div>)}</div>

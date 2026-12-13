@@ -18,11 +18,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FILE = os.path.join(ROOT, 'data', 'tournament.json')
 META = os.path.join(ROOT, 'data', 'meta.json')
 SIZES = (8, 16, 32, 64)
-NAMES = ['Kestrel', 'Nyx', 'Orrin', 'Sable', 'Tavi', 'Vesper', 'Wren', 'Yuna', 'Zephyr', 'Arlo', 'Brielle', 'Cassian', 'Dario', 'Elora', 'Faelan',
-         'Gideon', 'Halia', 'Ilya', 'Juno', 'Kaito', 'Lysandre', 'Mira', 'Nolan', 'Odessa', 'Pax', 'Quill', 'Rhea', 'Soren', 'Talia', 'Ulric',
-         'Vael', 'Wynn', 'Xara', 'Yannick', 'Zelie', 'Alaric', 'Bastien', 'Ciel', 'Dahlia', 'Ezio', 'Freya', 'Garrick', 'Hana', 'Isolde', 'Jory',
-         'Kira', 'Leto', 'Maelle', 'Nils', 'Oriane', 'Piers', 'Quinn', 'Rook', 'Selene', 'Tobin', 'Uma', 'Vesna', 'Willa', 'Xander', 'Ysolde',
-         'Zarek', 'Anouk', 'Bram']
+PSEUDOS = os.path.join(ROOT, 'data', 'pseudos.json')  # 1,500 made-up League-of-Legends-style player names
 TIER_BONUS = {'S': 0.4, 'A': 0.2, 'B': 0.0, 'C': 0.0}  # tier S also means many decks in the top 32, not only matches won
 SHARPNESS = 2.5  # how much the stronger deck is favoured (1: the raw win rates; higher: the meta's best go further)
 
@@ -88,7 +84,8 @@ def new(me, deck, size, level, bo, pool, rng=random, legends=None):
         raise ValueError('Aucun deck du métagame disponible')
     n = size - 1
     picks = rng.choices(field, weights=[legends[d['id']]['decks'] for d in field], k=n)
-    names = rng.sample(NAMES, n)
+    with open(PSEUDOS, encoding='utf-8') as f:
+        names = rng.sample(json.load(f), n)
     sm = legends.get(deck['id'])
     players = [dict(name=me, deck=deck['id'], deckName=deck['name'], me=True, tier=sm and sm['tier'])]
     players += [dict(name=names[k], deck=p['id'], deckName=p['name'], me=False, tier=legends[p['id']]['tier'],
