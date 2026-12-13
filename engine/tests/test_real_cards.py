@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade', 'Lucian, Merciless', 'Cloth Armor'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -500,6 +500,26 @@ def test_flash_recall_keeps_unit_once_and_equipped():
     assert every.count('ir') == 1, every
     assert g.find(s, 'ir').zone == 'base'
     assert all(g.find(s, x).c.att == 'ir' for x in ('b1', 'ga')), 'gear still attached'
+
+
+def test_guardian_angel_in_base_and_unit_not_equippable():
+    """Guardian Angel saving a unit already in base: one copy, the card next to it stays. A Weaponmaster unit
+    (its reminder text says [Equip]) is not an Equipment."""
+    s = mk()
+    H = 'p1'
+    s.active = H
+    s.players[H].zones.base[:] = []
+    ga = card(s, 'ga', 'Guardian Angel', H)
+    ga.att = 'lu'
+    lu, ca = card(s, 'lu', 'Lucian, Merciless', H), card(s, 'ca', 'Cloth Armor', H)
+    s.players[H].zones.base += [ga, lu, ca]
+    g.kill(s, g.find(s, 'lu'))
+    ids = [c.iid for c in s.players[H].zones.base]
+    assert ids.count('lu') == 1 and 'ca' in ids and 'ga' not in ids, ids
+    assert 'ga' in [c.iid for c in s.players[H].zones.trash]
+    s.players[H].pool = O(e=10, p=['any'] * 6)
+    assert A(s, type='equip', seat=H, iid='lu', unit='lu') == 'équipement introuvable'
+    assert g.find(s, 'lu').c.att is None
 
 
 def test_irelia_chosen_and_readied():

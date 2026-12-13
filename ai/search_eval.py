@@ -2,6 +2,7 @@
 
   python ai/search_eval.py --vs net --games 100 --workers 12 --leaf value
   python ai/search_eval.py --vs js:hard --games 100      (ai.js through the Node bridge)
+  python ai/search_eval.py --vs pro:ai/checkpoints/before-expert.pt --games 96   (same Pro, older network)
 """
 import argparse
 import json
@@ -23,6 +24,8 @@ def _init(model, vs, kw, pro_ms=100):
     net = load(model, dev)
     net.eval()
     _W.update(net=net, dev=dev, vs=vs, kw=kw)
+    if vs.startswith('pro:'):  # the same Pro with another network (old vs new network)
+        _W['old'] = load(vs[4:], dev).eval()
     if vs.startswith('js:'):
         from arena import Bridge
         _W['bridge'] = Bridge(pro_ms)
@@ -40,6 +43,8 @@ def _game(i):
     vs = _W['vs']
     if vs == 'net':
         op = NetAgent(_W['net'], device=_W['dev'])
+    elif vs.startswith('pro:'):
+        op = SearchAgent(_W['old'], _W['dev'], **_W['kw'])
     elif vs == 'search-legacy':  # same Pro settings, old generation's filters
         op = SearchAgent(_W['net'], _W['dev'], **dict(_W['kw'], legacy=True))
     elif vs.startswith('search'):

@@ -316,7 +316,7 @@ function kill(s, f) {
   const ga = f.p && cd(s, f.c).type === 'Unit' && ['bf', 'base'].includes(f.zone) && gearOn(s, f.c).find(g => cd(s, g).name === 'Guardian Angel');
   if (ga) {
     const gf = find(s, ga.iid); if (gf) { gf.arr.splice(gf.i, 1); ga.att = null; toTrash(s, ga); }
-    f.arr.splice(f.i, 1); Object.assign(f.c, { dmg: 0, ex: true }); s.players[f.p].zones.base.push(f.c);
+    f.arr.splice(f.arr.indexOf(f.c), 1); Object.assign(f.c, { dmg: 0, ex: true }); s.players[f.p].zones.base.push(f.c); // indexOf, not f.i: in a base, removing the Angel shifted the unit
     log(s, `${name(s, f.c)} ne meurt pas : Guardian Angel est détruit à sa place, l’unité est soignée, épuisée et rappelée à la base.`);
     syncCtrl(s); return;
   }
@@ -2577,7 +2577,7 @@ function act(s, a, who) {
     }
     case 'equip': { // [Equip] cost: attach an Equipment you control to a unit you control
       const g = find(s, a.iid), u = find(s, a.unit);
-      if (!g || !u || g.zone !== 'base' || g.p !== who) return 'équipement introuvable';
+      if (!g || !u || g.zone !== 'base' || g.p !== who || cd(s, g.c).type !== 'Gear') return 'équipement introuvable'; // Weaponmaster units mention [Equip] too
       if (!['base', 'bf'].includes(u.zone) || u.p !== who || cd(s, u.c).type !== 'Unit') return 'Choisissez une de vos unités';
       let cost = R.kwCost(cd(s, g.c).text, 'Equip') || { e: 0, p: [] };
       if (cd(s, g.c).name === 'Hextech Gauntlets') cost = { ...cost, e: Math.max(0, cost.e - hp(s, u.c)) };

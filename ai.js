@@ -1022,7 +1022,7 @@ function phaseEquip(s, me, level) {
   // (and the opponent sees it coming, and can remove the unit first)
   const ready = units.filter(c => !c.ex);
   if (!ready.length && level !== 'easy') return acts;
-  for (const g of z.base.filter(c => !c.att && !c.anim && R.kw(G.cd(s, c).text).equip)) {
+  for (const g of z.base.filter(c => !c.att && !c.anim && G.cd(s, c).type === 'Gear' && R.kw(G.cd(s, c).text).equip)) {
     const plan = R.planCost(pool, null, R.kwCost(G.cd(s, g).text, 'Equip') || { e: 0, p: [] });
     if (!plan) continue;
     spend(pool, plan);

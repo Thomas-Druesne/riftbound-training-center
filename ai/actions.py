@@ -223,7 +223,7 @@ def _main_turn(s, p):
             out.append(O(type='gold', iid=c.iid))
     units = _units(s, p)
     for g in z.base:
-        if g.att or g.anim or not R.kw(G.cd(s, g).text).equip:
+        if g.att or g.anim or G.cd(s, g).type != 'Gear' or not R.kw(G.cd(s, g).text).equip:
             continue
         out += [O(type='equip', iid=g.iid, unit=u.iid) for u, _ in units]
     for i, b in enumerate(s.bfs):

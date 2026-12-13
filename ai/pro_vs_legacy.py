@@ -40,12 +40,13 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--minutes', type=float, default=60)
     ap.add_argument('--workers', type=int, default=12)
+    ap.add_argument('--start', type=int, default=0, help='first game number (another run: other deals and decks)')
     ap.add_argument('--model', default=os.path.join(HERE, 'models', 'best.pt'))
     a = ap.parse_args()
     kw = dict(leaf='mix', depth=10, budget_ms=1500, top=6, max_guesses=8)  # the Pro Player of the server
     started = datetime.datetime.now()
-    path = os.path.join(HERE, '..', 'reports', f'ai-pro-vs-legacy-{started:%Y-%m-%d}.md')
-    t0, start = time.time(), 0
+    path = os.path.join(HERE, '..', 'reports', f"ai-pro-vs-legacy-{started:%Y-%m-%d}{f'-from{a.start}' if a.start else ''}.md")
+    t0, start = time.time(), a.start
     res = dict(games=0, wins=0.0, ms=0.0, elapsed=0, batches=[])
     while time.time() - t0 < a.minutes * 60:
         b = evaluate(a.model, 'search-legacy', a.workers, a.workers, start, **kw)

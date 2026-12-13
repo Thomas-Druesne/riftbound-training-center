@@ -703,7 +703,7 @@ def kill(s, f):
             splice(gf.arr, gf.i, 1)
             ga.att = None
             toTrash(s, ga)
-        splice(f.arr, f.i, 1)
+        remove(f.arr, f.c)  # not f.i: in a base, removing the Angel just shifted the unit's index
         f.c.update(dmg=0, ex=True)
         s.players[f.p].zones.base.append(f.c)
         log(s, f'{name(s, f.c)} ne meurt pas : Guardian Angel est détruit à sa place, l’unité est soignée, épuisée et rappelée à la base.')
@@ -5703,7 +5703,7 @@ def _act_hide(s, a, who, W):
 def _act_equip(s, a, who, W):
     g = find(s, a.iid)
     u = find(s, a.unit)
-    if not g or not u or g.zone != 'base' or g.p != who:
+    if not g or not u or g.zone != 'base' or g.p != who or cd(s, g.c).type != 'Gear':  # Weaponmaster units mention [Equip] too
         return 'équipement introuvable'
     if u.zone not in ('base', 'bf') or u.p != who or cd(s, u.c).type != 'Unit':
         return 'Choisissez une de vos unités'
