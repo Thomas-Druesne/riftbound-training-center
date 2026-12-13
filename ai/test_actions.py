@@ -67,3 +67,60 @@ def test_pro_choices_are_listed():
         assert n > 200
         assert hit / n > 0.995, f'{hit}/{n} matched'
         assert {'play', 'move', 'endTurn', 'mulligan', 'chooseBf'} <= kinds
+
+
+def test_human_filters():
+    """pointless(): Punch First with no showdown, a lone small unit into a big one, Gust on the opponent's turn with
+    nothing to answer, an equip on an exhausted unit. The same pump in a showdown it decides, a winning move: kept."""
+    sys.path.insert(0, os.path.join(ROOT, 'engine', 'tests'))
+    from test_real_cards import mk, card, A, by, O
+    import actions as AC
+    G.RNG[0] = random.Random(7).random  # an earlier replay test may leave its guard in place
+
+    def base(names=()):
+        s = mk()
+        s.auto = O(p1=True, p2=True)
+        s.active = 'p1'
+        s.started = s.turn
+        for n in ('Shipyard Skulker',) + tuple(names):
+            s.cd[by(n).id] = by(n)
+        for zp in ('p1', 'p2'):
+            for b in s.bfs:
+                b.units[zp] = []
+            z = s.players[zp].zones
+            z.base, z.hand = [], []
+            s.players[zp].pool = O(e=10, p=['any'] * 6)
+        s.bfs[0].ctrl = 'p2'
+        return s
+
+    def unit(s, p, iid, where, buff=0, ex=False):
+        u = card(s, iid, 'Shipyard Skulker', p)  # vanilla 3 Might
+        u.buff, u.ex = buff, ex
+        (s.players[p].zones.base if where == 'base' else s.bfs[where].units[p]).append(u)
+        return u
+
+    s = base(['Punch First'])
+    unit(s, 'p1', 'm', 'base')
+    unit(s, 'p2', 'e', 0)
+    s.players['p1'].zones.hand.append(card(s, 'pf', 'Punch First', 'p1'))
+    assert AC.pointless(s, 'p1', O(type='play', iid='pf', targets=['m'])), 'pump with no combat'
+    assert A(s, type='move', seat='p1', iid='m', to=O(bf=0, side='p1')) is None and s.showdown
+    s.showdown.focus = 'p1'
+    assert not AC.pointless(s, 'p1', O(type='play', iid='pf', targets=['m'])), '3 v 3: the pump wins the combat'
+
+    s = base()
+    m = unit(s, 'p1', 'm', 'base')
+    e = unit(s, 'p2', 'e', 0, buff=10)
+    assert AC.pointless(s, 'p1', O(type='move', iid='m', to=O(bf=0, side='p1'))), 'suicide'
+    e.buff, m.buff = 0, 10
+    assert not AC.pointless(s, 'p1', O(type='move', iid='m', to=O(bf=0, side='p1'))), 'winning attack'
+
+    s = base(['Gust'])
+    unit(s, 'p2', 'e', 0)
+    s.active = 'p2'
+    s.players['p1'].zones.hand.append(card(s, 'gu', 'Gust', 'p1'))
+    assert AC.pointless(s, 'p1', O(type='play', iid='gu', targets=['e'])), 'Gust with nothing to answer'
+
+    s = base()
+    unit(s, 'p1', 'm', 'base', ex=True)
+    assert AC.pointless(s, 'p1', O(type='equip', iid='g', unit='m')), 'equip on an exhausted unit'

@@ -3436,8 +3436,9 @@ def applyTarget(s, e, iid, p):
     if e.src and f.p and f.p != p:
         k = ens(s, 'chose').get(p)
         s.chose[p] = O(turn=s.turn, n=k.n + 1 if (k and k.turn == s.turn) else 1)
-    elif e.src and f.p == p and cd(s, f.c).type == 'Unit' and e.op not in ('kill', 'hand', 'deck'):
+    elif e.src and not e.self and f.p == p and cd(s, f.c).type == 'Unit' and e.op not in ('kill', 'hand', 'deck'):  # "me" is not a choice
         legendTrigger(s, p, 'chooseFriendly', O(iid=f.c.iid))
+        trigger(s, f.c, 'chosen', p, bfIdx(s, f.c))  # "When you choose me" (Irelia, Fervent)
     if e.src and f.p == p and f.zone == 'bf' and cd(s, f.c).type == 'Unit' and bfName(s, f.bf) == 'The Dreaming Tree' and ens(s, 'dream').get(p) != s.turn and \
             any(x.name == e.card and x.type == 'Spell' for x in s.cd.values()):
         s.dream[p] = s.turn
@@ -3935,12 +3936,14 @@ def applyTarget(s, e, iid, p):
         splice(f.arr, f.i, 1)
         if op == 'hand' and f.zone == 'bf' and bfName(s, f.bf) == "Ripper's Bay" and not isToken(s, c):
             bfTrigger(s, f.bf, 'bounce', c.owner)
-        if op == 'recall':
+        if op == 'recall':  # to base: its gear stays attached (Flash, Isolate); it never goes to the hand as well
             s.players[f.p].zones.base.append(c)
             log(s, f'{N} est rappelé dans sa base{src}.')
-        if e.isolate and f.zone == 'bf' and len([u for u in s.bfs[f.bf].units[f.p] if cd(s, u).type == 'Unit']) == 1:
-            k = draw(s, p, 1)
-            log(s, f'Une unité ennemie est seule là-bas : {seatName(s, p)} pioche {S(k)}{src}.')
+            if f.zone == 'bf':
+                leftBf(s, c, f.bf)  # a move: Back-Alley Bar
+            if e.isolate and f.zone == 'bf' and len([u for u in s.bfs[f.bf].units[f.p] if cd(s, u).type == 'Unit']) == 1:
+                k = draw(s, p, 1)
+                log(s, f'Une unité ennemie est seule là-bas : {seatName(s, p)} pioche {S(k)}{src}.')
         else:
             detach(s, c)
             if not isToken(s, c):

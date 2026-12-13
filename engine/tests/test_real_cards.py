@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -473,3 +473,61 @@ def test_manual_gold_pays_power():
     s.players[H].zones.hand.append(card(s, 'w', 'Thousand-Tailed Watcher', H))
     assert A(s, type='play', seat=H, iid='w', accel=False) is None
     assert s.players[H].pool.p == [], 'the Gold paid the Mind power'
+
+
+def test_flash_recall_keeps_unit_once_and_equipped():
+    """Flash moves a friendly unit to base: one copy (not also in hand), its gear still attached."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=True, p2=True)
+    s.active = H
+    s.started = s.turn
+    s.players[H].pool = O(e=10, p=['any'] * 6)
+    ir = card(s, 'ir', 'Irelia, Fervent', H)
+    s.bfs[0].units[H].append(ir)
+    for gid, gn in (('b1', 'Boots of Swiftness'), ('ga', 'Guardian Angel')):
+        gc = card(s, gid, gn, H)
+        gc.att = 'ir'
+        s.players[H].zones.base.append(gc)
+    s.players[H].zones.hand.append(card(s, 'fl', 'Flash', H))
+    assert A(s, type='play', seat=H, iid='fl', targets=['ir']) is None
+    for _ in range(4):
+        if s.chain:
+            A(s, type='chainPass', seat=Ai) or A(s, type='chainResolve', seat=H)
+        elif s.pending:
+            A(s, type='resolve', seat=s.pending.to, iids=[])
+    every = [c.iid for z in s.players[H].zones.values() if isinstance(z, list) for c in z] + [c.iid for b in s.bfs for c in b.units[H]]
+    assert every.count('ir') == 1, every
+    assert g.find(s, 'ir').zone == 'base'
+    assert all(g.find(s, x).c.att == 'ir' for x in ('b1', 'ga')), 'gear still attached'
+
+
+def test_irelia_chosen_and_readied():
+    """Irelia, Fervent: +1 when chosen, +1 when readied; Irelia, Blade Dancer readies the chosen unit for 1 power."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=True, p2=True)
+    s.active = H
+    s.started = s.turn
+    s.players[H].pool = O(e=10, p=['any'] * 6)
+    leg = card(s, 'lg', 'Irelia, Blade Dancer', H)
+    leg.ex = False
+    s.players[H].zones.legend = [leg]
+    ir = card(s, 'ir', 'Irelia, Fervent', H)
+    ir.ex = True
+    s.bfs[0].units[H].append(ir)
+    m0 = g.hp(s, ir)
+    s.players[H].zones.hand.append(card(s, 'dc', 'Discipline', H))
+    assert A(s, type='play', seat=H, iid='dc', targets=['ir']) is None
+    for _ in range(6):
+        if s.chain:
+            A(s, type='chainPass', seat=Ai) or A(s, type='chainResolve', seat=H)
+        elif s.pending and s.pending.kind == 'confirm':
+            assert A(s, type='resolve', seat=s.pending.to, yes=True) is None
+        elif s.pending:
+            break
+    assert not ir.ex, 'readied by the legend'
+    assert leg.ex, 'legend exhausted'
+    assert g.hp(s, ir) == m0 + 2 + 1 + 1, ('Discipline +2, chosen +1, readied +1', g.hp(s, ir), m0)
+    every = [c.iid for b in s.bfs for c in b.units[H]] + [c.iid for z in s.players[H].zones.values() if isinstance(z, list) for c in z]
+    assert every.count('ir') == 1

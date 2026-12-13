@@ -5647,6 +5647,18 @@
      "max": null,
      "self": true
     }
+   ],
+   "chosen": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 1,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
    ]
   },
   "Ivern, Friend to All": {

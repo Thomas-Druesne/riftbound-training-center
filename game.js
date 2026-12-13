@@ -1421,7 +1421,7 @@ function applyTarget(s, e, iid, p) {
   payDeflect(s, p, iid, e.src);
   const f = find(s, iid); if (!f) return;
   if (e.src && f.p && f.p !== p) { const k = (s.chose || (s.chose = {}))[p]; s.chose[p] = { turn: s.turn, n: k && k.turn === s.turn ? k.n + 1 : 1 }; }
-  else if (e.src && f.p === p && cd(s, f.c).type === 'Unit' && !['kill', 'hand', 'deck'].includes(e.op)) legendTrigger(s, p, 'chooseFriendly', { iid: f.c.iid });
+  else if (e.src && !e.self && f.p === p && cd(s, f.c).type === 'Unit' && !['kill', 'hand', 'deck'].includes(e.op)) { legendTrigger(s, p, 'chooseFriendly', { iid: f.c.iid }); trigger(s, f.c, 'chosen', p, bfIdx(s, f.c)); }
   if (e.src && f.p === p && f.zone === 'bf' && cd(s, f.c).type === 'Unit' && bfName(s, f.bf) === 'The Dreaming Tree' && (s.dream || (s.dream = {}))[p] !== s.turn && Object.values(s.cd).some(x => x.name === e.card && x.type === 'Spell')) { s.dream[p] = s.turn; bfTrigger(s, f.bf, 'chooseFriendly', p); }
   const c = f.c, N = name(s, c), src = e.card ? ` (${e.card})` : '';
   if (e.spell && f.p === p && cd(s, c).name === 'Jae Medarda') { const k = draw(s, p, 1); log(s, `${seatName(s, p)} pioche ${k} (Jae Medarda).`); } // "When you choose me with a spell, draw 1"
@@ -1603,9 +1603,10 @@ function applyTarget(s, e, iid, p) {
     if (e.storeMight) s.fxStore = hp(s, c);
     f.arr.splice(f.i, 1);
     if (e.op === 'hand' && f.zone === 'bf' && bfName(s, f.bf) === "Ripper's Bay" && !isToken(s, c)) bfTrigger(s, f.bf, 'bounce', c.owner);
-    if (e.op === 'recall') { s.players[f.p].zones.base.push(c); log(s, `${N} est rappelé dans sa base${src}.`); }
-    if (e.isolate && f.zone === 'bf' && s.bfs[f.bf].units[f.p].filter(u => cd(s, u).type === 'Unit').length === 1) { const k = draw(s, p, 1); log(s, `Une unité ennemie est seule là-bas : ${seatName(s, p)} pioche ${k}${src}.`); } // Isolate
-    else { detach(s, c); if (!isToken(s, c)) { Object.assign(c, { ex: false, dmg: 0, buff: 0, tb: 0, st: false, emp: false }); s.players[c.owner].zones.hand.push(c); } log(s, `${N} retourne dans la main de son propriétaire${src}.`); }
+    if (e.op === 'recall') { // to base: gear stays attached, never to the hand as well (Flash)
+      s.players[f.p].zones.base.push(c); log(s, `${N} est rappelé dans sa base${src}.`); if (f.zone === 'bf') leftBf(s, c, f.bf);
+      if (e.isolate && f.zone === 'bf' && s.bfs[f.bf].units[f.p].filter(u => cd(s, u).type === 'Unit').length === 1) { const k = draw(s, p, 1); log(s, `Une unité ennemie est seule là-bas : ${seatName(s, p)} pioche ${k}${src}.`); } // Isolate
+    } else { detach(s, c); if (!isToken(s, c)) { Object.assign(c, { ex: false, dmg: 0, buff: 0, tb: 0, st: false, emp: false }); s.players[c.owner].zones.hand.push(c); } log(s, `${N} retourne dans la main de son propriétaire${src}.`); }
     syncCtrl(s); return;
   }
   if (cd(s, c).name === 'Renekton, Brute' && !c.emp && hp(s, c) >= 10 && f.p) empower(s, f.p, c, 'force 10 ou plus');

@@ -821,7 +821,7 @@ const CHAMP_FX = {
   'Evelynn, Consuming': { playHidden: [ME({ op: 'ready' }), ME({ op: 'might', n: 1 })] },
   'Fiora, Worthy': { allyMighty: [MAY('Payer 1 puissance Order pour redresser l’unité devenue Mighty ?', [SELF({ kind: 'readyIid' })], { pay: { e: 0, p: [['Order']] }, cond: 'iidEx' })] },
   'Illaoi, Prophet of the Great Kraken': { conquer: [SELF({ kind: 'token', name: 'Tentacle', n: 1 })], hold: [SELF({ kind: 'token', name: 'Tentacle', n: 1 })] },
-  'Irelia, Fervent': { readied: [ME({ op: 'might', n: 1 })] },
+  'Irelia, Fervent': { readied: [ME({ op: 'might', n: 1 })], chosen: [ME({ op: 'might', n: 1 })] }, // "When you choose or ready me"
   'Ivern, Friend to All': { conquer: [SELF({ kind: 'scorePt', cond: 'fourTags' })], hold: [SELF({ kind: 'scorePt', cond: 'fourTags' })] },
   'Jarvan IV, Martial Paragon': { conquer: [SELF({ kind: 'channel', n: 1, ex: true, cond: 'deployHere' })] },
   'Jarvan IV, Royal Heir': { attack: [T('moveTo', { side: 'friendly', to: 'here', opt: true, notHere: true })] },

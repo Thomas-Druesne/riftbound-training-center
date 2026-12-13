@@ -353,6 +353,9 @@ def _board(s, p, iid):
     # as pointless; worth tracking if a deck relies on it
     for k in ('log', 'history', 'rev', 'seq', 'iid', 'chain', 'pending', 'showdown', 'cd', 'lastAct', 'focus', 'typesT', 'played', 'spentP', 'spells'):
         d.pop(k, None)
+    for k in ('fxQueue', 'fxRun', 'curFx'):  # engine bookkeeping: None or empty once everything has resolved
+        if not d.get(k):
+            d.pop(k, None)
     me = d['players'][p]
     me.pop('pool', None)
     me['zones'].pop('runes', None)
@@ -389,15 +392,117 @@ def _settle(c, p, limit=40):
         del c.history[:]
 
 
+def _through(c, p, end_turn=True, limit=60):
+    """Plays the rest of the turn out with everyone passing: chain and prompts settle, open showdowns are fought out,
+    then (end_turn) the active seat ends its turn, so the "this turn" effects wear off."""
+    for _ in range(limit):
+        if c.winner:
+            return
+        _settle(c, p)
+        if c.pending or c.chain or not c.showdown:
+            break
+        who = c.showdown.focus
+        if G.apply(c, O(type='pass', seat=who, p=who)):
+            break
+        del c.history[:]
+    if end_turn and not c.winner and not c.pending and not c.chain and not c.showdown and c.started == c.turn:
+        if not G.apply(c, O(type='endTurn', seat=c.active, p=c.active)):
+            del c.history[:]
+
+
+def _trial(s, p, a, end_turn=True):
+    """(board without a, board with a), the rest of the turn played out with passes; None when a is refused."""
+    rng = G.RNG[0]
+    try:
+        G.RNG[0] = random.Random(1).random
+        u = clone(s)
+        _through(u, p, end_turn)
+        G.RNG[0] = random.Random(1).random
+        t = clone(s)
+        b = O(a)
+        b.seat = b.p = p
+        if G.apply(t, b):
+            return None
+        _through(t, p, end_turn)
+        return u, t
+    finally:
+        G.RNG[0] = rng
+
+
+def _affordable_trick(s, p):
+    """p holds an [Action] / [Reaction] spell it can pay now (a pump or removal to play in the showdown)."""
+    pl = s.players[p]
+    for c in pl.zones.hand:
+        d = G.cd(s, c)
+        k = R.kw(d.text)
+        if d.type == 'Spell' and (k.action or k.reaction) and R.planCost(G.runesOf(s, p), pl.pool or G.new_pool(), R.cardCost(d)):
+            return True
+    return False
+
+
+def _suicide(s, p, a):
+    """A move into a combat that only loses units: every ready unit of p that could join goes too, the combat is fought
+    with passes, and p kills nothing, takes nothing and loses the mover (Rengar into a bigger Empyrean). Not judged
+    when p holds a trick it can pay: the showdown is where it plays it."""
+    to = a.to and a.to.bf
+    if to is None or not G.idx(s.bfs, to):
+        return False
+    foes = [u for u in s.bfs[to].units[other(p)] if G.cd(s, u).type == 'Unit']
+    if not foes or _affordable_trick(s, p):
+        return False
+    rng = G.RNG[0]
+    try:
+        G.RNG[0] = random.Random(1).random
+        t = clone(s)
+        b = O(a)
+        b.seat = b.p = p
+        if G.apply(t, b):
+            return False
+        for c, at in _units(t, p):  # the whole attack: the others that can still join
+            if at != to and not c.ex and c.noMove != t.turn and t.showdown and t.showdown.bf == to:
+                G.apply(t, O(type='move', iid=c.iid, to=O(bf=to, side=p), seat=p, p=p))
+        _through(t, p, end_turn=False)
+    except Exception:
+        return False
+    finally:
+        G.RNG[0] = rng
+    alive = lambda st, iid: bool(G.find(st, iid)) and G.find(st, iid).zone == 'bf'  # noqa: E731
+    killed = sum(1 for u in foes if not alive(t, u.iid))
+    took = t.bfs[to].ctrl == p and s.bfs[to].ctrl != p
+    return not alive(t, a.iid) and not killed and not took
+
+
+def _early_equip(s, p, a):
+    """Equipping a unit that cannot fight this turn (just arrived, exhausted, or nowhere to go): the opponent can kill
+    or bounce it before it ever uses the gear, and the equip cost is lost. Gear goes on right before an attack."""
+    f = G.find(s, a.unit)
+    if not f or f.c.ex or s.active != p or f.c.noMove == s.turn:
+        return True
+    here = f.bf if f.zone == 'bf' else None
+    return not any(i != here and b.ctrl != p for i, b in enumerate(s.bfs))
+
+
+def _bounce_only(d):
+    fx = R.playFx(d)
+    return bool(fx) and all(e.kind == 'target' and e.op == 'hand' for e in fx)
+
+
 def pointless(s, p, a):
-    """A spell / ability that changes nothing that matters once it has resolved (a counter with no spell to counter,
-    a move or bounce with no reason, a buff with no unit): the caster only pays its cost. Units, moves, passes and
-    prompt answers are never pointless."""
+    """An action a human player would not take: a spell that changes nothing that matters once it has resolved (a
+    counter with no spell to counter, a buff with no unit), an [Action] / [Reaction] spell whose effect is gone by the
+    end of the turn (Punch First or Switcheroo that changes no combat: it waits for the showdown), a proactive bounce
+    with no attack to follow (Gust), a move that only feeds a unit to a bigger one, an equip on a unit that cannot
+    fight this turn. Passes, unit plays and prompt answers are never pointless."""
+    if a.type == 'move':
+        return _suicide(s, p, a)
+    if a.type == 'equip':
+        return _early_equip(s, p, a)
     if a.type != 'play':  # abilities often only make energy for the next play: never judged on their own
         return False
     f = G.find(s, a.iid)
     if not f or not f.c or G.cd(s, f.c).type != 'Spell':
         return False
+    d = G.cd(s, f.c)
     t = clone(s)
     rng = G.RNG[0]
     G.RNG[0] = random.Random(1).random
@@ -413,7 +518,19 @@ def pointless(s, p, a):
         return False
     finally:
         G.RNG[0] = rng
-    return before == after
+    if before == after:
+        return True
+    k = R.kw(d.text)
+    if not (k.action or k.reaction or f.zone == 'hidden'):
+        return False  # main-phase spells: damage before an attack is a plan
+    proactive = not s.chain and not s.showdown
+    if proactive and _bounce_only(d) and not (s.active == p and any(not c.ex and c.noMove != s.turn for c, _ in _units(s, p))):
+        return True
+    try:
+        r = _trial(s, p, a)
+    except Exception:
+        return False
+    return bool(r) and _board(r[0], p, a.iid) == _board(r[1], p, a.iid)
 
 
 def useful(s, p, acts):
