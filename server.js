@@ -36,6 +36,14 @@ function slim(c) {
 
 // Primary source: the official card gallery (playriftbound.com), which carries every set including the newest.
 const decodeHtml = s => s.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&');
+// the official feed mistypes some cards (Invigorating Bloom a "Unit" with no Might, Siren of the Shallows a "Spell" with
+// Might): a unit always has Might, a non-equipment card never does; Gear vs Spell by what stays on the board
+const GEAR_TEXT = /\[Deploy\]|When you play this|kill this|:rb_exhaust:|Your units have|leaves the board/i;
+function fixType(o) {
+  if (o.type === 'Unit' && o.might == null) o.type = GEAR_TEXT.test(o.text) ? 'Gear' : 'Spell';
+  else if (o.type === 'Spell' && o.might != null) o.type = 'Unit';
+  return o;
+}
 function officialSlim(c) {
   const acc = (c.cardImage && c.cardImage.accessibilityText) || '';
   const type = ((c.cardType && c.cardType.type && c.cardType.type[0]) || {}).label || (/^Riftbound (\w+)/.exec(acc) || [])[1] || 'Unit';
@@ -49,14 +57,14 @@ function officialSlim(c) {
   const num = v => (v && v.value && typeof v.value.id === 'number' ? v.value.id : null);
   const m = /^[a-z]+-(\d+)[a-z]*(?:-star)?-(\d+)$/i.exec(c.id) || [];
   const alt = /-star-|\d[a-z]-/i.test(c.id) || (m[1] && +m[1] > +m[2]);
-  return {
+  return fixType({
     id: c.id, name, code: c.id.toLowerCase(), num: c.collectorNumber, type,
     supertype: ['Champion', 'Signature', 'Token', 'Basic'].find(x => sup.includes(x)) || null,
     rarity: c.rarity && c.rarity.value && c.rarity.value.label, domain: ((c.domain && c.domain.values) || []).map(v => v.label),
     energy: num(c.energy), power: num(c.power), might: num(c.might), text,
     img: (c.cardImage && c.cardImage.url) || '', tags, set: c.set && c.set.value && c.set.value.id, setLabel: c.set && c.set.value && c.set.value.label,
     landscape: c.orientation === 'landscape', alt: !!alt,
-  };
+  });
 }
 async function fetchOfficial() {
   const html = await (await fetch('https://playriftbound.com/en-us/card-gallery/')).text();

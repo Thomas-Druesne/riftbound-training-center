@@ -1,7 +1,7 @@
 """Tournament mode: a single-elimination bracket of 8 / 16 / 32 / 64 players, the human and AI players.
 
-The field follows the current metagame (data/meta.json): each AI player's deck is drawn with the Legend's share of the
-decklists of the last big tournaments, so a rare deck shows up now and then and a Legend nobody plays never does.
+The field follows the current metagame (data/meta.json): each AI player's deck is drawn among the meta decks (tiers S
+and A, tier B now and then), weighted by the Legend's share of the decklists of the last big tournaments; tier C never.
 The human plays their matches in ordinary rooms against the AI at the chosen level (server/app.py). The other matches
 are decided from the Legends' tournament results (share of matches won, tier), so the decks at the top of the meta are
 the ones that tend to reach the late rounds. A round's AI matches are decided when the human reaches that round.
@@ -19,6 +19,7 @@ FILE = os.path.join(ROOT, 'data', 'tournament.json')
 META = os.path.join(ROOT, 'data', 'meta.json')
 SIZES = (8, 16, 32, 64)
 PSEUDOS = os.path.join(ROOT, 'data', 'pseudos.json')  # 1,500 made-up League-of-Legends-style player names
+FIELD_WEIGHT = {'S': 1.5, 'A': 1.0, 'B': 0.35, 'C': 0.0}  # the field: ~40% tier S, ~48% A, ~12% B (Showdowns decks)
 TIER_BONUS = {'S': 0.4, 'A': 0.2, 'B': 0.0, 'C': 0.0}  # tier S also means many decks in the top 32, not only matches won
 SHARPNESS = 2.5  # how much the stronger deck is favoured (1: the raw win rates; higher: the meta's best go further)
 
@@ -79,11 +80,11 @@ def new(me, deck, size, level, bo, pool, rng=random, legends=None):
     if size not in SIZES:
         raise ValueError('Taille de tournoi : 8, 16, 32 ou 64 joueurs.')
     legends = legends if legends is not None else meta()
-    field = [d for d in pool if d['id'] in legends]
+    field = [d for d in pool if d['id'] in legends and FIELD_WEIGHT.get(legends[d['id']]['tier'], 0) > 0]
     if not field:
         raise ValueError('Aucun deck du métagame disponible')
     n = size - 1
-    picks = rng.choices(field, weights=[legends[d['id']]['decks'] for d in field], k=n)
+    picks = rng.choices(field, weights=[legends[d['id']]['decks'] * FIELD_WEIGHT[legends[d['id']]['tier']] for d in field], k=n)
     with open(PSEUDOS, encoding='utf-8') as f:
         names = rng.sample(json.load(f), n)
     sm = legends.get(deck['id'])

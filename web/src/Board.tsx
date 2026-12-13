@@ -272,9 +272,9 @@ function AimBar() {
   </div>;
 }
 // SVG overlay: one curved arrow per declared target, from the spell on the stack (or the card being cast)
-const arrowLinks = (): [string, string, string][] => {
+const arrowLinks = (): [string, string, string, string?][] => {
   if (!S.v) return [];
-  const links: [string, string, string][] = (S.v.chain || []).flatMap((c: any) => ((c.cb && c.cb.targets) || []).map((t: string) => [c.iid, t, c.cb.by]));
+  const links: [string, string, string, string?][] = (S.v.chain || []).flatMap((c: any) => ((c.cb && c.cb.targets) || []).map((t: string) => [c.iid, t, c.cb.by]));
   if (S.cast) for (const t of S.cast.picks) links.push([S.cast.iid, t, S.me]);
   // targets the opponent actually hit (abilities, units, effects chosen on resolution): shown AIM_MS after they appear
   const now = Date.now(), first = !aimInit;
@@ -282,7 +282,7 @@ const arrowLinks = (): [string, string, string][] => {
   for (const a of S.v.aims || []) {
     const k = `${a.n}:${a.src}:${a.to}`; // a rematch counts from 1 again
     if (!aimSeen.has(k)) aimSeen.set(k, first ? 0 : now); // the ones already there when the page loads stay hidden
-    if (a.by !== S.me && now - aimSeen.get(k)! < AIM_MS) links.push([a.src, a.to, a.by]);
+    if (a.by !== S.me && now - aimSeen.get(k)! < AIM_MS) links.push([a.src, a.to, a.by, a.own]);
   }
   return links;
 };
@@ -298,8 +298,8 @@ export function drawArrows() {
   const left = [...aimSeen.values()].map(t => t + AIM_MS - Date.now()).filter(t => t > 0);
   clearTimeout(aimTimer);
   if (left.length) aimTimer = window.setTimeout(drawArrows, Math.min(...left) + 30);
-  for (const [from, to, by] of arrowLinks()) {
-    const a = cardEl(from, by), b = cardEl(to);
+  for (const [from, to, by, own] of arrowLinks()) {
+    const a = cardEl(from, by), b = cardEl(to, own); // a target the effect killed: its owner's trash
     if (!a || !b) continue;
     const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
     const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2, x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;

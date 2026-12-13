@@ -1440,7 +1440,8 @@ function counterable(s, e, p) {
 function applyTarget(s, e, iid, p) {
   if (e.src && e.src !== iid) { // each target actually hit, for the client's arrows (abilities, effects chosen on resolution)
     s.aimSeq = (s.aimSeq || 0) + 1;
-    s.aims = [...(s.aims || []).slice(-7), { src: e.src, to: iid, by: p, n: s.aimSeq }];
+    const t_ = find(s, iid);
+    s.aims = [...(s.aims || []).slice(-7), { src: e.src, to: iid, by: p, n: s.aimSeq, own: t_ ? t_.c.owner : null }];
   }
   if (e.src) { // remember the units this card chose (different units / same location)
     const k = e.src + '#' + (e.grp || 0), h = (s.fxHit || (s.fxHit = {}))[k] || (s.fxHit[k] = { ids: [], loc: locOf(s, iid) });

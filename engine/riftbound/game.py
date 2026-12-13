@@ -3441,7 +3441,8 @@ def _reset(c, **extra):
 def applyTarget(s, e, iid, p):
     if e.src and e.src != iid:  # each target actually hit, for the client's arrows (abilities, effects chosen on resolution)
         s.aimSeq = (s.aimSeq or 0) + 1
-        s.aims = (s.aims or [])[-7:] + [O(src=e.src, to=iid, by=p, n=s.aimSeq)]
+        t_ = find(s, iid)
+        s.aims = (s.aims or [])[-7:] + [O(src=e.src, to=iid, by=p, n=s.aimSeq, own=t_.c.owner if t_ else None)]
     if e.src:
         k = S(e.src) + '#' + S(e.grp or 0)
         fh = ens(s, 'fxHit')

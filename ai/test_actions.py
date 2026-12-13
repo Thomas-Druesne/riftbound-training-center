@@ -124,3 +124,12 @@ def test_human_filters():
     s = base()
     unit(s, 'p1', 'm', 'base', ex=True)
     assert AC.pointless(s, 'p1', O(type='equip', iid='g', unit='m')), 'equip on an exhausted unit'
+
+    # Charm sends an enemy unit home: only worth it when a battlefield can then be taken this turn
+    s = base(['Charm'])
+    unit(s, 'p2', 'e', 0)
+    unit(s, 'p1', 'm', 'base', ex=True)
+    s.players['p1'].zones.hand.append(card(s, 'ch', 'Charm', 'p1'))
+    assert AC.pointless(s, 'p1', O(type='play', iid='ch', targets=['e'])), 'Charm with no unit to take the battlefield'
+    s.players['p1'].zones.base[0].ex = False
+    assert not AC.pointless(s, 'p1', O(type='play', iid='ch', targets=['e'])), 'Charm, then a ready unit conquers'

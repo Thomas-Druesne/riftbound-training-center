@@ -36,9 +36,12 @@ def test_field_follows_the_meta_and_the_best_go_further(tmp_path, monkeypatch):
         tour.human_result(T['id'], *tour.my_match(T), 0, 1)  # the human goes out at once: the AI decides the rest
         field += [p['deck'] for p in T['players'][1:]]
         champs.append(T['players'][T['champion']]['deck'])
-    total = sum(m['decks'] for m in LEG.values())
-    # the most played Legend shows up about as often as at the Showdowns
+    tier = lambda t, decks: sum(LEG[d]['tier'] == t for d in decks) / len(decks)  # noqa: E731
+    # meta decks only: tiers S and A, tier B now and then, never tier C
+    assert tier('C', field) == 0 and 0.05 < tier('B', field) < 0.2 and tier('S', field) + tier('A', field) > 0.8
+    # within a tier, the most played Legend shows up most
+    w = {d: LEG[d]['decks'] * tour.FIELD_WEIGHT[LEG[d]['tier']] for d in LEG}
     ev = 'comp-evelynn-agony-s-embrace'
-    assert abs(field.count(ev) / len(field) - LEG[ev]['decks'] / total) < 0.01
+    assert abs(field.count(ev) / len(field) - w[ev] / sum(w[d] for d in LEG if d in {p['id'] for p in POOL})) < 0.015
     s_tier = lambda decks: sum(LEG[d]['tier'] == 'S' for d in decks) / len(decks)  # noqa: E731
     assert s_tier(champs) > 2 * s_tier(field)  # tier S Legends win far more often than they are played

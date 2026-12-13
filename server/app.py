@@ -101,6 +101,19 @@ def decode_html(s):
     return s.replace('&gt;', '>').replace('&lt;', '<').replace('&quot;', '"').replace('&#x27;', "'").replace('&#39;', "'").replace('&amp;', '&')
 
 
+# the official feed mistypes some cards (Invigorating Bloom a "Unit" with no Might, Siren of the Shallows a "Spell" with
+# Might): a unit always has Might, a non-equipment card never does; Gear vs Spell by what stays on the board
+GEAR_TEXT = re.compile(r'\[Deploy\]|When you play this|kill this|:rb_exhaust:|Your units have|leaves the board', re.I)
+
+
+def fix_type(o):
+    if o['type'] == 'Unit' and o['might'] is None:
+        o['type'] = 'Gear' if GEAR_TEXT.search(o['text']) else 'Spell'
+    elif o['type'] == 'Spell' and o['might'] is not None:
+        o['type'] = 'Unit'
+    return o
+
+
 def official_slim(c):
     g = lambda o, *ks: _get(o, ks)  # noqa: E731
     acc = g(c, 'cardImage', 'accessibilityText') or ''
@@ -122,14 +135,14 @@ def official_slim(c):
         return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
     m = re.match(r'^[a-z]+-(\d+)[a-z]*(?:-star)?-(\d+)$', c['id'], re.I)
     alt = bool(re.search(r'-star-|\d[a-z]-', c['id'], re.I)) or bool(m and int(m.group(1)) > int(m.group(2)))
-    return {
+    return fix_type({
         'id': c['id'], 'name': name, 'code': c['id'].lower(), 'num': c.get('collectorNumber'), 'type': typ,
         'supertype': next((x for x in ('Champion', 'Signature', 'Token', 'Basic') if x in sup), None),
         'rarity': g(c, 'rarity', 'value', 'label'), 'domain': [v.get('label') for v in (g(c, 'domain', 'values') or [])],
         'energy': num(c.get('energy')), 'power': num(c.get('power')), 'might': num(c.get('might')), 'text': text,
         'img': g(c, 'cardImage', 'url') or '', 'tags': tags, 'set': g(c, 'set', 'value', 'id'), 'setLabel': g(c, 'set', 'value', 'label'),
         'landscape': c.get('orientation') == 'landscape', 'alt': alt,
-    }
+    })
 
 
 def _get(o, ks):

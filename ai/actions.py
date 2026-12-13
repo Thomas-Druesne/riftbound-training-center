@@ -488,6 +488,27 @@ def _bounce_only(d):
     return bool(fx) and all(e.kind == 'target' and e.op == 'hand' for e in fx)
 
 
+def _recall_only(d):
+    fx = R.playFx(d)
+    return bool(fx) and all(e.kind == 'target' and e.op == 'recall' and e.side == 'enemy' for e in fx)
+
+
+def _opens_conquest(s, p, a):
+    """Charm / Isolate sending an enemy unit back to base is worth it only when that empties a battlefield p can take
+    this turn (a unit already there, or a ready one that can still move there); otherwise the unit just walks back
+    and the AI should fight it instead."""
+    op = other(p)
+    tg = [i for i in (a.targets or []) if isinstance(i, str)]
+    movers = [c for c, _ in _units(s, p) if not c.ex and c.noMove != s.turn]
+    for i, b in enumerate(s.bfs):
+        foes = [u for u in b.units[op] if G.cd(s, u).type == 'Unit']
+        if len(foes) != 1 or (tg and foes[0].iid not in tg):
+            continue
+        if any(G.cd(s, u).type == 'Unit' for u in b.units[p]) or (s.active == p and movers and not AI.noUnitsHere(s, i)):
+            return True
+    return False
+
+
 def pointless(s, p, a, legacy=False):
     """An action a human player would not take: a spell that changes nothing that matters once it has resolved (a
     counter with no spell to counter, a buff with no unit), an [Action] / [Reaction] spell whose effect is gone by the
@@ -524,6 +545,8 @@ def pointless(s, p, a, legacy=False):
     if legacy:  # the 12 Dec 2026 Pro: only "changes nothing at all" (benchmark of the old generation)
         return False
     k = R.kw(d.text)
+    if not s.chain and not s.showdown and _recall_only(d) and not _opens_conquest(s, p, a):
+        return True  # an enemy unit sent home with no battlefield to take: it walks back next turn
     if not (k.action or k.reaction or f.zone == 'hidden'):
         return False  # main-phase spells: damage before an attack is a plan
     proactive = not s.chain and not s.showdown

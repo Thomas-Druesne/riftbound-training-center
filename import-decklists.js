@@ -16,6 +16,7 @@ const SOURCES = [
   { file: 'data/decklists/perso-nasus.txt', label: 'Liste personnelle' }, // the user's own Nasus list, same
   { file: 'data/decklists/perso-mordekaiser.txt', label: 'Liste personnelle' }, // the user's own Mordekaiser list, same
   { file: 'data/decklists/perso-kaisa.txt', label: 'Liste personnelle' }, // the user's own Kai'Sa list, same
+  { file: 'data/decklists/december-2026-12.txt', label: 'RC Las Vegas (11-13 déc. 2026) et Convergence V (6 déc. 2026)' },
   { file: 'data/decklists/showdowns-2026-11-29.txt', label: 'Showdowns Budapest et Manila, 28-29 nov. 2026' },
   { file: 'data/decklists/rc-europe-2026-11.txt', label: 'RC Europe, nov. 2026' },
   { file: 'data/decklists/showdown-orlando-2026-11-01.txt', label: 'Showdown Orlando, 31 oct.-1er nov. 2026' },
