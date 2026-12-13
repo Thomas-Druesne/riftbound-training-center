@@ -559,6 +559,58 @@ def pointless(s, p, a, legacy=False):
     return bool(r) and _board(r[0], p, a.iid) == _board(r[1], p, a.iid)
 
 
+_QUICK = ('reaction', 'action', 'ambush', 'hidden')
+
+
+def idle_end(s, p, a):
+    """The turn ends while a human would still act: a unit in base that alone outmatches the enemy units of a battlefield
+    attacks them; then, with energy left, a unit or gear in hand it could pay is played (the most expensive first) unless
+    that money is kept for a [Reaction] it could no longer afford on the opponent's turn. Returns the action to take
+    instead of the end of turn, else a. Cards with [Ambush] / [Hidden] / [Action] / [Reaction] wait on purpose."""
+    if a is None or a.type != 'endTurn' or s.active != p or s.stage != 'main' or s.chain or s.showdown or s.pending:
+        return a
+    acts = legal(s, p)
+    hand = {c.iid: c for c in s.players[p].zones.hand}
+
+    def quick(c):
+        k = R.kw(G.cd(s, c).text)
+        return any(k.get(x) for x in _QUICK)
+    # a unit waiting in base that beats every enemy unit of a battlefield on its own: it goes and kills them
+    op = other(p)
+    for i, b in enumerate(s.bfs):
+        foes = [u for u in b.units[op] if G.cd(s, u).type == 'Unit']
+        if not foes:  # (a 0 Might Scuttle Crab is still a unit to kill)
+            continue
+        need = sum(G.hp(s, u) for u in foes)
+        for x in sorted((x for x in acts if x.type == 'move' and x.to and x.to.bf == i), key=lambda x: -G.hp(s, G.find(s, x.iid).c)):
+            f = G.find(s, x.iid)
+            if f and f.zone == 'base' and G.hp(s, f.c) > need and not _suicide(s, p, x) and not AI.breachBait(s, p, i):
+                return x
+    devs = [x for x in acts if x.type == 'play' and x.iid in hand and G.cd(s, hand[x.iid]).type in ('Unit', 'Gear') and not quick(hand[x.iid])]
+    if not devs:
+        return a
+    def payable(st):  # the quick cards its runes still pay on the opponent's turn (the floating pool is gone by then)
+        return {c.iid for c in st.players[p].zones.hand if quick(c) and R.planCost(G.runesOf(st, p), G.new_pool(), R.cardCost(G.cd(st, c)))}
+    keep = payable(s)
+    rng = G.RNG[0]
+    G.RNG[0] = random.Random(3).random
+    try:
+        for d in sorted(devs, key=lambda x: -(G.cd(s, hand[x.iid]).energy or 0)):
+            t = clone(s)
+            b = O(d)
+            b.seat = b.p = p
+            if G.apply(t, b):
+                continue
+            _settle(t, p)
+            if keep <= payable(t):
+                return d
+    except Exception:
+        return a
+    finally:
+        G.RNG[0] = rng
+    return a
+
+
 def useful(s, p, acts, legacy=False):
     """acts minus the pointless spells / abilities (all of them when every action would be pointless)."""
     keep = [a for a in acts if not pointless(s, p, a, legacy)]

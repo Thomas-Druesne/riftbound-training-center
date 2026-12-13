@@ -80,6 +80,13 @@ class SearchAgent:
         return err
 
     def act(self, s, p):
+        a = self._act(s, p)
+        if self.legacy or a is None or a.type != 'endTurn':
+            return a
+        from actions import idle_end
+        return idle_end(s, p, a)  # energy left and a unit / gear it can pay: played, not kept
+
+    def _act(self, s, p):
         if p not in actors(s):
             return None
         acts = legal(s, p)

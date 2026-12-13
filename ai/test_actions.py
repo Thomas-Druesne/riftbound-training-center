@@ -133,3 +133,22 @@ def test_human_filters():
     assert AC.pointless(s, 'p1', O(type='play', iid='ch', targets=['e'])), 'Charm with no unit to take the battlefield'
     s.players['p1'].zones.base[0].ex = False
     assert not AC.pointless(s, 'p1', O(type='play', iid='ch', targets=['e'])), 'Charm, then a ready unit conquers'
+
+    # the turn ends with energy left and a unit in hand: the unit is played, unless that money is a reaction's
+    s = base(['Defy'])
+    s.stage = 'main'
+    s.players['p1'].zones.hand.append(card(s, 'u1', 'Shipyard Skulker', 'p1'))
+    end = O(type='endTurn', seat='p1', p='p1')
+    assert AC.idle_end(s, 'p1', end).type == 'play', 'a payable unit is played before the end of turn'
+    s.players['p1'].pool = O(e=1, p=[])  # Skulker (3) takes both runes, Defy (1 + Calm) needs them on the opponent's turn
+    z = s.players['p1'].zones  # one Calm rune among the two (the shuffle may deal two Mind runes)
+    z.runes = [next(r for r in z.runes + z.runeDeck if G.cd(s, r).name == 'Mind Rune'), next(r for r in z.runes + z.runeDeck if G.cd(s, r).name == 'Calm Rune')]
+    s.players['p1'].zones.hand.append(card(s, 'df', 'Defy', 'p1'))
+    assert AC.idle_end(s, 'p1', end).type == 'endTurn', 'the money is kept for Defy'
+
+    # a ready unit in base that outmatches the lone enemy unit of a battlefield attacks it before the turn ends
+    s = base()
+    unit(s, 'p1', 'm', 'base', buff=1)
+    unit(s, 'p2', 'e', 0)
+    x = AC.idle_end(s, 'p1', O(type='endTurn', seat='p1', p='p1'))
+    assert x.type == 'move' and x.iid == 'm' and x.to.bf == 0, 'a 4 against a 3: it attacks'
