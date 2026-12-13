@@ -1,8 +1,8 @@
 {
  "profile": "pro",
  "menu": "hard",
- "updated": "2026-12-12T19:56:06.266Z",
- "games": 15488,
+ "updated": "2026-12-13T18:27:19.200Z",
+ "games": 18752,
  "history": [
   {
    "date": "2026-12-08",
@@ -75,17 +75,37 @@
    "change": "ev_might 0.45 → 0.284",
    "score": 0.547,
    "games": 192
+  },
+  {
+   "date": "2026-12-13",
+   "change": "st_runes 0.21 → 0.117, ev_drew 0.63 → 0.542",
+   "score": 0.557,
+   "games": 192
+  },
+  {
+   "date": "2026-12-13",
+   "change": "uv_kw 1.2 → 1.202",
+   "score": 0.547,
+   "games": 192
+  },
+  {
+   "date": "2026-12-13",
+   "change": "ev_drew 0.542 → 0.443, ev_ctrl 0.956 → 1.14, uv_tank 1 → 0.909",
+   "score": 0.555,
+   "games": 192
   }
  ],
  "weights": {
   "ev_might": 0.284,
-  "ev_ctrl": 0.956,
-  "ev_drew": 0.63,
+  "ev_ctrl": 1.14,
+  "ev_drew": 0.443,
   "st_near": 2.278,
   "st_ctrl": 1.331,
   "st_might": 0.602,
   "st_hand": 0.728,
-  "st_runes": 0.21,
+  "st_runes": 0.117,
+  "uv_kw": 1.202,
+  "uv_tank": 0.909,
   "bv_gank": 0.692,
   "uv_ready": 0.824,
   "uv_adv": 1.146,
