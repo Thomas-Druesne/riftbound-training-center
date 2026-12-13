@@ -169,14 +169,22 @@ function PickPrompt({ q }: { q: any }) {
   const title = ({ discard: `Défaussez ${q.n} carte${q.n > 1 ? 's' : ''}`, sacrifice: 'Détruisez une de vos unités', buff: 'Buffez une unité', target: OP[fx.op] || 'Choisissez une cible', bf: fx.kind === 'target' && (q.opts || []).includes('base') ? 'Où déplacer l’unité ?' : fx.kind === 'target' ? 'Choisissez le champ de bataille' : fx.kind === 'bfBuff' ? 'Choisissez un champ de bataille' : `${fx.n} dégâts aux ennemis d’un champ de bataille`, predict: 'Prédiction', pick: 'Choisissez une carte' } as Record<string, string>)[q.kind];
   const help = ({ discard: 'Cliquez sur les cartes de votre main à défausser.', sacrifice: 'Cliquez sur l’unité à détruire.', buff: 'Cliquez sur l’unité alliée qui reçoit le buff (+1 force si elle n’en a pas déjà un).', target: 'Cliquez sur la cible. Les unités ennemies sont marquées en rouge.', bf: (q.opts || []).includes('base') ? 'Cliquez sur un champ de bataille, ou envoyez l’unité dans sa base.' : 'Cliquez sur le champ de bataille visé.', pick: `${q.card} : cliquez sur la carte à prendre ou à jouer (les cartes grisées ne sont pas jouables).`, predict: 'Le dessus de votre deck. Cliquez sur les cartes à recycler sous le deck, les autres restent dessus.' } as Record<string, string>)[q.kind];
   const label = multi ? (sel.length ? `Recycler ${sel.length} carte${sel.length > 1 ? 's' : ''}` : 'Tout garder') : 'Valider';
+  // where a board card sits (base or battlefield): tells identical tokens apart
+  const where = (iid: string) => {
+    const L = locate(iid); if (!L) return '';
+    if (L.bf != null) return ((v.bfs[L.bf].card && cardOf(v.bfs[L.bf].card)) || {} as any).name || T('Champ de bataille');
+    return L.zone === 'base' ? T('Base') : '';
+  };
   return <div className="pg"><div className="pg-step">{`${who} · ${q.card}`}</div><h2>{title}</h2><p>{help}</p>
     <div className="pg-cards">{pool.map((c, idx) => {
       const d = cardOf(c);
       let cls = sel.includes(c.iid) ? mark : '';
       if (q.kind === 'target') { const L = locate(c.iid); cls += L && (L.p || L.side) === me ? ' ally' : ' enemy'; }
       if (q.kind === 'pick' && !q.cards.includes(c.iid)) return <CardView key={c.iid} c={d} cls={cls + ' nopick'} title={T('Non jouable (coût ou type)')} data-iid={c.iid} onMouseEnter={() => showPreview(d, c)} />;
+      const w = q.kind === 'bf' ? '' : where(c.iid);
       return <CardView key={c.iid} c={d} cls={cls} data-iid={c.iid} data-bfi={q.kind === 'bf' ? bfOpts[idx] : ''} onMouseEnter={() => showPreview(d, c)}
-        onClick={() => setPick(sel.includes(c.iid) ? sel.filter(x => x !== c.iid) : [...(sel.length >= max ? sel.slice(1) : sel), c.iid])} />;
+        onClick={() => setPick(sel.includes(c.iid) ? sel.filter(x => x !== c.iid) : [...(sel.length >= max ? sel.slice(1) : sel), c.iid])}>
+        {w ? <span className="where" title={w}>{w}</span> : null}</CardView>;
     })}</div>
     <div className="pg-actions"><button className="btn gold big" disabled={!multi && sel.length !== q.n} onClick={() => {
       if (q.kind === 'bf') return send({ type: 'resolve', bf: bfOpts[pool.findIndex(c => c.iid === sel[0])] });

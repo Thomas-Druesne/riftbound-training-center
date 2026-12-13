@@ -1108,3 +1108,7 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .tp.tbd { color: var(--mut); opacity: .5; }
 .tp .tier { margin-left: 0; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; border: 1px solid currentColor; }
 .tp .tier.tS { color: var(--gold); } .tp .tier.tA { color: #8fe8c8; } .tp .tier.tB { color: var(--mut); }
+/* choice screens: where each board card sits (base / battlefield), to tell identical tokens apart */
+.pg-cards .card .where { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 2; max-width: calc(100% - 16px); padding: 3px 10px; border: 1px solid var(--gold); border-radius: 999px; background: #02060be6; color: var(--gold2); font-family: var(--f-title); font-weight: 700; font-size: 11px; font-size: clamp(11px, calc(var(--cw) * .07), 15px); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 2px 8px #000a; }
+.pg-cards .card.enemy .where { border-color: #e84057; }
+.pg-cards .card.ally .where { border-color: #4fe8d8; }
