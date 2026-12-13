@@ -1733,7 +1733,7 @@ def _fx_counter(s, e, to, T):
 
 @fx('target')
 def _fx_target(s, e, to, T):
-    opts = [i for i in candidates(s, to, e) if not deflectBlocked(s, to, i, e.src) and not (e.op == 'duel' and i == s.fxMark)]
+    opts = [i for i in candidates(s, to, e) if not deflectBlocked(s, to, i, e.src) and not (e.op in ('duel', 'deathgrip') and i == s.fxMark)]
     hit = (s.fxHit or _EMPTY).get(S(e.src) + '#' + S(e.grp or 0))
     if hit and e.distinct:
         opts = [i for i in opts if i not in hit.ids]
@@ -3616,6 +3616,18 @@ def applyTarget(s, e, iid, p):
         log(s, f'{seatName(s, p)} prend le contrôle de {N}, épuisé, dans sa base{src}.')
         syncCtrl(s)
         return
+    elif op == 'deathgrip':  # the marked friendly unit dies, this one gets its Might this turn
+        o = s.fxMark and find(s, s.fxMark)
+        s.fxMark = None
+        if not o or o.c is c:
+            return
+        n = hp(s, o.c)
+        log(s, f'{seatName(s, p)} tue {name(s, o.c)}{src}.')
+        kill(s, o)
+        syncCtrl(s)
+        c.tb = (c.tb or 0) + n
+        log(s, f'{N} gagne +{S(n)} force ce tour{src}.')
+        return
     elif op == 'copyMight':
         o = s.fxMark and find(s, s.fxMark)
         s.fxMark = None
@@ -5008,8 +5020,12 @@ def playCard(s, who, a, opt=None):
     if not opt.fx and s.showdown and not (quick or k.action):
         return 'Affrontement en cours : seules les cartes [Action] ou [Reaction] se jouent.'
     if d.type == 'Spell' and not opt.fx:  # rule 355.8: every target needs a valid choice (Star-Crossed needs a friendly AND an enemy unit)
-        miss = next((e for e in R.playFx(d, O(legion=bool(s.played and (s.played.get(p) or 0) > 0), xp=s.players[p].xp or 0, hand=f.zone == 'hand'))
-                     if e.kind == 'target' and not e.opt and not e.cond and not len(candidates(s, p, O(e, src=c.iid, atMark=False, diffLoc=False, lessThanMark=False)))), None)  # filters tied to an earlier choice: checked as it resolves
+        pfx = R.playFx(d, O(legion=bool(s.played and (s.played.get(p) or 0) > 0), xp=s.players[p].xp or 0, hand=f.zone == 'hand'))
+        drawer = any(e.kind == 'draw' for e in pfx)  # a spell that draws needs its target even when the text says "may" (Salvage)
+        if any(e.kind == 'target' and e.op == 'deathgrip' for e in pfx) and len([u for u in unitsOf(s, p) if cd(s, u).type == 'Unit']) < 2:
+            return f'{S(d.name)} : il faut deux unités alliées (une à tuer, une qui gagne sa force).'
+        miss = next((e for e in pfx
+                     if e.kind == 'target' and (not e.opt or drawer) and not e.cond and not len(candidates(s, p, O(e, src=c.iid, atMark=False, diffLoc=False, lessThanMark=False)))), None)  # filters tied to an earlier choice: checked as it resolves
         if miss:
             return f'{S(d.name)} : il faut une cible valide pour chacun de ses choix ({"unité alliée" if miss.side == "friendly" else "unité ennemie" if miss.side == "enemy" else "cible"} manquante).'
     if toBf is not None and d.type == 'Unit':
@@ -5049,8 +5065,11 @@ def playCard(s, who, a, opt=None):
     alt = R.altCost(d.text) if (not opt.free and not fromHidden and not opt.fx) else None
     nBuffed = len([u for u in unitsOf(s, p) if (u.buff or 0) > 0])
     altOk = bool(alt) and (((pl.xp or 0) >= alt.xp) if alt.kind == 'xp' else any(x is not c for x in pl.zones.hand) if alt.kind == 'discard' else
-                           any(not u.ex for u in unitsOf(s, p)) if alt.kind == 'exhaust' else nBuffed > 0)
-    altUse = alt if (altOk and a.extra is True) else None
+                           any(not u.ex for u in unitsOf(s, p)) if alt.kind == 'exhaust' else
+                           any(cd(s, u).type == 'Unit' and hp(s, u) >= 5 for u in unitsOf(s, p)) if alt.kind == 'killMighty' else nBuffed > 0)
+    if alt and alt.must and not altOk:
+        return f"{S(d.name)} : coût additionnel impossible ({'aucune unité alliée prête à épuiser' if alt.kind == 'exhaust' else 'aucune unité alliée [Mighty] à tuer'})."
+    altUse = alt if (altOk and (a.extra is True or alt.must)) else None
 
     def dropP(ps, dom, n):
         out = list(ps)
@@ -5129,7 +5148,7 @@ def playCard(s, who, a, opt=None):
         if not opt.free and not fromHidden and huntAt(s, p, d, k, a, toBf) is not None:
             cost = O(cost, e=max(0, cost.e - 1))
         cost = bfCostMod(s, p, d, k, a, toBf, cost, O(fromHidden=fromHidden, repN=repN, free=opt.free))
-        if altOk and a.get('extra') is None:
+        if altOk and a.get('extra') is None and not alt.must:
             full = cost
             altUse = alt
             cheap = alt_cost(full)
@@ -5413,6 +5432,12 @@ def altPay(s, p, c, d, alt):
         if u:
             u.ex = True
             log(s, f'{seatName(s, p)} épuise {name(s, u)} (coût additionnel de {S(d.name)}).')
+    if alt.kind == 'killMighty':
+        u = idx(sorted_([u for u in us if cd(s, u).type == 'Unit' and hp(s, u) >= 5], hp_asc(s)), 0)
+        if u:
+            log(s, f'{seatName(s, p)} tue {name(s, u)} (coût additionnel de {S(d.name)}).')
+            kill(s, find(s, u.iid))
+            syncCtrl(s)
     if alt.kind in ('buff', 'buffs'):
         dom = alt.pDisc[0].upper() + alt.pDisc[1:] if alt.pDisc else None
         n = 1 if alt.kind == 'buff' else len([x for x in R.cardCost(d).p if x and inc(x, dom)])

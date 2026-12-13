@@ -847,7 +847,7 @@ function runFxLoop(s) {
       s.chain.pop(); delete t.cb; toTrash(s, t); log(s, `${name(s, t)} est contré (${e.card})${e.silence ? ` : ${seatName(s, s.silence.p)} ne peut plus jouer de sorts ce tour` : ''}.`);
     }
     else if (e.kind === 'target') {
-      let opts = candidates(s, to, e).filter(id => !deflectBlocked(s, to, id, e.src) && !(e.op === 'duel' && id === s.fxMark));
+      let opts = candidates(s, to, e).filter(id => !deflectBlocked(s, to, id, e.src) && !((e.op === 'duel' || e.op === 'deathgrip') && id === s.fxMark));
       // "different units" / "at the same location": compared with the units this card already chose
       const hit = (s.fxHit || {})[e.src + '#' + (e.grp || 0)];
       if (hit && e.distinct) opts = opts.filter(id => !hit.ids.includes(id));
@@ -1494,6 +1494,7 @@ function applyTarget(s, e, iid, p) {
   else if (e.op === 'conscript') { // take control of it, exhaust it, recall it (to my base)
     f.arr.splice(f.i, 1); c.ex = true; s.players[p].zones.base.push(c); log(s, `${seatName(s, p)} prend le contrôle de ${N}, épuisé, dans sa base${src}.`); syncCtrl(s); return;
   }
+  else if (e.op === 'deathgrip') { const o = s.fxMark && find(s, s.fxMark); s.fxMark = null; if (!o || o.c === c) return; const n = hp(s, o.c); log(s, `${seatName(s, p)} tue ${name(s, o.c)}${src}.`); kill(s, o); syncCtrl(s); c.tb = (c.tb || 0) + n; log(s, `${N} gagne +${n} force ce tour${src}.`); return; } // the marked friendly unit dies, this one gets its Might this turn
   else if (e.op === 'copyMight') { const o = s.fxMark && find(s, s.fxMark); s.fxMark = null; if (!o || o.c === c) return; const n = Math.max(0, hp(s, c) - hp(s, o.c)); o.c.tb = (o.c.tb || 0) + n; log(s, `La force de ${name(s, o.c)} monte à ${hp(s, o.c)} ce tour${src}.`); return; }
   else if (e.op === 'demonShade') { // move it to an open battlefield, or [Ganking] this turn if there is none
     const open = s.bfs.map((b, i) => i).filter(i => !s.bfs[i].units.p1.length && !s.bfs[i].units.p2.length);
@@ -2221,6 +2222,12 @@ function playCard(s, who, a, opt = {}) {
     return `Ce n’est pas votre tour : seules les cartes [Reaction] ou [Action] se jouent pendant le tour adverse.`;
   if (!opt.fx && s.chain && s.chain.length && !quick) return 'Une carte est sur la pile : seules les cartes [Reaction] peuvent y répondre.';
   if (!opt.fx && s.showdown && !(quick || k.action)) return 'Affrontement en cours : seules les cartes [Action] ou [Reaction] se jouent.';
+  if (d.type === 'Spell' && !opt.fx) { // rule 355.8: every target needs a valid choice; a spell that draws needs it even on "may" (Salvage)
+    const pfx = R.playFx(d, { legion: !!(s.played && s.played[p] > 0), xp: s.players[p].xp || 0, hand: f.zone === 'hand' }), drawer = pfx.some(e => e.kind === 'draw');
+    if (pfx.some(e => e.kind === 'target' && e.op === 'deathgrip') && unitsOf(s, p).filter(u => cd(s, u).type === 'Unit').length < 2) return `${d.name} : il faut deux unités alliées (une à tuer, une qui gagne sa force).`;
+    const miss = pfx.find(e => e.kind === 'target' && (!e.opt || drawer) && !e.cond && !candidates(s, p, { ...e, src: c.iid, atMark: false, diffLoc: false, lessThanMark: false }).length);
+    if (miss) return `${d.name} : il faut une cible valide pour chacun de ses choix (${miss.side === 'friendly' ? 'unité alliée' : miss.side === 'enemy' ? 'unité ennemie' : 'cible'} manquante).`;
+  }
   // location (rule 355.2): units go to your base or a battlefield you control; Ambush adds battlefields
   // where you have units; a card played from hiding stays at its battlefield
   if (toBf != null && d.type === 'Unit') {
@@ -2249,8 +2256,10 @@ function playCard(s, who, a, opt = {}) {
   const ud = !opt.free && d.type === 'Unit' && s.unitDisc && s.unitDisc.p === p && s.unitDisc.turn === s.turn ? s.unitDisc : null; // Ekko
   const alt = !opt.free && !fromHidden && !opt.fx ? R.altCost(d.text) : null;
   const nBuffed = unitsOf(s, p).filter(u => u.buff > 0).length;
-  const altOk = !!alt && (alt.kind === 'xp' ? (pl.xp || 0) >= alt.xp : alt.kind === 'discard' ? pl.zones.hand.some(x => x !== c) : alt.kind === 'exhaust' ? unitsOf(s, p).some(u => !u.ex) : nBuffed > 0);
-  let altUse = altOk && a.extra === true ? alt : null;
+  const altOk = !!alt && (alt.kind === 'xp' ? (pl.xp || 0) >= alt.xp : alt.kind === 'discard' ? pl.zones.hand.some(x => x !== c) : alt.kind === 'exhaust' ? unitsOf(s, p).some(u => !u.ex)
+    : alt.kind === 'killMighty' ? unitsOf(s, p).some(u => cd(s, u).type === 'Unit' && hp(s, u) >= 5) : nBuffed > 0);
+  if (alt && alt.must && !altOk) return `${d.name} : coût additionnel impossible (${alt.kind === 'exhaust' ? 'aucune unité alliée prête à épuiser' : 'aucune unité alliée [Mighty] à tuer'}).`;
+  let altUse = altOk && (a.extra === true || alt.must) ? alt : null;
   const dropP = (ps, dom, n) => { const out = ps.slice(); for (let i = 0; i < n; i++) { const j = out.findIndex(x => x && x.includes(dom)); if (j < 0) break; out.splice(j, 1); } return out; };
   const altCost = cost => !altUse ? cost : ['discard', 'xp'].includes(altUse.kind) ? { ...cost, e: Math.max(0, cost.e - altUse.disc) } : altUse.free ? { e: 0, p: [] } : altUse.kind === 'buffs' ? { ...cost, p: dropP(cost.p, altUse.pDisc[0].toUpperCase() + altUse.pDisc.slice(1), nBuffed) } : cost;
   if (ai) { // cost: printed (ignored from hiding), Flow replaces it, discounts, + Accelerate / Repeat
@@ -2283,7 +2292,7 @@ function playCard(s, who, a, opt = {}) {
     if (!opt.free && !fromHidden && huntAt(s, p, d, k, a, toBf) != null) cost = { ...cost, e: Math.max(0, cost.e - 1) };
     cost = bfCostMod(s, p, d, k, a, toBf, cost, { fromHidden, repN, free: opt.free });
     if (altOk && a.extra === undefined) { // the AI takes the optional cost when it helps: an idle unit to exhaust, or a card it can't pay otherwise
-      const full = cost; altUse = alt; const cheap = altCost(full); altUse = null;
+      const full = cost; altUse = alt; const cheap = altCost(full); altUse = null; if (alt.must) altUse = alt; else
       if (alt.kind === 'exhaust' ? pl.zones.base.some(u => cd(s, u).type === 'Unit' && !u.ex) : (!plan(full) && plan(cheap)) || (alt.free && full.e >= 3)) altUse = alt;
     }
     cost = altCost(cost);
@@ -2430,6 +2439,7 @@ function altPay(s, p, c, d, alt) {
   const us = unitsOf(s, p).filter(u => u !== c);
   if (alt.kind === 'xp') { s.players[p].xp = Math.max(0, (s.players[p].xp || 0) - alt.xp); log(s, `${seatName(s, p)} dépense ${alt.xp} XP (coût additionnel de ${d.name}).`); }
   if (alt.kind === 'exhaust') { const u = us.filter(u => !u.ex).sort((x, y) => (bfOf(s, x) >= 0) - (bfOf(s, y) >= 0) || hp(s, x) - hp(s, y))[0]; if (u) { u.ex = true; log(s, `${seatName(s, p)} épuise ${name(s, u)} (coût additionnel de ${d.name}).`); } }
+  if (alt.kind === 'killMighty') { const u = us.filter(u => cd(s, u).type === 'Unit' && hp(s, u) >= 5).sort((x, y) => hp(s, x) - hp(s, y))[0]; if (u) { log(s, `${seatName(s, p)} tue ${name(s, u)} (coût additionnel de ${d.name}).`); kill(s, find(s, u.iid)); syncCtrl(s); } }
   if (alt.kind === 'buff' || alt.kind === 'buffs') {
     const dom = alt.pDisc ? alt.pDisc[0].toUpperCase() + alt.pDisc.slice(1) : null;
     const n = alt.kind === 'buff' ? 1 : R.cardCost(d).p.filter(x => x && x.includes(dom)).length;

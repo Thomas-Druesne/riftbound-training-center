@@ -604,6 +604,10 @@ def altCost(text):
         return O(kind='discard', disc=int(m.group(1)))
     if test(r'As an additional cost to play this, you may exhaust a friendly unit', t, 'i'):
         return O(kind='exhaust')
+    if test(r'As an additional cost to play this, exhaust a friendly unit', t, 'i'):  # must: unplayable without a ready unit
+        return O(kind='exhaust', must=True)
+    if test(r'As an additional cost to play this, kill a friendly \[Mighty\] unit', t, 'i'):
+        return O(kind='killMighty', must=True)
     if test(r"you may spend a buff as an additional cost\. If you do, ignore this spell's cost", t, 'i'):
         return O(kind='buff', free=True)
     m = ex(r'You may spend (\d+) XP as an additional cost to play me\. If you do, I cost :rb_energy_(\d+): less', t, 'i')

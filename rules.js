@@ -88,6 +88,7 @@ const TARGETED = [
 const T = (op, o = {}) => ({ kind: 'target', who: 'self', op, n: 0, side: 'any', where: 'any', max: null, ...o });
 const CARD_FX = {
   'Avalanche': [{ kind: 'aoeAll', n: 3, scope: 'base', side: 'all' }],
+  'Deathgrip': [T('mark', { side: 'friendly' }), T('deathgrip', { side: 'friendly', distinct: true }), { kind: 'draw', n: 1 }], // the unit to kill, the one that gets its Might
   'Back to Back': [T('might', { n: 2, side: 'friendly', distinct: true }), T('might', { n: 2, side: 'friendly', distinct: true })],
   'Bellows Breath': [1, 2, 3].map(() => T('dmg', { n: 1, opt: true, distinct: true, sameLoc: true })),
   'Block': [T('shield', { n: 3, tank: true })],
@@ -1101,6 +1102,8 @@ function altCost(text) {
   let m;
   if ((m = /you may discard a card as an additional cost\. If you do, reduce my cost by :rb_energy_(\d+):/i.exec(t))) return { kind: 'discard', disc: +m[1] };
   if (/As an additional cost to play this, you may exhaust a friendly unit/i.test(t)) return { kind: 'exhaust' };
+  if (/As an additional cost to play this, exhaust a friendly unit/i.test(t)) return { kind: 'exhaust', must: true }; // must: unplayable without a ready unit
+  if (/As an additional cost to play this, kill a friendly \[Mighty\] unit/i.test(t)) return { kind: 'killMighty', must: true };
   if (/you may spend a buff as an additional cost\. If you do, ignore this spell's cost/i.test(t)) return { kind: 'buff', free: true };
   if ((m = /You may spend (\d+) XP as an additional cost to play me\. If you do, I cost :rb_energy_(\d+): less/i.exec(t))) return { kind: 'xp', xp: +m[1], disc: +m[2] };
   if ((m = /you may spend any number of buffs as an additional cost\. Reduce my cost by :rb_rune_(\w+): for each/i.exec(t))) return { kind: 'buffs', pDisc: m[1] };

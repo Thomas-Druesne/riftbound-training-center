@@ -8,6 +8,31 @@
     "side": "all"
    }
   ],
+  "Deathgrip": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "deathgrip",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "distinct": true
+   },
+   {
+    "kind": "draw",
+    "n": 1
+   }
+  ],
   "Back to Back": [
    {
     "kind": "target",

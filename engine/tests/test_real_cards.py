@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade', 'Lucian, Merciless', 'Cloth Armor'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade', 'Lucian, Merciless', 'Cloth Armor', 'Salvage', 'Stupefy', 'Deathgrip', 'Life from Stone', 'Sacrifice'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -432,6 +432,77 @@ def test_star_crossed_needs_both_targets():
     m.iid = 'm0'
     s.bfs[0].units[H].append(m)
     assert A(s, type='play', seat=H, iid='sc', targets=['m0', 'e0']) is None
+
+
+def _bare(s):
+    """No unit or gear on the board, 10 energy and 6 power for p1, p1's turn, manual mode."""
+    s.auto = O(p1=False, p2=False)
+    s.active = 'p1'
+    for zp in ('p1', 'p2'):
+        for b in s.bfs:
+            b.units[zp] = []
+            b.gear = None
+        s.players[zp].zones.base = []
+    s.players['p1'].pool = O(e=10, p=['any'] * 6)
+
+
+def test_draw_spells_need_a_target():
+    """A spell that draws needs a legal target: Salvage (a gear, even though it says "may"), Stupefy and Discipline
+    (any unit), Deathgrip (two friendly units), Life from Stone and Sacrifice (their additional cost on a friendly unit)."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    _bare(s)
+    for i, n in enumerate(('Salvage', 'Stupefy', 'Discipline', 'Deathgrip', 'Life from Stone', 'Sacrifice')):
+        s.players[H].zones.hand.append(card(s, f'x{i}', n, H))
+        assert A(s, type='play', seat=H, iid=f'x{i}') is not None, f'{n}: refused on an empty board'
+    s.players[Ai].zones.base.append(card(s, 'ca', 'Cloth Armor', Ai))
+    assert A(s, type='play', seat=H, iid='x0', targets=['ca']) is None, 'Salvage: an enemy gear is a target'
+    e = take_unit(s, Ai, lambda x: g.hp(s, x) < 5)
+    e.iid = 'e0'
+    s.bfs[0].units[Ai].append(e)
+    s.chain = []
+    assert A(s, type='play', seat=H, iid='x1', targets=['e0']) is None, 'Stupefy: an enemy unit is a target'
+
+
+def test_deathgrip_kills_one_friend_to_pump_another():
+    s = mk()
+    H = 'p1'
+    _bare(s)
+    a, b = take_unit(s, H, lambda x: g.hp(s, x) < 5), take_unit(s, H, lambda x: g.hp(s, x) < 5)
+    a.iid, b.iid = 'u0', 'u1'
+    s.players[H].zones.base += [a]
+    s.players[H].zones.hand.append(card(s, 'dg', 'Deathgrip', H))
+    assert A(s, type='play', seat=H, iid='dg', targets=['u0']) is not None, 'one friendly unit: refused'
+    s.players[H].zones.base += [b]
+    ma, mb = g.hp(s, a), g.hp(s, b)
+    assert A(s, type='play', seat=H, iid='dg', targets=['u0', 'u1']) is None
+    for _ in range(6):
+        if s.chain:
+            A(s, type='chainPass', seat='p2') or A(s, type='chainResolve', seat=H)
+    assert 'u0' in [c.iid for c in s.players[H].zones.trash]
+    assert g.hp(s, b) == ma + mb
+
+
+def test_mandatory_additional_costs():
+    s = mk()
+    H = 'p1'
+    _bare(s)
+    s.players[H].zones.hand += [card(s, 'ls', 'Life from Stone', H), card(s, 'sa', 'Sacrifice', H)]
+    small = take_unit(s, H, lambda x: g.hp(s, x) < 5)
+    small.iid = 's0'
+    small.ex = True
+    s.players[H].zones.base.append(small)
+    assert A(s, type='play', seat=H, iid='ls') is not None, 'Life from Stone: no ready unit'
+    assert A(s, type='play', seat=H, iid='sa') is not None, 'Sacrifice: no Mighty unit'
+    small.ex = False
+    assert A(s, type='play', seat=H, iid='ls') is None
+    assert small.ex, 'the unit is exhausted as the cost'
+    big = take_unit(s, H, lambda x: g.hp(s, x) >= 5)
+    big.iid = 'b0'
+    s.players[H].zones.base.append(big)
+    s.chain = []
+    assert A(s, type='play', seat=H, iid='sa') is None
+    assert 'b0' in [c.iid for c in s.players[H].zones.trash], 'the Mighty unit is killed as the cost'
 
 
 def test_vi_ambushed_into_attack_stuns():
