@@ -2663,9 +2663,13 @@ def _fx_fromTrashToHand(s, e, to, T):
 @fx('mode')
 def _fx_mode(s, e, to, T):
     used = ens(s, 'modeUsed').get(e.src) or []
+    if e.turnUnique:  # "one you've not chosen this turn" (Udyr, Riven): remembered for the whole turn
+        mt = (s.modeTurn or _EMPTY).get(S(e.src))
+        used = mt.ids if (mt and mt.turn == s.turn) else []
+    me = e.src and find(s, e.src)
 
     def okOpt(o, i):
-        return not (e.unique and inc(used, i)) and all(x.kind != 'target' or x.opt or len(candidates(s, to, O(x, src=e.src, bfAt=e.bfAt))) for x in o.fx)
+        return not ((e.unique or e.turnUnique) and inc(used, i)) and not (o.needBuff and not (me and (me.c.buff or 0) > 0)) and all(x.kind != 'target' or x.opt or len(candidates(s, to, O(x, src=e.src, bfAt=e.bfAt))) for x in o.fx)
     opts = [O(i=i, label=o.label) for i, o in enumerate(e.opts)]
     opts = [o for o in opts if okOpt(e.opts[o.i], o.i)]
     if not len(opts):
@@ -3181,7 +3185,8 @@ def _fx_aoeHere(s, e, to, T):
 
 @fx('spendBuff')
 def _fx_spendBuff(s, e, to, T):
-    c = ffind(unitsOf(s, to), lambda x: (x.buff or 0) > 0)
+    m = e.me and e.src and find(s, e.src)
+    c = (m.c if (m and (m.c.buff or 0) > 0) else None) if e.me else ffind(unitsOf(s, to), lambda x: (x.buff or 0) > 0)
     if not c:
         return
     c.buff = 0
@@ -5752,6 +5757,8 @@ def _act_activate(s, a, who, W):
         return 'Il faut une carte dans votre défausse à recycler.'
     if ab.level and (pl.xp or 0) < ab.level:
         return f'Capacité disponible à partir de {S(ab.level)} XP.'
+    if ab.spendBuff and not (f.c.buff or 0) > 0:
+        return f'{S(d.name)} n’a pas de buff à dépenser.'
     blk = abilityBlocked(s, who, f.c, ab)
     if blk:
         return blk
@@ -5782,6 +5789,9 @@ def _act_activate(s, a, who, W):
         ens(s, 'abUsed')[key] = s.turn
     if ab.disemp:
         f.c.emp = False
+    if ab.spendBuff:
+        f.c.buff = 0
+        log(s, f'{W} dépense le buff de {name(s, f.c)}.')
     if ab.once:
         ens(s, 'abUsed')[key] = s.turn
     if d.type == 'Gear':
@@ -6042,6 +6052,11 @@ def _act_resolve(s, a, who, W):
         if not used:
             used = mu[e.src] = []
         used.extend(ms)
+        if e.turnUnique:
+            mt = ens(s, 'modeTurn').get(S(e.src))
+            if not mt or mt.turn != s.turn:
+                mt = s.modeTurn[S(e.src)] = O(turn=s.turn, ids=[])
+            mt.ids.extend(ms)
         log(s, f"{seatName(s, q.to)} choisit : {' + '.join(S(e.opts[i].label) for i in ms)} ({S(q.card)}).")
         s.fxQueue = [O(x, by=e.by, card=e.card, src=e.src, bfAt=e.bfAt, preBf=e.preBf) for i in ms for x in e.opts[i].fx] + (s.fxQueue or [])
         runFx(s)

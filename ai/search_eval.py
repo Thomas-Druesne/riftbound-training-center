@@ -40,6 +40,8 @@ def _game(i):
     vs = _W['vs']
     if vs == 'net':
         op = NetAgent(_W['net'], device=_W['dev'])
+    elif vs == 'search-legacy':  # same Pro settings, old generation's filters
+        op = SearchAgent(_W['net'], _W['dev'], **dict(_W['kw'], legacy=True))
     elif vs.startswith('search'):
         op = SearchAgent(_W['net'], _W['dev'])
     else:

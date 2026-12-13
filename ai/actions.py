@@ -487,15 +487,15 @@ def _bounce_only(d):
     return bool(fx) and all(e.kind == 'target' and e.op == 'hand' for e in fx)
 
 
-def pointless(s, p, a):
+def pointless(s, p, a, legacy=False):
     """An action a human player would not take: a spell that changes nothing that matters once it has resolved (a
     counter with no spell to counter, a buff with no unit), an [Action] / [Reaction] spell whose effect is gone by the
     end of the turn (Punch First or Switcheroo that changes no combat: it waits for the showdown), a proactive bounce
     with no attack to follow (Gust), a move that only feeds a unit to a bigger one, an equip on a unit that cannot
     fight this turn. Passes, unit plays and prompt answers are never pointless."""
-    if a.type == 'move':
+    if a.type == 'move' and not legacy:
         return _suicide(s, p, a)
-    if a.type == 'equip':
+    if a.type == 'equip' and not legacy:
         return _early_equip(s, p, a)
     if a.type != 'play':  # abilities often only make energy for the next play: never judged on their own
         return False
@@ -520,6 +520,8 @@ def pointless(s, p, a):
         G.RNG[0] = rng
     if before == after:
         return True
+    if legacy:  # the 12 Dec 2026 Pro: only "changes nothing at all" (benchmark of the old generation)
+        return False
     k = R.kw(d.text)
     if not (k.action or k.reaction or f.zone == 'hidden'):
         return False  # main-phase spells: damage before an attack is a plan
@@ -533,9 +535,9 @@ def pointless(s, p, a):
     return bool(r) and _board(r[0], p, a.iid) == _board(r[1], p, a.iid)
 
 
-def useful(s, p, acts):
+def useful(s, p, acts, legacy=False):
     """acts minus the pointless spells / abilities (all of them when every action would be pointless)."""
-    keep = [a for a in acts if not pointless(s, p, a)]
+    keep = [a for a in acts if not pointless(s, p, a, legacy)]
     return keep or acts
 
 

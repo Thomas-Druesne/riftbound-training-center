@@ -23,10 +23,11 @@ import riftbound.bot as BOT  # noqa: E402  (actions put engine/ on the path)
 
 class SearchAgent:
     def __init__(self, net, device='cpu', top=6, depth=10, budget_ms=1500, min_guesses=2, max_guesses=8, sure=0.9,
-                 leaf='mix', noise=0.0, name='search', record=None):
+                 leaf='mix', noise=0.0, name='search', record=None, legacy=False):
         import torch
         self.torch, self.net, self.device, self.name = torch, net, device, name
         self.top, self.depth, self.budget, self.min_g, self.max_g, self.sure = top, depth, budget_ms, min_guesses, max_guesses, sure
+        self.legacy = legacy  # True: the old generation's filters only (old-vs-new benchmark)
         self.noise = noise  # random error added to each candidate's score: a weaker level misjudges close calls, not clear ones
         self.leaf = leaf  # 'value': the network's value head; 'heur': bot.py's position score; 'mix': their mean
         self.record = record  # list: (seat, encoded decision, index chosen by the search, search scores) per searched decision
@@ -86,7 +87,7 @@ class SearchAgent:
             return None
         self.stats['decisions'] += 1
         if len(acts) > 1:
-            acts = useful(s, p, acts)  # a spell that would change nothing is never worth a look
+            acts = useful(s, p, acts, self.legacy)  # a spell that would change nothing is never worth a look
         if len(acts) == 1:
             return acts[0]
         rec, lg, _ = self._eval(s, p, acts)

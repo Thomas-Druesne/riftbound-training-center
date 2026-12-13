@@ -383,6 +383,12 @@ Object.assign(CARD_FX, {
   'Combat Experience': [T('might', { n: 1, lv6: 3 })],
   'Smoke and Mirrors': [T('mark', { side: 'friendly' }), T('swapWithMark', { side: 'friendly', diffLoc: true }), { kind: 'draw', n: 1 }],
   // "Choose one —A.B." without bullets in the card data: the text parser only read the last mode
+  // Udyr, Wildman: "Spend my buff: Choose one you've not chosen this turn —..."
+  'Udyr, Wildman@0': [{ who: 'self', kind: 'mode', n: 1, turnUnique: true, opts: [
+    { label: 'Infliger 2 à une unité sur un champ de bataille', fx: [T('dmg', { n: 2, where: 'bf' })] },
+    { label: 'Étourdir une unité sur un champ de bataille', fx: [T('stun', { where: 'bf' })] },
+    { label: 'Redresser Udyr', fx: [T('ready', { self: true })] },
+    { label: 'Donner [Ganking] à Udyr ce tour', fx: [T('kwTurn', { side: 'friendly', self: true })] }] }],
   'Lost to the Sands': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Infliger 4 à une unité sur un champ de bataille', fx: [T('dmg', { n: 4, where: 'bf' })] }, { label: 'Détruire un équipement', fx: [T('kill', { gear: true })] }] }],
   'Rocket Barrage': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Infliger 4 à une unité dans une base', fx: [T('dmg', { n: 4, where: 'base' })] }, { label: 'Détruire un équipement', fx: [T('kill', { gear: true })] }] }],
   'Mesmerize': [{ who: 'self', kind: 'mode', n: 1, opts: [{ label: 'Renvoyer une unité alliée dans la main', fx: [T('hand', { side: 'friendly' })] }, { label: 'Donner −2 force ce tour à une unité ennemie', fx: [T('might', { n: -2, side: 'enemy' })] }] }],
@@ -761,6 +767,13 @@ function abilities(card) {
       reaction: /\[Reaction\]/.test(m[2]), action: /\[Action\]/.test(m[2]), level: 0,
     });
   }
+  // "Spend my buff: ..." (Sett, Brawler; Udyr, Wildman): the unit's buff is the cost, it is not exhausted
+  const re3 = /(?:^|[.\]—]\s*)Spend my buff:\s+((?:\[(?:Reaction|Action)\]\s*—\s*)?)([^.]*\.(?:\s*(?:Then|It)\b[^.]*\.)*)/g;
+  while ((m = re3.exec(t))) {
+    const effect = m[2].trim();
+    out.push({ i: out.length, text: effect, cost: { e: 0, p: [] }, fx: playFx({ type: 'Spell', name: (card.name || '') + '@' + out.length, text: effect }), noEx: true, spendBuff: true,
+      kill: false, xp: 0, other: false, payOther: null, reaction: /\[Reaction\]/.test(m[1]), action: /\[Action\]/.test(m[1]), level: 0 });
+  }
   const ov = LEGEND_AB[card.name], fl = AB_FLAGS[card.name];
   const res = ov ? ov.map((o, i) => ({ i, kill: false, xp: 0, other: false, reaction: false, action: false, level: 0, ...o }))
     : fl ? out.map((a, i) => ({ ...a, ...(fl[i] || {}) })) : out;
@@ -849,7 +862,10 @@ const CHAMP_FX = {
   "Rek'Sai, Swarm Queen": { attack: [MAY('Révéler les 2 cartes du dessus de votre deck et en jouer une ?', [SELF({ kind: 'pick', from: 'top', n: 2, then: 'playPaid' })])] },
   'Rell, Magnetic': { attack: [SELF({ kind: 'pick', from: 'hand', filter: { types: ['Gear'], maxE: 2 }, then: 'playFree' })] },
   'Renekton, Rage Fueled': { attack: [SELF({ kind: 'aoeEnemyHere', n: 2, cond: 'runes<=4' })] },
-  'Riven, Broken Blade': { exhausted: [SELF({ kind: 'buff', me: true })] },
+  'Riven, Broken Blade': { exhausted: [{ who: 'self', kind: 'mode', n: 1, turnUnique: true, opts: [ // "choose one that hasn't been chosen this turn"
+    { label: 'Buffer Riven', fx: [SELF({ kind: 'buff', me: true })] },
+    { label: 'Dépenser son buff : étourdir une unité ennemie', needBuff: true, fx: [SELF({ kind: 'spendBuff', me: true }), T('stun', { side: 'enemy' })] },
+    { label: 'Dépenser son buff : redresser Riven', needBuff: true, fx: [SELF({ kind: 'spendBuff', me: true }), T('ready', { self: true })] }] }] },
   'Riven, Deserter': { otherExhausted: [ME({ op: 'might', n: 1 })] },
   'Riven, Shattered': { attack: [T('dmg', { n: 'perEquip2', side: 'enemy', where: 'here' })] },
   'Rumble, Hotheaded': { conquer: [{ who: 'self', kind: 'may', cond: 'rumble', text: 'Recycler une autre unité alliée pour jouer un Mech de votre défausse (coût réduit de sa force) ?', fx: [T('deck', { side: 'friendly', notSelf: true, store: true }), { who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'], tags: ['Mech'] }, then: 'playDisc', disc: 'stored' }] }] },

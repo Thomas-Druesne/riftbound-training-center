@@ -1126,8 +1126,10 @@ function runFxLoop(s) {
     else if (e.kind === 'lastCaress') { s.anyBf = { p: to, turn: s.turn }; log(s, `La prochaine unité de ${T} ce tour peut être jouée sur n'importe quel champ de bataille et sera buffée (${e.card}).`); }
     else if (e.kind === 'fromTrashToHand') { const f = e.src && find(s, e.src); if (f && f.zone === 'trash') { f.arr.splice(f.i, 1); s.players[to].zones.hand.push(f.c); log(s, `${T} reprend ${name(s, f.c)} en main (${e.card}).`); } }
     else if (e.kind === 'mode') { // "Choose one / two": the options whose targets exist
-      const used = (s.modeUsed || (s.modeUsed = {}))[e.src] || [];
-      const okOpt = (o, i) => !(e.unique && used.includes(i)) && o.fx.every(x => x.kind !== 'target' || x.opt || candidates(s, to, { ...x, src: e.src, bfAt: e.bfAt }).length);
+      let used = (s.modeUsed || (s.modeUsed = {}))[e.src] || [];
+      if (e.turnUnique) { const mt = (s.modeTurn || {})[e.src]; used = mt && mt.turn === s.turn ? mt.ids : []; } // "one you've not chosen this turn" (Udyr, Riven)
+      const me = e.src && find(s, e.src);
+      const okOpt = (o, i) => !((e.unique || e.turnUnique) && used.includes(i)) && !(o.needBuff && !(me && me.c.buff > 0)) && o.fx.every(x => x.kind !== 'target' || x.opt || candidates(s, to, { ...x, src: e.src, bfAt: e.bfAt }).length);
       const opts = e.opts.map((o, i) => ({ i, label: o.label })).filter(o => okOpt(e.opts[o.i], o.i));
       if (!opts.length) { log(s, `${e.card} : aucun choix possible.`); continue; }
       s.pending = { kind: 'mode', to, n: Math.min(e.n || 1, opts.length), by: e.by, card: e.card, opts, fx: e };
@@ -1298,7 +1300,7 @@ function runFxLoop(s) {
       for (const c of us) if (c.dmg >= lethal(s, c)) { const f = find(s, c.iid); if (f) kill(s, f); }
       syncCtrl(s);
     }
-    else if (e.kind === 'spendBuff') { const c = unitsOf(s, to).find(x => x.buff > 0); if (!c) continue; c.buff = 0; log(s, `${T} dépense le buff de ${name(s, c)} (${e.card}).`); }
+    else if (e.kind === 'spendBuff') { const m = e.me && e.src && find(s, e.src); const c = e.me ? (m && m.c.buff > 0 ? m.c : null) : unitsOf(s, to).find(x => x.buff > 0); if (!c) continue; c.buff = 0; log(s, `${T} dépense le buff de ${name(s, c)} (${e.card}).`); }
     else if (e.kind === 'predict') {
       const top = s.players[to].zones.main.slice(0, e.n);
       if (!top.length) continue;
@@ -2594,6 +2596,7 @@ function act(s, a, who) {
       if (ab.once && (s.abUsed || {})[f.c.iid + '@' + ab.i] === s.turn) return `${d.name} : une seule fois par tour.`;
       if (ab.payOther === 'recycle1' && !pl.zones.trash.length) return 'Il faut une carte dans votre défausse à recycler.';
       if (ab.level && (pl.xp || 0) < ab.level) return `Capacité disponible à partir de ${ab.level} XP.`;
+      if (ab.spendBuff && !(f.c.buff > 0)) return `${d.name} n’a pas de buff à dépenser.`;
       const blk = abilityBlocked(s, who, f.c, ab); if (blk) return blk;
       let abCost = abilityCost(s, who, ab);
       const pilt = d.type === 'Gear' && abCost.e > 0 && ctrlNamed(s, who, 'Piltovan Forge') && (s.pilt || {})[who] !== s.turn;
@@ -2609,6 +2612,7 @@ function act(s, a, who) {
       if (ab.xp) pl.xp = Math.max(0, (pl.xp || 0) - ab.xp);
       if (!ab.noEx) f.c.ex = true; else (s.abUsed || (s.abUsed = {}))[f.c.iid + '@' + ab.i] = s.turn;
       if (ab.disemp) f.c.emp = false;
+      if (ab.spendBuff) { f.c.buff = 0; log(s, `${W} dépense le buff de ${name(s, f.c)}.`); }
       if (ab.once) (s.abUsed || (s.abUsed = {}))[f.c.iid + '@' + ab.i] = s.turn;
       if (d.type === 'Gear') for (const u of unitsOf(s, who).filter(u => cd(s, u).name === 'Prize of Progress')) { u.tb = (u.tb || 0) + 1; log(s, `${name(s, u)} gagne +1 force ce tour.`); }
       if (ab.payOther === 'recycle1') { pl.zones.main.push(pl.zones.trash.pop()); log(s, `${W} recycle 1 carte de sa défausse (coût de ${d.name}).`); recycled(s, who, 1); }
@@ -2729,6 +2733,7 @@ function act(s, a, who) {
         if (ms.length !== q.n || ms.some(i => !q.opts.some(o => o.i === i))) return `Choisissez ${q.n > 1 ? q.n + ' effets' : 'un effet'}`;
         const e = q.fx; s.pending = null;
         const used = (s.modeUsed || (s.modeUsed = {}))[e.src] || (s.modeUsed[e.src] = []); used.push(...ms);
+        if (e.turnUnique) { const mt = (s.modeTurn || (s.modeTurn = {}))[e.src]; if (!mt || mt.turn !== s.turn) s.modeTurn[e.src] = { turn: s.turn, ids: [] }; s.modeTurn[e.src].ids.push(...ms); }
         log(s, `${seatName(s, q.to)} choisit : ${ms.map(i => e.opts[i].label).join(' + ')} (${q.card}).`);
         s.fxQueue = [...ms.flatMap(i => e.opts[i].fx.map(x => ({ ...x, by: e.by, card: e.card, src: e.src, bfAt: e.bfAt, preBf: e.preBf }))), ...(s.fxQueue || [])];
         runFx(s);

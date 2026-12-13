@@ -503,6 +503,12 @@ def abilities(card):
                      kill=test('Kill this', costTxt, 'i'), xp=int(xpm.group(1)) if xpm else 0, other=test('Recycle|Discard', costTxt, 'i'),
                      payOther='recycle1' if test('Recycle 1', costTxt, 'i') else 'discard1' if test('Discard 1', costTxt, 'i') else None,
                      reaction='[Reaction]' in m.group(2), action='[Action]' in m.group(2), level=0))
+    # "Spend my buff: ..." (Sett, Brawler; Udyr, Wildman): the unit's buff is the cost, it is not exhausted
+    rx3 = jre(r'(?:^|[.\]—]\s*)Spend my buff:\s+((?:\[(?:Reaction|Action)\]\s*—\s*)?)([^.]*\.(?:\s*(?:Then|It)\b[^.]*\.)*)', 'g')
+    for m in rx3.finditer(t):
+        effect = m.group(2).strip()
+        out.append(O(i=len(out), text=effect, cost=O(e=0, p=[]), fx=playFx(O(type='Spell', name=nm + '@' + str(len(out)), text=effect)), noEx=True, spendBuff=True,
+                     kill=False, xp=0, other=False, payOther=None, reaction='[Reaction]' in m.group(1), action='[Action]' in m.group(1), level=0))
     ov, fl = LEGEND_AB.get(nm), AB_FLAGS.get(nm)
     if ov:
         res = [O(O(i=i, kill=False, xp=0, other=False, reaction=False, action=False, level=0), **o) for i, o in enumerate(ov)]

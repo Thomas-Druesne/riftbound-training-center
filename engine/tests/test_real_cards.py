@@ -16,7 +16,7 @@ def mk():
     allc, decks = real()
     s = new_game(next(d for d in decks if d.name == 'Ahri'), next(d for d in decks if d.name == 'Annie'), allc)
     pregame(s)
-    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer'):
+    for n in ('Hextech Ray', 'Thrill of the Hunt', 'Elnuk Herd', 'Rengar, Pridestalker', 'Falling Star', 'Star-Crossed', 'Vi, Peacekeeper', 'Thousand-Tailed Watcher', 'Gold', 'Flash', 'Irelia, Fervent', 'Boots of Swiftness', 'Guardian Angel', 'Discipline', 'Irelia, Blade Dancer', 'Sett, Brawler', 'Udyr, Wildman', 'Riven, Broken Blade'):
         s.cd[by(n).id] = by(n)
     for p in ('p1', 'p2'):
         for r in s.players[p].zones.runes:
@@ -531,3 +531,40 @@ def test_irelia_chosen_and_readied():
     assert g.hp(s, ir) == m0 + 2 + 1 + 1, ('Discipline +2, chosen +1, readied +1', g.hp(s, ir), m0)
     every = [c.iid for b in s.bfs for c in b.units[H]] + [c.iid for z in s.players[H].zones.values() if isinstance(z, list) for c in z]
     assert every.count('ir') == 1
+
+
+def test_spend_my_buff_abilities():
+    """Sett, Brawler / Udyr, Wildman: "Spend my buff: ..." costs the unit's own buff (refused without one); Udyr's modes
+    are each once per turn; Riven, Broken Blade's "spend my buff" modes need her buff."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    s.auto = O(p1=True, p2=True)
+    s.active = H
+    s.started = s.turn
+    st = card(s, 'st', 'Sett, Brawler', H)
+    s.bfs[0].units[H].append(st)
+    m0 = g.hp(s, st)
+    assert A(s, type='activate', seat=H, iid='st', k=0) is not None, 'no buff: refused'
+    st.buff = 1
+    assert A(s, type='activate', seat=H, iid='st', k=0) is None
+    assert not st.buff and g.hp(s, st) == m0 + 4, 'buff spent, +4 this turn'
+
+    ud = card(s, 'ud', 'Udyr, Wildman', H)
+    ud.ex = True
+    s.bfs[0].units[H].append(ud)
+    ud.buff = 1
+    assert A(s, type='activate', seat=H, iid='ud', k=0) is None
+    assert s.pending and s.pending.kind == 'mode' and len(s.pending.opts) == 4
+    ready = next(o.i for o in s.pending.opts if 'Redresser' in o.label)
+    assert A(s, type='resolve', seat=H, modes=[ready]) is None
+    assert not ud.ex, 'Udyr readied'
+    ud.buff = 1
+    assert A(s, type='activate', seat=H, iid='ud', k=0) is None
+    assert ready not in [o.i for o in s.pending.opts], 'already chosen this turn'
+    A(s, type='resolve', seat=H, modes=[s.pending.opts[-1].i])
+
+    rv = card(s, 'rv', 'Riven, Broken Blade', H)
+    s.bfs[0].units[H].append(rv)
+    g.trigger(s, rv, 'exhausted', H, 0)
+    g.runFx(s)
+    assert s.pending and s.pending.kind == 'mode' and len(s.pending.opts) == 1, 'no buff: only "Buff me"'
