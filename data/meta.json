@@ -1,0 +1,221 @@
+{
+ "source": "Showdowns Budapest et Manila (28-29 nov. 2026, ban list du 23 nov.), 1 032 listes : riftbound.zone/en/riftbound-tier-list-post-ban/",
+ "note": "decks: listes jouées sur les deux événements; wr: matchs suisses gagnés (hors miroirs); tier S/A/B: au moins 20 decks; C: moins de 20 decks. Légende absente: pas jouée.",
+ "legends": {
+  "comp-vex-gloomist": {
+   "decks": 60,
+   "wr": 0.577,
+   "tier": "S"
+  },
+  "comp-lillia-bashful-bloom": {
+   "decks": 42,
+   "wr": 0.578,
+   "tier": "S"
+  },
+  "comp-kai-sa-daughter-of-the-void": {
+   "decks": 36,
+   "wr": 0.59,
+   "tier": "S"
+  },
+  "comp-yordle-heart-of-the-tempest": {
+   "decks": 31,
+   "wr": 0.578,
+   "tier": "S"
+  },
+  "comp-irelia-blade-dancer": {
+   "decks": 24,
+   "wr": 0.601,
+   "tier": "S"
+  },
+  "comp-diana-scorn-of-the-moon": {
+   "decks": 45,
+   "wr": 0.531,
+   "tier": "A"
+  },
+  "comp-evelynn-agony-s-embrace": {
+   "decks": 64,
+   "wr": 0.512,
+   "tier": "A"
+  },
+  "comp-akali-rogue-assassin": {
+   "decks": 28,
+   "wr": 0.513,
+   "tier": "A"
+  },
+  "comp-rengar-pridestalker": {
+   "decks": 55,
+   "wr": 0.55,
+   "tier": "A"
+  },
+  "comp-nasus-curator-of-the-sands": {
+   "decks": 52,
+   "wr": 0.544,
+   "tier": "A"
+  },
+  "comp-leblanc-deceiver": {
+   "decks": 49,
+   "wr": 0.509,
+   "tier": "A"
+  },
+  "comp-riven-the-exile": {
+   "decks": 36,
+   "wr": 0.536,
+   "tier": "A"
+  },
+  "comp-kha-zix-voidreaver": {
+   "decks": 24,
+   "wr": 0.52,
+   "tier": "A"
+  },
+  "comp-mordekaiser-iron-revenant": {
+   "decks": 38,
+   "wr": 0.486,
+   "tier": "B"
+  },
+  "comp-jhin-virtuoso": {
+   "decks": 21,
+   "wr": 0.429,
+   "tier": "B"
+  },
+  "comp-mel-soul-s-reflection": {
+   "decks": 27,
+   "wr": 0.453,
+   "tier": "B"
+  },
+  "comp-orianna-lady-of-clockwork": {
+   "decks": 42,
+   "wr": 0.451,
+   "tier": "B"
+  },
+  "comp-vi-piltover-enforcer": {
+   "decks": 21,
+   "wr": 0.444,
+   "tier": "B"
+  },
+  "comp-pyke-bloodharbor-ripper": {
+   "decks": 26,
+   "wr": 0.442,
+   "tier": "B"
+  },
+  "comp-poppy-keeper-of-the-hammer": {
+   "decks": 22,
+   "wr": 0.409,
+   "tier": "B"
+  },
+  "comp-master-yi-wuju-master": {
+   "decks": 23,
+   "wr": 0.392,
+   "tier": "B"
+  },
+  "comp-seraphine-starry-eyed-songstress": {
+   "decks": 28,
+   "wr": 0.31,
+   "tier": "B"
+  },
+  "comp-master-yi-wuju-bladesman": {
+   "decks": 14,
+   "wr": 0.618,
+   "tier": "C"
+  },
+  "comp-ornn-fire-below-the-mountain": {
+   "decks": 12,
+   "wr": 0.605,
+   "tier": "C"
+  },
+  "comp-azir-emperor-of-the-sands": {
+   "decks": 18,
+   "wr": 0.595,
+   "tier": "C"
+  },
+  "comp-jayce-defender-of-tomorrow": {
+   "decks": 18,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-zed-master-of-shadows": {
+   "decks": 18,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-ivern-green-father": {
+   "decks": 17,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-jarvan-iv-exemplar-of-demacia": {
+   "decks": 16,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-ekko-boy-who-shattered-time": {
+   "decks": 15,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-rek-sai-void-burrower": {
+   "decks": 15,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-k-sante-pride-of-nazumah": {
+   "decks": 13,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-renekton-butcher-of-the-sands": {
+   "decks": 13,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-ambessa-matriarch-of-war": {
+   "decks": 12,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-sett-the-boss": {
+   "decks": 12,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-shen-eye-of-twilight": {
+   "decks": 11,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-yordle-hexplosives-expert": {
+   "decks": 10,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-viktor-herald-of-the-arcane": {
+   "decks": 9,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-ezreal-prodigal-explorer": {
+   "decks": 8,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-fiora-grand-duelist": {
+   "decks": 3,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-draven-glorious-executioner": {
+   "decks": 2,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-leona-radiant-dawn": {
+   "decks": 1,
+   "wr": null,
+   "tier": "C"
+  },
+  "comp-volibear-relentless-storm": {
+   "decks": 1,
+   "wr": null,
+   "tier": "C"
+  }
+ }
+}

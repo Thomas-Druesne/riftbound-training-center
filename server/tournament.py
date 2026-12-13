@@ -1,34 +1,50 @@
 """Tournament mode: a single-elimination bracket of 8 / 16 / 32 / 64 players, the human and AI players.
 
-The human plays their matches in ordinary rooms against the AI at the chosen level (server/app.py). Every other match
-is played AI against AI by ai/tour_sim.py in two worker processes, so the bracket moves on while the human plays.
+The field follows the current metagame (data/meta.json): each AI player's deck is drawn with the Legend's share of the
+decklists of the last big tournaments, so a rare deck shows up now and then and a Legend nobody plays never does.
+The human plays their matches in ordinary rooms against the AI at the chosen level (server/app.py). The other matches
+are decided from the Legends' tournament results (share of matches won, tier), so the decks at the top of the meta are
+the ones that tend to reach the late rounds. A round's AI matches are decided when the human reaches that round.
 State: one tournament at a time, kept in data/tournament.json (survives a server restart).
 """
 import json
+import math
 import os
-import queue
 import random
-import subprocess
-import sys
 import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FILE = os.path.join(ROOT, 'data', 'tournament.json')
-SIM = os.path.join(ROOT, 'ai', 'tour_sim.py')
+META = os.path.join(ROOT, 'data', 'meta.json')
 SIZES = (8, 16, 32, 64)
-WORKERS = 2
 NAMES = ['Kestrel', 'Nyx', 'Orrin', 'Sable', 'Tavi', 'Vesper', 'Wren', 'Yuna', 'Zephyr', 'Arlo', 'Brielle', 'Cassian', 'Dario', 'Elora', 'Faelan',
          'Gideon', 'Halia', 'Ilya', 'Juno', 'Kaito', 'Lysandre', 'Mira', 'Nolan', 'Odessa', 'Pax', 'Quill', 'Rhea', 'Soren', 'Talia', 'Ulric',
-         'Vael', 'Wynn', 'Xara', 'Yorick', 'Zelie', 'Alaric', 'Bastien', 'Ciel', 'Dahlia', 'Ezio', 'Freya', 'Garrick', 'Hana', 'Isolde', 'Jory',
-         'Kira', 'Leto', 'Maelle', 'Nils', 'Oriane', 'Piers', 'Quinn', 'Rook', 'Selene', 'Tobin', 'Uma', 'Vex', 'Willa', 'Xander', 'Ysolde',
+         'Vael', 'Wynn', 'Xara', 'Yannick', 'Zelie', 'Alaric', 'Bastien', 'Ciel', 'Dahlia', 'Ezio', 'Freya', 'Garrick', 'Hana', 'Isolde', 'Jory',
+         'Kira', 'Leto', 'Maelle', 'Nils', 'Oriane', 'Piers', 'Quinn', 'Rook', 'Selene', 'Tobin', 'Uma', 'Vesna', 'Willa', 'Xander', 'Ysolde',
          'Zarek', 'Anouk', 'Bram']
+TIER_BONUS = {'S': 0.4, 'A': 0.2, 'B': 0.0, 'C': 0.0}  # tier S also means many decks in the top 32, not only matches won
+SHARPNESS = 2.5  # how much the stronger deck is favoured (1: the raw win rates; higher: the meta's best go further)
 
 _lock = threading.RLock()
 _T = None  # the current tournament (dict, JSON as saved)
-_jobs = queue.Queue()
-_queued = set()  # (tournament id, round, match) handed to a worker and not back yet
-_threads = []
+
+
+def meta():
+    """{deck id: {decks, wr, tier}}: the Legends played in the current metagame."""
+    with open(META, encoding='utf-8') as f:
+        return json.load(f)['legends']
+
+
+def strength(m):
+    """A deck's strength from its results: win rate pulled toward 50% when few decks were played (20 decks' worth)."""
+    wr = m['wr'] if m.get('wr') is not None else 0.5
+    wr = (wr * m['decks'] + 0.5 * 20) / (m['decks'] + 20)
+    return math.log(wr / (1 - wr)) + TIER_BONUS.get(m.get('tier'), 0)
+
+
+def win_prob(sa, sb):
+    return 1 / (1 + math.exp(-SHARPNESS * (sa - sb)))
 
 
 def _save():
@@ -40,7 +56,7 @@ def _save():
 
 
 def load():
-    """At start-up: the saved tournament, its AI matches queued again."""
+    """At start-up: the saved tournament."""
     global _T
     with _lock:
         if _T is None and os.path.exists(FILE):
@@ -52,7 +68,6 @@ def load():
             if _T:
                 for m in (m for rd in _T['rounds'] for m in rd):
                     m['room'] = None  # rooms do not survive a restart: the human's match is replayed from the start
-                _feed()
         return _T
 
 
@@ -61,16 +76,23 @@ def current():
         return _T
 
 
-def new(me, deck, size, level, bo, pool, rng=random):
-    """me: the human's name; deck: {id, name}; pool: decks the AI players draw from ({id, name})."""
+def new(me, deck, size, level, bo, pool, rng=random, legends=None):
+    """me: the human's name; deck: {id, name}; pool: the decks that exist ({id, name}); legends: meta() by default.
+    The AI players' decks are drawn among the pool's metagame Legends, weighted by how many were played."""
     global _T
     if size not in SIZES:
         raise ValueError('Taille de tournoi : 8, 16, 32 ou 64 joueurs.')
+    legends = legends if legends is not None else meta()
+    field = [d for d in pool if d['id'] in legends]
+    if not field:
+        raise ValueError('Aucun deck du métagame disponible')
     n = size - 1
-    picks = rng.sample(pool, n) if len(pool) >= n else [rng.choice(pool) for _ in range(n)]
+    picks = rng.choices(field, weights=[legends[d['id']]['decks'] for d in field], k=n)
     names = rng.sample(NAMES, n)
-    players = [dict(name=me, deck=deck['id'], deckName=deck['name'], me=True)]
-    players += [dict(name=names[k], deck=picks[k]['id'], deckName=picks[k]['name'], me=False) for k in range(n)]
+    sm = legends.get(deck['id'])
+    players = [dict(name=me, deck=deck['id'], deckName=deck['name'], me=True, tier=sm and sm['tier'])]
+    players += [dict(name=names[k], deck=p['id'], deckName=p['name'], me=False, tier=legends[p['id']]['tier'],
+                     s=strength(legends[p['id']])) for k, p in enumerate(picks)]
     order = list(range(size))
     rng.shuffle(order)
     rounds, k = [], size
@@ -81,8 +103,8 @@ def new(me, deck, size, level, bo, pool, rng=random):
         m['a'], m['b'] = order[2 * i], order[2 * i + 1]
     with _lock:
         _T = dict(id=f'{int(time.time() * 1000):x}', size=size, level=level, bo=bo, players=players, rounds=rounds, champion=None)
+        _advance(_T, rng)
         _save()
-        _feed()
         return _T
 
 
@@ -127,6 +149,19 @@ def record(T, k, i, wins_a, wins_b):
         T['champion'] = m['w']
 
 
+def _advance(T, rng=random):
+    """Decides the AI matches up to the round the human is in (all of them once the human is out). Rounds go in
+    order, so a decided match fills its slot in the next round before that round is looked at."""
+    h = next((k for k, rd in enumerate(T['rounds']) for m in rd if m['w'] is None and 0 in (m['a'], m['b'])), len(T['rounds']))
+    need = T['bo'] // 2 + 1
+    for k in range(min(h + 1, len(T['rounds']))):
+        for i, m in enumerate(T['rounds'][k]):
+            if m['w'] is None and m['a'] is not None and m['b'] is not None and 0 not in (m['a'], m['b']):
+                a, b = T['players'][m['a']], T['players'][m['b']]
+                lose = rng.randrange(need)  # games the loser takes: 0 in BO1, 0 or 1 in BO3
+                record(T, k, i, *((need, lose) if rng.random() < win_prob(a['s'], b['s']) else (lose, need)))
+
+
 def human_result(tid, k, i, mine, theirs):
     """Called by the server when the human's match ends (or is abandoned: 0 to 1)."""
     with _lock:
@@ -134,10 +169,9 @@ def human_result(tid, k, i, mine, theirs):
         if not T or T['id'] != tid:
             return
         m = T['rounds'][k][i]
-        me_a = m['a'] == 0
-        record(T, k, i, *((mine, theirs) if me_a else (theirs, mine)))
+        record(T, k, i, *((mine, theirs) if m['a'] == 0 else (theirs, mine)))
+        _advance(T)
         _save()
-        _feed()
 
 
 def set_room(tid, k, i, tag):
@@ -145,56 +179,6 @@ def set_room(tid, k, i, tag):
         if _T and _T['id'] == tid:
             _T['rounds'][k][i]['room'] = tag
             _save()
-
-
-# ---------- AI vs AI matches: worker processes ----------
-def _feed():
-    """Queues every AI match whose two players are known (the caller holds the lock)."""
-    T = _T
-    for k, rd in enumerate(T['rounds']):
-        for i, m in enumerate(rd):
-            key = (T['id'], k, i)
-            if m['w'] is None and m['a'] is not None and m['b'] is not None and 0 not in (m['a'], m['b']) and key not in _queued:
-                _queued.add(key)
-                _jobs.put(key)
-    while len(_threads) < WORKERS:
-        t = threading.Thread(target=_work, daemon=True)
-        _threads.append(t)
-        t.start()
-
-
-def _work():
-    proc = None
-    while True:
-        key = _jobs.get()
-        with _lock:
-            T = _T
-            ok = T and T['id'] == key[0]
-            if ok:
-                m = T['rounds'][key[1]][key[2]]
-                job = dict(decks=[T['players'][m['a']]['deck'], T['players'][m['b']]['deck']], bo=T['bo'], seed=hash(key) & 0x7fffffff)
-        if not ok:
-            _queued.discard(key)
-            continue
-        res = None
-        try:
-            if proc is None or proc.poll() is not None:
-                proc = subprocess.Popen([sys.executable, '-u', SIM], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8', cwd=ROOT)
-            proc.stdin.write(json.dumps(job) + '\n')
-            proc.stdin.flush()
-            res = json.loads(proc.stdout.readline() or '{}')
-        except (OSError, ValueError):
-            proc = None
-        wins = res.get('wins') if res else None
-        if not wins:  # the worker failed: the match is decided by a coin flip, the bracket never stalls
-            wins = [1, 0] if random.random() < 0.5 else [0, 1]
-            print(f'Tournoi : match simulé indisponible ({(res or {}).get("error", "processus")}), vainqueur tiré au sort.', file=sys.stderr, flush=True)
-        with _lock:
-            _queued.discard(key)
-            if _T and _T['id'] == key[0]:
-                record(_T, key[1], key[2], *wins)
-                _save()
-                _feed()
 
 
 def view(T):

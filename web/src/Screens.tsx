@@ -252,7 +252,7 @@ export function LobbyScreen() {
 }
 
 /* ================= tournament: register, then the bracket (server/tournament.py) ================= */
-type TourP = { name: string; deck: string; deckName: string; me: boolean };
+type TourP = { name: string; deck: string; deckName: string; me: boolean; tier?: string | null };
 type TourM = { a: number | null; b: number | null; w: number | null; score: number[] | null; room: string | null };
 type Tour = { id: string; size: number; level: string; bo: number; players: TourP[]; rounds: TourM[][]; champion: number | null;
   next: { round: number; match: number; op: number } | null; out: number | null; done: number; total: number };
@@ -275,7 +275,7 @@ function TourRegister({ onDone }: { onDone: (t: Tour) => void }) {
       <label>{T('Format')}<select value={bo} onChange={e => { setBo(+e.target.value); local.set('tourBo', +e.target.value); }}>{[1, 3].map(n => <option key={n} value={n}>{n === 1 ? T('BO1 (une partie)') : T('BO3 (deux manches gagnantes)')}</option>)}</select></label></div>
     <div className="tour-sizes">{[8, 16, 32, 64].map(n => <button key={n} className={'lvl' + (size === n ? ' on' : '')} onClick={() => { setSize(n); local.set('tourSize', n); }}><b>{n}</b><span>{`joueurs · ${Math.log2(n)} tours`}</span></button>)}</div>
     <div className="levels">{LEVELS.map(([k, t, d]) => <button key={k} className={'lvl ' + k + (level === k ? ' on' : '')} onClick={() => { setLevel(k); local.set('tourLevel', k); }}><b>{T(t)}</b><span>{T(d)}</span></button>)}</div>
-    <p className="tour-note">Tous vos adversaires ont ce niveau. Les matchs entre joueurs IA se jouent en même temps que les vôtres.</p>
+    <p className="tour-note">Tous vos adversaires ont ce niveau. Leurs decks suivent le métagame actuel (Showdowns de Budapest et Manila, après les bans) : plus une légende est jouée, plus vous la croiserez, et les meilleures vont plus loin dans le tableau.</p>
     <button className="btn gold big" disabled={busy} onClick={go}>{busy ? 'Inscription…' : 'S’inscrire et lancer le tournoi'}</button>
   </div>;
 }
@@ -283,7 +283,7 @@ function Bracket({ t }: { t: Tour }) {
   const P = (i: number | null, m: TourM, side: 0 | 1) => {
     if (i == null) return <div className="tp tbd">—</div>;
     const p = t.players[i], won = m.w === i, lost = m.w != null && m.w !== i;
-    return <div className={'tp' + (p.me ? ' me' : '') + (won ? ' won' : '') + (lost ? ' lost' : '')}><b>{p.name}</b><i>{p.deckName}</i>{m.score ? <em>{m.score[side]}</em> : null}</div>;
+    return <div className={'tp' + (p.me ? ' me' : '') + (won ? ' won' : '') + (lost ? ' lost' : '')}><b>{p.name}</b><i>{p.deckName}{p.tier && p.tier !== 'C' ? <span className={'tier t' + p.tier}>{p.tier}</span> : null}</i>{m.score ? <em>{m.score[side]}</em> : null}</div>;
   };
   return <div className="bracket">{t.rounds.map((rd, k) => <div className="bcol" key={k}><h4>{roundName(k, t.rounds.length)}</h4>
     <div className="bmatches">{rd.map((m, i) => <div key={i} className={'bm' + (m.a === 0 || m.b === 0 ? ' mine' : '') + (m.w == null && m.a != null && m.b != null ? ' live' : '')}>{P(m.a, m, 0)}{P(m.b, m, 1)}</div>)}</div>

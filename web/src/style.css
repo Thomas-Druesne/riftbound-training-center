@@ -1106,3 +1106,5 @@ body.dragging-hidden .bf .bfhidden.me:empty::after { content: '?'; margin: auto;
 .tp.won { background: #f5c84b14; } .tp.won em { color: var(--gold); }
 .tp.lost { opacity: .45; }
 .tp.tbd { color: var(--mut); opacity: .5; }
+.tp .tier { margin-left: 6px; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; border: 1px solid currentColor; }
+.tp .tier.tS { color: var(--gold); } .tp .tier.tA { color: #8fe8c8; } .tp .tier.tB { color: var(--mut); }
