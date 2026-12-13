@@ -276,15 +276,30 @@ const arrowLinks = (): [string, string, string][] => {
   if (!S.v) return [];
   const links: [string, string, string][] = (S.v.chain || []).flatMap((c: any) => ((c.cb && c.cb.targets) || []).map((t: string) => [c.iid, t, c.cb.by]));
   if (S.cast) for (const t of S.cast.picks) links.push([S.cast.iid, t, S.me]);
+  // targets the opponent actually hit (abilities, units, effects chosen on resolution): shown AIM_MS after they appear
+  const now = Date.now(), first = !aimInit;
+  aimInit = true;
+  for (const a of S.v.aims || []) {
+    const k = `${a.n}:${a.src}:${a.to}`; // a rematch counts from 1 again
+    if (!aimSeen.has(k)) aimSeen.set(k, first ? 0 : now); // the ones already there when the page loads stay hidden
+    if (a.by !== S.me && now - aimSeen.get(k)! < AIM_MS) links.push([a.src, a.to, a.by]);
+  }
   return links;
 };
-const cardEl = (iid: string) => document.querySelector(`#board [data-iid="${iid}"], #stack [data-iid="${iid}"]`);
+const AIM_MS = 4000, aimSeen = new Map<string, number>();
+let aimTimer = 0, aimInit = false;
+// the source may have left the board (a spell now in its owner's trash): the arrow starts from that pile
+const cardEl = (iid: string, by?: string) => document.querySelector(`#board [data-iid="${iid}"], #stack [data-iid="${iid}"]`) || (by ? document.querySelector(`[data-pile="${by}:trash"]`) : null);
 export function drawArrows() {
   const g = document.querySelector('#arrows > g'); if (!g) return;
   g.innerHTML = '';
   if (!S.v || S.screen !== 'game') return;
+  // redraw when the oldest shown aim expires
+  const left = [...aimSeen.values()].map(t => t + AIM_MS - Date.now()).filter(t => t > 0);
+  clearTimeout(aimTimer);
+  if (left.length) aimTimer = window.setTimeout(drawArrows, Math.min(...left) + 30);
   for (const [from, to, by] of arrowLinks()) {
-    const a = cardEl(from), b = cardEl(to);
+    const a = cardEl(from, by), b = cardEl(to);
     if (!a || !b) continue;
     const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
     const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2, x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;

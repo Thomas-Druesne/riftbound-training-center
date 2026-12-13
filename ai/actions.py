@@ -351,7 +351,7 @@ def _board(s, p, iid):
         s.cd, s.history, s.log = cd, h, lg
     # shortcut: the per-turn play counters are left out, so a spell cast only to enable a "played N spells" card counts
     # as pointless; worth tracking if a deck relies on it
-    for k in ('log', 'history', 'rev', 'seq', 'iid', 'chain', 'pending', 'showdown', 'cd', 'lastAct', 'focus', 'typesT', 'played', 'spentP', 'spells'):
+    for k in ('log', 'history', 'rev', 'seq', 'iid', 'chain', 'pending', 'showdown', 'cd', 'lastAct', 'focus', 'typesT', 'played', 'spentP', 'spells', 'aims', 'aimSeq'):
         d.pop(k, None)
     for k in ('fxQueue', 'fxRun', 'curFx'):  # engine bookkeeping: None or empty once everything has resolved
         if not d.get(k):
