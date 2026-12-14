@@ -1,27 +1,28 @@
 # Réglage de l’IA par auto-apprentissage — Adversaire confirmé (profil `hard`)
 
-Dernière session : 2026-12-12 20:10 UTC · 663 essais · 7 adoptés · 199800 parties · 300 min max · 4 processus.
-Total depuis le début : 867400 parties.
-Poids appris contre poids de départ : **47.9 %** de victoires sur 400 parties.
+Dernière session : 2026-12-14 20:09 UTC · 662 essais · 7 adoptés · 201000 parties · 300 min max · 4 processus.
+Total depuis le début : 1068000 parties.
+Poids appris contre poids de départ : **45.9 %** de victoires sur 400 parties.
 
 ## Poids actuels (différents des valeurs de départ)
 
 | Poids | Départ | Actuel |
 |---|---|---|
-| ev_might | 0.6 | 0.63 |
-| ev_units | 0.3 | 0.287 |
-| ev_ctrl | 1.5 | 1.532 |
-| ev_drew | 0.8 | 0.478 |
-| st_near | 2 | 1.385 |
+| ev_might | 0.6 | 0.705 |
+| ev_units | 0.3 | 0.507 |
+| ev_ctrl | 1.5 | 1.238 |
+| ev_drew | 0.8 | 0.409 |
+| st_near | 2 | 1.23 |
 | st_ctrl | 2.5 | 2.035 |
 | st_might | 0.6 | 0.554 |
 | st_hand | 0.8 | 1.134 |
 | st_runes | 0.3 | 0.491 |
-| uv_kw | 1.2 | 0.587 |
-| uv_gank | 0.5 | 0.789 |
+| uv_kw | 1.2 | 0.925 |
+| uv_tank | 1 | 1.212 |
+| uv_gank | 0.5 | 0.688 |
 | bv_gank | 0.6 | 0.599 |
-| uv_champ | 1 | 1.36 |
-| uv_ready | 0.8 | 0.913 |
+| uv_champ | 1 | 1.389 |
+| uv_ready | 0.8 | 0.467 |
 | uv_adv | 1.5 | 1.793 |
 | marginLethal | 2.5 | 2.714 |
 | remPen | 0.6 | 0.617 |
@@ -31,7 +32,7 @@ Poids appris contre poids de départ : **47.9 %** de victoires sur 400 parties.
 
 ## Qualité de jeu des poids actuels (toutes les parties de la session)
 
-- Actions refusées par le moteur : 1742847 (8.72 par partie)
+- Actions refusées par le moteur : 26958906 (134.12 par partie)
 - Parties bloquées : 0
 - Erreurs : 0
 
@@ -39,713 +40,719 @@ Cartes gardées en main en fin de tour alors qu’elles étaient payables (hors 
 
 | Carte | Fins de tour payable en main | Fins de tour en main |
 |---|---|---|
-| Seal of Focus | 970 | 1166 |
-| Seal of Strength | 1347 | 1636 |
-| Seal of Unity | 1658 | 2424 |
-| Lightning Rush | 8133 | 12846 |
-| Seal of Rage | 1691 | 2718 |
-| Charm | 40746 | 65507 |
-| Bellows Breath | 41138 | 66410 |
-| Twilight Shroud | 18385 | 30111 |
-| Factory Recall | 5212 | 9397 |
-| Cleave | 10412 | 20071 |
-| Temptation | 555 | 1116 |
-| Steel Paws | 3676 | 7510 |
-| Blood Rush | 3390 | 6997 |
-| Punch First | 54787 | 121449 |
-| Consuming Curse | 1271 | 2923 |
-| Showstopper, Sett | 2592 | 5977 |
-| Ride the Wind | 11818 | 27454 |
-| Vault Breaker | 3053 | 7121 |
-| Acceptable Losses | 1438 | 3370 |
-| Hextech Ray | 5865 | 13765 |
+| Seal of Discord | 1462 | 1759 |
+| Seal of Focus | 1006 | 1216 |
+| Seal of Strength | 1358 | 1665 |
+| Seal of Unity | 1568 | 2259 |
+| Bellows Breath | 42996 | 67391 |
+| Seal of Rage | 1760 | 2779 |
+| Charm | 38289 | 62366 |
+| Twilight Shroud | 13688 | 22961 |
+| Factory Recall | 5553 | 9648 |
+| Lightning Rush | 6108 | 11260 |
+| Cleave | 12541 | 23750 |
+| Temptation | 564 | 1070 |
+| Blood Rush | 5603 | 10958 |
+| Steel Paws | 4076 | 8587 |
+| Vault Breaker | 3143 | 6823 |
+| Consuming Curse | 1262 | 2797 |
+| Improvised Projectile | 1914 | 4350 |
+| Punch First | 48556 | 110831 |
+| Death Mark | 3304 | 7635 |
+| Nazuman Ntofo | 2738 | 6416 |
 
 Ciblages suspects (un pump sur l’ennemi, un sort nuisible sur sa propre unité) — souvent un bug de l’IA :
 
 | Carte : ciblage | Fois |
 |---|---|
-| Gust : hand sur ma propre unité (en combat) | 2946 |
-| Gust : hand sur ma propre unité | 1574 |
-| Blastcone Fae : might sur ma propre unité | 910 |
-| Fight or Flight : recall sur ma propre unité | 197 |
-| Solari Shieldbearer : stun sur ma propre unité | 152 |
-| War Scout : pump sur une unité ennemie | 148 |
-| Fight or Flight : recall sur ma propre unité (en combat) | 132 |
-| Piercing Light : dmg sur ma propre unité | 36 |
-| Improvised Projectile : dmg sur ma propre unité | 30 |
-| Rebuke : hand sur ma propre unité (en combat) | 15 |
-| Wind and Ghosts : hand sur ma propre unité (en combat) | 2 |
+| Gust : hand sur ma propre unité (en combat) | 2539 |
+| Gust : hand sur ma propre unité | 1239 |
+| Blastcone Fae : might sur ma propre unité | 883 |
+| War Scout : pump sur une unité ennemie | 208 |
+| Fight or Flight : recall sur ma propre unité | 157 |
+| Solari Shieldbearer : stun sur ma propre unité | 144 |
+| Fight or Flight : recall sur ma propre unité (en combat) | 102 |
+| Piercing Light : dmg sur ma propre unité | 82 |
+| Improvised Projectile : dmg sur ma propre unité | 41 |
+| Rebuke : hand sur ma propre unité (en combat) | 28 |
+| Wind and Ghosts : hand sur ma propre unité (en combat) | 3 |
 
 ## Essais de cette session
 
 | # | Changement | Score du challenger | Résultat |
 |---|---|---|---|
-| 1 | uv_champ 1.161 → 1.274, ev_might 0.63 → 0.7 | 51.1 % sur 400 | rejeté |
-| 2 | st_hand 0.966 → 0.842 | 50.3 % sur 400 | rejeté |
-| 3 | uv_adv 1.5 → 2.047, st_ctrl 2.033 → 2.168, ev_drew 0.627 → 0.654 | 50.4 % sur 400 | rejeté |
-| 4 | marginLethal 2.714 → 4.349, ev_ctrl 1.597 → 1.951 | 47.5 % sur 200 | rejeté |
-| 5 | ev_drew 0.627 → 0.557, ev_might 0.63 → 0.578, uv_ready 0.913 → 0.663 | 53.1 % sur 600 | rejeté |
-| 6 | ev_drew 0.627 → 0.796 | 51.9 % sur 400 | rejeté |
-| 7 | uv_tank 1 → 0.897 | 49.3 % sur 200 | rejeté |
-| 8 | uv_adv 1.5 → 1.415, uv_kw 1.2 → 0.707 | 55.2 % sur 600 | **adopté** |
-| 9 | uv_adv 1.415 → 1.027, ev_ctrl 1.597 → 1.197, bv_gank 0.715 → 0.615 | 50.5 % sur 200 | rejeté |
-| 10 | uv_ready 0.913 → 1.121, st_runes 0.491 → 0.647, uv_tank 1 → 0.904 | 51.8 % sur 400 | rejeté |
-| 11 | uv_tank 1 → 0.711, uv_kw 0.707 → 1.057, ev_units 0.287 → 0.369 | 51.7 % sur 600 | rejeté |
-| 12 | ev_might 0.63 → 0.819, st_might 0.612 → 0.402 | 46.0 % sur 200 | rejeté |
-| 13 | uv_ready 0.913 → 1.754, st_hand 0.966 → 0.806, st_might 0.612 → 0.405 | 54.3 % sur 600 | rejeté |
-| 14 | st_might 0.612 → 0.272 | 49.5 % sur 200 | rejeté |
-| 15 | uv_gank 0.789 → 0.622, st_runes 0.491 → 0.799 | 52.6 % sur 400 | rejeté |
-| 16 | uv_adv 1.415 → 2.212 | 52.1 % sur 600 | rejeté |
-| 17 | uv_ready 0.913 → 1.355, st_might 0.612 → 0.509 | 47.5 % sur 200 | rejeté |
-| 18 | remPen 0.617 → 0.363, bv_gank 0.715 → 0.425 | 52.9 % sur 400 | rejeté |
-| 19 | st_might 0.612 → 0.757, uv_adv 1.415 → 1.038 | 43.8 % sur 200 | rejeté |
-| 20 | marginLethal 2.714 → 3.295, uv_adv 1.415 → 2.055 | 49.8 % sur 200 | rejeté |
-| 21 | st_ctrl 2.033 → 1.924 | 50.5 % sur 200 | rejeté |
-| 22 | ev_might 0.63 → 0.661, uv_champ 1.161 → 1.306 | 51.3 % sur 600 | rejeté |
-| 23 | st_might 0.612 → 0.355, ev_might 0.63 → 0.343 | 49.8 % sur 200 | rejeté |
-| 24 | remPen 0.617 → 0.491, uv_ready 0.913 → 0.848, margin 1.5 → 1.283 | 49.5 % sur 200 | rejeté |
-| 25 | ev_might 0.63 → 0.641 | 48.3 % sur 200 | rejeté |
-| 26 | ev_units 0.287 → 0.257 | 50.0 % sur 200 | rejeté |
-| 27 | st_ctrl 2.033 → 1.217 | 50.5 % sur 200 | rejeté |
-| 28 | ev_ctrl 1.597 → 1.744, bv_gank 0.715 → 0.602 | 50.9 % sur 400 | rejeté |
-| 29 | st_hand 0.966 → 1.066, st_runes 0.491 → 0.406 | 48.5 % sur 400 | rejeté |
-| 30 | margin 1.5 → 1.509 | 50.0 % sur 400 | rejeté |
-| 31 | uv_kw 0.707 → 0.964, trap 0.26 → 0.213 | 39.5 % sur 200 | rejeté |
-| 32 | st_runes 0.491 → 0.556, st_might 0.612 → 0.608 | 52.6 % sur 600 | rejeté |
-| 33 | ev_ctrl 1.597 → 1.221 | 46.0 % sur 200 | rejeté |
-| 34 | bv_gank 0.715 → 0.933, ev_drew 0.627 → 0.676 | 52.7 % sur 600 | rejeté |
-| 35 | ev_might 0.63 → 0.832 | 46.0 % sur 200 | rejeté |
-| 36 | ev_might 0.63 → 0.698, uv_champ 1.161 → 1.321 | 51.8 % sur 400 | rejeté |
-| 37 | ev_might 0.63 → 0.819, ev_units 0.287 → 0.225 | 50.6 % sur 400 | rejeté |
-| 38 | bv_gank 0.715 → 0.801 | 50.8 % sur 400 | rejeté |
-| 39 | st_might 0.612 → 0.664, uv_ready 0.913 → 1.049 | 51.9 % sur 400 | rejeté |
-| 40 | st_hand 0.966 → 1.01, uv_ready 0.913 → 0.992 | 47.3 % sur 200 | rejeté |
-| 41 | ev_ctrl 1.597 → 1.718, margin 1.5 → 1.978, ev_drew 0.627 → 0.444 | 50.0 % sur 200 | rejeté |
-| 42 | ev_ctrl 1.597 → 1.164, marginLethal 2.714 → 4.856, ab 0.5 → 0.476 | 49.8 % sur 200 | rejeté |
-| 43 | st_ctrl 2.033 → 1.583, uv_ready 0.913 → 0.986, st_hand 0.966 → 0.857 | 51.5 % sur 400 | rejeté |
-| 44 | ev_units 0.287 → 0.36, st_might 0.612 → 0.586 | 50.9 % sur 400 | rejeté |
-| 45 | st_near 1.385 → 1.805 | 50.5 % sur 200 | rejeté |
-| 46 | ev_drew 0.627 → 0.445, trap 0.26 → 0.282, st_near 1.385 → 1.401 | 47.3 % sur 200 | rejeté |
-| 47 | margin 1.5 → 1.067, ev_drew 0.627 → 1.045, st_hand 0.966 → 1.129 | 44.0 % sur 200 | rejeté |
-| 48 | ev_might 0.63 → 0.951, ev_units 0.287 → 0.464 | 51.5 % sur 400 | rejeté |
-| 49 | st_hand 0.966 → 1.347 | 50.3 % sur 200 | rejeté |
-| 50 | st_might 0.612 → 0.33, st_ctrl 2.033 → 1.78 | 49.8 % sur 200 | rejeté |
-| 51 | st_near 1.385 → 1.82 | 47.8 % sur 200 | rejeté |
-| 52 | uv_kw 0.707 → 0.943, ev_might 0.63 → 0.685, bv_gank 0.715 → 0.855 | 46.5 % sur 200 | rejeté |
-| 53 | ev_ctrl 1.597 → 1.14, remPen 0.617 → 0.638, ev_drew 0.627 → 0.276 | 50.4 % sur 400 | rejeté |
-| 54 | ev_drew 0.627 → 0.403 | 47.0 % sur 200 | rejeté |
-| 55 | play 1.547 → 1.841, remPen 0.617 → 0.718 | 49.5 % sur 400 | rejeté |
-| 56 | st_ctrl 2.033 → 2.388 | 50.5 % sur 200 | rejeté |
-| 57 | st_hand 0.966 → 1.263 | 51.1 % sur 400 | rejeté |
-| 58 | ev_might 0.63 → 0.645, ev_units 0.287 → 0.337 | 51.0 % sur 400 | rejeté |
-| 59 | st_hand 0.966 → 0.643 | 45.5 % sur 200 | rejeté |
-| 60 | uv_ready 0.913 → 1.233, uv_champ 1.161 → 0.968, bv_gank 0.715 → 0.8 | 52.1 % sur 600 | rejeté |
-| 61 | bv_gank 0.715 → 0.63, st_ctrl 2.033 → 2.649, marginLethal 2.714 → 2.414 | 51.5 % sur 400 | rejeté |
-| 62 | uv_champ 1.161 → 0.732 | 47.8 % sur 200 | rejeté |
-| 63 | bv_gank 0.715 → 1.045, ev_might 0.63 → 0.478, ev_units 0.287 → 0.239 | 51.8 % sur 600 | rejeté |
-| 64 | uv_tank 1 → 0.676, uv_ready 0.913 → 0.836, ev_might 0.63 → 0.808 | 50.5 % sur 200 | rejeté |
-| 65 | st_ctrl 2.033 → 1.612, uv_adv 1.415 → 1.756, marginLethal 2.714 → 4.551 | 47.8 % sur 200 | rejeté |
-| 66 | marginLethal 2.714 → 2.232, ev_might 0.63 → 0.69 | 49.0 % sur 200 | rejeté |
-| 67 | uv_adv 1.415 → 1.121, ev_units 0.287 → 0.192, remPen 0.617 → 0.4 | 53.3 % sur 600 | rejeté |
-| 68 | ev_ctrl 1.597 → 1.664 | 45.3 % sur 200 | rejeté |
-| 69 | play 1.547 → 2.442, marginLethal 2.714 → 2.363 | 50.8 % sur 600 | rejeté |
-| 70 | ev_might 0.63 → 0.544 | 50.6 % sur 400 | rejeté |
-| 71 | bv_gank 0.715 → 0.755 | 53.8 % sur 600 | rejeté |
-| 72 | uv_champ 1.161 → 1.835 | 49.5 % sur 200 | rejeté |
-| 73 | ev_units 0.287 → 0.258, uv_champ 1.161 → 1.123 | 52.6 % sur 400 | rejeté |
-| 74 | remPen 0.617 → 0.726 | 49.0 % sur 200 | rejeté |
-| 75 | margin 1.5 → 1.723, marginLethal 2.714 → 4.441, ev_drew 0.627 → 0.646 | 49.4 % sur 400 | rejeté |
-| 76 | uv_champ 1.161 → 1.173, marginLethal 2.714 → 4.768, margin 1.5 → 2.696 | 42.0 % sur 200 | rejeté |
-| 77 | ev_ctrl 1.597 → 2.09, uv_tank 1 → 0.853 | 52.1 % sur 400 | rejeté |
-| 78 | ab 0.5 → 0.358 | 51.5 % sur 400 | rejeté |
-| 79 | trap 0.26 → 0.249 | 52.5 % sur 400 | rejeté |
-| 80 | st_ctrl 2.033 → 2.063 | 49.0 % sur 200 | rejeté |
-| 81 | margin 1.5 → 1.261, bv_gank 0.715 → 0.883, ev_might 0.63 → 0.551 | 52.8 % sur 600 | rejeté |
-| 82 | trap 0.26 → 0.235, ev_might 0.63 → 0.662, uv_tank 1 → 1.395 | 52.0 % sur 400 | rejeté |
-| 83 | ev_might 0.63 → 0.563, uv_gank 0.789 → 0.857 | 49.8 % sur 200 | rejeté |
-| 84 | bv_gank 0.715 → 0.41 | 48.5 % sur 200 | rejeté |
-| 85 | ev_ctrl 1.597 → 1.717, st_hand 0.966 → 1.368, marginLethal 2.714 → 2.581 | 51.3 % sur 400 | rejeté |
-| 86 | uv_tank 1 → 1.688, uv_ready 0.913 → 0.525, st_might 0.612 → 0.453 | 50.5 % sur 200 | rejeté |
-| 87 | st_ctrl 2.033 → 1.348, st_hand 0.966 → 1.286, uv_champ 1.161 → 1.296 | 52.7 % sur 600 | rejeté |
-| 88 | st_might 0.612 → 0.981, ev_units 0.287 → 0.326 | 47.3 % sur 200 | rejeté |
-| 89 | ev_drew 0.627 → 0.468, st_ctrl 2.033 → 1.817 | 49.3 % sur 200 | rejeté |
-| 90 | uv_gank 0.789 → 0.846, st_ctrl 2.033 → 2.057 | 44.5 % sur 200 | rejeté |
-| 91 | uv_kw 0.707 → 0.536 | 44.0 % sur 200 | rejeté |
-| 92 | st_hand 0.966 → 0.966, st_ctrl 2.033 → 1.42 | 50.5 % sur 200 | rejeté |
-| 93 | uv_ready 0.913 → 0.768, ev_ctrl 1.597 → 1.596, ev_drew 0.627 → 0.785 | 45.0 % sur 200 | rejeté |
-| 94 | uv_kw 0.707 → 0.66, uv_adv 1.415 → 1.305, st_might 0.612 → 0.526 | 47.0 % sur 200 | rejeté |
-| 95 | marginLethal 2.714 → 2.846, st_ctrl 2.033 → 3.185, margin 1.5 → 2 | 43.8 % sur 200 | rejeté |
-| 96 | uv_kw 0.707 → 1.384, ev_units 0.287 → 0.593 | 50.5 % sur 200 | rejeté |
-| 97 | trap 0.26 → 0.307, ev_drew 0.627 → 0.423, st_runes 0.491 → 0.42 | 53.5 % sur 600 | rejeté |
-| 98 | st_runes 0.491 → 0.423 | 50.5 % sur 200 | rejeté |
-| 99 | st_might 0.612 → 0.494, ev_drew 0.627 → 0.818, ev_might 0.63 → 1.019 | 50.9 % sur 600 | rejeté |
-| 100 | uv_ready 0.913 → 0.938, st_might 0.612 → 0.594, st_ctrl 2.033 → 1.631 | 52.5 % sur 400 | rejeté |
-| 101 | ev_might 0.63 → 0.645, uv_tank 1 → 1.469 | 52.0 % sur 400 | rejeté |
-| 102 | ev_might 0.63 → 0.595, uv_gank 0.789 → 0.601 | 50.8 % sur 200 | rejeté |
-| 103 | ev_ctrl 1.597 → 1.796 | 52.1 % sur 600 | rejeté |
-| 104 | marginLethal 2.714 → 3.397 | 51.0 % sur 400 | rejeté |
-| 105 | uv_gank 0.789 → 1.099, uv_champ 1.161 → 1.551 | 51.4 % sur 400 | rejeté |
-| 106 | st_ctrl 2.033 → 1.59, ev_might 0.63 → 0.553, st_might 0.612 → 0.539 | 48.0 % sur 400 | rejeté |
-| 107 | bv_gank 0.715 → 0.884, st_runes 0.491 → 0.381 | 47.9 % sur 400 | rejeté |
-| 108 | margin 1.5 → 1.24, st_ctrl 2.033 → 1.835 | 50.5 % sur 200 | rejeté |
-| 109 | st_ctrl 2.033 → 1.198, st_near 1.385 → 2.722, bv_gank 0.715 → 0.842 | 50.6 % sur 400 | rejeté |
-| 110 | st_runes 0.491 → 0.56 | 50.3 % sur 200 | rejeté |
-| 111 | uv_gank 0.789 → 0.593 | 48.5 % sur 200 | rejeté |
-| 112 | ev_units 0.287 → 0.332, marginLethal 2.714 → 2.816, margin 1.5 → 1.53 | 50.5 % sur 200 | rejeté |
-| 113 | remPen 0.617 → 0.346, trap 0.26 → 0.191, st_hand 0.966 → 0.742 | 50.3 % sur 200 | rejeté |
-| 114 | uv_adv 1.415 → 1.377 | 48.0 % sur 200 | rejeté |
-| 115 | ev_ctrl 1.597 → 3.466, uv_adv 1.415 → 1.939 | 54.0 % sur 600 | rejeté |
-| 116 | ev_might 0.63 → 0.862, ev_units 0.287 → 0.391, margin 1.5 → 0.911 | 49.3 % sur 200 | rejeté |
-| 117 | ev_units 0.287 → 0.227, st_might 0.612 → 0.49 | 49.4 % sur 400 | rejeté |
-| 118 | uv_ready 0.913 → 1.853 | 44.0 % sur 200 | rejeté |
-| 119 | st_near 1.385 → 1.24 | 44.3 % sur 200 | rejeté |
-| 120 | st_runes 0.491 → 0.425, remPen 0.617 → 0.412 | 46.3 % sur 200 | rejeté |
-| 121 | st_might 0.612 → 0.636, uv_adv 1.415 → 1.923 | 54.5 % sur 600 | **adopté** |
-| 122 | uv_gank 0.789 → 0.893, ev_units 0.287 → 0.286, margin 1.5 → 1.782 | 50.0 % sur 200 | rejeté |
-| 123 | trap 0.26 → 0.435, st_ctrl 2.033 → 1.61, ev_might 0.63 → 0.616 | 51.3 % sur 400 | rejeté |
-| 124 | st_near 1.385 → 1.433 | 49.3 % sur 200 | rejeté |
-| 125 | st_might 0.636 → 0.46, ev_drew 0.627 → 0.885 | 50.3 % sur 200 | rejeté |
-| 126 | st_hand 0.966 → 0.868, uv_tank 1 → 0.987 | 51.6 % sur 400 | rejeté |
-| 127 | ab 0.5 → 0.635, ev_ctrl 1.597 → 1.532, st_hand 0.966 → 1.134 | 54.9 % sur 600 | **adopté** |
-| 128 | uv_champ 1.161 → 0.879, ev_drew 0.627 → 0.671, uv_tank 1 → 0.817 | 51.1 % sur 600 | rejeté |
-| 129 | uv_gank 0.789 → 1.227, ev_might 0.63 → 0.636 | 48.0 % sur 200 | rejeté |
-| 130 | st_near 1.385 → 1.103, ev_ctrl 1.532 → 1.808 | 54.4 % sur 600 | rejeté |
-| 131 | st_hand 1.134 → 0.671, ev_might 0.63 → 0.312, uv_ready 0.913 → 0.752 | 49.8 % sur 200 | rejeté |
-| 132 | play 1.547 → 2.7, uv_champ 1.161 → 1.516 | 47.8 % sur 200 | rejeté |
-| 133 | ev_ctrl 1.532 → 0.964 | 49.5 % sur 200 | rejeté |
-| 134 | ev_might 0.63 → 0.577, ev_units 0.287 → 0.278, trap 0.26 → 0.561 | 49.0 % sur 200 | rejeté |
-| 135 | ev_might 0.63 → 0.715, st_ctrl 2.033 → 2.138 | 48.8 % sur 200 | rejeté |
-| 136 | ev_might 0.63 → 0.557 | 46.0 % sur 200 | rejeté |
-| 137 | uv_gank 0.789 → 0.412, uv_kw 0.707 → 0.653 | 52.1 % sur 400 | rejeté |
-| 138 | ev_drew 0.627 → 0.567, st_near 1.385 → 1.307, ab 0.635 → 0.532 | 50.8 % sur 200 | rejeté |
-| 139 | st_ctrl 2.033 → 2.151, uv_adv 1.923 → 2.342, margin 1.5 → 2.836 | 44.5 % sur 200 | rejeté |
-| 140 | st_runes 0.491 → 0.46 | 50.8 % sur 400 | rejeté |
-| 141 | uv_tank 1 → 0.665 | 52.0 % sur 600 | rejeté |
-| 142 | ab 0.635 → 0.824, ev_ctrl 1.532 → 1.55, st_might 0.636 → 0.358 | 47.0 % sur 200 | rejeté |
-| 143 | uv_tank 1 → 0.924, uv_champ 1.161 → 0.993, ev_might 0.63 → 0.721 | 49.0 % sur 400 | rejeté |
-| 144 | uv_tank 1 → 1.198, uv_ready 0.913 → 0.846, ev_might 0.63 → 0.842 | 48.3 % sur 200 | rejeté |
-| 145 | uv_adv 1.923 → 3.681, st_might 0.636 → 0.554, bv_gank 0.715 → 0.599 | 54.5 % sur 600 | **adopté** |
-| 146 | st_near 1.385 → 0.859, uv_gank 0.789 → 0.776 | 49.5 % sur 200 | rejeté |
-| 147 | uv_kw 0.707 → 0.955 | 52.1 % sur 400 | rejeté |
-| 148 | bv_gank 0.599 → 0.587 | 52.4 % sur 400 | rejeté |
-| 149 | ev_drew 0.627 → 0.751 | 53.6 % sur 600 | rejeté |
-| 150 | uv_tank 1 → 1.329 | 50.0 % sur 200 | rejeté |
-| 151 | uv_champ 1.161 → 0.658 | 46.8 % sur 200 | rejeté |
-| 152 | ev_might 0.63 → 0.544 | 50.9 % sur 400 | rejeté |
-| 153 | uv_adv 3.681 → 2.51 | 46.3 % sur 200 | rejeté |
-| 154 | st_ctrl 2.033 → 2.941 | 47.0 % sur 200 | rejeté |
-| 155 | ev_ctrl 1.532 → 1.915, uv_kw 0.707 → 0.721 | 51.3 % sur 400 | rejeté |
-| 156 | ev_might 0.63 → 0.466, ev_units 0.287 → 0.202 | 48.5 % sur 200 | rejeté |
-| 157 | ev_drew 0.627 → 0.815 | 48.0 % sur 200 | rejeté |
-| 158 | marginLethal 2.714 → 5.037, ev_ctrl 1.532 → 1.143 | 45.5 % sur 200 | rejeté |
-| 159 | st_near 1.385 → 0.722, st_hand 1.134 → 0.921 | 44.0 % sur 200 | rejeté |
-| 160 | ab 0.635 → 0.351, st_ctrl 2.033 → 1.719, play 1.547 → 2.281 | 49.3 % sur 200 | rejeté |
-| 161 | bv_gank 0.599 → 0.656, uv_ready 0.913 → 1.079 | 45.3 % sur 200 | rejeté |
-| 162 | st_hand 1.134 → 0.916, st_near 1.385 → 1.565 | 50.3 % sur 400 | rejeté |
-| 163 | ev_drew 0.627 → 0.935, uv_tank 1 → 1.37 | 47.8 % sur 200 | rejeté |
-| 164 | st_near 1.385 → 1.894, uv_ready 0.913 → 0.632, ab 0.635 → 0.826 | 48.5 % sur 200 | rejeté |
-| 165 | ev_ctrl 1.532 → 0.982, st_ctrl 2.033 → 2.446, ab 0.635 → 0.519 | 49.8 % sur 200 | rejeté |
-| 166 | st_might 0.554 → 0.597, uv_ready 0.913 → 0.819, margin 1.5 → 0.775 | 52.7 % sur 600 | rejeté |
-| 167 | uv_kw 0.707 → 0.402, st_runes 0.491 → 0.444, uv_champ 1.161 → 1.533 | 50.3 % sur 400 | rejeté |
-| 168 | remPen 0.617 → 0.461, ev_ctrl 1.532 → 1.915 | 48.5 % sur 400 | rejeté |
-| 169 | ab 0.635 → 0.479, ev_might 0.63 → 0.721 | 50.0 % sur 400 | rejeté |
-| 170 | bv_gank 0.599 → 0.514 | 53.9 % sur 600 | rejeté |
-| 171 | ev_drew 0.627 → 0.496, uv_champ 1.161 → 1.364 | 50.5 % sur 400 | rejeté |
-| 172 | play 1.547 → 2.081 | 51.7 % sur 600 | rejeté |
-| 173 | st_hand 1.134 → 1.547, ab 0.635 → 0.728 | 49.8 % sur 200 | rejeté |
-| 174 | ev_might 0.63 → 0.532, ab 0.635 → 0.515, uv_adv 3.681 → 2.821 | 49.8 % sur 200 | rejeté |
-| 175 | ev_might 0.63 → 1.07, ab 0.635 → 0.876 | 49.0 % sur 200 | rejeté |
-| 176 | marginLethal 2.714 → 5.242, ev_ctrl 1.532 → 1.159, ev_units 0.287 → 0.325 | 50.5 % sur 400 | rejeté |
-| 177 | play 1.547 → 2.081 | 52.7 % sur 600 | rejeté |
-| 178 | remPen 0.617 → 0.541, st_hand 1.134 → 1.7 | 52.0 % sur 400 | rejeté |
-| 179 | uv_adv 3.681 → 3.404, st_ctrl 2.033 → 1.774 | 47.5 % sur 200 | rejeté |
-| 180 | uv_adv 3.681 → 3.518 | 49.5 % sur 200 | rejeté |
-| 181 | margin 1.5 → 0.97 | 51.5 % sur 400 | rejeté |
-| 182 | play 1.547 → 2.014, ev_might 0.63 → 0.803 | 43.8 % sur 200 | rejeté |
-| 183 | uv_adv 3.681 → 1.793, trap 0.26 → 0.272, st_ctrl 2.033 → 2.035 | 56.0 % sur 600 | **adopté** |
-| 184 | ev_drew 0.627 → 0.478 | 56.6 % sur 600 | **adopté** |
-| 185 | ev_might 0.63 → 0.882 | 42.8 % sur 200 | rejeté |
-| 186 | uv_kw 0.707 → 0.756, ev_drew 0.478 → 0.351 | 48.0 % sur 200 | rejeté |
-| 187 | ev_might 0.63 → 0.6, ab 0.635 → 0.514 | 51.3 % sur 600 | rejeté |
-| 188 | st_might 0.554 → 0.631, ev_units 0.287 → 0.252 | 48.5 % sur 200 | rejeté |
-| 189 | st_runes 0.491 → 0.418, st_hand 1.134 → 1.58, st_might 0.554 → 0.481 | 51.4 % sur 400 | rejeté |
-| 190 | margin 1.5 → 1.442, marginLethal 2.714 → 2.612, st_near 1.385 → 1.111 | 50.8 % sur 200 | rejeté |
-| 191 | ev_drew 0.478 → 0.275 | 50.0 % sur 200 | rejeté |
-| 192 | ev_might 0.63 → 0.744 | 52.5 % sur 400 | rejeté |
-| 193 | uv_kw 0.707 → 0.677, bv_gank 0.599 → 0.501 | 45.0 % sur 200 | rejeté |
-| 194 | st_hand 1.134 → 1.526, remPen 0.617 → 0.97 | 51.5 % sur 400 | rejeté |
-| 195 | ev_units 0.287 → 0.268, ev_might 0.63 → 0.341, play 1.547 → 2.196 | 47.8 % sur 200 | rejeté |
-| 196 | st_hand 1.134 → 1.431, ev_might 0.63 → 0.684 | 48.8 % sur 200 | rejeté |
-| 197 | st_hand 1.134 → 0.814 | 53.3 % sur 600 | rejeté |
-| 198 | uv_champ 1.161 → 0.898, trap 0.272 → 0.322, st_hand 1.134 → 1.307 | 52.3 % sur 400 | rejeté |
-| 199 | ev_drew 0.478 → 0.391 | 51.9 % sur 400 | rejeté |
-| 200 | st_hand 1.134 → 0.947, uv_ready 0.913 → 0.672, uv_gank 0.789 → 1.114 | 50.8 % sur 400 | rejeté |
-| 201 | st_ctrl 2.035 → 1.446 | 50.0 % sur 200 | rejeté |
-| 202 | ev_might 0.63 → 0.365, ev_drew 0.478 → 0.561, ev_units 0.287 → 0.455 | 47.3 % sur 200 | rejeté |
-| 203 | uv_gank 0.789 → 0.688, ab 0.635 → 0.752, ev_drew 0.478 → 0.374 | 48.4 % sur 400 | rejeté |
-| 204 | trap 0.272 → 0.418, remPen 0.617 → 0.645 | 52.5 % sur 400 | rejeté |
-| 205 | ev_might 0.63 → 0.415 | 50.5 % sur 200 | rejeté |
-| 206 | uv_adv 1.793 → 2.449 | 49.3 % sur 200 | rejeté |
-| 207 | ev_might 0.63 → 0.645, uv_ready 0.913 → 0.482, ab 0.635 → 0.736 | 46.6 % sur 400 | rejeté |
-| 208 | ev_drew 0.478 → 0.353, ev_units 0.287 → 0.189, uv_gank 0.789 → 0.848 | 46.5 % sur 200 | rejeté |
-| 209 | ev_might 0.63 → 0.624, uv_kw 0.707 → 1.209, ev_units 0.287 → 0.254 | 48.5 % sur 200 | rejeté |
-| 210 | trap 0.272 → 0.309, st_runes 0.491 → 0.737 | 47.8 % sur 200 | rejeté |
-| 211 | margin 1.5 → 3.689 | 44.0 % sur 200 | rejeté |
-| 212 | margin 1.5 → 0.722, st_might 0.554 → 0.342, ev_units 0.287 → 0.265 | 44.5 % sur 200 | rejeté |
-| 213 | uv_gank 0.789 → 0.718, st_might 0.554 → 0.61 | 51.4 % sur 400 | rejeté |
-| 214 | ev_might 0.63 → 0.494, uv_adv 1.793 → 1.303, marginLethal 2.714 → 1.975 | 51.9 % sur 400 | rejeté |
-| 215 | uv_adv 1.793 → 1.164, ev_units 0.287 → 0.195, trap 0.272 → 0.242 | 50.8 % sur 200 | rejeté |
-| 216 | st_might 0.554 → 0.748 | 52.1 % sur 400 | rejeté |
-| 217 | uv_gank 0.789 → 0.914 | 51.5 % sur 400 | rejeté |
-| 218 | marginLethal 2.714 → 3.081 | 45.5 % sur 200 | rejeté |
-| 219 | st_near 1.385 → 1.201, st_might 0.554 → 0.484 | 50.5 % sur 200 | rejeté |
-| 220 | ev_drew 0.478 → 0.662, ev_ctrl 1.532 → 1.449 | 48.8 % sur 200 | rejeté |
-| 221 | ev_units 0.287 → 0.48, uv_champ 1.161 → 1.227 | 45.0 % sur 200 | rejeté |
-| 222 | ev_units 0.287 → 0.334, st_might 0.554 → 0.529 | 52.3 % sur 400 | rejeté |
-| 223 | st_might 0.554 → 0.818, st_hand 1.134 → 1.458 | 47.8 % sur 200 | rejeté |
-| 224 | uv_kw 0.707 → 0.853, uv_champ 1.161 → 0.931, ev_units 0.287 → 0.268 | 50.5 % sur 200 | rejeté |
-| 225 | ev_drew 0.478 → 0.395, ev_ctrl 1.532 → 1.491 | 49.8 % sur 200 | rejeté |
-| 226 | play 1.547 → 1.404 | 49.8 % sur 400 | rejeté |
-| 227 | st_hand 1.134 → 1.8 | 52.8 % sur 600 | rejeté |
-| 228 | st_hand 1.134 → 0.709 | 49.8 % sur 400 | rejeté |
-| 229 | st_ctrl 2.035 → 2.48 | 49.8 % sur 200 | rejeté |
-| 230 | uv_gank 0.789 → 0.695, bv_gank 0.599 → 0.633, uv_kw 0.707 → 0.745 | 48.9 % sur 400 | rejeté |
-| 231 | uv_gank 0.789 → 0.604 | 51.0 % sur 400 | rejeté |
-| 232 | ev_might 0.63 → 0.641, bv_gank 0.599 → 0.579 | 47.9 % sur 400 | rejeté |
-| 233 | st_might 0.554 → 0.414, uv_kw 0.707 → 1.024, st_hand 1.134 → 2.023 | 52.4 % sur 400 | rejeté |
-| 234 | bv_gank 0.599 → 0.731 | 51.3 % sur 400 | rejeté |
-| 235 | st_might 0.554 → 0.599, ev_units 0.287 → 0.287 | 44.5 % sur 200 | rejeté |
-| 236 | st_hand 1.134 → 0.718 | 48.8 % sur 200 | rejeté |
-| 237 | bv_gank 0.599 → 0.488, ab 0.635 → 0.639, uv_adv 1.793 → 1.792 | 47.3 % sur 200 | rejeté |
-| 238 | st_ctrl 2.035 → 3.122, uv_kw 0.707 → 0.754, ab 0.635 → 0.628 | 52.4 % sur 400 | rejeté |
-| 239 | st_hand 1.134 → 0.517, margin 1.5 → 2.397 | 44.0 % sur 200 | rejeté |
-| 240 | st_hand 1.134 → 1.241, ev_units 0.287 → 0.267 | 46.8 % sur 200 | rejeté |
-| 241 | uv_gank 0.789 → 0.783, st_near 1.385 → 1.527, uv_adv 1.793 → 1.433 | 49.3 % sur 200 | rejeté |
-| 242 | ev_drew 0.478 → 0.26, st_might 0.554 → 1.162, st_hand 1.134 → 0.738 | 49.0 % sur 200 | rejeté |
-| 243 | bv_gank 0.599 → 0.389, marginLethal 2.714 → 2.446, margin 1.5 → 1.192 | 46.0 % sur 200 | rejeté |
-| 244 | uv_kw 0.707 → 0.643, ev_ctrl 1.532 → 1.064 | 42.5 % sur 200 | rejeté |
-| 245 | uv_champ 1.161 → 1.648, uv_ready 0.913 → 0.832, uv_gank 0.789 → 0.721 | 52.3 % sur 400 | rejeté |
-| 246 | uv_champ 1.161 → 1.07 | 46.5 % sur 200 | rejeté |
-| 247 | uv_gank 0.789 → 0.508, ev_drew 0.478 → 0.26, trap 0.272 → 0.218 | 45.3 % sur 200 | rejeté |
-| 248 | remPen 0.617 → 0.658, uv_adv 1.793 → 1.602, uv_ready 0.913 → 1.079 | 50.4 % sur 400 | rejeté |
-| 249 | ev_might 0.63 → 0.407, ev_units 0.287 → 0.264, bv_gank 0.599 → 0.682 | 50.5 % sur 400 | rejeté |
-| 250 | ev_units 0.287 → 0.319, trap 0.272 → 0.275 | 50.6 % sur 400 | rejeté |
-| 251 | trap 0.272 → 0.19, st_might 0.554 → 0.41, st_ctrl 2.035 → 2.423 | 53.3 % sur 600 | rejeté |
-| 252 | trap 0.272 → 0.188, margin 1.5 → 1.347, st_might 0.554 → 0.655 | 50.0 % sur 400 | rejeté |
-| 253 | trap 0.272 → 0.25, st_hand 1.134 → 1.012, ab 0.635 → 0.369 | 52.3 % sur 400 | rejeté |
-| 254 | uv_champ 1.161 → 1.563 | 52.8 % sur 600 | rejeté |
-| 255 | st_runes 0.491 → 0.4, uv_ready 0.913 → 0.388, play 1.547 → 1.466 | 51.1 % sur 400 | rejeté |
-| 256 | margin 1.5 → 2.86 | 47.0 % sur 200 | rejeté |
-| 257 | uv_ready 0.913 → 0.936 | 50.6 % sur 400 | rejeté |
-| 258 | uv_kw 0.707 → 0.499, ev_ctrl 1.532 → 2.573, st_hand 1.134 → 1.266 | 48.8 % sur 200 | rejeté |
-| 259 | uv_tank 1 → 1.349, uv_kw 0.707 → 0.742 | 50.0 % sur 200 | rejeté |
-| 260 | ev_drew 0.478 → 0.397, uv_gank 0.789 → 0.62 | 48.8 % sur 200 | rejeté |
-| 261 | st_ctrl 2.035 → 2.248, ev_might 0.63 → 0.658, uv_kw 0.707 → 0.451 | 45.8 % sur 200 | rejeté |
-| 262 | ev_might 0.63 → 0.58, uv_champ 1.161 → 1.653 | 52.8 % sur 400 | rejeté |
-| 263 | ev_ctrl 1.532 → 1.683, play 1.547 → 1.186, trap 0.272 → 0.218 | 47.5 % sur 200 | rejeté |
-| 264 | st_runes 0.491 → 0.916, ab 0.635 → 0.582 | 48.5 % sur 200 | rejeté |
-| 265 | uv_ready 0.913 → 1.105 | 50.9 % sur 400 | rejeté |
-| 266 | st_might 0.554 → 0.611, st_ctrl 2.035 → 1.867 | 44.0 % sur 200 | rejeté |
-| 267 | st_hand 1.134 → 1.268, st_near 1.385 → 1.321, play 1.547 → 2.156 | 47.0 % sur 200 | rejeté |
-| 268 | uv_tank 1 → 0.787, uv_kw 0.707 → 0.65 | 50.9 % sur 400 | rejeté |
-| 269 | st_hand 1.134 → 0.741, uv_gank 0.789 → 0.621 | 50.3 % sur 400 | rejeté |
-| 270 | uv_champ 1.161 → 1.219, ev_ctrl 1.532 → 2.252 | 49.0 % sur 200 | rejeté |
-| 271 | marginLethal 2.714 → 3.544, ev_ctrl 1.532 → 2.009, uv_gank 0.789 → 0.696 | 51.5 % sur 400 | rejeté |
-| 272 | st_might 0.554 → 0.844 | 50.3 % sur 400 | rejeté |
-| 273 | bv_gank 0.599 → 0.513, ev_ctrl 1.532 → 1.609, ev_might 0.63 → 0.432 | 52.3 % sur 400 | rejeté |
-| 274 | uv_kw 0.707 → 0.468, bv_gank 0.599 → 0.516 | 53.5 % sur 600 | rejeté |
-| 275 | ev_units 0.287 → 0.376 | 45.5 % sur 200 | rejeté |
-| 276 | uv_champ 1.161 → 1.248 | 48.5 % sur 200 | rejeté |
-| 277 | st_hand 1.134 → 0.697, remPen 0.617 → 0.595, play 1.547 → 2.016 | 49.5 % sur 200 | rejeté |
-| 278 | ab 0.635 → 0.687, uv_champ 1.161 → 1.324 | 48.5 % sur 200 | rejeté |
-| 279 | ev_might 0.63 → 0.54 | 49.3 % sur 200 | rejeté |
-| 280 | uv_gank 0.789 → 0.899, margin 1.5 → 1.696 | 52.3 % sur 400 | rejeté |
-| 281 | st_near 1.385 → 0.714 | 51.3 % sur 400 | rejeté |
-| 282 | ev_drew 0.478 → 0.305 | 48.0 % sur 200 | rejeté |
-| 283 | uv_champ 1.161 → 1.005, ev_drew 0.478 → 0.389, st_might 0.554 → 0.686 | 48.8 % sur 200 | rejeté |
-| 284 | st_runes 0.491 → 0.645, bv_gank 0.599 → 0.711 | 49.3 % sur 200 | rejeté |
-| 285 | ev_ctrl 1.532 → 1.087 | 45.0 % sur 200 | rejeté |
-| 286 | st_runes 0.491 → 0.525, st_might 0.554 → 0.364 | 47.0 % sur 200 | rejeté |
-| 287 | trap 0.272 → 0.439, st_might 0.554 → 0.423, uv_tank 1 → 0.577 | 51.8 % sur 400 | rejeté |
-| 288 | st_near 1.385 → 1.64, st_hand 1.134 → 1.251 | 46.8 % sur 200 | rejeté |
-| 289 | st_hand 1.134 → 1.677, ab 0.635 → 0.489, st_near 1.385 → 1.324 | 51.6 % sur 400 | rejeté |
-| 290 | st_might 0.554 → 0.425, trap 0.272 → 0.317 | 48.0 % sur 200 | rejeté |
-| 291 | play 1.547 → 1.957 | 49.9 % sur 400 | rejeté |
-| 292 | ev_ctrl 1.532 → 1.829 | 51.9 % sur 400 | rejeté |
-| 293 | ev_drew 0.478 → 0.516, play 1.547 → 2.466, ev_units 0.287 → 0.675 | 48.3 % sur 200 | rejeté |
-| 294 | play 1.547 → 1.597, st_near 1.385 → 1.92, uv_champ 1.161 → 1.511 | 47.8 % sur 200 | rejeté |
-| 295 | uv_adv 1.793 → 3.063, uv_gank 0.789 → 0.847 | 46.8 % sur 200 | rejeté |
-| 296 | ev_drew 0.478 → 0.351, st_hand 1.134 → 1.155, ev_ctrl 1.532 → 1.122 | 46.0 % sur 200 | rejeté |
-| 297 | st_hand 1.134 → 1.516, uv_champ 1.161 → 1.251, remPen 0.617 → 0.785 | 51.3 % sur 400 | rejeté |
-| 298 | uv_kw 0.707 → 0.904, ev_drew 0.478 → 0.719 | 43.5 % sur 200 | rejeté |
-| 299 | uv_kw 0.707 → 0.775 | 44.3 % sur 200 | rejeté |
-| 300 | st_near 1.385 → 0.922, margin 1.5 → 1.304 | 45.5 % sur 200 | rejeté |
-| 301 | play 1.547 → 1.32, ev_ctrl 1.532 → 2.165, st_ctrl 2.035 → 1.089 | 48.5 % sur 200 | rejeté |
-| 302 | play 1.547 → 2.132, st_might 0.554 → 0.767, ev_ctrl 1.532 → 3.261 | 52.6 % sur 400 | rejeté |
-| 303 | ev_ctrl 1.532 → 3.042, ev_might 0.63 → 0.645, play 1.547 → 1.495 | 50.9 % sur 400 | rejeté |
-| 304 | trap 0.272 → 0.386, bv_gank 0.599 → 0.898, uv_tank 1 → 0.917 | 50.8 % sur 200 | rejeté |
-| 305 | ev_might 0.63 → 1.037 | 47.5 % sur 200 | rejeté |
-| 306 | uv_adv 1.793 → 2.197, st_ctrl 2.035 → 1.356 | 51.5 % sur 400 | rejeté |
-| 307 | trap 0.272 → 0.246 | 46.3 % sur 200 | rejeté |
-| 308 | ev_units 0.287 → 0.294 | 49.3 % sur 200 | rejeté |
-| 309 | ev_might 0.63 → 0.605 | 45.5 % sur 200 | rejeté |
-| 310 | marginLethal 2.714 → 3.208, uv_adv 1.793 → 2.637, uv_kw 0.707 → 0.494 | 47.3 % sur 200 | rejeté |
-| 311 | ev_ctrl 1.532 → 1.539, st_hand 1.134 → 1.005 | 43.5 % sur 200 | rejeté |
-| 312 | bv_gank 0.599 → 0.452, ev_might 0.63 → 0.478 | 46.8 % sur 200 | rejeté |
-| 313 | st_runes 0.491 → 0.467, uv_adv 1.793 → 1.624 | 48.3 % sur 200 | rejeté |
-| 314 | ab 0.635 → 0.542, uv_gank 0.789 → 0.778 | 50.8 % sur 400 | rejeté |
-| 315 | st_ctrl 2.035 → 2.674, ev_ctrl 1.532 → 1.667, play 1.547 → 1.132 | 49.5 % sur 200 | rejeté |
-| 316 | uv_ready 0.913 → 1.213, bv_gank 0.599 → 0.642 | 47.5 % sur 200 | rejeté |
-| 317 | ev_ctrl 1.532 → 1.069 | 47.5 % sur 200 | rejeté |
-| 318 | ev_might 0.63 → 1.005 | 50.3 % sur 400 | rejeté |
-| 319 | remPen 0.617 → 0.718, st_runes 0.491 → 0.625, ev_might 0.63 → 0.93 | 49.8 % sur 200 | rejeté |
-| 320 | bv_gank 0.599 → 0.674, ev_units 0.287 → 0.352, margin 1.5 → 0.531 | 49.0 % sur 200 | rejeté |
-| 321 | st_runes 0.491 → 0.413 | 49.5 % sur 400 | rejeté |
-| 322 | st_near 1.385 → 2.627, ev_drew 0.478 → 0.315 | 52.8 % sur 400 | rejeté |
-| 323 | uv_tank 1 → 1.659 | 50.5 % sur 200 | rejeté |
-| 324 | st_runes 0.491 → 0.73 | 48.8 % sur 400 | rejeté |
-| 325 | st_runes 0.491 → 0.571, ev_units 0.287 → 0.339, ev_might 0.63 → 0.477 | 49.3 % sur 200 | rejeté |
-| 326 | uv_adv 1.793 → 1.408, uv_tank 1 → 0.802, st_might 0.554 → 0.822 | 44.3 % sur 200 | rejeté |
-| 327 | trap 0.272 → 0.382, st_runes 0.491 → 0.51, remPen 0.617 → 0.656 | 49.0 % sur 200 | rejeté |
-| 328 | uv_ready 0.913 → 0.821, uv_adv 1.793 → 1.262 | 47.0 % sur 200 | rejeté |
-| 329 | ev_units 0.287 → 0.364 | 48.3 % sur 200 | rejeté |
-| 330 | remPen 0.617 → 0.457, uv_ready 0.913 → 0.705, play 1.547 → 0.867 | 45.3 % sur 200 | rejeté |
-| 331 | trap 0.272 → 0.201, ev_might 0.63 → 0.924, bv_gank 0.599 → 0.385 | 50.0 % sur 400 | rejeté |
-| 332 | ab 0.635 → 0.616, uv_champ 1.161 → 0.942, st_runes 0.491 → 0.499 | 48.3 % sur 200 | rejeté |
-| 333 | margin 1.5 → 1.335, uv_kw 0.707 → 1.816 | 46.8 % sur 200 | rejeté |
-| 334 | trap 0.272 → 0.243, margin 1.5 → 1.16 | 50.0 % sur 400 | rejeté |
-| 335 | play 1.547 → 2.106, st_runes 0.491 → 0.313, st_hand 1.134 → 1.264 | 50.8 % sur 200 | rejeté |
-| 336 | uv_tank 1 → 1.059, st_hand 1.134 → 0.959, ev_drew 0.478 → 0.451 | 53.2 % sur 600 | rejeté |
-| 337 | uv_champ 1.161 → 1.203 | 49.5 % sur 400 | rejeté |
-| 338 | uv_kw 0.707 → 0.662, ev_might 0.63 → 0.567, bv_gank 0.599 → 0.576 | 47.5 % sur 200 | rejeté |
-| 339 | ev_might 0.63 → 0.938 | 49.1 % sur 400 | rejeté |
-| 340 | ev_might 0.63 → 0.658 | 53.3 % sur 600 | rejeté |
-| 341 | ev_drew 0.478 → 0.527 | 50.5 % sur 200 | rejeté |
-| 342 | ev_ctrl 1.532 → 1.087, bv_gank 0.599 → 0.506, uv_kw 0.707 → 0.634 | 45.0 % sur 200 | rejeté |
-| 343 | ab 0.635 → 0.731 | 46.8 % sur 200 | rejeté |
-| 344 | ev_drew 0.478 → 0.357, margin 1.5 → 1.648 | 52.0 % sur 400 | rejeté |
-| 345 | uv_kw 0.707 → 0.804, margin 1.5 → 1.679 | 50.3 % sur 200 | rejeté |
-| 346 | trap 0.272 → 0.21, st_hand 1.134 → 0.91 | 47.5 % sur 200 | rejeté |
-| 347 | st_ctrl 2.035 → 2.033, margin 1.5 → 3.356, uv_adv 1.793 → 1.982 | 43.0 % sur 200 | rejeté |
-| 348 | st_near 1.385 → 3.109, st_hand 1.134 → 0.9 | 46.5 % sur 200 | rejeté |
-| 349 | ev_units 0.287 → 0.325, margin 1.5 → 0.973 | 51.3 % sur 400 | rejeté |
-| 350 | ev_units 0.287 → 0.233, ev_might 0.63 → 0.793 | 48.5 % sur 200 | rejeté |
-| 351 | uv_champ 1.161 → 1.144, bv_gank 0.599 → 0.381 | 50.0 % sur 200 | rejeté |
-| 352 | uv_champ 1.161 → 1.056, ev_might 0.63 → 0.329, uv_ready 0.913 → 1.284 | 43.5 % sur 200 | rejeté |
-| 353 | uv_champ 1.161 → 0.821 | 52.9 % sur 400 | rejeté |
-| 354 | uv_ready 0.913 → 1.187, ev_ctrl 1.532 → 1.583, uv_tank 1 → 0.997 | 45.0 % sur 200 | rejeté |
-| 355 | ev_might 0.63 → 0.369, uv_adv 1.793 → 1.94 | 52.9 % sur 400 | rejeté |
-| 356 | uv_ready 0.913 → 0.942, uv_tank 1 → 1.393, uv_champ 1.161 → 1.322 | 52.4 % sur 400 | rejeté |
-| 357 | st_ctrl 2.035 → 2.699, uv_ready 0.913 → 1.296 | 46.5 % sur 200 | rejeté |
-| 358 | st_might 0.554 → 0.705, play 1.547 → 1.748 | 47.5 % sur 200 | rejeté |
-| 359 | ev_might 0.63 → 0.7, st_near 1.385 → 1.201, st_runes 0.491 → 0.471 | 48.5 % sur 200 | rejeté |
-| 360 | ev_ctrl 1.532 → 1.288, st_ctrl 2.035 → 1.38, marginLethal 2.714 → 3.376 | 50.3 % sur 200 | rejeté |
-| 361 | st_runes 0.491 → 0.593, play 1.547 → 0.988, ev_ctrl 1.532 → 1.928 | 48.5 % sur 200 | rejeté |
-| 362 | ev_might 0.63 → 0.53, uv_tank 1 → 0.798 | 49.5 % sur 200 | rejeté |
-| 363 | uv_kw 0.707 → 0.597, uv_gank 0.789 → 0.439, ab 0.635 → 0.716 | 50.6 % sur 400 | rejeté |
-| 364 | st_hand 1.134 → 1.274 | 47.0 % sur 200 | rejeté |
-| 365 | ev_drew 0.478 → 0.382 | 49.0 % sur 200 | rejeté |
-| 366 | st_hand 1.134 → 0.96, ev_units 0.287 → 0.32, margin 1.5 → 1.102 | 52.4 % sur 400 | rejeté |
-| 367 | ev_might 0.63 → 0.545, play 1.547 → 1.6 | 43.5 % sur 200 | rejeté |
-| 368 | uv_kw 0.707 → 0.48, ev_drew 0.478 → 0.747, ev_might 0.63 → 0.577 | 49.3 % sur 200 | rejeté |
-| 369 | ev_might 0.63 → 0.732, uv_adv 1.793 → 1.742, st_hand 1.134 → 0.74 | 50.1 % sur 400 | rejeté |
-| 370 | ev_might 0.63 → 0.692 | 49.5 % sur 200 | rejeté |
-| 371 | ev_might 0.63 → 0.802 | 45.0 % sur 200 | rejeté |
-| 372 | ev_might 0.63 → 0.461 | 45.5 % sur 200 | rejeté |
-| 373 | ev_might 0.63 → 0.677, ab 0.635 → 1.217 | 50.0 % sur 200 | rejeté |
-| 374 | st_might 0.554 → 0.516, play 1.547 → 1.844 | 48.0 % sur 200 | rejeté |
-| 375 | ev_might 0.63 → 0.586 | 49.1 % sur 400 | rejeté |
-| 376 | remPen 0.617 → 0.386 | 52.0 % sur 400 | rejeté |
-| 377 | st_near 1.385 → 1.296, st_ctrl 2.035 → 3.193, uv_tank 1 → 1.297 | 49.8 % sur 200 | rejeté |
-| 378 | ev_ctrl 1.532 → 1.823, uv_tank 1 → 0.955 | 51.8 % sur 600 | rejeté |
-| 379 | uv_ready 0.913 → 0.899, st_hand 1.134 → 1.293 | 51.4 % sur 400 | rejeté |
-| 380 | uv_champ 1.161 → 0.789 | 47.8 % sur 200 | rejeté |
-| 381 | uv_champ 1.161 → 1.34, st_ctrl 2.035 → 2.057 | 48.3 % sur 200 | rejeté |
-| 382 | st_hand 1.134 → 1.034, ev_ctrl 1.532 → 1.158, uv_ready 0.913 → 0.892 | 50.5 % sur 200 | rejeté |
-| 383 | uv_kw 0.707 → 0.602 | 46.5 % sur 200 | rejeté |
-| 384 | ev_might 0.63 → 0.662 | 49.0 % sur 200 | rejeté |
-| 385 | st_near 1.385 → 2.358, play 1.547 → 0.955 | 52.6 % sur 400 | rejeté |
-| 386 | remPen 0.617 → 0.359 | 47.3 % sur 200 | rejeté |
-| 387 | uv_ready 0.913 → 0.803 | 50.0 % sur 200 | rejeté |
-| 388 | uv_kw 0.707 → 0.366, remPen 0.617 → 1.111, ev_ctrl 1.532 → 2.23 | 49.1 % sur 400 | rejeté |
-| 389 | st_hand 1.134 → 2.129, st_runes 0.491 → 0.471, uv_gank 0.789 → 1.264 | 44.8 % sur 200 | rejeté |
-| 390 | st_near 1.385 → 1.122, margin 1.5 → 1.482, bv_gank 0.599 → 0.77 | 53.2 % sur 600 | rejeté |
-| 391 | st_might 0.554 → 0.4, ev_ctrl 1.532 → 1.346 | 49.5 % sur 200 | rejeté |
-| 392 | ev_drew 0.478 → 0.699 | 49.0 % sur 400 | rejeté |
-| 393 | ev_units 0.287 → 0.446 | 49.8 % sur 200 | rejeté |
-| 394 | ev_might 0.63 → 0.42 | 52.5 % sur 400 | rejeté |
-| 395 | st_runes 0.491 → 0.553, margin 1.5 → 2.437, uv_kw 0.707 → 0.631 | 50.0 % sur 200 | rejeté |
-| 396 | st_hand 1.134 → 1.039, play 1.547 → 1.313, bv_gank 0.599 → 0.579 | 53.7 % sur 600 | rejeté |
-| 397 | uv_gank 0.789 → 0.901, ev_ctrl 1.532 → 1.974 | 49.9 % sur 400 | rejeté |
-| 398 | st_near 1.385 → 1.455, st_ctrl 2.035 → 2.077 | 48.8 % sur 200 | rejeté |
-| 399 | st_hand 1.134 → 0.96, remPen 0.617 → 0.771 | 52.5 % sur 600 | rejeté |
-| 400 | bv_gank 0.599 → 0.726, uv_adv 1.793 → 2.438 | 43.8 % sur 200 | rejeté |
-| 401 | margin 1.5 → 1.236, ev_might 0.63 → 0.785 | 51.0 % sur 400 | rejeté |
-| 402 | uv_gank 0.789 → 1.284, st_near 1.385 → 1.569 | 46.0 % sur 200 | rejeté |
-| 403 | uv_adv 1.793 → 1.961, remPen 0.617 → 0.798, st_runes 0.491 → 0.464 | 47.9 % sur 400 | rejeté |
-| 404 | ab 0.635 → 0.641, ev_units 0.287 → 0.2 | 51.9 % sur 400 | rejeté |
-| 405 | ev_might 0.63 → 0.58, ab 0.635 → 0.313, marginLethal 2.714 → 4.592 | 48.5 % sur 200 | rejeté |
-| 406 | trap 0.272 → 0.2, ev_might 0.63 → 0.694, ev_units 0.287 → 0.284 | 49.8 % sur 400 | rejeté |
-| 407 | trap 0.272 → 0.367 | 50.1 % sur 400 | rejeté |
-| 408 | st_near 1.385 → 1.606, ev_might 0.63 → 0.367 | 50.5 % sur 400 | rejeté |
-| 409 | ev_might 0.63 → 0.848, st_near 1.385 → 1.449 | 48.5 % sur 200 | rejeté |
-| 410 | uv_ready 0.913 → 0.952, ev_drew 0.478 → 0.535 | 52.3 % sur 600 | rejeté |
-| 411 | bv_gank 0.599 → 0.725 | 48.8 % sur 200 | rejeté |
-| 412 | marginLethal 2.714 → 2.038, ev_ctrl 1.532 → 2.126, ab 0.635 → 0.737 | 50.9 % sur 400 | rejeté |
-| 413 | st_runes 0.491 → 0.839, trap 0.272 → 0.244, uv_champ 1.161 → 0.828 | 49.5 % sur 200 | rejeté |
-| 414 | remPen 0.617 → 0.449, st_near 1.385 → 1.021, bv_gank 0.599 → 0.569 | 49.0 % sur 200 | rejeté |
-| 415 | uv_gank 0.789 → 1.172, bv_gank 0.599 → 0.769 | 49.5 % sur 200 | rejeté |
-| 416 | remPen 0.617 → 0.902, ev_might 0.63 → 0.617, ev_units 0.287 → 0.362 | 49.6 % sur 400 | rejeté |
-| 417 | ev_drew 0.478 → 0.453 | 49.8 % sur 200 | rejeté |
-| 418 | uv_champ 1.161 → 1.228, uv_adv 1.793 → 1.901, remPen 0.617 → 0.569 | 51.1 % sur 400 | rejeté |
-| 419 | uv_ready 0.913 → 2.061 | 51.1 % sur 400 | rejeté |
-| 420 | ev_might 0.63 → 0.364, ev_units 0.287 → 0.18, uv_kw 0.707 → 0.654 | 52.5 % sur 400 | rejeté |
-| 421 | ab 0.635 → 0.7, ev_might 0.63 → 1.106, uv_tank 1 → 1.028 | 51.5 % sur 400 | rejeté |
-| 422 | uv_adv 1.793 → 3.736 | 44.3 % sur 200 | rejeté |
-| 423 | st_might 0.554 → 0.542, trap 0.272 → 0.336 | 47.0 % sur 200 | rejeté |
-| 424 | play 1.547 → 0.88, st_might 0.554 → 0.387, uv_adv 1.793 → 1.177 | 49.5 % sur 200 | rejeté |
-| 425 | remPen 0.617 → 0.623 | 50.0 % sur 200 | rejeté |
-| 426 | ev_units 0.287 → 0.187 | 52.5 % sur 400 | rejeté |
-| 427 | play 1.547 → 1.521, ev_might 0.63 → 0.786 | 47.3 % sur 200 | rejeté |
-| 428 | st_near 1.385 → 2.353, uv_adv 1.793 → 1.987 | 52.3 % sur 600 | rejeté |
-| 429 | st_might 0.554 → 0.631, play 1.547 → 1.733, uv_kw 0.707 → 0.563 | 48.5 % sur 200 | rejeté |
-| 430 | st_ctrl 2.035 → 1.685, uv_tank 1 → 0.912 | 48.3 % sur 200 | rejeté |
-| 431 | uv_gank 0.789 → 0.755, ev_drew 0.478 → 0.55 | 49.0 % sur 200 | rejeté |
-| 432 | st_ctrl 2.035 → 2.58 | 48.5 % sur 200 | rejeté |
-| 433 | ev_drew 0.478 → 0.471, margin 1.5 → 1.266 | 49.5 % sur 200 | rejeté |
-| 434 | st_hand 1.134 → 0.783, ev_drew 0.478 → 0.284, st_runes 0.491 → 0.724 | 44.0 % sur 200 | rejeté |
-| 435 | ev_might 0.63 → 0.728, st_ctrl 2.035 → 1.74 | 50.0 % sur 400 | rejeté |
-| 436 | ev_ctrl 1.532 → 2.26, uv_tank 1 → 1.41, st_ctrl 2.035 → 1.427 | 46.8 % sur 200 | rejeté |
-| 437 | uv_ready 0.913 → 1.104 | 46.8 % sur 200 | rejeté |
-| 438 | bv_gank 0.599 → 0.724, uv_champ 1.161 → 0.761 | 51.8 % sur 400 | rejeté |
-| 439 | marginLethal 2.714 → 3.342, ev_units 0.287 → 0.342, ev_drew 0.478 → 0.489 | 49.0 % sur 200 | rejeté |
-| 440 | ev_might 0.63 → 0.56, ev_drew 0.478 → 0.527, play 1.547 → 1.294 | 48.8 % sur 200 | rejeté |
-| 441 | ev_might 0.63 → 0.574, ev_units 0.287 → 0.22, play 1.547 → 1.682 | 50.0 % sur 200 | rejeté |
-| 442 | ev_might 0.63 → 0.615, trap 0.272 → 0.257, st_near 1.385 → 0.891 | 47.3 % sur 200 | rejeté |
-| 443 | st_runes 0.491 → 0.59 | 48.3 % sur 400 | rejeté |
-| 444 | st_ctrl 2.035 → 1.678, trap 0.272 → 0.313, bv_gank 0.599 → 0.547 | 52.1 % sur 600 | rejeté |
-| 445 | ev_drew 0.478 → 0.598, ev_might 0.63 → 0.91, bv_gank 0.599 → 0.442 | 48.5 % sur 200 | rejeté |
-| 446 | ev_drew 0.478 → 0.588 | 52.1 % sur 400 | rejeté |
-| 447 | ev_ctrl 1.532 → 1.782 | 51.9 % sur 400 | rejeté |
-| 448 | st_ctrl 2.035 → 1.619, ev_might 0.63 → 0.64, st_near 1.385 → 1.293 | 50.8 % sur 200 | rejeté |
-| 449 | trap 0.272 → 0.235, st_runes 0.491 → 0.496 | 51.6 % sur 400 | rejeté |
-| 450 | ev_ctrl 1.532 → 1.454, st_runes 0.491 → 0.387, margin 1.5 → 1.273 | 52.9 % sur 400 | rejeté |
-| 451 | ev_drew 0.478 → 0.544, st_ctrl 2.035 → 2.14, uv_champ 1.161 → 0.583 | 49.0 % sur 200 | rejeté |
-| 452 | uv_gank 0.789 → 0.826, st_might 0.554 → 0.484, ev_drew 0.478 → 0.554 | 50.4 % sur 400 | rejeté |
-| 453 | uv_adv 1.793 → 2.619, st_hand 1.134 → 1.562 | 53.8 % sur 600 | rejeté |
-| 454 | st_might 0.554 → 0.488, bv_gank 0.599 → 0.68, ev_drew 0.478 → 0.68 | 46.0 % sur 200 | rejeté |
-| 455 | ev_might 0.63 → 0.455 | 49.0 % sur 200 | rejeté |
-| 456 | st_ctrl 2.035 → 2.119, st_might 0.554 → 0.424 | 50.0 % sur 200 | rejeté |
-| 457 | ev_might 0.63 → 0.573 | 50.3 % sur 400 | rejeté |
-| 458 | ev_units 0.287 → 0.265, st_runes 0.491 → 0.713, remPen 0.617 → 1.051 | 49.4 % sur 400 | rejeté |
-| 459 | trap 0.272 → 0.166, st_near 1.385 → 1.726 | 48.0 % sur 200 | rejeté |
-| 460 | st_might 0.554 → 0.66, ev_ctrl 1.532 → 2.101 | 41.5 % sur 200 | rejeté |
-| 461 | ev_drew 0.478 → 0.357 | 48.8 % sur 200 | rejeté |
-| 462 | uv_tank 1 → 1.302 | 45.0 % sur 200 | rejeté |
-| 463 | margin 1.5 → 1.331, st_near 1.385 → 1.759 | 45.8 % sur 200 | rejeté |
-| 464 | ev_might 0.63 → 0.689, bv_gank 0.599 → 0.742, st_might 0.554 → 0.621 | 51.5 % sur 400 | rejeté |
-| 465 | uv_adv 1.793 → 0.543 | 51.3 % sur 400 | rejeté |
-| 466 | margin 1.5 → 1.52, uv_adv 1.793 → 1.624, trap 0.272 → 0.287 | 52.1 % sur 400 | rejeté |
-| 467 | uv_champ 1.161 → 1.146, uv_tank 1 → 1.253, uv_ready 0.913 → 0.945 | 47.5 % sur 200 | rejeté |
-| 468 | uv_kw 0.707 → 0.798 | 45.3 % sur 200 | rejeté |
-| 469 | st_near 1.385 → 1.775, st_ctrl 2.035 → 1.585 | 48.8 % sur 200 | rejeté |
-| 470 | uv_kw 0.707 → 0.717, marginLethal 2.714 → 4.217, trap 0.272 → 0.194 | 50.8 % sur 200 | rejeté |
-| 471 | uv_gank 0.789 → 0.529 | 50.5 % sur 200 | rejeté |
-| 472 | bv_gank 0.599 → 0.765, st_hand 1.134 → 1.523, uv_ready 0.913 → 1.211 | 44.5 % sur 200 | rejeté |
-| 473 | uv_champ 1.161 → 1.818 | 50.8 % sur 200 | rejeté |
-| 474 | st_might 0.554 → 0.567, remPen 0.617 → 0.76 | 49.0 % sur 200 | rejeté |
-| 475 | ev_drew 0.478 → 0.424, st_hand 1.134 → 1.254 | 50.8 % sur 200 | rejeté |
-| 476 | st_ctrl 2.035 → 2.092 | 49.1 % sur 600 | rejeté |
-| 477 | st_runes 0.491 → 0.338, uv_gank 0.789 → 0.783 | 48.0 % sur 200 | rejeté |
-| 478 | ev_might 0.63 → 0.657, ev_units 0.287 → 0.336, uv_ready 0.913 → 0.86 | 46.0 % sur 200 | rejeté |
-| 479 | st_hand 1.134 → 1.046, marginLethal 2.714 → 3.082, ev_ctrl 1.532 → 0.979 | 48.8 % sur 200 | rejeté |
-| 480 | st_might 0.554 → 0.396 | 49.5 % sur 200 | rejeté |
-| 481 | uv_adv 1.793 → 1.977, st_ctrl 2.035 → 1.887, ab 0.635 → 0.535 | 50.6 % sur 400 | rejeté |
-| 482 | play 1.547 → 2.725 | 47.3 % sur 200 | rejeté |
-| 483 | st_near 1.385 → 1.726, ev_might 0.63 → 0.739, uv_gank 0.789 → 0.735 | 49.0 % sur 200 | rejeté |
-| 484 | st_runes 0.491 → 0.307, uv_kw 0.707 → 0.594, ev_ctrl 1.532 → 2.432 | 46.0 % sur 200 | rejeté |
-| 485 | uv_tank 1 → 0.789, uv_adv 1.793 → 1.128, ab 0.635 → 0.547 | 42.8 % sur 200 | rejeté |
-| 486 | ev_units 0.287 → 0.299 | 50.5 % sur 200 | rejeté |
-| 487 | ev_might 0.63 → 0.266, st_ctrl 2.035 → 1.309 | 51.0 % sur 400 | rejeté |
-| 488 | st_hand 1.134 → 1.197, ev_drew 0.478 → 0.411, uv_champ 1.161 → 1.616 | 48.8 % sur 200 | rejeté |
-| 489 | play 1.547 → 1.77, ev_might 0.63 → 0.565 | 52.8 % sur 400 | rejeté |
-| 490 | uv_adv 1.793 → 1.736, ev_ctrl 1.532 → 2.506 | 44.0 % sur 200 | rejeté |
-| 491 | uv_gank 0.789 → 0.855, ev_drew 0.478 → 0.398, st_might 0.554 → 0.555 | 50.5 % sur 200 | rejeté |
-| 492 | uv_champ 1.161 → 2.121, ev_might 0.63 → 0.969 | 51.6 % sur 400 | rejeté |
-| 493 | marginLethal 2.714 → 3.23, st_might 0.554 → 0.865 | 51.6 % sur 400 | rejeté |
-| 494 | ev_ctrl 1.532 → 1.712 | 49.0 % sur 200 | rejeté |
-| 495 | st_near 1.385 → 1.212 | 49.5 % sur 200 | rejeté |
-| 496 | uv_kw 0.707 → 0.523, ev_units 0.287 → 0.168, marginLethal 2.714 → 2.617 | 48.5 % sur 200 | rejeté |
-| 497 | ev_units 0.287 → 0.24, st_might 0.554 → 0.681, ab 0.635 → 0.861 | 51.8 % sur 400 | rejeté |
-| 498 | uv_ready 0.913 → 0.893, uv_champ 1.161 → 2.453 | 48.5 % sur 200 | rejeté |
-| 499 | uv_tank 1 → 1.03, ev_might 0.63 → 0.473, ev_units 0.287 → 0.277 | 47.5 % sur 200 | rejeté |
-| 500 | st_might 0.554 → 0.614, uv_gank 0.789 → 0.719 | 50.9 % sur 400 | rejeté |
-| 501 | trap 0.272 → 0.256, marginLethal 2.714 → 2.259 | 52.6 % sur 600 | rejeté |
-| 502 | st_hand 1.134 → 1.077, ev_drew 0.478 → 0.88 | 48.8 % sur 400 | rejeté |
-| 503 | margin 1.5 → 1.679, st_might 0.554 → 0.448 | 47.5 % sur 200 | rejeté |
-| 504 | uv_adv 1.793 → 1.86, play 1.547 → 1.597 | 50.5 % sur 400 | rejeté |
-| 505 | st_ctrl 2.035 → 2.682, bv_gank 0.599 → 0.558, play 1.547 → 1.564 | 50.5 % sur 200 | rejeté |
-| 506 | trap 0.272 → 0.163, ev_ctrl 1.532 → 1.234 | 48.5 % sur 200 | rejeté |
-| 507 | st_runes 0.491 → 0.532, margin 1.5 → 2.278, st_hand 1.134 → 1.205 | 53.3 % sur 600 | rejeté |
-| 508 | st_ctrl 2.035 → 1.6, st_hand 1.134 → 1.167 | 47.0 % sur 200 | rejeté |
-| 509 | st_hand 1.134 → 1.93, ev_might 0.63 → 0.622 | 45.5 % sur 200 | rejeté |
-| 510 | ev_might 0.63 → 0.359, ev_units 0.287 → 0.323 | 47.8 % sur 200 | rejeté |
-| 511 | st_hand 1.134 → 1.236, uv_adv 1.793 → 1.519 | 50.0 % sur 200 | rejeté |
-| 512 | ev_might 0.63 → 0.679 | 49.3 % sur 200 | rejeté |
-| 513 | ev_ctrl 1.532 → 2.507, uv_adv 1.793 → 1.97 | 50.4 % sur 400 | rejeté |
-| 514 | bv_gank 0.599 → 0.867, uv_tank 1 → 1.26 | 47.3 % sur 200 | rejeté |
-| 515 | margin 1.5 → 1.21, uv_champ 1.161 → 1.301, ev_might 0.63 → 0.889 | 50.1 % sur 400 | rejeté |
-| 516 | remPen 0.617 → 0.815, margin 1.5 → 1.766 | 48.8 % sur 400 | rejeté |
-| 517 | st_might 0.554 → 0.581 | 48.5 % sur 400 | rejeté |
-| 518 | uv_gank 0.789 → 0.818 | 45.0 % sur 200 | rejeté |
-| 519 | ev_might 0.63 → 0.705 | 49.5 % sur 200 | rejeté |
-| 520 | bv_gank 0.599 → 0.366, play 1.547 → 1.673, margin 1.5 → 1.258 | 52.0 % sur 400 | rejeté |
-| 521 | ev_might 0.63 → 0.446 | 48.3 % sur 200 | rejeté |
-| 522 | st_hand 1.134 → 1.971, st_runes 0.491 → 0.465, ev_units 0.287 → 0.289 | 48.0 % sur 200 | rejeté |
-| 523 | st_might 0.554 → 0.553 | 51.8 % sur 400 | rejeté |
-| 524 | play 1.547 → 2.288 | 52.9 % sur 400 | rejeté |
-| 525 | st_near 1.385 → 1.383, ev_ctrl 1.532 → 1.112 | 53.1 % sur 600 | rejeté |
-| 526 | ab 0.635 → 0.425 | 46.8 % sur 200 | rejeté |
-| 527 | st_ctrl 2.035 → 2.374, marginLethal 2.714 → 3.399, st_near 1.385 → 3.163 | 49.8 % sur 200 | rejeté |
-| 528 | ev_might 0.63 → 0.704, bv_gank 0.599 → 0.362, ev_ctrl 1.532 → 1.245 | 51.0 % sur 400 | rejeté |
-| 529 | uv_champ 1.161 → 0.974, ev_might 0.63 → 0.469, st_might 0.554 → 0.364 | 45.8 % sur 200 | rejeté |
-| 530 | ev_units 0.287 → 0.299, st_might 0.554 → 0.423, ev_might 0.63 → 0.717 | 49.5 % sur 200 | rejeté |
-| 531 | ev_drew 0.478 → 0.327, uv_gank 0.789 → 0.603, play 1.547 → 3.658 | 46.3 % sur 200 | rejeté |
-| 532 | uv_kw 0.707 → 0.595, st_hand 1.134 → 2.08 | 47.0 % sur 200 | rejeté |
-| 533 | trap 0.272 → 0.188 | 49.0 % sur 200 | rejeté |
-| 534 | st_hand 1.134 → 0.905 | 51.0 % sur 400 | rejeté |
-| 535 | ab 0.635 → 0.667, uv_kw 0.707 → 0.587, uv_champ 1.161 → 1.36 | 55.4 % sur 600 | **adopté** |
-| 536 | marginLethal 2.714 → 4.089, play 1.547 → 1.948, ab 0.667 → 0.908 | 49.5 % sur 400 | rejeté |
-| 537 | marginLethal 2.714 → 2.222, ev_ctrl 1.532 → 1.032 | 45.0 % sur 200 | rejeté |
-| 538 | ev_might 0.63 → 0.624, ev_units 0.287 → 0.268 | 51.1 % sur 400 | rejeté |
-| 539 | uv_champ 1.36 → 1.105, ev_might 0.63 → 0.679 | 48.8 % sur 200 | rejeté |
-| 540 | st_ctrl 2.035 → 1.903, uv_adv 1.793 → 2.126 | 49.5 % sur 200 | rejeté |
-| 541 | st_near 1.385 → 1.353, uv_gank 0.789 → 0.727 | 48.0 % sur 200 | rejeté |
-| 542 | uv_ready 0.913 → 1.133, trap 0.272 → 0.221 | 50.1 % sur 400 | rejeté |
-| 543 | ev_might 0.63 → 0.639, uv_adv 1.793 → 1.457, uv_champ 1.36 → 1.134 | 47.0 % sur 200 | rejeté |
-| 544 | ab 0.667 → 0.681, marginLethal 2.714 → 2.374, bv_gank 0.599 → 0.758 | 52.1 % sur 400 | rejeté |
-| 545 | marginLethal 2.714 → 2.043, ev_ctrl 1.532 → 1.063, trap 0.272 → 0.42 | 51.5 % sur 400 | rejeté |
-| 546 | trap 0.272 → 0.238 | 48.0 % sur 200 | rejeté |
-| 547 | ev_might 0.63 → 0.655, bv_gank 0.599 → 0.855, trap 0.272 → 0.22 | 51.3 % sur 400 | rejeté |
-| 548 | st_runes 0.491 → 0.346 | 50.6 % sur 400 | rejeté |
-| 549 | uv_gank 0.789 → 0.654, ev_ctrl 1.532 → 1.63, play 1.547 → 1.541 | 52.9 % sur 600 | rejeté |
-| 550 | ev_drew 0.478 → 0.912 | 49.5 % sur 200 | rejeté |
-| 551 | ev_ctrl 1.532 → 2.071 | 48.8 % sur 200 | rejeté |
-| 552 | ev_drew 0.478 → 0.553 | 51.8 % sur 600 | rejeté |
-| 553 | st_hand 1.134 → 1.164, st_near 1.385 → 1.209 | 52.4 % sur 400 | rejeté |
-| 554 | marginLethal 2.714 → 2.652, ev_units 0.287 → 0.367, uv_ready 0.913 → 0.822 | 50.0 % sur 200 | rejeté |
-| 555 | st_hand 1.134 → 1.378, ab 0.667 → 0.655, remPen 0.617 → 0.457 | 44.3 % sur 200 | rejeté |
-| 556 | marginLethal 2.714 → 2.132, ev_drew 0.478 → 0.534 | 52.9 % sur 400 | rejeté |
-| 557 | ev_units 0.287 → 0.297 | 48.5 % sur 200 | rejeté |
-| 558 | st_hand 1.134 → 1.163, margin 1.5 → 0.96 | 51.8 % sur 400 | rejeté |
-| 559 | uv_tank 1 → 0.658, st_ctrl 2.035 → 1.134 | 44.8 % sur 200 | rejeté |
-| 560 | st_hand 1.134 → 1.546, ev_drew 0.478 → 0.281, margin 1.5 → 1.176 | 50.3 % sur 400 | rejeté |
-| 561 | st_near 1.385 → 0.698 | 41.0 % sur 200 | rejeté |
-| 562 | margin 1.5 → 1.088, ev_units 0.287 → 0.244, ab 0.667 → 0.793 | 52.6 % sur 400 | rejeté |
-| 563 | st_ctrl 2.035 → 2.346 | 46.3 % sur 200 | rejeté |
-| 564 | trap 0.272 → 0.317, uv_adv 1.793 → 1.671 | 48.5 % sur 400 | rejeté |
-| 565 | ev_might 0.63 → 0.488, uv_champ 1.36 → 1.832 | 48.8 % sur 200 | rejeté |
-| 566 | st_might 0.554 → 0.37, uv_gank 0.789 → 0.711 | 52.6 % sur 400 | rejeté |
-| 567 | st_near 1.385 → 0.871 | 50.5 % sur 200 | rejeté |
-| 568 | ev_units 0.287 → 0.344, margin 1.5 → 1.402, ev_ctrl 1.532 → 1.234 | 48.0 % sur 200 | rejeté |
-| 569 | ev_units 0.287 → 0.171 | 51.5 % sur 400 | rejeté |
-| 570 | st_hand 1.134 → 1.514, ev_might 0.63 → 0.567 | 50.8 % sur 200 | rejeté |
-| 571 | st_ctrl 2.035 → 2.073, uv_tank 1 → 0.97 | 51.4 % sur 400 | rejeté |
-| 572 | uv_tank 1 → 0.958 | 51.7 % sur 600 | rejeté |
-| 573 | uv_tank 1 → 0.777, st_ctrl 2.035 → 2.042, st_near 1.385 → 1.945 | 45.3 % sur 200 | rejeté |
-| 574 | st_ctrl 2.035 → 2.017 | 47.8 % sur 200 | rejeté |
-| 575 | ev_drew 0.478 → 0.5 | 50.3 % sur 400 | rejeté |
-| 576 | ev_might 0.63 → 0.519, uv_kw 0.587 → 0.42 | 49.0 % sur 200 | rejeté |
-| 577 | uv_champ 1.36 → 1.031, st_might 0.554 → 0.489 | 49.3 % sur 400 | rejeté |
-| 578 | st_near 1.385 → 1.595, st_ctrl 2.035 → 1.317, remPen 0.617 → 1.088 | 52.6 % sur 400 | rejeté |
-| 579 | ev_drew 0.478 → 0.486 | 48.5 % sur 200 | rejeté |
-| 580 | st_might 0.554 → 0.42, margin 1.5 → 1.837, ev_units 0.287 → 0.289 | 53.0 % sur 600 | rejeté |
-| 581 | st_near 1.385 → 1.408 | 44.8 % sur 200 | rejeté |
-| 582 | st_ctrl 2.035 → 3.583, trap 0.272 → 0.33 | 49.8 % sur 200 | rejeté |
-| 583 | bv_gank 0.599 → 0.64, st_runes 0.491 → 0.529, uv_adv 1.793 → 2.098 | 50.3 % sur 200 | rejeté |
-| 584 | ev_drew 0.478 → 0.377, uv_champ 1.36 → 0.672 | 48.3 % sur 200 | rejeté |
-| 585 | ev_might 0.63 → 0.758, uv_kw 0.587 → 0.56, st_hand 1.134 → 1.62 | 52.6 % sur 400 | rejeté |
-| 586 | ev_might 0.63 → 1.308 | 48.5 % sur 200 | rejeté |
-| 587 | uv_champ 1.36 → 1.173, ev_might 0.63 → 0.445, ab 0.667 → 0.783 | 50.4 % sur 400 | rejeté |
-| 588 | ev_might 0.63 → 0.659 | 47.8 % sur 200 | rejeté |
-| 589 | marginLethal 2.714 → 3.791 | 51.6 % sur 400 | rejeté |
-| 590 | st_runes 0.491 → 0.694 | 48.8 % sur 200 | rejeté |
-| 591 | ab 0.667 → 1.043 | 47.8 % sur 200 | rejeté |
-| 592 | margin 1.5 → 1.492 | 50.5 % sur 400 | rejeté |
-| 593 | uv_champ 1.36 → 0.927 | 47.5 % sur 200 | rejeté |
-| 594 | ev_might 0.63 → 1.382, st_near 1.385 → 1.5 | 50.8 % sur 200 | rejeté |
-| 595 | ev_might 0.63 → 0.606 | 49.3 % sur 200 | rejeté |
-| 596 | ab 0.667 → 0.542, marginLethal 2.714 → 3.802, ev_ctrl 1.532 → 1.471 | 47.5 % sur 200 | rejeté |
-| 597 | st_ctrl 2.035 → 1.94 | 48.5 % sur 200 | rejeté |
-| 598 | ev_might 0.63 → 0.597, margin 1.5 → 2.053, ev_units 0.287 → 0.393 | 45.5 % sur 200 | rejeté |
-| 599 | st_hand 1.134 → 0.939, ev_ctrl 1.532 → 2.292 | 50.5 % sur 400 | rejeté |
-| 600 | play 1.547 → 1.911, st_ctrl 2.035 → 3.623, ev_drew 0.478 → 0.322 | 49.0 % sur 200 | rejeté |
-| 601 | ev_ctrl 1.532 → 2.542 | 47.0 % sur 200 | rejeté |
-| 602 | play 1.547 → 2.421, trap 0.272 → 0.24 | 49.3 % sur 200 | rejeté |
-| 603 | marginLethal 2.714 → 2.989, uv_adv 1.793 → 1.466 | 49.3 % sur 200 | rejeté |
-| 604 | ev_ctrl 1.532 → 1.502, bv_gank 0.599 → 0.634, st_hand 1.134 → 1.04 | 48.3 % sur 200 | rejeté |
-| 605 | st_near 1.385 → 1.519 | 50.0 % sur 200 | rejeté |
-| 606 | marginLethal 2.714 → 4.884, st_ctrl 2.035 → 1.841, ev_drew 0.478 → 0.568 | 52.0 % sur 400 | rejeté |
-| 607 | ab 0.667 → 0.712, ev_ctrl 1.532 → 1.337, st_near 1.385 → 2.088 | 52.3 % sur 600 | rejeté |
-| 608 | uv_ready 0.913 → 0.382, ab 0.667 → 0.493, trap 0.272 → 0.305 | 50.5 % sur 200 | rejeté |
-| 609 | ev_ctrl 1.532 → 2.389, margin 1.5 → 1.495, st_hand 1.134 → 1.373 | 46.5 % sur 200 | rejeté |
-| 610 | marginLethal 2.714 → 2.989, uv_adv 1.793 → 2.785, ab 0.667 → 0.81 | 46.8 % sur 200 | rejeté |
-| 611 | uv_ready 0.913 → 1.117 | 47.3 % sur 200 | rejeté |
-| 612 | st_hand 1.134 → 1.248 | 52.3 % sur 600 | rejeté |
-| 613 | ab 0.667 → 0.688, st_hand 1.134 → 1.295 | 50.5 % sur 400 | rejeté |
-| 614 | ev_drew 0.478 → 0.333, uv_champ 1.36 → 2.439, remPen 0.617 → 0.831 | 47.0 % sur 200 | rejeté |
-| 615 | ev_drew 0.478 → 0.349, margin 1.5 → 1.58 | 47.0 % sur 200 | rejeté |
-| 616 | remPen 0.617 → 0.561, uv_ready 0.913 → 1.045 | 48.5 % sur 200 | rejeté |
-| 617 | ev_might 0.63 → 0.634, uv_champ 1.36 → 1.695 | 49.5 % sur 200 | rejeté |
-| 618 | ab 0.667 → 1.131 | 48.0 % sur 200 | rejeté |
-| 619 | st_might 0.554 → 0.331, bv_gank 0.599 → 0.615 | 49.0 % sur 200 | rejeté |
-| 620 | uv_tank 1 → 1.195, uv_adv 1.793 → 1.785, trap 0.272 → 0.439 | 50.3 % sur 400 | rejeté |
-| 621 | uv_ready 0.913 → 1.114, uv_champ 1.36 → 1.983, uv_kw 0.587 → 0.575 | 50.5 % sur 200 | rejeté |
-| 622 | ev_ctrl 1.532 → 1.911, st_ctrl 2.035 → 2.099 | 50.1 % sur 400 | rejeté |
-| 623 | margin 1.5 → 1.402, ev_drew 0.478 → 0.284 | 50.7 % sur 600 | rejeté |
-| 624 | ev_units 0.287 → 0.185, uv_kw 0.587 → 0.848, ev_might 0.63 → 0.591 | 50.8 % sur 200 | rejeté |
-| 625 | uv_ready 0.913 → 0.926 | 44.3 % sur 200 | rejeté |
-| 626 | trap 0.272 → 0.154 | 50.5 % sur 400 | rejeté |
-| 627 | st_ctrl 2.035 → 3.352, ev_drew 0.478 → 0.355, uv_adv 1.793 → 1.589 | 46.8 % sur 200 | rejeté |
-| 628 | uv_champ 1.36 → 1.784, uv_ready 0.913 → 1.086 | 50.8 % sur 400 | rejeté |
-| 629 | trap 0.272 → 0.241, ev_might 0.63 → 0.759, st_near 1.385 → 2.196 | 48.5 % sur 200 | rejeté |
-| 630 | uv_adv 1.793 → 1.563, trap 0.272 → 0.311, uv_gank 0.789 → 0.596 | 44.0 % sur 200 | rejeté |
-| 631 | uv_adv 1.793 → 1.418, trap 0.272 → 0.398 | 49.5 % sur 200 | rejeté |
-| 632 | uv_champ 1.36 → 1.601, ev_might 0.63 → 0.672 | 50.1 % sur 400 | rejeté |
-| 633 | margin 1.5 → 1.592, remPen 0.617 → 0.604 | 50.8 % sur 400 | rejeté |
-| 634 | uv_kw 0.587 → 0.426, st_ctrl 2.035 → 1.667, st_might 0.554 → 1.142 | 52.0 % sur 400 | rejeté |
-| 635 | marginLethal 2.714 → 2.179, st_runes 0.491 → 0.47, trap 0.272 → 0.23 | 49.8 % sur 400 | rejeté |
-| 636 | st_might 0.554 → 0.93, st_ctrl 2.035 → 1.861, uv_gank 0.789 → 0.615 | 48.5 % sur 200 | rejeté |
-| 637 | st_ctrl 2.035 → 3.264, ab 0.667 → 0.562 | 49.8 % sur 200 | rejeté |
-| 638 | st_hand 1.134 → 0.971, st_runes 0.491 → 0.42, ev_ctrl 1.532 → 1.205 | 49.3 % sur 200 | rejeté |
-| 639 | ev_might 0.63 → 0.907, uv_adv 1.793 → 1.925 | 50.1 % sur 400 | rejeté |
-| 640 | st_might 0.554 → 0.527 | 48.3 % sur 200 | rejeté |
-| 641 | ev_ctrl 1.532 → 1.428, ev_units 0.287 → 0.307, bv_gank 0.599 → 0.552 | 46.5 % sur 200 | rejeté |
-| 642 | bv_gank 0.599 → 0.473 | 48.0 % sur 200 | rejeté |
-| 643 | uv_ready 0.913 → 0.702, st_near 1.385 → 1.17 | 48.0 % sur 200 | rejeté |
-| 644 | uv_kw 0.587 → 0.785, uv_adv 1.793 → 1.756 | 47.5 % sur 200 | rejeté |
-| 645 | uv_adv 1.793 → 1.928 | 48.3 % sur 200 | rejeté |
-| 646 | st_hand 1.134 → 0.898, ev_drew 0.478 → 0.448, ev_ctrl 1.532 → 2.771 | 47.0 % sur 200 | rejeté |
-| 647 | ev_ctrl 1.532 → 2.081 | 42.0 % sur 200 | rejeté |
-| 648 | ab 0.667 → 1.065, remPen 0.617 → 0.819, st_near 1.385 → 1.255 | 49.8 % sur 200 | rejeté |
-| 649 | st_hand 1.134 → 1.165 | 48.4 % sur 400 | rejeté |
-| 650 | st_might 0.554 → 0.416, uv_champ 1.36 → 0.827 | 50.5 % sur 200 | rejeté |
-| 651 | margin 1.5 → 1.083 | 50.6 % sur 400 | rejeté |
-| 652 | trap 0.272 → 0.245, marginLethal 2.714 → 2.427, play 1.547 → 1.193 | 51.0 % sur 400 | rejeté |
-| 653 | ev_drew 0.478 → 0.324 | 49.0 % sur 400 | rejeté |
-| 654 | st_ctrl 2.035 → 1.888, uv_ready 0.913 → 0.865 | 47.5 % sur 200 | rejeté |
-| 655 | st_runes 0.491 → 0.368 | 49.5 % sur 200 | rejeté |
-| 656 | bv_gank 0.599 → 0.439 | 48.3 % sur 200 | rejeté |
-| 657 | bv_gank 0.599 → 0.699, uv_adv 1.793 → 1.233 | 47.3 % sur 200 | rejeté |
-| 658 | uv_adv 1.793 → 1.764, ev_drew 0.478 → 0.598 | 48.8 % sur 400 | rejeté |
-| 659 | st_near 1.385 → 1.467 | 53.1 % sur 600 | rejeté |
-| 660 | bv_gank 0.599 → 0.588, ev_might 0.63 → 0.586 | 48.3 % sur 200 | rejeté |
-| 661 | margin 1.5 → 2.257, uv_gank 0.789 → 0.833 | 50.6 % sur 400 | rejeté |
-| 662 | remPen 0.617 → 0.566, ev_drew 0.478 → 0.585, ev_ctrl 1.532 → 0.832 | 49.3 % sur 200 | rejeté |
-| 663 | marginLethal 2.714 → 2.511 | 46.0 % sur 200 | rejeté |
+| 1 | ev_units 0.287 → 0.339, st_hand 1.134 → 1.057, uv_gank 0.789 → 0.759 | 52.5 % sur 400 | rejeté |
+| 2 | ev_might 0.63 → 0.784, uv_tank 1 → 1.998, ev_drew 0.478 → 0.279 | 47.1 % sur 400 | rejeté |
+| 3 | margin 1.5 → 1.21, ev_might 0.63 → 1.031, st_runes 0.491 → 0.751 | 45.8 % sur 200 | rejeté |
+| 4 | uv_kw 0.587 → 0.541, bv_gank 0.599 → 0.795, play 1.547 → 1.249 | 49.8 % sur 200 | rejeté |
+| 5 | ev_might 0.63 → 0.529, st_might 0.554 → 0.455 | 49.3 % sur 200 | rejeté |
+| 6 | trap 0.272 → 0.392, ev_ctrl 1.532 → 1.263 | 46.3 % sur 200 | rejeté |
+| 7 | uv_champ 1.36 → 1.446 | 50.8 % sur 600 | rejeté |
+| 8 | ev_might 0.63 → 0.8, ev_units 0.287 → 0.401 | 48.0 % sur 200 | rejeté |
+| 9 | st_runes 0.491 → 0.658, st_ctrl 2.035 → 2.342, ev_ctrl 1.532 → 1.905 | 51.9 % sur 400 | rejeté |
+| 10 | uv_ready 0.913 → 1.259, st_hand 1.134 → 0.791, uv_adv 1.793 → 1.642 | 47.0 % sur 200 | rejeté |
+| 11 | uv_ready 0.913 → 0.72, uv_champ 1.36 → 1.018, trap 0.272 → 0.309 | 52.6 % sur 400 | rejeté |
+| 12 | ev_drew 0.478 → 0.409 | 55.1 % sur 600 | **adopté** |
+| 13 | bv_gank 0.599 → 0.641, ev_might 0.63 → 0.513, st_might 0.554 → 0.751 | 44.8 % sur 200 | rejeté |
+| 14 | uv_adv 1.793 → 2.7 | 52.3 % sur 400 | rejeté |
+| 15 | margin 1.5 → 1.045, ev_units 0.287 → 0.208, ab 0.667 → 0.744 | 47.8 % sur 200 | rejeté |
+| 16 | ev_units 0.287 → 0.439 | 44.5 % sur 200 | rejeté |
+| 17 | ev_units 0.287 → 0.215, uv_champ 1.36 → 2.263 | 51.0 % sur 400 | rejeté |
+| 18 | uv_tank 1 → 1.125 | 52.3 % sur 400 | rejeté |
+| 19 | uv_kw 0.587 → 0.43 | 48.9 % sur 400 | rejeté |
+| 20 | st_ctrl 2.035 → 1.962, play 1.547 → 1.245 | 47.8 % sur 200 | rejeté |
+| 21 | bv_gank 0.599 → 0.527, ev_drew 0.409 → 0.886 | 51.9 % sur 400 | rejeté |
+| 22 | st_ctrl 2.035 → 2.19 | 46.3 % sur 200 | rejeté |
+| 23 | uv_tank 1 → 1.232, ev_units 0.287 → 0.381, trap 0.272 → 0.309 | 49.3 % sur 200 | rejeté |
+| 24 | uv_tank 1 → 1.212 | 55.7 % sur 600 | **adopté** |
+| 25 | uv_gank 0.789 → 0.747, st_ctrl 2.035 → 1.223, trap 0.272 → 0.194 | 51.5 % sur 400 | rejeté |
+| 26 | uv_adv 1.793 → 1.412 | 47.3 % sur 200 | rejeté |
+| 27 | trap 0.272 → 0.431, st_ctrl 2.035 → 2.261, st_runes 0.491 → 0.428 | 47.3 % sur 200 | rejeté |
+| 28 | uv_gank 0.789 → 0.534 | 51.6 % sur 400 | rejeté |
+| 29 | ev_drew 0.409 → 0.401, st_hand 1.134 → 1.089, ev_units 0.287 → 0.351 | 51.3 % sur 400 | rejeté |
+| 30 | marginLethal 2.714 → 2.332, uv_champ 1.36 → 0.753, trap 0.272 → 0.172 | 49.1 % sur 400 | rejeté |
+| 31 | uv_ready 0.913 → 0.694, ab 0.667 → 0.52 | 49.8 % sur 400 | rejeté |
+| 32 | uv_gank 0.789 → 0.861, ev_drew 0.409 → 0.397 | 46.3 % sur 200 | rejeté |
+| 33 | ev_drew 0.409 → 0.521, uv_gank 0.789 → 0.813 | 52.3 % sur 400 | rejeté |
+| 34 | uv_champ 1.36 → 1.499 | 48.5 % sur 200 | rejeté |
+| 35 | uv_tank 1.212 → 0.766 | 50.8 % sur 400 | rejeté |
+| 36 | trap 0.272 → 0.23 | 50.5 % sur 400 | rejeté |
+| 37 | uv_gank 0.789 → 0.96 | 49.8 % sur 200 | rejeté |
+| 38 | bv_gank 0.599 → 0.325, st_runes 0.491 → 0.463 | 48.8 % sur 200 | rejeté |
+| 39 | st_ctrl 2.035 → 3.221, trap 0.272 → 0.411 | 48.4 % sur 400 | rejeté |
+| 40 | uv_champ 1.36 → 2.094 | 52.8 % sur 400 | rejeté |
+| 41 | st_hand 1.134 → 1.476 | 51.6 % sur 600 | rejeté |
+| 42 | trap 0.272 → 0.292 | 45.5 % sur 200 | rejeté |
+| 43 | st_ctrl 2.035 → 1.913, uv_adv 1.793 → 1.346, ev_might 0.63 → 0.487 | 50.3 % sur 200 | rejeté |
+| 44 | ev_drew 0.409 → 0.264, uv_ready 0.913 → 1.444, ev_might 0.63 → 0.834 | 51.3 % sur 400 | rejeté |
+| 45 | ev_ctrl 1.532 → 1.511 | 45.3 % sur 200 | rejeté |
+| 46 | ev_ctrl 1.532 → 1.297 | 48.5 % sur 200 | rejeté |
+| 47 | st_might 0.554 → 0.575, uv_ready 0.913 → 0.898 | 51.0 % sur 400 | rejeté |
+| 48 | ev_might 0.63 → 0.429 | 51.3 % sur 400 | rejeté |
+| 49 | st_hand 1.134 → 1.172, trap 0.272 → 0.221, ev_drew 0.409 → 0.408 | 52.6 % sur 400 | rejeté |
+| 50 | st_hand 1.134 → 1.215 | 50.3 % sur 200 | rejeté |
+| 51 | bv_gank 0.599 → 0.483, st_hand 1.134 → 0.987, uv_ready 0.913 → 0.63 | 50.8 % sur 400 | rejeté |
+| 52 | ev_units 0.287 → 0.398, margin 1.5 → 1.508, st_hand 1.134 → 0.544 | 52.1 % sur 600 | rejeté |
+| 53 | st_hand 1.134 → 2.162, ev_drew 0.409 → 0.615 | 51.3 % sur 400 | rejeté |
+| 54 | bv_gank 0.599 → 0.526 | 50.4 % sur 400 | rejeté |
+| 55 | uv_tank 1.212 → 1.2, ev_might 0.63 → 1.112 | 51.1 % sur 400 | rejeté |
+| 56 | bv_gank 0.599 → 0.857 | 51.5 % sur 400 | rejeté |
+| 57 | ab 0.667 → 0.456, ev_might 0.63 → 0.733, st_hand 1.134 → 1.666 | 52.3 % sur 600 | rejeté |
+| 58 | uv_kw 0.587 → 0.501, ab 0.667 → 0.564, margin 1.5 → 1.338 | 44.3 % sur 200 | rejeté |
+| 59 | st_might 0.554 → 0.684, uv_adv 1.793 → 1.816, marginLethal 2.714 → 3.343 | 52.6 % sur 400 | rejeté |
+| 60 | ab 0.667 → 0.513, st_ctrl 2.035 → 2.67, uv_ready 0.913 → 0.667 | 46.0 % sur 200 | rejeté |
+| 61 | ev_drew 0.409 → 0.618 | 50.1 % sur 400 | rejeté |
+| 62 | st_hand 1.134 → 0.685 | 46.3 % sur 200 | rejeté |
+| 63 | st_hand 1.134 → 1.27, st_might 0.554 → 0.471, trap 0.272 → 0.385 | 47.0 % sur 200 | rejeté |
+| 64 | uv_gank 0.789 → 1.071 | 51.6 % sur 400 | rejeté |
+| 65 | uv_gank 0.789 → 0.692 | 49.8 % sur 200 | rejeté |
+| 66 | ev_might 0.63 → 0.493, st_near 1.385 → 0.9 | 49.0 % sur 200 | rejeté |
+| 67 | ab 0.667 → 0.588, uv_champ 1.36 → 1.225 | 49.5 % sur 200 | rejeté |
+| 68 | uv_ready 0.913 → 0.675 | 50.8 % sur 400 | rejeté |
+| 69 | uv_champ 1.36 → 0.944, ev_drew 0.409 → 0.504 | 50.3 % sur 200 | rejeté |
+| 70 | margin 1.5 → 2.947 | 43.0 % sur 200 | rejeté |
+| 71 | ev_units 0.287 → 0.349, play 1.547 → 1.161 | 45.0 % sur 200 | rejeté |
+| 72 | st_runes 0.491 → 0.385, ev_might 0.63 → 0.72 | 46.5 % sur 200 | rejeté |
+| 73 | margin 1.5 → 2.243, st_near 1.385 → 1.131 | 53.4 % sur 600 | rejeté |
+| 74 | uv_adv 1.793 → 2.455, ev_ctrl 1.532 → 1.221, ev_units 0.287 → 0.518 | 51.7 % sur 600 | rejeté |
+| 75 | marginLethal 2.714 → 3.15 | 49.3 % sur 200 | rejeté |
+| 76 | uv_tank 1.212 → 1.347 | 48.3 % sur 200 | rejeté |
+| 77 | ev_units 0.287 → 0.338 | 46.3 % sur 200 | rejeté |
+| 78 | st_near 1.385 → 1.129, uv_adv 1.793 → 2.032 | 52.9 % sur 600 | rejeté |
+| 79 | uv_champ 1.36 → 1.524, ev_might 0.63 → 0.463, play 1.547 → 2.151 | 43.0 % sur 200 | rejeté |
+| 80 | ev_ctrl 1.532 → 2.764, st_near 1.385 → 1.179, st_ctrl 2.035 → 2.168 | 50.0 % sur 200 | rejeté |
+| 81 | ab 0.667 → 0.703, play 1.547 → 1.749, ev_units 0.287 → 0.544 | 48.5 % sur 200 | rejeté |
+| 82 | marginLethal 2.714 → 2.162, uv_adv 1.793 → 1.702 | 50.5 % sur 200 | rejeté |
+| 83 | margin 1.5 → 1.047, st_might 0.554 → 0.743 | 52.5 % sur 400 | rejeté |
+| 84 | uv_gank 0.789 → 1.14 | 50.3 % sur 200 | rejeté |
+| 85 | st_hand 1.134 → 0.837, margin 1.5 → 2.026, st_runes 0.491 → 0.289 | 46.3 % sur 200 | rejeté |
+| 86 | margin 1.5 → 1.179, ev_might 0.63 → 0.711 | 51.0 % sur 400 | rejeté |
+| 87 | uv_champ 1.36 → 1.167 | 50.5 % sur 200 | rejeté |
+| 88 | uv_kw 0.587 → 0.687, st_might 0.554 → 0.45, trap 0.272 → 0.275 | 48.4 % sur 400 | rejeté |
+| 89 | st_hand 1.134 → 1.168 | 52.4 % sur 400 | rejeté |
+| 90 | uv_ready 0.913 → 0.772, bv_gank 0.599 → 0.833 | 50.5 % sur 200 | rejeté |
+| 91 | st_near 1.385 → 1.634, ev_drew 0.409 → 0.711, uv_gank 0.789 → 0.978 | 50.5 % sur 400 | rejeté |
+| 92 | ev_might 0.63 → 0.676, st_ctrl 2.035 → 2.679, play 1.547 → 1.292 | 50.5 % sur 400 | rejeté |
+| 93 | bv_gank 0.599 → 0.85 | 50.0 % sur 200 | rejeté |
+| 94 | st_hand 1.134 → 0.86, ev_units 0.287 → 0.279 | 47.8 % sur 200 | rejeté |
+| 95 | ab 0.667 → 0.748, trap 0.272 → 0.277 | 50.1 % sur 400 | rejeté |
+| 96 | ev_drew 0.409 → 0.601, uv_kw 0.587 → 0.556, uv_champ 1.36 → 0.926 | 47.8 % sur 200 | rejeté |
+| 97 | remPen 0.617 → 0.477, ev_might 0.63 → 0.539 | 49.5 % sur 200 | rejeté |
+| 98 | st_might 0.554 → 0.624, uv_adv 1.793 → 1.67 | 52.4 % sur 400 | rejeté |
+| 99 | trap 0.272 → 0.413 | 52.0 % sur 400 | rejeté |
+| 100 | bv_gank 0.599 → 0.498 | 49.0 % sur 200 | rejeté |
+| 101 | uv_tank 1.212 → 0.846 | 52.6 % sur 400 | rejeté |
+| 102 | margin 1.5 → 1.748, st_runes 0.491 → 0.275, uv_adv 1.793 → 1.378 | 45.5 % sur 200 | rejeté |
+| 103 | trap 0.272 → 0.223, uv_tank 1.212 → 1.555 | 50.5 % sur 200 | rejeté |
+| 104 | uv_adv 1.793 → 1.52, ev_might 0.63 → 0.452, st_might 0.554 → 0.364 | 47.3 % sur 200 | rejeté |
+| 105 | uv_tank 1.212 → 1.189, ev_might 0.63 → 0.475 | 49.3 % sur 400 | rejeté |
+| 106 | uv_champ 1.36 → 1.071 | 50.3 % sur 200 | rejeté |
+| 107 | ev_drew 0.409 → 0.329, ev_ctrl 1.532 → 1.206, st_hand 1.134 → 0.937 | 50.0 % sur 200 | rejeté |
+| 108 | ev_ctrl 1.532 → 1.473, uv_gank 0.789 → 0.735 | 47.8 % sur 200 | rejeté |
+| 109 | bv_gank 0.599 → 0.662, uv_tank 1.212 → 1.054, st_hand 1.134 → 0.882 | 52.4 % sur 600 | rejeté |
+| 110 | ev_might 0.63 → 0.472, st_ctrl 2.035 → 1.734, uv_champ 1.36 → 1.352 | 47.5 % sur 200 | rejeté |
+| 111 | remPen 0.617 → 0.43, st_ctrl 2.035 → 2.591, st_near 1.385 → 0.875 | 48.0 % sur 200 | rejeté |
+| 112 | uv_champ 1.36 → 0.813, ev_drew 0.409 → 0.407 | 47.5 % sur 200 | rejeté |
+| 113 | ev_units 0.287 → 0.242, play 1.547 → 1.278, uv_champ 1.36 → 0.612 | 49.5 % sur 200 | rejeté |
+| 114 | ev_units 0.287 → 0.253, ev_might 0.63 → 0.829 | 48.5 % sur 200 | rejeté |
+| 115 | ev_might 0.63 → 0.668, st_runes 0.491 → 0.503, ev_units 0.287 → 0.397 | 50.0 % sur 200 | rejeté |
+| 116 | st_ctrl 2.035 → 2.39, play 1.547 → 1.701 | 49.8 % sur 200 | rejeté |
+| 117 | ev_ctrl 1.532 → 2.772, play 1.547 → 1.238 | 52.0 % sur 400 | rejeté |
+| 118 | bv_gank 0.599 → 0.568 | 50.3 % sur 200 | rejeté |
+| 119 | uv_adv 1.793 → 2.247, ab 0.667 → 0.504, remPen 0.617 → 0.525 | 51.6 % sur 600 | rejeté |
+| 120 | uv_kw 0.587 → 0.403 | 49.0 % sur 400 | rejeté |
+| 121 | st_near 1.385 → 1.004, ev_might 0.63 → 0.586 | 48.5 % sur 400 | rejeté |
+| 122 | remPen 0.617 → 0.623, ev_drew 0.409 → 0.64, ev_ctrl 1.532 → 1.484 | 52.7 % sur 600 | rejeté |
+| 123 | uv_gank 0.789 → 0.612, ev_ctrl 1.532 → 1.073, uv_champ 1.36 → 1.831 | 51.6 % sur 400 | rejeté |
+| 124 | bv_gank 0.599 → 0.426, uv_gank 0.789 → 0.757, st_runes 0.491 → 0.654 | 48.5 % sur 200 | rejeté |
+| 125 | st_hand 1.134 → 0.967, uv_tank 1.212 → 1.279 | 46.8 % sur 200 | rejeté |
+| 126 | st_hand 1.134 → 0.782 | 52.8 % sur 400 | rejeté |
+| 127 | ev_ctrl 1.532 → 2.44, st_near 1.385 → 0.989, remPen 0.617 → 0.684 | 50.5 % sur 200 | rejeté |
+| 128 | st_near 1.385 → 1.24, st_runes 0.491 → 0.574 | 50.6 % sur 400 | rejeté |
+| 129 | uv_adv 1.793 → 2.715, ab 0.667 → 0.579, st_near 1.385 → 1.432 | 51.4 % sur 400 | rejeté |
+| 130 | ev_drew 0.409 → 0.296, bv_gank 0.599 → 0.684 | 49.8 % sur 200 | rejeté |
+| 131 | ev_might 0.63 → 0.725, ev_units 0.287 → 0.238, play 1.547 → 1.805 | 51.9 % sur 600 | rejeté |
+| 132 | st_hand 1.134 → 0.871, play 1.547 → 1.764 | 45.5 % sur 200 | rejeté |
+| 133 | uv_adv 1.793 → 1.717 | 51.0 % sur 400 | rejeté |
+| 134 | remPen 0.617 → 0.947, st_runes 0.491 → 0.584, ev_might 0.63 → 0.384 | 52.3 % sur 400 | rejeté |
+| 135 | uv_ready 0.913 → 1.21 | 44.0 % sur 200 | rejeté |
+| 136 | st_runes 0.491 → 0.302 | 52.4 % sur 400 | rejeté |
+| 137 | st_near 1.385 → 1.856, ev_units 0.287 → 0.288 | 51.8 % sur 400 | rejeté |
+| 138 | uv_adv 1.793 → 2.259, uv_kw 0.587 → 0.573 | 48.3 % sur 200 | rejeté |
+| 139 | ab 0.667 → 0.667, ev_might 0.63 → 0.504, ev_units 0.287 → 0.365 | 49.8 % sur 200 | rejeté |
+| 140 | ev_ctrl 1.532 → 0.927, bv_gank 0.599 → 0.708, ev_drew 0.409 → 0.399 | 48.9 % sur 400 | rejeté |
+| 141 | play 1.547 → 2.062, ev_units 0.287 → 0.197 | 49.6 % sur 400 | rejeté |
+| 142 | ev_units 0.287 → 0.507, uv_ready 0.913 → 0.783, ev_ctrl 1.532 → 0.849 | 55.0 % sur 600 | **adopté** |
+| 143 | st_hand 1.134 → 1.432, st_might 0.554 → 0.494 | 46.5 % sur 200 | rejeté |
+| 144 | st_might 0.554 → 0.358 | 51.7 % sur 600 | rejeté |
+| 145 | play 1.547 → 1.474, st_hand 1.134 → 1.287, trap 0.272 → 0.136 | 46.3 % sur 200 | rejeté |
+| 146 | ev_units 0.507 → 0.335 | 47.3 % sur 200 | rejeté |
+| 147 | uv_adv 1.793 → 1.051, ev_units 0.507 → 0.704, st_near 1.385 → 1.731 | 49.8 % sur 400 | rejeté |
+| 148 | ev_drew 0.409 → 0.297, play 1.547 → 2.274, st_ctrl 2.035 → 2.026 | 49.0 % sur 200 | rejeté |
+| 149 | ev_drew 0.409 → 0.516, trap 0.272 → 0.369 | 52.0 % sur 400 | rejeté |
+| 150 | uv_champ 1.36 → 1.002, uv_kw 0.587 → 0.616, uv_gank 0.789 → 0.794 | 50.0 % sur 200 | rejeté |
+| 151 | ev_might 0.63 → 0.422, st_ctrl 2.035 → 1.914 | 47.8 % sur 200 | rejeté |
+| 152 | st_hand 1.134 → 0.729, st_might 0.554 → 0.627 | 51.8 % sur 600 | rejeté |
+| 153 | st_near 1.385 → 1.427, uv_kw 0.587 → 0.42 | 50.5 % sur 200 | rejeté |
+| 154 | uv_kw 0.587 → 0.516, uv_adv 1.793 → 2.108, uv_gank 0.789 → 0.656 | 49.0 % sur 200 | rejeté |
+| 155 | st_might 0.554 → 0.682 | 52.2 % sur 600 | rejeté |
+| 156 | ab 0.667 → 0.918, margin 1.5 → 1.761 | 47.5 % sur 200 | rejeté |
+| 157 | st_ctrl 2.035 → 2.093 | 48.0 % sur 200 | rejeté |
+| 158 | st_hand 1.134 → 1.447, uv_kw 0.587 → 0.564, trap 0.272 → 0.237 | 52.5 % sur 400 | rejeté |
+| 159 | ev_drew 0.409 → 0.322 | 47.8 % sur 200 | rejeté |
+| 160 | uv_ready 0.783 → 0.74, uv_tank 1.212 → 1.33, ev_units 0.507 → 0.4 | 47.8 % sur 200 | rejeté |
+| 161 | ev_drew 0.409 → 0.39, ev_ctrl 0.849 → 0.945, st_near 1.385 → 1.383 | 50.0 % sur 200 | rejeté |
+| 162 | uv_champ 1.36 → 1.869, uv_kw 0.587 → 0.52 | 51.4 % sur 400 | rejeté |
+| 163 | marginLethal 2.714 → 2.282, uv_tank 1.212 → 1.79, st_might 0.554 → 0.384 | 52.4 % sur 400 | rejeté |
+| 164 | ab 0.667 → 0.912 | 46.5 % sur 200 | rejeté |
+| 165 | ev_might 0.63 → 0.484 | 50.5 % sur 400 | rejeté |
+| 166 | st_hand 1.134 → 1.578, st_ctrl 2.035 → 1.757, uv_adv 1.793 → 1.255 | 49.3 % sur 400 | rejeté |
+| 167 | uv_champ 1.36 → 1.063, ev_drew 0.409 → 0.349, st_ctrl 2.035 → 2.229 | 48.5 % sur 200 | rejeté |
+| 168 | st_near 1.385 → 0.794, uv_adv 1.793 → 1.75 | 49.5 % sur 200 | rejeté |
+| 169 | uv_adv 1.793 → 1.556, margin 1.5 → 1.121, st_ctrl 2.035 → 1.442 | 49.3 % sur 200 | rejeté |
+| 170 | ev_drew 0.409 → 0.453, ev_ctrl 0.849 → 0.925, remPen 0.617 → 0.566 | 51.0 % sur 400 | rejeté |
+| 171 | ev_ctrl 0.849 → 0.919, st_ctrl 2.035 → 2.47, ev_units 0.507 → 0.469 | 52.4 % sur 400 | rejeté |
+| 172 | st_hand 1.134 → 1.071, ev_might 0.63 → 0.635 | 47.5 % sur 200 | rejeté |
+| 173 | uv_ready 0.783 → 0.897, uv_kw 0.587 → 0.521, uv_adv 1.793 → 1.921 | 52.6 % sur 400 | rejeté |
+| 174 | ev_units 0.507 → 0.464, ev_ctrl 0.849 → 0.701 | 50.8 % sur 200 | rejeté |
+| 175 | ev_might 0.63 → 0.869, ev_drew 0.409 → 0.458 | 46.5 % sur 200 | rejeté |
+| 176 | st_ctrl 2.035 → 1.287 | 49.0 % sur 200 | rejeté |
+| 177 | uv_champ 1.36 → 1.317, margin 1.5 → 1.658 | 52.7 % sur 600 | rejeté |
+| 178 | trap 0.272 → 0.708, uv_adv 1.793 → 1.843, st_ctrl 2.035 → 1.695 | 50.6 % sur 400 | rejeté |
+| 179 | st_near 1.385 → 2.319, uv_adv 1.793 → 2.198 | 50.6 % sur 400 | rejeté |
+| 180 | uv_tank 1.212 → 1.057, trap 0.272 → 0.445, st_runes 0.491 → 0.777 | 47.8 % sur 200 | rejeté |
+| 181 | ev_might 0.63 → 0.784, uv_ready 0.783 → 0.643 | 52.2 % sur 600 | rejeté |
+| 182 | uv_ready 0.783 → 0.731 | 47.0 % sur 200 | rejeté |
+| 183 | ev_drew 0.409 → 0.215, marginLethal 2.714 → 1.653, st_might 0.554 → 0.591 | 54.3 % sur 600 | rejeté |
+| 184 | ev_units 0.507 → 0.531, uv_ready 0.783 → 0.901, marginLethal 2.714 → 4.5 | 51.6 % sur 400 | rejeté |
+| 185 | uv_adv 1.793 → 2.595, ev_might 0.63 → 1.113, trap 0.272 → 0.259 | 52.4 % sur 400 | rejeté |
+| 186 | st_might 0.554 → 0.509 | 46.5 % sur 200 | rejeté |
+| 187 | margin 1.5 → 1.24 | 51.6 % sur 400 | rejeté |
+| 188 | ev_drew 0.409 → 0.282, st_might 0.554 → 0.453 | 47.0 % sur 200 | rejeté |
+| 189 | ev_ctrl 0.849 → 0.375 | 50.8 % sur 200 | rejeté |
+| 190 | ev_ctrl 0.849 → 0.819, st_might 0.554 → 0.551, st_hand 1.134 → 1.256 | 49.1 % sur 400 | rejeté |
+| 191 | ev_might 0.63 → 0.497, uv_ready 0.783 → 0.815, marginLethal 2.714 → 4.334 | 50.0 % sur 200 | rejeté |
+| 192 | play 1.547 → 1.979, bv_gank 0.599 → 0.989, ev_might 0.63 → 0.835 | 47.5 % sur 200 | rejeté |
+| 193 | ab 0.667 → 0.674, st_hand 1.134 → 1.477, play 1.547 → 1.687 | 50.5 % sur 400 | rejeté |
+| 194 | st_might 0.554 → 0.407 | 50.0 % sur 200 | rejeté |
+| 195 | ev_drew 0.409 → 0.297, play 1.547 → 1.924 | 51.3 % sur 600 | rejeté |
+| 196 | uv_gank 0.789 → 0.821 | 46.8 % sur 200 | rejeté |
+| 197 | ev_drew 0.409 → 0.399, remPen 0.617 → 0.478, bv_gank 0.599 → 0.75 | 47.5 % sur 200 | rejeté |
+| 198 | ev_drew 0.409 → 0.29 | 48.0 % sur 200 | rejeté |
+| 199 | st_ctrl 2.035 → 1.558 | 50.8 % sur 200 | rejeté |
+| 200 | ev_might 0.63 → 0.758 | 50.0 % sur 200 | rejeté |
+| 201 | uv_tank 1.212 → 1.203, st_might 0.554 → 0.547 | 49.8 % sur 400 | rejeté |
+| 202 | ev_might 0.63 → 0.628 | 48.3 % sur 200 | rejeté |
+| 203 | uv_gank 0.789 → 0.928, st_near 1.385 → 1.439 | 45.8 % sur 200 | rejeté |
+| 204 | uv_champ 1.36 → 0.847, uv_tank 1.212 → 1.841, st_runes 0.491 → 0.347 | 45.0 % sur 200 | rejeté |
+| 205 | play 1.547 → 1.688 | 52.9 % sur 400 | rejeté |
+| 206 | uv_tank 1.212 → 1.076 | 52.0 % sur 400 | rejeté |
+| 207 | uv_ready 0.783 → 0.861 | 50.8 % sur 200 | rejeté |
+| 208 | ev_units 0.507 → 0.284, st_ctrl 2.035 → 1.78 | 48.3 % sur 200 | rejeté |
+| 209 | uv_adv 1.793 → 1.905 | 46.3 % sur 200 | rejeté |
+| 210 | st_runes 0.491 → 0.495, ev_units 0.507 → 0.296, st_ctrl 2.035 → 3.552 | 48.0 % sur 200 | rejeté |
+| 211 | remPen 0.617 → 0.49 | 52.5 % sur 400 | rejeté |
+| 212 | ev_ctrl 0.849 → 1.15 | 51.8 % sur 400 | rejeté |
+| 213 | uv_tank 1.212 → 1.128 | 49.8 % sur 200 | rejeté |
+| 214 | st_might 0.554 → 0.973 | 49.8 % sur 200 | rejeté |
+| 215 | ev_ctrl 0.849 → 0.64 | 52.4 % sur 400 | rejeté |
+| 216 | ev_drew 0.409 → 0.506, ev_might 0.63 → 0.574 | 46.8 % sur 200 | rejeté |
+| 217 | st_near 1.385 → 0.908, ev_drew 0.409 → 0.325 | 49.3 % sur 200 | rejeté |
+| 218 | ev_might 0.63 → 0.765, uv_adv 1.793 → 1.964 | 51.3 % sur 600 | rejeté |
+| 219 | st_hand 1.134 → 1.299 | 51.4 % sur 400 | rejeté |
+| 220 | uv_ready 0.783 → 0.977, st_ctrl 2.035 → 1.396, uv_gank 0.789 → 0.862 | 52.8 % sur 400 | rejeté |
+| 221 | ev_might 0.63 → 0.684 | 48.3 % sur 200 | rejeté |
+| 222 | uv_adv 1.793 → 1.872, ev_drew 0.409 → 0.527, ev_might 0.63 → 0.77 | 49.5 % sur 200 | rejeté |
+| 223 | remPen 0.617 → 0.353, ev_might 0.63 → 0.638, ev_drew 0.409 → 0.554 | 50.0 % sur 200 | rejeté |
+| 224 | uv_kw 0.587 → 0.807, st_near 1.385 → 1.53, st_hand 1.134 → 1.268 | 49.8 % sur 200 | rejeté |
+| 225 | remPen 0.617 → 0.811, ab 0.667 → 0.667, st_ctrl 2.035 → 3.197 | 49.3 % sur 200 | rejeté |
+| 226 | uv_tank 1.212 → 1.249 | 50.6 % sur 400 | rejeté |
+| 227 | st_might 0.554 → 0.573, uv_ready 0.783 → 1.247, ab 0.667 → 0.615 | 50.5 % sur 200 | rejeté |
+| 228 | uv_champ 1.36 → 1.389 | 55.3 % sur 600 | **adopté** |
+| 229 | ev_units 0.507 → 0.348 | 53.8 % sur 600 | rejeté |
+| 230 | uv_champ 1.389 → 1.414, ev_ctrl 0.849 → 0.612 | 45.5 % sur 200 | rejeté |
+| 231 | uv_adv 1.793 → 2.371, ab 0.667 → 0.583 | 50.5 % sur 200 | rejeté |
+| 232 | uv_adv 1.793 → 1.813, ev_ctrl 0.849 → 0.457 | 50.3 % sur 400 | rejeté |
+| 233 | ev_might 0.63 → 0.884, ev_units 0.507 → 0.318, ab 0.667 → 0.981 | 52.8 % sur 600 | rejeté |
+| 234 | st_hand 1.134 → 0.788, ev_might 0.63 → 0.653 | 48.0 % sur 200 | rejeté |
+| 235 | uv_ready 0.783 → 1.005, bv_gank 0.599 → 0.591, play 1.547 → 2.172 | 47.0 % sur 200 | rejeté |
+| 236 | marginLethal 2.714 → 2.42 | 45.5 % sur 200 | rejeté |
+| 237 | bv_gank 0.599 → 0.727 | 47.3 % sur 200 | rejeté |
+| 238 | play 1.547 → 1.306, marginLethal 2.714 → 2.951, uv_gank 0.789 → 0.874 | 44.5 % sur 200 | rejeté |
+| 239 | ev_units 0.507 → 0.75 | 50.8 % sur 200 | rejeté |
+| 240 | ev_drew 0.409 → 0.386, trap 0.272 → 0.303 | 52.5 % sur 400 | rejeté |
+| 241 | ev_ctrl 0.849 → 0.86, trap 0.272 → 0.245 | 47.5 % sur 200 | rejeté |
+| 242 | ev_drew 0.409 → 0.412, marginLethal 2.714 → 2.121 | 51.1 % sur 400 | rejeté |
+| 243 | uv_ready 0.783 → 0.733 | 50.6 % sur 400 | rejeté |
+| 244 | bv_gank 0.599 → 0.655 | 51.0 % sur 400 | rejeté |
+| 245 | uv_tank 1.212 → 0.824, st_might 0.554 → 0.581, margin 1.5 → 1.271 | 48.0 % sur 200 | rejeté |
+| 246 | uv_tank 1.212 → 1.488, ev_might 0.63 → 0.827 | 51.0 % sur 400 | rejeté |
+| 247 | ev_ctrl 0.849 → 0.484 | 50.8 % sur 200 | rejeté |
+| 248 | uv_ready 0.783 → 0.467, ev_ctrl 0.849 → 1.238 | 54.7 % sur 600 | **adopté** |
+| 249 | bv_gank 0.599 → 0.621, st_might 0.554 → 0.93 | 48.0 % sur 200 | rejeté |
+| 250 | uv_adv 1.793 → 2.579, uv_ready 0.467 → 0.731 | 47.5 % sur 200 | rejeté |
+| 251 | remPen 0.617 → 0.304, uv_adv 1.793 → 1.894, bv_gank 0.599 → 0.881 | 49.6 % sur 400 | rejeté |
+| 252 | st_ctrl 2.035 → 2.121, st_near 1.385 → 1.499, ev_drew 0.409 → 0.473 | 49.8 % sur 200 | rejeté |
+| 253 | ev_units 0.507 → 0.482, uv_ready 0.467 → 0.528 | 52.1 % sur 400 | rejeté |
+| 254 | uv_ready 0.467 → 0.237, ev_units 0.507 → 0.628 | 49.8 % sur 200 | rejeté |
+| 255 | play 1.547 → 1.393, marginLethal 2.714 → 2.266 | 52.0 % sur 400 | rejeté |
+| 256 | trap 0.272 → 0.235, st_ctrl 2.035 → 1.422, uv_adv 1.793 → 1.48 | 49.6 % sur 400 | rejeté |
+| 257 | ev_might 0.63 → 0.447 | 49.5 % sur 200 | rejeté |
+| 258 | st_runes 0.491 → 0.359, ev_units 0.507 → 0.471 | 50.0 % sur 200 | rejeté |
+| 259 | margin 1.5 → 1.639, play 1.547 → 1.104, ev_might 0.63 → 0.762 | 50.0 % sur 200 | rejeté |
+| 260 | st_hand 1.134 → 1.034, ev_might 0.63 → 0.697 | 50.0 % sur 200 | rejeté |
+| 261 | uv_tank 1.212 → 1.496, uv_ready 0.467 → 0.436, st_hand 1.134 → 1.109 | 45.8 % sur 200 | rejeté |
+| 262 | uv_ready 0.467 → 0.598, st_hand 1.134 → 0.927, remPen 0.617 → 0.531 | 48.8 % sur 200 | rejeté |
+| 263 | ev_might 0.63 → 0.447 | 50.5 % sur 200 | rejeté |
+| 264 | bv_gank 0.599 → 0.828, uv_ready 0.467 → 0.213, st_hand 1.134 → 0.925 | 47.3 % sur 200 | rejeté |
+| 265 | st_might 0.554 → 0.419, ev_might 0.63 → 0.561 | 48.5 % sur 200 | rejeté |
+| 266 | ev_drew 0.409 → 0.506, play 1.547 → 1.863 | 48.0 % sur 200 | rejeté |
+| 267 | remPen 0.617 → 0.766, st_ctrl 2.035 → 1.842 | 50.5 % sur 200 | rejeté |
+| 268 | uv_champ 1.389 → 1.497, margin 1.5 → 2.084, play 1.547 → 1.357 | 49.0 % sur 200 | rejeté |
+| 269 | st_might 0.554 → 0.593 | 44.8 % sur 200 | rejeté |
+| 270 | uv_adv 1.793 → 1.704 | 50.8 % sur 400 | rejeté |
+| 271 | uv_champ 1.389 → 2.105, ev_drew 0.409 → 0.459 | 52.0 % sur 400 | rejeté |
+| 272 | ab 0.667 → 0.483, st_ctrl 2.035 → 1.985, uv_adv 1.793 → 1.923 | 47.3 % sur 200 | rejeté |
+| 273 | margin 1.5 → 1.502 | 52.5 % sur 400 | rejeté |
+| 274 | ab 0.667 → 0.769, uv_gank 0.789 → 0.619, ev_ctrl 1.238 → 0.957 | 51.6 % sur 400 | rejeté |
+| 275 | uv_ready 0.467 → 0.549 | 47.8 % sur 200 | rejeté |
+| 276 | ev_might 0.63 → 0.697 | 48.8 % sur 400 | rejeté |
+| 277 | uv_tank 1.212 → 0.864, st_ctrl 2.035 → 2.126 | 52.6 % sur 600 | rejeté |
+| 278 | uv_champ 1.389 → 1.235 | 47.3 % sur 200 | rejeté |
+| 279 | st_might 0.554 → 0.67, margin 1.5 → 1.253, uv_gank 0.789 → 0.56 | 47.0 % sur 200 | rejeté |
+| 280 | uv_tank 1.212 → 1.223, ab 0.667 → 0.361 | 50.3 % sur 400 | rejeté |
+| 281 | uv_adv 1.793 → 1.495 | 50.8 % sur 200 | rejeté |
+| 282 | st_ctrl 2.035 → 3.425 | 48.5 % sur 200 | rejeté |
+| 283 | ev_might 0.63 → 0.788 | 47.0 % sur 200 | rejeté |
+| 284 | bv_gank 0.599 → 1.053 | 43.3 % sur 200 | rejeté |
+| 285 | st_hand 1.134 → 1.119, ev_ctrl 1.238 → 1.1 | 47.5 % sur 200 | rejeté |
+| 286 | uv_champ 1.389 → 1.401, ab 0.667 → 0.706 | 51.0 % sur 400 | rejeté |
+| 287 | ev_units 0.507 → 1.005, uv_gank 0.789 → 1.155 | 49.3 % sur 200 | rejeté |
+| 288 | ab 0.667 → 0.538 | 51.6 % sur 600 | rejeté |
+| 289 | uv_adv 1.793 → 1.7, ev_ctrl 1.238 → 1.499 | 48.0 % sur 200 | rejeté |
+| 290 | uv_champ 1.389 → 2.104 | 49.5 % sur 200 | rejeté |
+| 291 | uv_champ 1.389 → 1.662 | 47.3 % sur 200 | rejeté |
+| 292 | st_near 1.385 → 2.423 | 52.3 % sur 400 | rejeté |
+| 293 | ev_might 0.63 → 0.511 | 46.3 % sur 200 | rejeté |
+| 294 | margin 1.5 → 2.613 | 47.0 % sur 200 | rejeté |
+| 295 | st_might 0.554 → 0.472 | 50.3 % sur 400 | rejeté |
+| 296 | st_runes 0.491 → 0.631, uv_champ 1.389 → 1.688, ab 0.667 → 0.637 | 49.8 % sur 200 | rejeté |
+| 297 | ab 0.667 → 0.435 | 45.5 % sur 200 | rejeté |
+| 298 | uv_adv 1.793 → 1.618 | 50.9 % sur 600 | rejeté |
+| 299 | st_runes 0.491 → 0.426, bv_gank 0.599 → 0.551 | 52.8 % sur 600 | rejeté |
+| 300 | remPen 0.617 → 0.686, ev_drew 0.409 → 0.316 | 52.0 % sur 400 | rejeté |
+| 301 | remPen 0.617 → 1.062 | 49.3 % sur 200 | rejeté |
+| 302 | ev_might 0.63 → 0.794 | 49.3 % sur 200 | rejeté |
+| 303 | ev_might 0.63 → 0.321, ab 0.667 → 0.754 | 51.8 % sur 400 | rejeté |
+| 304 | bv_gank 0.599 → 0.41, ab 0.667 → 0.792, play 1.547 → 2.173 | 52.6 % sur 400 | rejeté |
+| 305 | st_near 1.385 → 1.514 | 49.0 % sur 200 | rejeté |
+| 306 | ev_might 0.63 → 0.5 | 46.8 % sur 200 | rejeté |
+| 307 | uv_ready 0.467 → 0.327, st_hand 1.134 → 1.394 | 49.6 % sur 400 | rejeté |
+| 308 | ev_ctrl 1.238 → 0.982, uv_kw 0.587 → 0.342, st_ctrl 2.035 → 1.451 | 52.3 % sur 400 | rejeté |
+| 309 | st_might 0.554 → 0.708 | 50.4 % sur 400 | rejeté |
+| 310 | ev_units 0.507 → 0.379 | 49.5 % sur 200 | rejeté |
+| 311 | uv_adv 1.793 → 2.523, uv_kw 0.587 → 0.52 | 45.3 % sur 200 | rejeté |
+| 312 | st_hand 1.134 → 1.214 | 49.8 % sur 200 | rejeté |
+| 313 | st_hand 1.134 → 1.266 | 49.0 % sur 200 | rejeté |
+| 314 | uv_ready 0.467 → 0.703 | 50.5 % sur 200 | rejeté |
+| 315 | play 1.547 → 1.618, remPen 0.617 → 0.866 | 49.3 % sur 200 | rejeté |
+| 316 | uv_ready 0.467 → 0.526, uv_champ 1.389 → 1.489, marginLethal 2.714 → 3.506 | 49.5 % sur 200 | rejeté |
+| 317 | bv_gank 0.599 → 0.604, st_ctrl 2.035 → 4.038, uv_ready 0.467 → 0.548 | 50.5 % sur 200 | rejeté |
+| 318 | trap 0.272 → 0.317, uv_champ 1.389 → 2.331 | 49.5 % sur 200 | rejeté |
+| 319 | uv_gank 0.789 → 0.991, uv_tank 1.212 → 1.274 | 48.0 % sur 200 | rejeté |
+| 320 | ev_drew 0.409 → 0.348 | 48.3 % sur 200 | rejeté |
+| 321 | st_runes 0.491 → 0.567, marginLethal 2.714 → 2.74, ev_units 0.507 → 0.418 | 47.8 % sur 200 | rejeté |
+| 322 | uv_kw 0.587 → 0.449 | 48.8 % sur 200 | rejeté |
+| 323 | ev_ctrl 1.238 → 1.157 | 49.3 % sur 200 | rejeté |
+| 324 | uv_adv 1.793 → 1.488, ev_might 0.63 → 0.834, uv_champ 1.389 → 0.729 | 49.8 % sur 200 | rejeté |
+| 325 | st_runes 0.491 → 0.637, st_hand 1.134 → 2.607 | 51.6 % sur 400 | rejeté |
+| 326 | bv_gank 0.599 → 0.561 | 48.3 % sur 400 | rejeté |
+| 327 | ab 0.667 → 0.567 | 51.0 % sur 400 | rejeté |
+| 328 | ev_ctrl 1.238 → 0.736, play 1.547 → 1.193, ev_drew 0.409 → 0.434 | 49.5 % sur 200 | rejeté |
+| 329 | bv_gank 0.599 → 0.672, st_hand 1.134 → 1.679, st_ctrl 2.035 → 3.99 | 49.0 % sur 200 | rejeté |
+| 330 | ev_units 0.507 → 0.533, bv_gank 0.599 → 0.735, ev_drew 0.409 → 0.377 | 48.4 % sur 400 | rejeté |
+| 331 | st_might 0.554 → 0.557, uv_ready 0.467 → 0.275, ev_units 0.507 → 0.363 | 52.4 % sur 600 | rejeté |
+| 332 | st_might 0.554 → 0.547, uv_tank 1.212 → 1.256, uv_ready 0.467 → 0.656 | 47.0 % sur 200 | rejeté |
+| 333 | ev_units 0.507 → 0.51, remPen 0.617 → 0.689 | 51.3 % sur 400 | rejeté |
+| 334 | uv_tank 1.212 → 1.494, st_hand 1.134 → 1.081 | 42.5 % sur 200 | rejeté |
+| 335 | ev_drew 0.409 → 0.49 | 49.5 % sur 200 | rejeté |
+| 336 | st_might 0.554 → 1.052, ev_might 0.63 → 0.676 | 50.9 % sur 600 | rejeté |
+| 337 | uv_champ 1.389 → 1.596, st_near 1.385 → 1.292 | 44.5 % sur 200 | rejeté |
+| 338 | remPen 0.617 → 0.398 | 47.5 % sur 200 | rejeté |
+| 339 | ev_ctrl 1.238 → 1.865, uv_gank 0.789 → 0.83 | 49.8 % sur 400 | rejeté |
+| 340 | st_hand 1.134 → 1.038, trap 0.272 → 0.178 | 53.3 % sur 600 | rejeté |
+| 341 | st_hand 1.134 → 0.99, uv_gank 0.789 → 0.992, st_might 0.554 → 0.576 | 51.9 % sur 400 | rejeté |
+| 342 | st_runes 0.491 → 0.634, st_hand 1.134 → 1.653, uv_gank 0.789 → 1.349 | 49.3 % sur 200 | rejeté |
+| 343 | ab 0.667 → 0.813 | 49.3 % sur 200 | rejeté |
+| 344 | st_might 0.554 → 0.368, ev_drew 0.409 → 0.463, uv_gank 0.789 → 0.722 | 48.8 % sur 200 | rejeté |
+| 345 | uv_gank 0.789 → 0.706, trap 0.272 → 0.226 | 46.3 % sur 200 | rejeté |
+| 346 | st_runes 0.491 → 0.295, ev_drew 0.409 → 0.415, ev_might 0.63 → 0.916 | 51.0 % sur 400 | rejeté |
+| 347 | ev_units 0.507 → 0.545 | 52.1 % sur 600 | rejeté |
+| 348 | uv_ready 0.467 → 0.444 | 46.3 % sur 200 | rejeté |
+| 349 | st_hand 1.134 → 1.214, uv_gank 0.789 → 0.659, play 1.547 → 1.738 | 51.8 % sur 400 | rejeté |
+| 350 | marginLethal 2.714 → 1.912, ev_drew 0.409 → 0.414 | 49.1 % sur 400 | rejeté |
+| 351 | st_near 1.385 → 2.244 | 53.6 % sur 600 | rejeté |
+| 352 | trap 0.272 → 0.394, ev_drew 0.409 → 0.354, bv_gank 0.599 → 0.498 | 46.5 % sur 200 | rejeté |
+| 353 | ev_ctrl 1.238 → 1.105, st_ctrl 2.035 → 2.783, ab 0.667 → 0.71 | 47.0 % sur 200 | rejeté |
+| 354 | ev_might 0.63 → 0.705, st_near 1.385 → 1.23, uv_kw 0.587 → 0.925 | 54.7 % sur 600 | **adopté** |
+| 355 | marginLethal 2.714 → 4.148, st_ctrl 2.035 → 2.514 | 49.1 % sur 400 | rejeté |
+| 356 | ev_might 0.705 → 0.521 | 50.8 % sur 200 | rejeté |
+| 357 | uv_adv 1.793 → 2.001, ev_might 0.705 → 0.736 | 49.1 % sur 400 | rejeté |
+| 358 | trap 0.272 → 0.236 | 47.8 % sur 200 | rejeté |
+| 359 | uv_adv 1.793 → 2.753, uv_ready 0.467 → 0.458 | 46.8 % sur 200 | rejeté |
+| 360 | st_near 1.23 → 0.855, uv_champ 1.389 → 1.244 | 47.8 % sur 200 | rejeté |
+| 361 | st_might 0.554 → 0.958, remPen 0.617 → 0.522 | 49.3 % sur 200 | rejeté |
+| 362 | ev_units 0.507 → 0.664, st_ctrl 2.035 → 2.036, st_runes 0.491 → 0.556 | 51.6 % sur 400 | rejeté |
+| 363 | ev_units 0.507 → 0.569 | 45.8 % sur 200 | rejeté |
+| 364 | uv_champ 1.389 → 0.683, st_near 1.23 → 1.288, st_hand 1.134 → 1.254 | 52.4 % sur 400 | rejeté |
+| 365 | ev_might 0.705 → 0.704 | 52.3 % sur 400 | rejeté |
+| 366 | st_ctrl 2.035 → 1.582 | 51.3 % sur 600 | rejeté |
+| 367 | st_hand 1.134 → 0.813 | 47.5 % sur 200 | rejeté |
+| 368 | st_ctrl 2.035 → 1.422 | 52.8 % sur 400 | rejeté |
+| 369 | bv_gank 0.599 → 0.462 | 49.8 % sur 200 | rejeté |
+| 370 | st_near 1.23 → 1.567, uv_adv 1.793 → 2.13, bv_gank 0.599 → 0.595 | 49.0 % sur 200 | rejeté |
+| 371 | uv_kw 0.925 → 1.33, remPen 0.617 → 0.814 | 47.0 % sur 200 | rejeté |
+| 372 | bv_gank 0.599 → 0.488, ev_might 0.705 → 0.817 | 52.4 % sur 400 | rejeté |
+| 373 | ab 0.667 → 0.504 | 48.8 % sur 200 | rejeté |
+| 374 | st_ctrl 2.035 → 1.89 | 51.5 % sur 400 | rejeté |
+| 375 | ev_units 0.507 → 0.326, uv_champ 1.389 → 1.341, uv_ready 0.467 → 0.604 | 52.6 % sur 600 | rejeté |
+| 376 | st_might 0.554 → 0.476 | 51.8 % sur 600 | rejeté |
+| 377 | remPen 0.617 → 0.529 | 47.0 % sur 200 | rejeté |
+| 378 | st_near 1.23 → 1.287, uv_ready 0.467 → 0.244 | 45.3 % sur 200 | rejeté |
+| 379 | ev_might 0.705 → 0.712, st_runes 0.491 → 1.515 | 53.4 % sur 600 | rejeté |
+| 380 | marginLethal 2.714 → 3.322, st_ctrl 2.035 → 1.272 | 50.3 % sur 200 | rejeté |
+| 381 | remPen 0.617 → 0.618, ev_units 0.507 → 0.366 | 47.0 % sur 200 | rejeté |
+| 382 | marginLethal 2.714 → 1.977 | 48.3 % sur 200 | rejeté |
+| 383 | marginLethal 2.714 → 1.312 | 47.5 % sur 200 | rejeté |
+| 384 | ev_drew 0.409 → 0.235, trap 0.272 → 0.258, st_runes 0.491 → 0.513 | 49.5 % sur 400 | rejeté |
+| 385 | st_ctrl 2.035 → 1.618 | 46.3 % sur 200 | rejeté |
+| 386 | uv_ready 0.467 → 0.823, uv_kw 0.925 → 0.665 | 45.8 % sur 200 | rejeté |
+| 387 | ev_drew 0.409 → 0.462 | 49.0 % sur 200 | rejeté |
+| 388 | marginLethal 2.714 → 2.869 | 49.4 % sur 400 | rejeté |
+| 389 | st_hand 1.134 → 1.179, marginLethal 2.714 → 4.759, ab 0.667 → 0.624 | 44.0 % sur 200 | rejeté |
+| 390 | uv_tank 1.212 → 1.386 | 47.3 % sur 200 | rejeté |
+| 391 | uv_gank 0.789 → 0.547, play 1.547 → 1.86 | 52.4 % sur 400 | rejeté |
+| 392 | st_runes 0.491 → 0.483 | 50.8 % sur 200 | rejeté |
+| 393 | st_ctrl 2.035 → 1.711, trap 0.272 → 0.45 | 49.5 % sur 200 | rejeté |
+| 394 | ev_ctrl 1.238 → 1.466, play 1.547 → 1.821, ev_units 0.507 → 0.596 | 52.3 % sur 400 | rejeté |
+| 395 | ev_might 0.705 → 0.638, uv_champ 1.389 → 1.496 | 49.3 % sur 200 | rejeté |
+| 396 | uv_champ 1.389 → 1.573, marginLethal 2.714 → 3.972, margin 1.5 → 1.877 | 45.0 % sur 200 | rejeté |
+| 397 | uv_adv 1.793 → 2.275 | 50.8 % sur 200 | rejeté |
+| 398 | ev_ctrl 1.238 → 1.844, uv_adv 1.793 → 1.965 | 50.5 % sur 200 | rejeté |
+| 399 | uv_ready 0.467 → 0.457 | 50.4 % sur 400 | rejeté |
+| 400 | uv_champ 1.389 → 2.376, ev_might 0.705 → 0.598 | 48.0 % sur 200 | rejeté |
+| 401 | uv_ready 0.467 → 0.534, trap 0.272 → 0.164, ev_ctrl 1.238 → 1.391 | 52.8 % sur 600 | rejeté |
+| 402 | margin 1.5 → 2.322, st_might 0.554 → 0.507, st_hand 1.134 → 0.779 | 48.5 % sur 200 | rejeté |
+| 403 | st_hand 1.134 → 1.083, st_ctrl 2.035 → 2.371, uv_adv 1.793 → 2.943 | 44.8 % sur 200 | rejeté |
+| 404 | st_hand 1.134 → 1.308 | 48.3 % sur 200 | rejeté |
+| 405 | ab 0.667 → 0.486, st_hand 1.134 → 1.093 | 50.0 % sur 200 | rejeté |
+| 406 | play 1.547 → 1.595, uv_ready 0.467 → 0.62 | 50.5 % sur 200 | rejeté |
+| 407 | uv_adv 1.793 → 3.105, ev_drew 0.409 → 0.735, play 1.547 → 1.356 | 47.6 % sur 400 | rejeté |
+| 408 | margin 1.5 → 1.585 | 50.0 % sur 200 | rejeté |
+| 409 | ev_drew 0.409 → 0.758, play 1.547 → 1.214, remPen 0.617 → 0.813 | 47.3 % sur 200 | rejeté |
+| 410 | ev_might 0.705 → 0.764, uv_adv 1.793 → 0.994, margin 1.5 → 2.385 | 45.3 % sur 200 | rejeté |
+| 411 | ev_might 0.705 → 0.672, st_runes 0.491 → 0.456 | 48.0 % sur 200 | rejeté |
+| 412 | marginLethal 2.714 → 4.102, ev_might 0.705 → 0.784, uv_adv 1.793 → 1.265 | 46.8 % sur 200 | rejeté |
+| 413 | st_ctrl 2.035 → 1.649, uv_ready 0.467 → 0.538 | 48.5 % sur 200 | rejeté |
+| 414 | st_might 0.554 → 0.68, play 1.547 → 1.502 | 49.8 % sur 200 | rejeté |
+| 415 | ev_drew 0.409 → 0.61, uv_gank 0.789 → 0.524 | 45.0 % sur 200 | rejeté |
+| 416 | uv_champ 1.389 → 1.186, ev_drew 0.409 → 0.357, ev_ctrl 1.238 → 1.003 | 46.8 % sur 200 | rejeté |
+| 417 | uv_tank 1.212 → 1.605, st_might 0.554 → 0.911, play 1.547 → 1.229 | 50.8 % sur 400 | rejeté |
+| 418 | uv_champ 1.389 → 1.556, st_ctrl 2.035 → 2.626, uv_adv 1.793 → 3.015 | 47.0 % sur 200 | rejeté |
+| 419 | ev_might 0.705 → 0.6, ev_units 0.507 → 0.417, uv_champ 1.389 → 1.135 | 50.5 % sur 400 | rejeté |
+| 420 | uv_adv 1.793 → 2.044, ev_drew 0.409 → 0.321 | 47.8 % sur 200 | rejeté |
+| 421 | st_hand 1.134 → 1.382, ev_might 0.705 → 0.631, uv_tank 1.212 → 1.242 | 49.8 % sur 200 | rejeté |
+| 422 | st_might 0.554 → 0.544, st_ctrl 2.035 → 4.358 | 51.5 % sur 400 | rejeté |
+| 423 | st_ctrl 2.035 → 1.87 | 47.8 % sur 400 | rejeté |
+| 424 | ev_ctrl 1.238 → 0.923, ev_drew 0.409 → 0.707, ev_might 0.705 → 0.957 | 47.3 % sur 200 | rejeté |
+| 425 | bv_gank 0.599 → 0.836, play 1.547 → 1.296, trap 0.272 → 0.339 | 44.3 % sur 200 | rejeté |
+| 426 | uv_adv 1.793 → 1.778, uv_tank 1.212 → 0.958 | 51.8 % sur 400 | rejeté |
+| 427 | uv_adv 1.793 → 2.016 | 48.5 % sur 400 | rejeté |
+| 428 | st_hand 1.134 → 1.036, ev_ctrl 1.238 → 0.858, uv_tank 1.212 → 0.852 | 46.5 % sur 200 | rejeté |
+| 429 | uv_gank 0.789 → 0.754 | 50.0 % sur 200 | rejeté |
+| 430 | uv_ready 0.467 → 0.84 | 48.0 % sur 200 | rejeté |
+| 431 | uv_gank 0.789 → 0.791, ev_drew 0.409 → 0.315 | 46.8 % sur 200 | rejeté |
+| 432 | uv_kw 0.925 → 0.9, uv_ready 0.467 → 0.889, play 1.547 → 2.071 | 49.0 % sur 200 | rejeté |
+| 433 | ev_drew 0.409 → 0.778 | 51.5 % sur 400 | rejeté |
+| 434 | uv_kw 0.925 → 0.738 | 51.4 % sur 400 | rejeté |
+| 435 | st_hand 1.134 → 1.686, marginLethal 2.714 → 3.021 | 51.9 % sur 400 | rejeté |
+| 436 | uv_ready 0.467 → 0.449 | 49.5 % sur 200 | rejeté |
+| 437 | ev_drew 0.409 → 0.434, ev_ctrl 1.238 → 0.657 | 48.5 % sur 200 | rejeté |
+| 438 | st_near 1.23 → 1.421, st_hand 1.134 → 1.6 | 51.3 % sur 400 | rejeté |
+| 439 | st_hand 1.134 → 1.341, ev_ctrl 1.238 → 1.083 | 49.0 % sur 200 | rejeté |
+| 440 | uv_tank 1.212 → 1.106, st_runes 0.491 → 0.415, uv_adv 1.793 → 2.118 | 52.5 % sur 400 | rejeté |
+| 441 | ev_units 0.507 → 0.564, bv_gank 0.599 → 0.821, st_might 0.554 → 0.45 | 47.3 % sur 200 | rejeté |
+| 442 | bv_gank 0.599 → 0.513, remPen 0.617 → 0.509 | 50.8 % sur 200 | rejeté |
+| 443 | st_ctrl 2.035 → 1.755, uv_ready 0.467 → 0.302 | 50.0 % sur 200 | rejeté |
+| 444 | uv_adv 1.793 → 2.946 | 50.9 % sur 400 | rejeté |
+| 445 | st_near 1.23 → 1.133 | 52.8 % sur 400 | rejeté |
+| 446 | st_near 1.23 → 1.106 | 47.3 % sur 200 | rejeté |
+| 447 | ab 0.667 → 0.861, ev_drew 0.409 → 0.354 | 50.5 % sur 400 | rejeté |
+| 448 | ev_drew 0.409 → 0.351, trap 0.272 → 0.409 | 50.6 % sur 400 | rejeté |
+| 449 | ev_might 0.705 → 0.951, ab 0.667 → 0.785, uv_champ 1.389 → 1.125 | 46.8 % sur 200 | rejeté |
+| 450 | uv_champ 1.389 → 2.13 | 46.8 % sur 200 | rejeté |
+| 451 | uv_adv 1.793 → 2.276, ev_drew 0.409 → 0.425, st_hand 1.134 → 1.265 | 50.6 % sur 400 | rejeté |
+| 452 | st_hand 1.134 → 1.137, ev_might 0.705 → 0.769, uv_adv 1.793 → 2.512 | 50.0 % sur 200 | rejeté |
+| 453 | play 1.547 → 1.32 | 51.8 % sur 400 | rejeté |
+| 454 | st_ctrl 2.035 → 1.5, play 1.547 → 1.213, ev_might 0.705 → 0.717 | 51.9 % sur 400 | rejeté |
+| 455 | st_hand 1.134 → 1.452, uv_ready 0.467 → 0.449 | 50.5 % sur 400 | rejeté |
+| 456 | ev_units 0.507 → 0.342, st_near 1.23 → 1.344 | 50.4 % sur 400 | rejeté |
+| 457 | st_hand 1.134 → 1.477 | 46.5 % sur 200 | rejeté |
+| 458 | trap 0.272 → 0.239, uv_adv 1.793 → 1.894 | 46.0 % sur 200 | rejeté |
+| 459 | uv_tank 1.212 → 2.197, ab 0.667 → 0.408, ev_drew 0.409 → 0.549 | 51.8 % sur 400 | rejeté |
+| 460 | st_near 1.23 → 1.25, ev_might 0.705 → 0.82, st_ctrl 2.035 → 1.543 | 50.3 % sur 200 | rejeté |
+| 461 | uv_champ 1.389 → 1.475, bv_gank 0.599 → 0.335 | 50.5 % sur 200 | rejeté |
+| 462 | st_ctrl 2.035 → 2.196 | 51.9 % sur 400 | rejeté |
+| 463 | uv_gank 0.789 → 0.851 | 50.5 % sur 200 | rejeté |
+| 464 | trap 0.272 → 0.326 | 51.6 % sur 600 | rejeté |
+| 465 | ab 0.667 → 0.753, uv_kw 0.925 → 0.588, uv_gank 0.789 → 0.511 | 50.3 % sur 200 | rejeté |
+| 466 | st_near 1.23 → 1.037, uv_adv 1.793 → 1.435 | 48.3 % sur 200 | rejeté |
+| 467 | st_ctrl 2.035 → 2.662, ev_ctrl 1.238 → 1.24, ev_drew 0.409 → 0.398 | 48.3 % sur 200 | rejeté |
+| 468 | st_runes 0.491 → 0.748 | 47.8 % sur 200 | rejeté |
+| 469 | bv_gank 0.599 → 0.449 | 48.3 % sur 200 | rejeté |
+| 470 | st_ctrl 2.035 → 1.273, st_near 1.23 → 1.522, remPen 0.617 → 0.59 | 52.3 % sur 400 | rejeté |
+| 471 | st_might 0.554 → 0.651, bv_gank 0.599 → 0.492, st_runes 0.491 → 0.292 | 51.6 % sur 400 | rejeté |
+| 472 | ab 0.667 → 0.446, uv_kw 0.925 → 0.839, ev_drew 0.409 → 0.381 | 49.3 % sur 200 | rejeté |
+| 473 | uv_tank 1.212 → 0.852, st_hand 1.134 → 0.837, st_runes 0.491 → 0.662 | 49.8 % sur 200 | rejeté |
+| 474 | ev_might 0.705 → 0.622, uv_ready 0.467 → 0.832 | 49.0 % sur 200 | rejeté |
+| 475 | ev_might 0.705 → 0.567 | 44.5 % sur 200 | rejeté |
+| 476 | bv_gank 0.599 → 0.683 | 46.3 % sur 200 | rejeté |
+| 477 | st_near 1.23 → 1.65, remPen 0.617 → 0.531 | 48.8 % sur 200 | rejeté |
+| 478 | uv_ready 0.467 → 0.513, ev_might 0.705 → 0.573, ev_units 0.507 → 0.489 | 49.5 % sur 400 | rejeté |
+| 479 | uv_ready 0.467 → 0.333, st_hand 1.134 → 1.34, uv_kw 0.925 → 0.592 | 48.5 % sur 200 | rejeté |
+| 480 | uv_tank 1.212 → 1.537, ev_drew 0.409 → 0.293 | 50.5 % sur 200 | rejeté |
+| 481 | remPen 0.617 → 0.386 | 50.0 % sur 400 | rejeté |
+| 482 | st_runes 0.491 → 0.606, st_hand 1.134 → 1.225, uv_champ 1.389 → 1.582 | 45.3 % sur 200 | rejeté |
+| 483 | remPen 0.617 → 0.366, ab 0.667 → 0.556, uv_ready 0.467 → 0.409 | 47.3 % sur 200 | rejeté |
+| 484 | ev_drew 0.409 → 0.509, marginLethal 2.714 → 2.519 | 49.3 % sur 200 | rejeté |
+| 485 | ev_ctrl 1.238 → 0.731, st_ctrl 2.035 → 2.074 | 47.5 % sur 200 | rejeté |
+| 486 | uv_adv 1.793 → 1.567, uv_kw 0.925 → 0.668, uv_gank 0.789 → 0.83 | 52.4 % sur 400 | rejeté |
+| 487 | st_near 1.23 → 1.221 | 48.0 % sur 200 | rejeté |
+| 488 | ev_drew 0.409 → 0.585, uv_adv 1.793 → 1.428 | 49.0 % sur 200 | rejeté |
+| 489 | ab 0.667 → 0.679, st_ctrl 2.035 → 4.174 | 49.8 % sur 200 | rejeté |
+| 490 | ev_might 0.705 → 0.651 | 50.0 % sur 200 | rejeté |
+| 491 | ev_drew 0.409 → 0.513, uv_adv 1.793 → 0.847 | 49.8 % sur 200 | rejeté |
+| 492 | ev_might 0.705 → 0.625, st_ctrl 2.035 → 3.225 | 48.8 % sur 200 | rejeté |
+| 493 | uv_adv 1.793 → 1.345, st_might 0.554 → 0.759 | 47.8 % sur 200 | rejeté |
+| 494 | uv_kw 0.925 → 1.049, st_ctrl 2.035 → 2.893 | 52.1 % sur 400 | rejeté |
+| 495 | ev_might 0.705 → 0.759, ev_units 0.507 → 0.697 | 48.0 % sur 200 | rejeté |
+| 496 | ev_drew 0.409 → 0.227 | 51.8 % sur 400 | rejeté |
+| 497 | ev_ctrl 1.238 → 0.804 | 46.5 % sur 200 | rejeté |
+| 498 | st_might 0.554 → 0.298, marginLethal 2.714 → 3.842 | 48.5 % sur 200 | rejeté |
+| 499 | uv_tank 1.212 → 1.191, st_might 0.554 → 0.577, uv_gank 0.789 → 0.483 | 42.8 % sur 200 | rejeté |
+| 500 | remPen 0.617 → 0.676 | 44.5 % sur 200 | rejeté |
+| 501 | ev_ctrl 1.238 → 0.913 | 45.0 % sur 200 | rejeté |
+| 502 | st_near 1.23 → 0.751 | 49.1 % sur 400 | rejeté |
+| 503 | uv_tank 1.212 → 1.409, bv_gank 0.599 → 0.546 | 51.9 % sur 400 | rejeté |
+| 504 | uv_champ 1.389 → 1.147, uv_gank 0.789 → 0.892, st_ctrl 2.035 → 1.989 | 53.3 % sur 600 | rejeté |
+| 505 | uv_tank 1.212 → 0.544, play 1.547 → 2.335, uv_gank 0.789 → 0.65 | 53.8 % sur 600 | rejeté |
+| 506 | st_might 0.554 → 0.978, uv_ready 0.467 → 0.481, ev_drew 0.409 → 0.446 | 47.5 % sur 200 | rejeté |
+| 507 | bv_gank 0.599 → 0.715, play 1.547 → 1.385 | 50.8 % sur 200 | rejeté |
+| 508 | uv_ready 0.467 → 0.449, uv_gank 0.789 → 0.708, st_hand 1.134 → 0.672 | 46.0 % sur 200 | rejeté |
+| 509 | ev_drew 0.409 → 0.383 | 51.9 % sur 400 | rejeté |
+| 510 | ev_might 0.705 → 0.868 | 52.6 % sur 400 | rejeté |
+| 511 | st_near 1.23 → 0.872, st_ctrl 2.035 → 1.247, bv_gank 0.599 → 0.591 | 50.0 % sur 200 | rejeté |
+| 512 | uv_champ 1.389 → 2.334, st_ctrl 2.035 → 1.188, ev_might 0.705 → 0.504 | 50.8 % sur 400 | rejeté |
+| 513 | ev_units 0.507 → 0.483 | 47.5 % sur 200 | rejeté |
+| 514 | uv_adv 1.793 → 1.334, st_hand 1.134 → 1.486 | 49.3 % sur 200 | rejeté |
+| 515 | st_might 0.554 → 0.493 | 51.0 % sur 400 | rejeté |
+| 516 | st_hand 1.134 → 1.07, st_ctrl 2.035 → 3.063, uv_champ 1.389 → 1.237 | 48.3 % sur 200 | rejeté |
+| 517 | uv_ready 0.467 → 0.514, st_hand 1.134 → 0.763, st_runes 0.491 → 0.332 | 52.9 % sur 400 | rejeté |
+| 518 | ev_ctrl 1.238 → 1.378 | 49.0 % sur 200 | rejeté |
+| 519 | marginLethal 2.714 → 3.557 | 44.8 % sur 200 | rejeté |
+| 520 | uv_ready 0.467 → 0.501, ev_units 0.507 → 0.483 | 52.5 % sur 400 | rejeté |
+| 521 | ev_might 0.705 → 0.528, ev_drew 0.409 → 0.358, uv_kw 0.925 → 0.748 | 47.5 % sur 200 | rejeté |
+| 522 | ev_might 0.705 → 0.719, uv_gank 0.789 → 0.832, st_hand 1.134 → 0.991 | 51.8 % sur 400 | rejeté |
+| 523 | st_near 1.23 → 1.352, uv_tank 1.212 → 0.767 | 52.8 % sur 600 | rejeté |
+| 524 | remPen 0.617 → 0.44, ev_drew 0.409 → 0.456 | 51.4 % sur 400 | rejeté |
+| 525 | ev_units 0.507 → 0.78, trap 0.272 → 0.19, ab 0.667 → 0.648 | 48.8 % sur 200 | rejeté |
+| 526 | ev_might 0.705 → 0.658, uv_kw 0.925 → 0.934 | 51.8 % sur 400 | rejeté |
+| 527 | ab 0.667 → 0.799, uv_ready 0.467 → 0.535 | 49.8 % sur 400 | rejeté |
+| 528 | trap 0.272 → 0.159, ev_ctrl 1.238 → 1.098 | 53.2 % sur 600 | rejeté |
+| 529 | st_hand 1.134 → 0.905 | 49.8 % sur 200 | rejeté |
+| 530 | marginLethal 2.714 → 2.958, ev_drew 0.409 → 0.454, st_ctrl 2.035 → 2.496 | 53.1 % sur 600 | rejeté |
+| 531 | ev_units 0.507 → 0.307, ab 0.667 → 0.72 | 49.0 % sur 200 | rejeté |
+| 532 | uv_kw 0.925 → 1.102, margin 1.5 → 1.306, ev_might 0.705 → 0.509 | 52.1 % sur 400 | rejeté |
+| 533 | ev_units 0.507 → 0.769, uv_adv 1.793 → 2.706 | 51.4 % sur 600 | rejeté |
+| 534 | ev_drew 0.409 → 0.294, st_hand 1.134 → 1.284 | 48.0 % sur 200 | rejeté |
+| 535 | st_ctrl 2.035 → 1.26 | 46.3 % sur 200 | rejeté |
+| 536 | uv_champ 1.389 → 0.787, st_might 0.554 → 0.506 | 48.3 % sur 200 | rejeté |
+| 537 | play 1.547 → 2.472 | 48.5 % sur 200 | rejeté |
+| 538 | ev_units 0.507 → 0.538, st_might 0.554 → 0.409 | 42.8 % sur 200 | rejeté |
+| 539 | ab 0.667 → 0.784, ev_ctrl 1.238 → 1.641 | 47.9 % sur 400 | rejeté |
+| 540 | ev_ctrl 1.238 → 1.867, uv_adv 1.793 → 1.9, uv_kw 0.925 → 0.865 | 52.3 % sur 600 | rejeté |
+| 541 | play 1.547 → 2.125, ab 0.667 → 0.647 | 51.8 % sur 600 | rejeté |
+| 542 | ev_units 0.507 → 0.362 | 48.0 % sur 200 | rejeté |
+| 543 | st_hand 1.134 → 1.557, uv_champ 1.389 → 1.513 | 43.8 % sur 200 | rejeté |
+| 544 | ev_units 0.507 → 0.744, st_might 0.554 → 0.519, uv_tank 1.212 → 1.18 | 47.8 % sur 200 | rejeté |
+| 545 | uv_champ 1.389 → 1.373, st_hand 1.134 → 1.438 | 47.8 % sur 200 | rejeté |
+| 546 | st_might 0.554 → 0.54, uv_champ 1.389 → 1.059 | 47.5 % sur 200 | rejeté |
+| 547 | ev_might 0.705 → 0.512, st_hand 1.134 → 1.342 | 47.5 % sur 200 | rejeté |
+| 548 | uv_kw 0.925 → 1.342, uv_gank 0.789 → 0.783, margin 1.5 → 1.216 | 52.7 % sur 600 | rejeté |
+| 549 | st_hand 1.134 → 0.972, uv_tank 1.212 → 0.995, margin 1.5 → 2.04 | 50.5 % sur 200 | rejeté |
+| 550 | uv_gank 0.789 → 1.132, uv_adv 1.793 → 3.175 | 52.9 % sur 600 | rejeté |
+| 551 | play 1.547 → 1.094 | 53.3 % sur 600 | rejeté |
+| 552 | ev_units 0.507 → 0.537, st_might 0.554 → 0.62 | 53.8 % sur 600 | rejeté |
+| 553 | uv_gank 0.789 → 0.822 | 47.5 % sur 200 | rejeté |
+| 554 | ev_ctrl 1.238 → 1.258, marginLethal 2.714 → 3.381 | 49.9 % sur 400 | rejeté |
+| 555 | ev_ctrl 1.238 → 1.324, ev_units 0.507 → 0.818 | 49.0 % sur 200 | rejeté |
+| 556 | remPen 0.617 → 0.754, st_runes 0.491 → 0.453, st_might 0.554 → 1.486 | 50.6 % sur 400 | rejeté |
+| 557 | st_might 0.554 → 0.662, ev_might 0.705 → 1.573, ev_units 0.507 → 0.428 | 47.5 % sur 200 | rejeté |
+| 558 | bv_gank 0.599 → 0.428, st_might 0.554 → 0.54 | 48.8 % sur 400 | rejeté |
+| 559 | uv_kw 0.925 → 0.756, uv_ready 0.467 → 0.489, st_runes 0.491 → 0.59 | 52.0 % sur 400 | rejeté |
+| 560 | play 1.547 → 1.812, ev_ctrl 1.238 → 0.81 | 45.8 % sur 200 | rejeté |
+| 561 | bv_gank 0.599 → 0.627, remPen 0.617 → 0.369, st_ctrl 2.035 → 2.201 | 43.0 % sur 200 | rejeté |
+| 562 | st_hand 1.134 → 1.149, uv_adv 1.793 → 1.259, ev_might 0.705 → 0.531 | 51.1 % sur 400 | rejeté |
+| 563 | st_might 0.554 → 0.284 | 52.7 % sur 600 | rejeté |
+| 564 | ev_might 0.705 → 0.619 | 50.3 % sur 200 | rejeté |
+| 565 | uv_kw 0.925 → 0.986, play 1.547 → 1.513, st_near 1.23 → 1.208 | 50.0 % sur 200 | rejeté |
+| 566 | uv_champ 1.389 → 1.698 | 46.3 % sur 200 | rejeté |
+| 567 | st_hand 1.134 → 1.734 | 51.5 % sur 400 | rejeté |
+| 568 | st_runes 0.491 → 0.729 | 51.1 % sur 400 | rejeté |
+| 569 | st_might 0.554 → 0.405, bv_gank 0.599 → 0.647 | 50.5 % sur 200 | rejeté |
+| 570 | uv_ready 0.467 → 0.323 | 52.0 % sur 400 | rejeté |
+| 571 | st_near 1.23 → 2.019 | 44.0 % sur 200 | rejeté |
+| 572 | ab 0.667 → 0.626, ev_ctrl 1.238 → 0.847 | 52.1 % sur 400 | rejeté |
+| 573 | uv_ready 0.467 → 0.532 | 48.5 % sur 200 | rejeté |
+| 574 | bv_gank 0.599 → 0.411, ab 0.667 → 0.492, margin 1.5 → 1.228 | 52.4 % sur 400 | rejeté |
+| 575 | uv_gank 0.789 → 0.827 | 44.0 % sur 200 | rejeté |
+| 576 | ab 0.667 → 0.459 | 48.5 % sur 200 | rejeté |
+| 577 | bv_gank 0.599 → 0.725, ev_units 0.507 → 0.902, play 1.547 → 1.861 | 50.5 % sur 200 | rejeté |
+| 578 | ev_drew 0.409 → 0.31, ev_ctrl 1.238 → 0.734, ev_units 0.507 → 0.626 | 49.8 % sur 200 | rejeté |
+| 579 | ev_ctrl 1.238 → 0.958, st_ctrl 2.035 → 1.636, margin 1.5 → 1.241 | 51.3 % sur 600 | rejeté |
+| 580 | uv_gank 0.789 → 0.875, uv_champ 1.389 → 1.595, trap 0.272 → 0.347 | 50.6 % sur 400 | rejeté |
+| 581 | st_near 1.23 → 1.362, ab 0.667 → 0.777 | 48.8 % sur 200 | rejeté |
+| 582 | st_ctrl 2.035 → 2.505 | 52.9 % sur 400 | rejeté |
+| 583 | ev_might 0.705 → 0.592, play 1.547 → 1.408, bv_gank 0.599 → 0.791 | 51.6 % sur 400 | rejeté |
+| 584 | ev_drew 0.409 → 0.365, margin 1.5 → 1.195, st_might 0.554 → 0.517 | 48.9 % sur 400 | rejeté |
+| 585 | remPen 0.617 → 0.489, ab 0.667 → 0.488 | 52.5 % sur 400 | rejeté |
+| 586 | ev_ctrl 1.238 → 1.19, ev_drew 0.409 → 0.528 | 50.3 % sur 200 | rejeté |
+| 587 | st_might 0.554 → 0.837, bv_gank 0.599 → 0.996 | 50.5 % sur 600 | rejeté |
+| 588 | st_might 0.554 → 1.002 | 50.5 % sur 200 | rejeté |
+| 589 | uv_adv 1.793 → 1.258, ev_might 0.705 → 0.429, st_runes 0.491 → 1.016 | 46.0 % sur 200 | rejeté |
+| 590 | ev_might 0.705 → 0.548 | 46.5 % sur 200 | rejeté |
+| 591 | ev_drew 0.409 → 0.291, ev_might 0.705 → 0.675, st_might 0.554 → 0.556 | 48.8 % sur 200 | rejeté |
+| 592 | uv_gank 0.789 → 0.499 | 50.5 % sur 200 | rejeté |
+| 593 | st_ctrl 2.035 → 1.614, bv_gank 0.599 → 0.549 | 49.3 % sur 200 | rejeté |
+| 594 | uv_adv 1.793 → 2.782, ev_drew 0.409 → 0.428 | 50.3 % sur 200 | rejeté |
+| 595 | ev_ctrl 1.238 → 1.174 | 51.5 % sur 400 | rejeté |
+| 596 | uv_champ 1.389 → 1.677 | 48.0 % sur 200 | rejeté |
+| 597 | ev_drew 0.409 → 0.191, uv_tank 1.212 → 1.155, trap 0.272 → 0.305 | 52.0 % sur 400 | rejeté |
+| 598 | ev_units 0.507 → 0.797 | 49.3 % sur 200 | rejeté |
+| 599 | uv_champ 1.389 → 0.707 | 43.0 % sur 200 | rejeté |
+| 600 | uv_gank 0.789 → 0.861, margin 1.5 → 1.478, uv_kw 0.925 → 1.218 | 49.5 % sur 200 | rejeté |
+| 601 | uv_ready 0.467 → 0.882, remPen 0.617 → 0.42 | 50.5 % sur 400 | rejeté |
+| 602 | st_runes 0.491 → 0.639, uv_champ 1.389 → 1.344 | 50.3 % sur 200 | rejeté |
+| 603 | ev_drew 0.409 → 0.459, st_hand 1.134 → 1.849 | 47.0 % sur 200 | rejeté |
+| 604 | ev_might 0.705 → 0.477, ev_units 0.507 → 0.702 | 48.0 % sur 200 | rejeté |
+| 605 | remPen 0.617 → 0.646, uv_champ 1.389 → 1.728 | 51.5 % sur 400 | rejeté |
+| 606 | uv_gank 0.789 → 1.028 | 52.3 % sur 600 | rejeté |
+| 607 | st_runes 0.491 → 0.345, ev_drew 0.409 → 0.608, remPen 0.617 → 0.431 | 50.5 % sur 200 | rejeté |
+| 608 | ev_might 0.705 → 0.482, uv_kw 0.925 → 0.711, remPen 0.617 → 0.882 | 50.3 % sur 400 | rejeté |
+| 609 | ev_units 0.507 → 0.363, st_runes 0.491 → 0.548, trap 0.272 → 0.37 | 50.8 % sur 200 | rejeté |
+| 610 | marginLethal 2.714 → 4.515, ev_ctrl 1.238 → 1.612 | 50.9 % sur 400 | rejeté |
+| 611 | st_ctrl 2.035 → 0.922, st_hand 1.134 → 1.876, uv_ready 0.467 → 0.776 | 47.8 % sur 200 | rejeté |
+| 612 | ev_drew 0.409 → 0.395 | 50.5 % sur 200 | rejeté |
+| 613 | st_runes 0.491 → 0.277, uv_gank 0.789 → 0.776, remPen 0.617 → 0.47 | 46.5 % sur 200 | rejeté |
+| 614 | st_near 1.23 → 1.025, uv_gank 0.789 → 0.771 | 49.3 % sur 200 | rejeté |
+| 615 | ev_ctrl 1.238 → 1.077 | 48.8 % sur 200 | rejeté |
+| 616 | uv_adv 1.793 → 2.059, remPen 0.617 → 0.488 | 49.8 % sur 200 | rejeté |
+| 617 | remPen 0.617 → 0.711, uv_champ 1.389 → 1.089 | 48.0 % sur 200 | rejeté |
+| 618 | ev_units 0.507 → 0.717, st_hand 1.134 → 1.175, trap 0.272 → 0.133 | 51.1 % sur 400 | rejeté |
+| 619 | st_runes 0.491 → 0.331 | 44.3 % sur 200 | rejeté |
+| 620 | remPen 0.617 → 0.503, uv_kw 0.925 → 0.855, st_runes 0.491 → 0.41 | 53.0 % sur 600 | rejeté |
+| 621 | ev_drew 0.409 → 0.381 | 52.1 % sur 600 | rejeté |
+| 622 | uv_kw 0.925 → 1.166, ev_units 0.507 → 0.677 | 47.0 % sur 200 | rejeté |
+| 623 | st_might 0.554 → 0.604 | 49.0 % sur 200 | rejeté |
+| 624 | ev_ctrl 1.238 → 1.918, uv_ready 0.467 → 0.281, st_hand 1.134 → 1.043 | 50.9 % sur 400 | rejeté |
+| 625 | st_runes 0.491 → 0.492, uv_ready 0.467 → 0.446 | 52.3 % sur 400 | rejeté |
+| 626 | ev_drew 0.409 → 0.342, uv_adv 1.793 → 1.333 | 47.0 % sur 200 | rejeté |
+| 627 | uv_gank 0.789 → 1.052 | 49.3 % sur 400 | rejeté |
+| 628 | uv_kw 0.925 → 1.115, uv_gank 0.789 → 0.684 | 50.6 % sur 400 | rejeté |
+| 629 | uv_champ 1.389 → 1.145, margin 1.5 → 2.054 | 45.3 % sur 200 | rejeté |
+| 630 | ev_drew 0.409 → 0.505, ev_ctrl 1.238 → 1.151, bv_gank 0.599 → 0.737 | 50.5 % sur 200 | rejeté |
+| 631 | margin 1.5 → 1.459, ev_ctrl 1.238 → 1.638, ev_drew 0.409 → 0.401 | 52.1 % sur 400 | rejeté |
+| 632 | ev_might 0.705 → 0.638, uv_tank 1.212 → 1.547, st_ctrl 2.035 → 3.41 | 48.3 % sur 200 | rejeté |
+| 633 | ev_ctrl 1.238 → 1.227 | 50.3 % sur 200 | rejeté |
+| 634 | uv_champ 1.389 → 1.24, uv_ready 0.467 → 0.381, play 1.547 → 1.794 | 50.8 % sur 400 | rejeté |
+| 635 | trap 0.272 → 0.279 | 48.3 % sur 200 | rejeté |
+| 636 | st_might 0.554 → 0.494 | 50.8 % sur 400 | rejeté |
+| 637 | marginLethal 2.714 → 2.141, ev_drew 0.409 → 0.37 | 43.5 % sur 200 | rejeté |
+| 638 | margin 1.5 → 1.818, ev_ctrl 1.238 → 1.228 | 51.1 % sur 400 | rejeté |
+| 639 | uv_ready 0.467 → 0.49, uv_adv 1.793 → 1.873 | 49.8 % sur 400 | rejeté |
+| 640 | ev_might 0.705 → 0.738, uv_tank 1.212 → 1.291 | 53.2 % sur 600 | rejeté |
+| 641 | ev_drew 0.409 → 0.314, uv_adv 1.793 → 2.379 | 50.9 % sur 400 | rejeté |
+| 642 | uv_gank 0.789 → 0.949, st_might 0.554 → 0.489 | 44.3 % sur 200 | rejeté |
+| 643 | st_near 1.23 → 1.793, st_might 0.554 → 0.62, marginLethal 2.714 → 2.244 | 47.3 % sur 200 | rejeté |
+| 644 | uv_gank 0.789 → 0.914, trap 0.272 → 0.228, bv_gank 0.599 → 0.426 | 47.0 % sur 200 | rejeté |
+| 645 | uv_champ 1.389 → 1.74, ev_might 0.705 → 0.839 | 49.3 % sur 200 | rejeté |
+| 646 | ev_drew 0.409 → 0.63, st_ctrl 2.035 → 1.38, uv_ready 0.467 → 0.669 | 48.0 % sur 200 | rejeté |
+| 647 | uv_ready 0.467 → 0.37 | 48.0 % sur 200 | rejeté |
+| 648 | play 1.547 → 1.573, st_hand 1.134 → 1.146, bv_gank 0.599 → 0.782 | 52.0 % sur 400 | rejeté |
+| 649 | uv_kw 0.925 → 0.955, marginLethal 2.714 → 3.682 | 53.0 % sur 600 | rejeté |
+| 650 | ev_drew 0.409 → 0.532, uv_gank 0.789 → 1.137, st_hand 1.134 → 1.544 | 46.0 % sur 200 | rejeté |
+| 651 | play 1.547 → 1.547 | 53.8 % sur 600 | rejeté |
+| 652 | ab 0.667 → 0.469, st_hand 1.134 → 0.765 | 50.1 % sur 400 | rejeté |
+| 653 | trap 0.272 → 0.247, st_ctrl 2.035 → 1.927, uv_adv 1.793 → 2.128 | 48.0 % sur 200 | rejeté |
+| 654 | uv_adv 1.793 → 1.43 | 47.8 % sur 200 | rejeté |
+| 655 | uv_gank 0.789 → 0.688 | 54.6 % sur 600 | **adopté** |
+| 656 | ev_might 0.705 → 0.45, uv_ready 0.467 → 0.494 | 52.5 % sur 600 | rejeté |
+| 657 | uv_kw 0.925 → 1.078 | 44.3 % sur 200 | rejeté |
+| 658 | st_hand 1.134 → 0.674 | 49.3 % sur 200 | rejeté |
+| 659 | ev_might 0.705 → 0.547, ev_drew 0.409 → 0.46 | 45.8 % sur 200 | rejeté |
+| 660 | ab 0.667 → 0.694 | 49.5 % sur 400 | rejeté |
+| 661 | ev_might 0.705 → 0.677 | 44.5 % sur 200 | rejeté |
+| 662 | ab 0.667 → 0.569, uv_champ 1.389 → 1.66 | 51.1 % sur 600 | rejeté |
 
 ## Changements adoptés (40 derniers)
 
+- 2026-12-14 : uv_gank 0.789 → 0.688 (54.6 % sur 600)
+- 2026-12-14 : ev_might 0.63 → 0.705, st_near 1.385 → 1.23, uv_kw 0.587 → 0.925 (54.7 % sur 600)
+- 2026-12-14 : uv_ready 0.783 → 0.467, ev_ctrl 0.849 → 1.238 (54.7 % sur 600)
+- 2026-12-14 : uv_champ 1.36 → 1.389 (55.2 % sur 600)
+- 2026-12-14 : ev_units 0.287 → 0.507, uv_ready 0.913 → 0.783, ev_ctrl 1.532 → 0.849 (55.0 % sur 600)
+- 2026-12-14 : uv_tank 1 → 1.212 (55.7 % sur 600)
+- 2026-12-14 : ev_drew 0.478 → 0.409 (55.1 % sur 600)
 - 2026-12-12 : ab 0.635 → 0.667, uv_kw 0.707 → 0.587, uv_champ 1.161 → 1.36 (55.4 % sur 600)
 - 2026-12-12 : ev_drew 0.627 → 0.478 (56.6 % sur 600)
 - 2026-12-12 : uv_adv 3.681 → 1.793, trap 0.26 → 0.272, st_ctrl 2.033 → 2.035 (56.0 % sur 600)
