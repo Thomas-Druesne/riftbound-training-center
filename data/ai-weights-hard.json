@@ -1,8 +1,8 @@
 {
  "profile": "hard",
  "menu": "normal",
- "updated": "2026-12-14T20:09:17.426Z",
- "games": 1068000,
+ "updated": "2026-12-16T00:55:30.667Z",
+ "games": 1207400,
  "history": [
   {
    "date": "2026-12-08",
@@ -183,17 +183,35 @@
    "change": "uv_gank 0.789 → 0.688",
    "score": 0.546,
    "games": 600
+  },
+  {
+   "date": "2026-12-15",
+   "change": "ev_drew 0.409 → 0.392, ev_units 0.507 → 0.55, uv_adv 1.793 → 1.864",
+   "score": 0.549,
+   "games": 600
+  },
+  {
+   "date": "2026-12-15",
+   "change": "st_hand 1.134 → 1.694",
+   "score": 0.547,
+   "games": 600
+  },
+  {
+   "date": "2026-12-16",
+   "change": "st_hand 1.694 → 2.89, st_might 0.554 → 0.394",
+   "score": 0.545,
+   "games": 600
   }
  ],
  "weights": {
   "ev_might": 0.705,
-  "ev_units": 0.507,
+  "ev_units": 0.55,
   "ev_ctrl": 1.238,
-  "ev_drew": 0.409,
+  "ev_drew": 0.392,
   "st_near": 1.23,
   "st_ctrl": 2.035,
-  "st_might": 0.554,
-  "st_hand": 1.134,
+  "st_might": 0.394,
+  "st_hand": 2.89,
   "st_runes": 0.491,
   "uv_kw": 0.925,
   "uv_tank": 1.212,
@@ -201,7 +219,7 @@
   "bv_gank": 0.599,
   "uv_champ": 1.389,
   "uv_ready": 0.467,
-  "uv_adv": 1.793,
+  "uv_adv": 1.864,
   "marginLethal": 2.714,
   "remPen": 0.617,
   "play": 1.547,
