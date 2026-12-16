@@ -32,6 +32,7 @@ class SearchAgent:
         self.leaf = leaf  # 'value': the network's value head; 'heur': bot.py's position score; 'mix': their mean
         self.record = record  # list: (seat, encoded decision, index chosen by the search, search scores) per searched decision
         self.stats = dict(decisions=0, searched=0, sims=0, ms=0.0)
+        self.ban = set()  # cards act_declared asks it not to play this decision (no target worth it)
 
     def _eval(self, s, p, acts):
         from encode import encode
@@ -81,7 +82,7 @@ class SearchAgent:
 
     def act(self, s, p):
         a = self._act(s, p)
-        if self.legacy or a is None or a.type != 'endTurn':
+        if self.legacy or a is None or a.type not in ('endTurn', 'pass'):
             return a
         from actions import idle_end
         return idle_end(s, p, a)  # energy left and a unit / gear it can pay: played, not kept
@@ -93,6 +94,8 @@ class SearchAgent:
         if not acts:
             return None
         self.stats['decisions'] += 1
+        if self.ban:
+            acts = [x for x in acts if not (x.type == 'play' and x.iid in self.ban)] or acts
         if len(acts) > 1:
             acts = useful(s, p, acts, self.legacy)  # a spell that would change nothing is never worth a look
         if len(acts) == 1:

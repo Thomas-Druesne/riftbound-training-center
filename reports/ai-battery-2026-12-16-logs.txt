@@ -1,0 +1,2558 @@
+===== partie 12 : Kennen vs Diana, gagnant p2, 20 tours
+{
+ "held (reactions, normal)": [
+  "Stupefy",
+  "Gust",
+  "Stupefy",
+  "Bellows Breath",
+  "Gust",
+  "Gust",
+  "Gust",
+  "Smoke Screen",
+  "Bellows Breath",
+  "Gust",
+  "Temporal Breach",
+  "Stupefy",
+  "Star-Crossed",
+  "Star-Crossed"
+ ],
+ "held": [
+  "Ravenbloom Student",
+  "Ravenbloom Student"
+ ]
+}
+Yordle, Heart of the Tempest devient Empowered (Yordle, Heart of the Tempest).
+B ne réagit pas à Star-Crossed.
+Star-Crossed (A) se résout.
+Fizz, Trickster retourne dans la main de son propriétaire (Star-Crossed).
+A paie 1 puissance (Deflect de Vex, Apathetic).
+Vex, Apathetic retourne dans la main de son propriétaire (Star-Crossed).
+✦ A joue Vex, Apathetic (4 énergie).
+Fin du tour de A. Tour 10 : B.
+↳ Frozen Fortress (début de tour, B) : effet du champ de bataille.
+— Tour 10 · B : réveil, canalise 2, pioche 1.
+✦ B joue Vex, Apathetic (4 énergie).
+B paie 1 puissance en plus pour Deflect (Vex, Apathetic).
+✦ B lance Smoke Screen (2 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Smoke Screen.
+Smoke Screen (B) se résout.
+Vex, Apathetic gagne -3 force ce tour (Smoke Screen).
+⚡ B active Diana, Scorn of the Moon : [Add] 1 énergie.
+B ajoute 1 énergie à sa réserve (Diana, Scorn of the Moon).
+B paie 1 puissance en plus pour Deflect (Vex, Apathetic).
+✦ B lance Bellows Breath (1 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Bellows Breath.
+Bellows Breath (B) se résout.
+Vex, Apathetic subit 1 dégât (Bellows Breath).
+☠ Vex, Apathetic est détruit.
+Bellows Breath : aucune cible valide.
+Bellows Breath : aucune cible valide.
+Fin du tour de B. Tour 11 : A.
+↳ Frozen Fortress (début de tour, A) : effet du champ de bataille.
+— Tour 11 · A : réveil, canalise 2, pioche 1.
+✦ A joue Tail-Cloaked Matriarch (4 énergie).
+⚡ A active Yordle, Heart of the Tempest : Give a unit [Assault 2] this turn.
+A choisit une cible (Yordle, Heart of the Tempest).
+Tail-Cloaked Matriarch gagne [Assault 2] ce tour (Yordle, Heart of the Tempest).
+✦ A joue Fizz, Trickster (3 énergie, 1 puissance).
+A choisit une carte dans sa défausse (Fizz, Trickster).
+✦ A lance Ride the Wind grâce à Fizz, Trickster (0 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+↳ Yordle, Heart of the Tempest (légende) : capacité déclenchée.
+Yordle, Heart of the Tempest devient Empowered (Yordle, Heart of the Tempest).
+B ne réagit pas à Ride the Wind.
+Ride the Wind (A) se résout.
+A choisit une cible (Ride the Wind).
+A choisit le champ de bataille de Tail-Cloaked Matriarch (Ride the Wind).
+Tail-Cloaked Matriarch se déplace vers Frozen Fortress et se redresse (Ride the Wind).
+⚑ Affrontement sans combat sur Frozen Fortress : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Frozen Fortress (+1 point, total 3).
+Fin du tour de A. Tour 12 : B.
+↳ Frozen Fortress (début de tour, B) : effet du champ de bataille.
+Frozen Fortress inflige 1 à chaque unité ici (1).
+— Tour 12 · B : réveil, canalise 2, pioche 1.
+✦ B lance Eclipse (3 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Eclipse.
+Eclipse (B) se résout.
+Tail-Cloaked Matriarch gagne -4 force ce tour (Eclipse).
+☠ Tail-Cloaked Matriarch est détruit.
+B regarde la carte du dessus de son deck (Eclipse).
+B garde la carte du dessus (Eclipse).
+B déplace Vex, Apathetic vers le champ de bataille « Zaun Warrens ».
+⚑ Affrontement sans combat sur Zaun Warrens : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Zaun Warrens (conquête, B) : effet du champ de bataille.
+B doit défausser 1 carte (Zaun Warrens).
+⚔ B conquiert Zaun Warrens (+1 point, total 3).
+B défausse Temporal Breach (Zaun Warrens).
+B pioche 1 (Zaun Warrens).
+Fin du tour de B. Tour 13 : A.
+↳ Frozen Fortress (début de tour, A) : effet du champ de bataille.
+— Tour 13 · A : réveil, canalise 2, pioche 1.
+✦ A lance Lightning Rush depuis sa défausse (Flow) (2 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Lightning Rush.
+Lightning Rush (A) se résout.
+A choisit une carte parmi les 3 du dessus de son deck (Lightning Rush).
+A prend Rebuke en main (Lightning Rush).
+✦ A lance Rebuke (2 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Rebuke.
+Rebuke (A) se résout.
+A paie 1 puissance (Deflect de Vex, Apathetic).
+Vex, Apathetic retourne dans la main de son propriétaire (Rebuke).
+✦ A joue Ezreal, Prodigy (3 énergie, 1 puissance).
+A doit défausser 1 carte (Ezreal, Prodigy).
+A défausse Flash (Ezreal, Prodigy).
+A pioche 2 (Ezreal, Prodigy).
+A déplace Fizz, Trickster vers le champ de bataille « Frozen Fortress ».
+⚑ Affrontement sans combat sur Frozen Fortress : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+✦ B lance Gust (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Gust.
+Gust (B) se résout.
+Fizz, Trickster retourne dans la main de son propriétaire (Gust).
+A passe.
+B passe.
+Fin du tour de A. Tour 14 : B.
+↳ Frozen Fortress (début de tour, B) : effet du champ de bataille.
+— Tour 14 · B : réveil, canalise 2, pioche 1.
+✦ B joue Vex, Apathetic (4 énergie).
+Fin du tour de B. Tour 15 : A.
+↳ Frozen Fortress (début de tour, A) : effet du champ de bataille.
+— Tour 15 · A : réveil, canalise 2, pioche 1.
+A déplace Ezreal, Prodigy vers le champ de bataille « Frozen Fortress ».
+⚑ Affrontement sans combat sur Frozen Fortress : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+✦ B lance Gust (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Gust.
+Gust (B) se résout.
+Ezreal, Prodigy retourne dans la main de son propriétaire (Gust).
+A passe.
+B passe.
+✦ A joue Trifarian Captain (2 énergie).
+A choisit une carte parmi les 4 du dessus de son deck (Trifarian Captain).
+A prend Tornado Warrior en main (Trifarian Captain).
+✦ A lance Lightning Rush depuis sa défausse (Flow) (2 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Lightning Rush.
+Lightning Rush (A) se résout.
+A choisit une carte parmi les 3 du dessus de son deck (Lightning Rush).
+A prend Edge of Night en main (Lightning Rush).
+Fin du tour de A. Tour 16 : B.
+↳ Frozen Fortress (début de tour, B) : effet du champ de bataille.
+— Tour 16 · B : réveil, canalise 2, pioche 1.
+B déplace Vex, Apathetic vers le champ de bataille « Zaun Warrens ».
+⚑ Affrontement sans combat sur Zaun Warrens : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Zaun Warrens (conquête, B) : effet du champ de bataille.
+B doit défausser 1 carte (Zaun Warrens).
+⚔ B conquiert Zaun Warrens (+1 point, total 4).
+B défausse Bellows Breath (Zaun Warrens).
+B pioche 1 (Zaun Warrens).
+✦ B joue Vex, Cheerless (5 énergie, 1 puissance).
+Fin du tour de B. Tour 17 : A.
+↳ Frozen Fortress (début de tour, A) : effet du champ de bataille.
+— Tour 17 · A : réveil, canalise 2, pioche 1.
+✦ A joue Trifarian Captain (2 énergie).
+Trifarian Captain est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).
+A choisit une carte parmi les 4 du dessus de son deck (Trifarian Captain).
+A prend Trifarian Captain en main (Trifarian Captain).
+✦ A joue Fizz, Trickster (3 énergie, 1 puissance).
+Fizz, Trickster est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).
+A choisit une carte dans sa défausse (Fizz, Trickster).
+✦ A lance Rebuke grâce à Fizz, Trickster (0 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+✦ B lance Hard Bargain (2 énergie). En réponse sur la pile.
+A ne réagit pas à Hard Bargain.
+Hard Bargain (B) se résout.
+Rebuke est contré (Hard Bargain).
+A déplace Trifarian Captain vers le champ de bataille « Frozen Fortress ».
+⚑ Affrontement sans combat sur Frozen Fortress : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+⚡ A active Yordle, Heart of the Tempest : Give a unit [Assault 2] this turn.
+A choisit une cible (Yordle, Heart of the Tempest).
+Trifarian Captain gagne [Assault 2] ce tour (Yordle, Heart of the Tempest).
+A passe.
+B passe.
+⚔ A conquiert Frozen Fortress (+1 point, total 4).
+Fin du tour de A. Tour 18 : B.
+↳ Frozen Fortress (début de tour, B) : effet du champ de bataille.
+Frozen Fortress inflige 1 à chaque unité ici (1).
+☠ Trifarian Captain est détruit.
+— Tour 18 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ B joue Vex, Cheerless (5 énergie, 1 puissance).
+✦ B joue Vex, Cheerless (5 énergie, 1 puissance).
+B déplace Vex, Cheerless vers le champ de bataille « Frozen Fortress ».
+⚑ Affrontement sans combat sur Frozen Fortress : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Frozen Fortress (+1 point, total 6).
+Fin du tour de B. Tour 19 : A.
+↳ Frozen Fortress (début de tour, A) : effet du champ de bataille.
+Frozen Fortress inflige 1 à chaque unité ici (1).
+— Tour 19 · A : réveil, canalise 2, pioche 1.
+✦ A joue Edge of Night (3 énergie).
+A équipe Fizz, Trickster de Edge of Night (+2 force).
+A déplace Fizz, Trickster vers le champ de bataille « Frozen Fortress ».
+⚔ Affrontement sur Frozen Fortress : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A déplace Trifarian Captain vers le champ de bataille « Frozen Fortress ».
+A passe.
+B passe.
+B répartit ses 5 dégâts de combat : choisissez quelles unités ennemies détruire.
+B vise d’abord Fizz, Trickster.
+⚔ Combat sur Frozen Fortress : A (6) contre B (5).
+☠ Fizz, Trickster est détruit.
+☠ Vex, Cheerless est détruit.
+⚔ A conquiert Frozen Fortress (+1 point, total 5).
+A cache une carte face cachée sur Frozen Fortress (jouable gratuitement dès le tour suivant).
+✦ A lance Lightning Rush (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Lightning Rush.
+Lightning Rush (A) se résout.
+A choisit une carte parmi les 3 du dessus de son deck (Lightning Rush).
+A prend Vex, Apathetic en main (Lightning Rush).
+Fin du tour de A. Tour 20 : B.
+↳ Frozen Fortress (début de tour, B) : effet du champ de bataille.
+Frozen Fortress inflige 1 à chaque unité ici (1).
+☠ Trifarian Captain est détruit.
+La carte cachée de A (Tornado Warrior) est révélée et défaussée : champ de bataille perdu.
+— Tour 20 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+B déplace Vex, Cheerless vers le champ de bataille « Frozen Fortress ».
+⚑ Affrontement sans combat sur Frozen Fortress : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Frozen Fortress (+1 point, total 8).
+🏆 B atteint 8 points et gagne la partie !
+
+===== partie 41 : Nasus vs Seraphine, gagnant p2, 13 tours
+{
+ "held (reactions, normal)": [
+  "Temporal Breach",
+  "Stupefy",
+  "Charm",
+  "Bellows Breath",
+  "Temporal Breach",
+  "Charm",
+  "Discipline",
+  "Temporal Breach",
+  "Charm",
+  "Stupefy",
+  "Stupefy",
+  "Charm",
+  "Charm"
+ ],
+ "held": [
+  "Strigian Oracle"
+ ]
+}
+Bellows Breath : aucune cible valide.
+Bellows Breath : aucune cible valide.
+B passe.
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Faithful Manufactor gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+B passe.
+A passe.
+⚡ B active Forge of the Future : Recycle up to 4 cards from trashes.
+☠ Forge of the Future est détruit.
+B recycle 3 cartes des défausses (Forge of the Future).
+Fin du tour de B. Tour 4 : A.
+— Tour 4 · A : réveil, canalise 2, pioche 1.
+✦ A joue Strigian Oracle (2 énergie).
+Fin du tour de A. Tour 5 : B.
+— Tour 5 · B : réveil, canalise 2, pioche 1.
+B déplace Faithful Manufactor vers le champ de bataille « Startipped Peak ».
+⚑ Affrontement sans combat sur Startipped Peak : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+✦ A lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Discipline.
+Discipline (A) se résout.
+Faithful Manufactor gagne +2 force ce tour (Discipline).
+A pioche 1 (Discipline).
+B passe.
+A passe.
+⚔ B conquiert Startipped Peak (+1 point, total 1).
+B déplace Recruit vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Forbidding Waste (+1 point, total 2).
+✦ B lance Shadow's Call (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Shadow's Call.
+Shadow's Call (B) se résout.
+Faithful Manufactor gagne [Temporary] (Shadow's Call).
+B pioche 2 (Shadow's Call).
+✦ B lance Deadly Flourish (4 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Deadly Flourish.
+Deadly Flourish (B) se résout.
+Strigian Oracle subit 3 dégâts (Deadly Flourish).
+☠ Strigian Oracle est détruit.
+B crée un jeton Gold dans sa base (Deadly Flourish).
+Fin du tour de B. Tour 6 : A.
+— Tour 6 · A : réveil, canalise 2, pioche 1.
+Fin du tour de A. Tour 7 : B.
+☠ Faithful Manufactor est détruit.
+— Tour 7 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+✦ B joue Vanguard Armory (7 énergie, 1 puissance).
+⚡ B active Vanguard Armory : Play three 1 force Recruit unit tokens.
+B crée 3 jetons Recruit dans sa base (Vanguard Armory).
+Fin du tour de B. Tour 8 : A.
+— Tour 8 · A : réveil, canalise 2, pioche 1.
+✦ A joue Thousand-Tailed Watcher (8 énergie, 2 puissance), accéléré.
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A utilise Nasus, Curator of the Sands.
+A redresse 2 runes (Nasus, Curator of the Sands).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Recruit gagne 0 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+A déplace Thousand-Tailed Watcher vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Forbidding Waste : A (7) contre B (1).
+☠ Recruit est détruit.
+⚔ A conquiert Forbidding Waste (+1 point, total 1).
+A cache une carte face cachée sur Forbidding Waste (jouable gratuitement dès le tour suivant).
+Fin du tour de A. Tour 9 : B.
+— Tour 9 · B : réveil, canalise 2, pioche 1.
+✦ B joue Thousand-Tailed Watcher (8 énergie, 2 puissance), accéléré.
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+B déplace Recruit vers le champ de bataille « Startipped Peak ».
+⚑ Affrontement sans combat sur Startipped Peak : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Startipped Peak (+1 point, total 4).
+B déplace Thousand-Tailed Watcher vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+✦ A lance Temporal Breach (depuis sa carte cachée). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Temporal Breach.
+Temporal Breach (A) se résout.
+Thousand-Tailed Watcher est banni puis rejoué sur Forbidding Waste (Temporal Breach).
+✦ B lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+✦ A lance Defy (1 énergie, 1 puissance). En réponse sur la pile.
+B ne réagit pas à Defy.
+Defy (A) se résout.
+Stupefy est contré (Defy).
+B passe.
+A passe.
+⚔ Combat sur Forbidding Waste : B (7) contre A (7).
+☠ Thousand-Tailed Watcher est détruit.
+☠ Thousand-Tailed Watcher est détruit.
+⚡ B active Vanguard Armory : Play three 1 force Recruit unit tokens.
+B crée 3 jetons Recruit dans sa base (Vanguard Armory).
+B déplace Recruit vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Forbidding Waste (+1 point, total 5).
+Fin du tour de B. Tour 10 : A.
+— Tour 10 · A : réveil, canalise 2, pioche 1.
+✦ A joue Steel Paws (1 énergie).
+✦ A lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Discipline.
+Discipline (A) se résout.
+Recruit gagne +2 force ce tour (Discipline).
+A pioche 1 (Discipline).
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+Fin du tour de A. Tour 11 : B.
+— Tour 11 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+↳ Startipped Peak (tenir, B) : effet du champ de bataille.
+B choisit d’utiliser ou non Startipped Peak.
+B utilise Startipped Peak.
+B canalise 1 rune épuisée (Startipped Peak).
+✦ B joue Jayce, Man of Progress (4 énergie).
+B choisit d’utiliser ou non Jayce, Man of Progress.
+B n’utilise pas Jayce, Man of Progress.
+✦ B lance Encore (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Encore.
+Encore (B) se résout.
+B choisit deux effets (Encore).
+B choisit : Infliger 2 à une unité + Jouer deux jetons Recruit 1 force (Encore).
+B choisit une cible (Encore).
+Jayce, Man of Progress subit 2 dégâts (Encore).
+B crée 2 jetons Recruit dans sa base (Encore).
+✦ B joue Concert Poster (1 énergie).
+Concert Poster est déployé sur Startipped Peak.
+B choisit d’utiliser ou non Concert Poster.
+B n’utilise pas Concert Poster.
+⚡ B active Vanguard Armory : Play three 1 force Recruit unit tokens.
+B crée 3 jetons Recruit dans sa base (Vanguard Armory).
+Fin du tour de B. Tour 12 : A.
+— Tour 12 · A : réveil, canalise 2, pioche 1.
+✦ A joue Thousand-Tailed Watcher (7 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A utilise Nasus, Curator of the Sands.
+A redresse 2 runes (Nasus, Curator of the Sands).
+A choisit d’utiliser ou non Thousand-Tailed Watcher.
+A utilise Thousand-Tailed Watcher (paie 1 énergie + 1 puissance Mind).
+Thousand-Tailed Watcher arrive prêt (Accelerate).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+A déplace Thousand-Tailed Watcher vers le champ de bataille « Startipped Peak ».
+⚔ Affrontement sur Startipped Peak : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Startipped Peak : A (7) contre B (1).
+☠ Recruit est détruit.
+⚔ A conquiert Startipped Peak (+1 point, total 2).
+✦ A lance Charm (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Charm.
+Charm (A) se résout.
+A choisit où déplacer Recruit (Charm).
+Recruit se déplace vers sa base (Charm).
+A déplace Steel Paws vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Forbidding Waste (+1 point, total 3).
+Fin du tour de A. Tour 13 : B.
+— Tour 13 · B : réveil, canalise 2, pioche 1.
+B déplace Recruit vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Forbidding Waste : B (1) contre A (0).
+☠ Steel Paws est détruit.
+⚔ B conquiert Forbidding Waste. Point final : il faut avoir marqué chaque champ de bataille ce tour, B pioche 1 carte à la place.
+✦ B lance Sprite Burst (5 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Sprite Burst.
+Sprite Burst (B) se résout.
+B crée 2 jetons Sprite dans sa base (Sprite Burst).
+B déplace Jayce, Man of Progress vers le champ de bataille « Startipped Peak ».
+⚔ Affrontement sur Startipped Peak : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B déplace Sprite vers le champ de bataille « Startipped Peak ».
+B déplace Sprite vers le champ de bataille « Startipped Peak ».
+B passe.
+A passe.
+A répartit ses 7 dégâts de combat : choisissez quelles unités ennemies détruire.
+A vise d’abord Jayce, Man of Progress, puis Sprite.
+⚔ Combat sur Startipped Peak : B (10) contre A (7).
+☠ Jayce, Man of Progress est détruit.
+☠ Sprite est détruit.
+☠ Thousand-Tailed Watcher est détruit.
+↳ Concert Poster : capacité déclenchée.
+B choisit d’utiliser ou non Concert Poster.
+⚔ B conquiert Startipped Peak (+1 point, total 8).
+🏆 B atteint 8 points et gagne la partie !
+
+===== partie 4 : Nasus vs Seraphine, gagnant p2, 15 tours
+{
+ "held (reactions, normal)": [
+  "Temporal Breach",
+  "Discipline",
+  "Temporal Breach",
+  "Temporal Breach",
+  "Temporal Breach",
+  "Back Off",
+  "Stupefy",
+  "Discipline",
+  "Stupefy",
+  "Bellows Breath",
+  "Back Off",
+  "Find Your Center",
+  "Find Your Center"
+ ]
+}
+⚔ Combat sur Trifarian War Camp : B (2) contre A (3).
+☠ Recruit est détruit.
+Fin du tour de B. Tour 5 : A.
+— Tour 5 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+A déplace Scuttle Crab vers le champ de bataille « Forgotten Monument ».
+⚑ Affrontement sans combat sur Forgotten Monument : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Forgotten Monument (+1 point, total 3).
+Fin du tour de A. Tour 6 : B.
+— Tour 6 · B : réveil, canalise 2, pioche 1.
+✦ B lance Shadow's Call (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Shadow's Call.
+Shadow's Call (B) se résout.
+Jayce, Man of Progress gagne [Temporary] (Shadow's Call).
+B pioche 2 (Shadow's Call).
+✦ B lance Encore (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Encore.
+Encore (B) se résout.
+B choisit deux effets (Encore).
+B choisit : Jouer deux jetons Recruit 1 force + Regarder les 2 cartes du dessus, en piocher 1 (Encore).
+B crée 2 jetons Recruit dans sa base (Encore).
+B choisit une carte parmi les 2 du dessus de son deck (Encore).
+B prend Sprite Burst en main (Encore).
+B déplace Jayce, Man of Progress vers le champ de bataille « Trifarian War Camp ».
+⚔ Affrontement sur Trifarian War Camp : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Trifarian War Camp : B (5) contre A (1).
+☠ Steel Paws est détruit.
+⚔ B conquiert Trifarian War Camp (+1 point, total 1).
+✦ B joue Forge of the Future (2 énergie).
+B crée un jeton Recruit dans sa base (Forge of the Future).
+Fin du tour de B. Tour 7 : A.
+— Tour 7 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+Concert Poster est détruit : A tient ce champ de bataille (Deploy).
+☠ Concert Poster est détruit.
+✦ A joue Thousand-Tailed Watcher (7 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A utilise Nasus, Curator of the Sands.
+A redresse 2 runes (Nasus, Curator of the Sands).
+A choisit d’utiliser ou non Thousand-Tailed Watcher.
+A utilise Thousand-Tailed Watcher (paie 1 énergie + 1 puissance Mind).
+Thousand-Tailed Watcher arrive prêt (Accelerate).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Jayce, Man of Progress gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+A cache une carte face cachée sur Forgotten Monument (jouable gratuitement dès le tour suivant).
+A déplace Thousand-Tailed Watcher vers le champ de bataille « Trifarian War Camp ».
+⚔ Affrontement sur Trifarian War Camp : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Trifarian War Camp : A (8) contre B (1).
+☠ Jayce, Man of Progress est détruit.
+⚔ A conquiert Trifarian War Camp (+1 point, total 5).
+A déplace Scuttle Crab vers base.
+La carte cachée de A (Temporal Breach) est révélée et défaussée : champ de bataille perdu.
+A cache une carte face cachée sur Trifarian War Camp (jouable gratuitement dès le tour suivant).
+Fin du tour de A. Tour 8 : B.
+— Tour 8 · B : réveil, canalise 2, pioche 1.
+✦ B lance Unchecked Power (7 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Unchecked Power.
+Unchecked Power (B) se résout.
+Les unités de B sont épuisées (Unchecked Power).
+Unchecked Power inflige 12 à 1 unité.
+☠ Thousand-Tailed Watcher est détruit.
+La carte cachée de A (Back Off) est révélée et défaussée : champ de bataille perdu.
+✦ B lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Stupefy.
+Stupefy (B) se résout.
+Scuttle Crab gagne 0 force ce tour (Stupefy).
+B pioche 1 (Stupefy).
+Fin du tour de B. Tour 9 : A.
+— Tour 9 · A : réveil, canalise 2, pioche 1.
+A déplace Scuttle Crab vers le champ de bataille « Trifarian War Camp ».
+⚑ Affrontement sans combat sur Trifarian War Camp : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Trifarian War Camp (+1 point, total 6).
+A cache une carte face cachée sur Trifarian War Camp (jouable gratuitement dès le tour suivant).
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Recruit gagne 0 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+Fin du tour de A. Tour 10 : B.
+— Tour 10 · B : réveil, canalise 2, pioche 1.
+✦ B lance Sprite Burst (5 énergie). Sur la pile : l’adversaire peut réagir.
+✦ A lance Temporal Breach (depuis sa carte cachée). En réponse sur la pile.
+B ne réagit pas à Temporal Breach.
+Temporal Breach (A) se résout.
+Scuttle Crab est banni puis rejoué sur Trifarian War Camp (Temporal Breach).
+A ne réagit pas à Sprite Burst.
+Sprite Burst (B) se résout.
+B crée 2 jetons Sprite dans sa base (Sprite Burst).
+B déplace Recruit vers le champ de bataille « Trifarian War Camp ».
+⚔ Affrontement sur Trifarian War Camp : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+✦ A lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+✦ B lance Stupefy (1 énergie). En réponse sur la pile.
+A ne réagit pas à Stupefy.
+Stupefy (B) se résout.
+Scuttle Crab gagne 0 force ce tour (Stupefy).
+B pioche 1 (Stupefy).
+B ne réagit pas à Discipline.
+Discipline (A) se résout.
+Recruit gagne +2 force ce tour (Discipline).
+A pioche 1 (Discipline).
+A passe.
+B passe.
+⚔ Combat sur Trifarian War Camp : B (4) contre A (1).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+B révèle sa main (Scuttle Crab).
+A gagne 1 XP (Scuttle Crab).
+⚔ B conquiert Trifarian War Camp (+1 point, total 2).
+B déplace Recruit vers le champ de bataille « Forgotten Monument ».
+⚑ Affrontement sans combat sur Forgotten Monument : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Forgotten Monument (+1 point, total 3).
+B déplace Recruit vers le champ de bataille « Forgotten Monument ».
+Fin du tour de B. Tour 11 : A.
+— Tour 11 · A : réveil, canalise 2, pioche 1.
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Recruit gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+A déplace Scuttle Crab vers le champ de bataille « Trifarian War Camp ».
+⚔ Affrontement sur Trifarian War Camp : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+✦ B lance Bellows Breath (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Bellows Breath.
+Bellows Breath (B) se résout.
+Scuttle Crab subit 1 dégât (Bellows Breath).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+Recruit subit 1 dégât (Bellows Breath).
+☠ Recruit est détruit.
+Bellows Breath : aucune cible valide.
+B révèle sa main (Scuttle Crab).
+A gagne 1 XP (Scuttle Crab).
+A passe.
+B passe.
+Fin du tour de A. Tour 12 : B.
+☠ Sprite est détruit.
+☠ Sprite est détruit.
+— Tour 12 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ B lance Shadow's Call (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Shadow's Call.
+Shadow's Call (B) se résout.
+Recruit gagne [Temporary] (Shadow's Call).
+B pioche 2 (Shadow's Call).
+✦ B joue Jayce, Man of Progress (4 énergie).
+B choisit d’utiliser ou non Jayce, Man of Progress.
+B utilise Jayce, Man of Progress.
+☠ Forge of the Future est détruit.
+B choisit une carte dans sa main (Jayce, Man of Progress).
+✦ B joue Vanguard Armory grâce à Jayce, Man of Progress (0 énergie, 1 puissance).
+⚡ B active Vanguard Armory : Play three 1 force Recruit unit tokens.
+B crée 3 jetons Recruit dans sa base (Vanguard Armory).
+B déplace Recruit vers base.
+B déplace Recruit vers base.
+Fin du tour de B. Tour 13 : A.
+— Tour 13 · A : réveil, canalise 2, pioche 1.
+✦ A joue Nasus, Ascended (8 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A utilise Nasus, Curator of the Sands.
+A redresse 2 runes (Nasus, Curator of the Sands).
+✦ A lance Back Off (3 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Back Off.
+Back Off (A) se résout.
+Jayce, Man of Progress est étourdi (Back Off).
+A pioche 1 (Back Off).
+Fin du tour de A. Tour 14 : B.
+☠ Recruit est détruit.
+— Tour 14 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ B lance Time Warp (10 énergie, 4 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Time Warp.
+Time Warp (B) se résout.
+B jouera un tour supplémentaire (Time Warp).
+⚡ B active Vanguard Armory : Play three 1 force Recruit unit tokens.
+B crée 3 jetons Recruit dans sa base (Vanguard Armory).
+B déplace Recruit vers le champ de bataille « Trifarian War Camp ».
+⚑ Affrontement sans combat sur Trifarian War Camp : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Trifarian War Camp (+1 point, total 6).
+B prend un tour supplémentaire.
+Fin du tour de B. Tour 15 : B.
+— Tour 15 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+🏆 B atteint 8 points et gagne la partie !
+
+===== partie 33 : Vi vs Mel, gagnant p2, 16 tours
+{
+ "held (reactions, normal)": [
+  "Bellows Breath",
+  "Stupefy",
+  "Stupefy",
+  "Cleave",
+  "Bellows Breath",
+  "Stupefy",
+  "Stupefy",
+  "Shock Blast",
+  "Cleave",
+  "Bellows Breath",
+  "Stupefy"
+ ]
+}
+Choix des champs de bataille : chaque joueur en choisit un parmi les 3 de son deck.
+A a choisi son champ de bataille.
+B a choisi son champ de bataille.
+A choisit Forge of the Fluft.
+B choisit Forbidding Waste.
+Qui commence ? B choisit pair ou impair.
+B choisit pair ; A a donc impair.
+🎲 B lance le dé : 5 (impair). A commence !
+Mulligan : chaque joueur peut renvoyer jusqu’à 2 cartes de sa main de départ.
+A renvoie 2 cartes et repioche.
+B renvoie 2 cartes et repioche.
+Tour 1 : A. Bonne partie !
+— Tour 1 · A : réveil, canalise 2, pioche 1.
+Fin du tour de A. Tour 2 : B.
+— Tour 2 · B : réveil, canalise 3, pioche 1.
+✦ B joue Ravenbloom Student (2 énergie).
+Fin du tour de B. Tour 3 : A.
+— Tour 3 · A : réveil, canalise 2, pioche 1.
+✦ A joue Noxus Hopeful (4 énergie).
+✦ A joue Seal of Rage (0 énergie, 1 puissance).
+Fin du tour de A. Tour 4 : B.
+— Tour 4 · B : réveil, canalise 2, pioche 1.
+B déplace Ravenbloom Student vers le champ de bataille « Forge of the Fluft ».
+⚑ Affrontement sans combat sur Forge of the Fluft : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Forge of the Fluft (+1 point, total 1).
+✦ B joue Mel, Defiant Soul (5 énergie).
+Fin du tour de B. Tour 5 : A.
+— Tour 5 · A : réveil, canalise 2, pioche 1.
+✦ A joue Rengar, Unseen (5 énergie, 2 puissance), accéléré.
+A déplace Noxus Hopeful vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Forbidding Waste (+1 point, total 1).
+⚡ A active Seal of Rage : [Add] 1 puissance fury.
+A ajoute 0 énergie + 1 puissance Fury à sa réserve (Seal of Rage).
+A déplace Rengar, Unseen vers le champ de bataille « Forge of the Fluft ».
+⚔ Affrontement sur Forge of the Fluft : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Forge of the Fluft : A (6) contre B (6).
+☠ Rengar, Unseen est détruit.
+☠ Ravenbloom Student est détruit.
+☠ Mel, Defiant Soul est détruit.
+Fin du tour de A. Tour 6 : B.
+— Tour 6 · B : réveil, canalise 2, pioche 1.
+✦ B joue Thousand-Tailed Watcher (7 énergie, 1 puissance).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+Fin du tour de B. Tour 7 : A.
+— Tour 7 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ A joue Rengar, Unseen (4 énergie, 1 puissance).
+⚡ A active Seal of Rage : [Add] 1 puissance fury.
+A ajoute 0 énergie + 1 puissance Fury à sa réserve (Seal of Rage).
+A déplace Noxus Hopeful vers base.
+Fin du tour de A. Tour 8 : B.
+— Tour 8 · B : réveil, canalise 2, pioche 1.
+B déplace Thousand-Tailed Watcher vers le champ de bataille « Forge of the Fluft ».
+⚑ Affrontement sans combat sur Forge of the Fluft : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Forge of the Fluft (+1 point, total 2).
+✦ B joue Vex, Apathetic (4 énergie).
+Fin du tour de B. Tour 9 : A.
+— Tour 9 · A : réveil, canalise 2, pioche 1.
+A déplace Noxus Hopeful vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+✦ B lance Shock Blast (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Shock Blast.
+Shock Blast (B) se résout.
+Noxus Hopeful subit 4 dégâts (Shock Blast).
+☠ Noxus Hopeful est détruit.
+⚡ A active Seal of Rage : [Add] 1 puissance fury.
+A ajoute 0 énergie + 1 puissance Fury à sa réserve (Seal of Rage).
+A passe.
+B passe.
+✦ A joue Vi, Peacekeeper (5 énergie, 1 puissance).
+A déplace Rengar, Unseen vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Forbidding Waste (+1 point, total 3).
+Fin du tour de A. Tour 10 : B.
+— Tour 10 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+B paie 1 puissance en plus pour Deflect (Rengar, Unseen).
+✦ B lance Stupefy (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Stupefy.
+Stupefy (B) se résout.
+Rengar, Unseen gagne -1 force ce tour (Stupefy).
+B pioche 1 (Stupefy).
+✦ B joue Thousand-Tailed Watcher (8 énergie, 2 puissance), accéléré.
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+B déplace Vex, Apathetic vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Forbidding Waste : B (4) contre A (1).
+☠ Rengar, Unseen est détruit.
+⚔ B conquiert Forbidding Waste (+1 point, total 4).
+Fin du tour de B. Tour 11 : A.
+— Tour 11 · A : réveil, canalise 2, pioche 1.
+✦ A joue Bilgewater Tracker (3 énergie).
+Bilgewater Tracker est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).
+A choisit une cible (Bilgewater Tracker).
+A paie 1 puissance (Deflect de Vex, Apathetic).
+Vex, Apathetic subit 1 dégât (Bilgewater Tracker).
+A choisit une cible (Bilgewater Tracker).
+Thousand-Tailed Watcher subit 1 dégât (Bilgewater Tracker).
+⚡ A active Seal of Rage : [Add] 1 puissance fury.
+A ajoute 0 énergie + 1 puissance Fury à sa réserve (Seal of Rage).
+✦ A joue Kai'Sa, Survivor (4 énergie).
+Kai'Sa, Survivor est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).
+A déplace Vi, Peacekeeper vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+↳ Vi, Peacekeeper (attaque) : capacité déclenchée.
+A paie 1 puissance (Deflect de Vex, Apathetic).
+Vex, Apathetic est étourdi (Vi, Peacekeeper).
+A passe.
+B passe.
+⚔ Combat sur Forbidding Waste : A (5) contre B (0).
+☠ Vex, Apathetic est détruit.
+⚔ A conquiert Forbidding Waste (+1 point, total 4).
+Fin du tour de A. Tour 12 : B.
+— Tour 12 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ B joue Traveling Merchant (2 énergie).
+✦ B joue Traveling Merchant (2 énergie).
+Fin du tour de B. Tour 13 : A.
+— Tour 13 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ A joue Hextech Gauntlets (3 énergie).
+A équipe Kai'Sa, Survivor de Hextech Gauntlets (+3 force).
+✦ A joue Shen, Kinkou (3 énergie, 1 puissance).
+⚡ A active Seal of Rage : [Add] 1 puissance fury.
+A ajoute 0 énergie + 1 puissance Fury à sa réserve (Seal of Rage).
+✦ A lance Falling Star (2 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Falling Star.
+Falling Star (A) se résout.
+Thousand-Tailed Watcher subit 3 dégâts (Falling Star).
+Thousand-Tailed Watcher subit 3 dégâts (Falling Star).
+A déplace Kai'Sa, Survivor vers le champ de bataille « Forge of the Fluft ».
+⚔ Affrontement sur Forge of the Fluft : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A déplace Bilgewater Tracker vers le champ de bataille « Forge of the Fluft ».
+A passe.
+✦ B lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Stupefy.
+Stupefy (B) se résout.
+Kai'Sa, Survivor gagne -1 force ce tour (Stupefy).
+B pioche 1 (Stupefy).
+A passe.
+B passe.
+⚔ Combat sur Forge of the Fluft : A (9) contre B (14).
+☠ Kai'Sa, Survivor est détruit.
+☠ Bilgewater Tracker est détruit.
+☠ Thousand-Tailed Watcher est détruit.
+☠ Thousand-Tailed Watcher est détruit.
+A déplace Vi, Peacekeeper vers base.
+Fin du tour de A. Tour 14 : B.
+— Tour 14 · B : réveil, canalise 2, pioche 1.
+✦ B lance Singularity (6 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Singularity.
+Singularity (B) se résout.
+Vi, Peacekeeper subit 6 dégâts (Singularity).
+☠ Vi, Peacekeeper est détruit.
+Shen, Kinkou subit 6 dégâts (Singularity).
+☠ Shen, Kinkou est détruit.
+B déplace Traveling Merchant vers le champ de bataille « Forge of the Fluft ».
+⚑ Affrontement sans combat sur Forge of the Fluft : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+↳ Traveling Merchant (déplacement) : capacité déclenchée.
+B doit défausser 1 carte (Traveling Merchant).
+B défausse Rebuttal (Traveling Merchant).
+B pioche 1 (Traveling Merchant).
+B passe.
+A passe.
+⚔ B conquiert Forge of the Fluft (+1 point, total 6).
+B déplace Traveling Merchant vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+↳ Traveling Merchant (déplacement) : capacité déclenchée.
+B doit défausser 1 carte (Traveling Merchant).
+B défausse Bellows Breath (Traveling Merchant).
+B pioche 1 (Traveling Merchant).
+B passe.
+A passe.
+⚔ B conquiert Forbidding Waste (+1 point, total 7).
+✦ B joue Vex, Apathetic (4 énergie).
+Fin du tour de B. Tour 15 : A.
+— Tour 15 · A : réveil, canalise 2, pioche 1.
+✦ A joue Jhin, Murderous Artist (4 énergie, 1 puissance).
+Jhin, Murderous Artist est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).
+✦ A joue Kennen, Keeper of Balance (3 énergie).
+Kennen, Keeper of Balance est étourdi et ne peut pas se déplacer ce tour (Vex, Apathetic).
+Kennen, Keeper of Balance : A ne peut pas payer (2 énergie).
+⚡ A active Seal of Rage : [Add] 1 puissance fury.
+A ajoute 0 énergie + 1 puissance Fury à sa réserve (Seal of Rage).
+Fin du tour de A. Tour 16 : B.
+— Tour 16 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+🏆 B atteint 9 points et gagne la partie !
+
+===== partie 70 : Jhin vs Diana, gagnant p2, 21 tours
+{
+ "held (reactions, normal)": [
+  "Bellows Breath",
+  "Stupefy",
+  "Bellows Breath",
+  "Eclipse",
+  "Bellows Breath",
+  "Gust",
+  "Bellows Breath",
+  "Flash",
+  "Flash"
+ ],
+ "held": [
+  "Vex, Cheerless",
+  "Ravenbloom Student"
+ ]
+}
+Sprite Burst sera banni avec Jhin.
+B ne réagit pas à Sprite Burst.
+Sprite Burst est banni avec Jhin (3/4).
+Sprite Burst (A) se résout.
+A crée 2 jetons Sprite dans sa base (Sprite Burst).
+A déplace Noxus Hopeful vers base.
+A déplace Forecaster vers le champ de bataille « Zaun Warrens ».
+⚑ Affrontement sans combat sur Zaun Warrens : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+✦ A lance Falling Comet (5 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Jhin, Virtuoso (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Jhin, Virtuoso.
+A utilise Jhin, Virtuoso.
+Falling Comet sera banni avec Jhin.
+B ne réagit pas à Falling Comet.
+Jhin : 4 sorts bannis vont à la défausse, A canalise 2 runes et pioche 1.
+Falling Comet (A) se résout.
+Forecaster subit 6 dégâts (Falling Comet).
+☠ Forecaster est détruit.
+B passe.
+A passe.
+A déplace Sprite vers le champ de bataille « Zaun Warrens ».
+⚑ Affrontement sans combat sur Zaun Warrens : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+↳ Zaun Warrens (conquête, A) : effet du champ de bataille.
+A doit défausser 1 carte (Zaun Warrens).
+⚔ A conquiert Zaun Warrens (+1 point, total 6).
+A défausse Deadly Flourish (Zaun Warrens).
+A pioche 1 (Zaun Warrens).
+✦ A joue Plundering Poro (2 énergie).
+A déplace Sprite vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+A reprend Forbidding Waste (déjà marqué ce tour : pas de point).
+Fin du tour de A. Tour 15 : B.
+— Tour 15 · B : réveil, canalise 2, pioche 1.
+B déplace The Empyrean vers le champ de bataille « Zaun Warrens ».
+⚔ Affrontement sur Zaun Warrens : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Zaun Warrens : B (8) contre A (3).
+☠ Sprite est détruit.
+↳ Zaun Warrens (conquête, B) : effet du champ de bataille.
+B doit défausser 1 carte (Zaun Warrens).
+⚔ B conquiert Zaun Warrens (+1 point, total 3).
+B défausse An Offer You Can't Refuse (Zaun Warrens).
+B pioche 1 (Zaun Warrens).
+B montre Vex, Cheerless (Show Off).
+✦ B joue The Empyrean (8 énergie).
+B regarde la carte du dessus de son deck (The Empyrean).
+B garde la carte du dessus (The Empyrean).
+B pioche 2 (The Empyrean).
+✦ B joue Lecturing Yordle (3 énergie).
+B pioche 1 (Lecturing Yordle).
+Fin du tour de B. Tour 16 : A.
+☠ Sprite est détruit.
+— Tour 16 · A : réveil, canalise 0, pioche 1.
+A déplace Plundering Poro vers le champ de bataille « Forbidding Waste ».
+⚑ Affrontement sans combat sur Forbidding Waste : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+⚡ B active Diana, Scorn of the Moon : [Add] 1 énergie.
+B ajoute 1 énergie à sa réserve (Diana, Scorn of the Moon).
+B passe.
+↳ Plundering Poro (conquête) : capacité déclenchée.
+A crée un jeton Gold dans sa base (Plundering Poro).
+⚔ A conquiert Forbidding Waste (+1 point, total 7).
+A déplace Noxus Hopeful vers le champ de bataille « Forbidding Waste ».
+✦ A joue Plundering Poro (2 énergie).
+✦ A joue Forecaster (2 énergie).
+✦ A lance Progress Day (6 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+↳ Jhin, Virtuoso (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Jhin, Virtuoso.
+A utilise Jhin, Virtuoso.
+Progress Day sera banni avec Jhin.
+B ne réagit pas à Progress Day.
+Progress Day est banni avec Jhin (1/4).
+Progress Day (A) se résout.
+A pioche 4 (Progress Day).
+✦ A joue Noxus Hopeful (2 énergie).
+A cache une carte face cachée sur Forbidding Waste (jouable gratuitement dès le tour suivant).
+Fin du tour de A. Tour 17 : B.
+— Tour 17 · B : réveil, +1 point (tenir), canalise 0, pioche 1.
+✦ B joue Vex, Cheerless (5 énergie, 1 puissance).
+✦ B lance Bellows Breath (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Bellows Breath.
+Bellows Breath (B) se résout.
+Noxus Hopeful subit 1 dégât (Bellows Breath).
+Plundering Poro subit 1 dégât (Bellows Breath).
+Plundering Poro subit 1 dégât (Bellows Breath).
+B déplace The Empyrean vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ B lance Moonfall (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+✦ A lance Consult the Past (depuis sa carte cachée). En réponse sur la pile.
+✦ B lance Hard Bargain (2 énergie). En réponse sur la pile.
+A ne réagit pas à Hard Bargain.
+Hard Bargain (B) se résout.
+Consult the Past est contré (Hard Bargain).
+A ne réagit pas à Moonfall.
+Moonfall (B) se résout.
+B choisit un champ de bataille (Moonfall).
+B choisit une cible (Moonfall).
+Noxus Hopeful se déplace vers Forbidding Waste (Moonfall).
+Moonfall : ennemis -2 force sur Forbidding Waste ce tour.
+☠ Plundering Poro est détruit.
+☠ Plundering Poro est détruit.
+A passe.
+B passe.
+⚔ Combat sur Forbidding Waste : B (8) contre A (4).
+☠ Noxus Hopeful est détruit.
+☠ Forecaster est détruit.
+☠ Noxus Hopeful est détruit.
+⚔ B conquiert Forbidding Waste (+1 point, total 5).
+B déplace The Empyrean vers base.
+Fin du tour de B. Tour 18 : A.
+— Tour 18 · A : réveil, canalise 2, pioche 1.
+✦ A lance Consult the Past (4 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Jhin, Virtuoso (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Jhin, Virtuoso.
+A utilise Jhin, Virtuoso.
+Consult the Past sera banni avec Jhin.
+B ne réagit pas à Consult the Past.
+Consult the Past est banni avec Jhin (2/4).
+Consult the Past (A) se résout.
+A pioche 2 (Consult the Past).
+✦ A lance Falling Star (2 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Falling Star.
+Falling Star (A) se résout.
+Vex, Cheerless subit 3 dégâts (Falling Star).
+Vex, Cheerless subit 3 dégâts (Falling Star).
+☠ Vex, Cheerless est détruit.
+✦ A lance Consult the Past (4 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Jhin, Virtuoso (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Jhin, Virtuoso.
+A utilise Jhin, Virtuoso.
+Consult the Past sera banni avec Jhin.
+B ne réagit pas à Consult the Past.
+Consult the Past est banni avec Jhin (3/4).
+Consult the Past (A) se résout.
+A pioche 2 (Consult the Past).
+⚡ A active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+A ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+Fin du tour de A. Tour 19 : B.
+— Tour 19 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+B déplace The Empyrean vers le champ de bataille « Zaun Warrens ».
+⚑ Affrontement sans combat sur Zaun Warrens : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Zaun Warrens (conquête, B) : effet du champ de bataille.
+B doit défausser 1 carte (Zaun Warrens).
+⚔ B conquiert Zaun Warrens (+1 point, total 7).
+B défausse Gust (Zaun Warrens).
+B pioche 1 (Zaun Warrens).
+✦ B joue Vex, Cheerless (5 énergie, 1 puissance).
+✦ B joue Vex, Apathetic (4 énergie).
+Fin du tour de B. Tour 20 : A.
+— Tour 20 · A : réveil, canalise 2, pioche 1.
+✦ A lance Sprite Burst (5 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Jhin, Virtuoso (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Jhin, Virtuoso.
+A utilise Jhin, Virtuoso.
+Sprite Burst sera banni avec Jhin.
+B ne réagit pas à Sprite Burst.
+Jhin : 4 sorts bannis vont à la défausse, A canalise 0 runes et pioche 1.
+Sprite Burst (A) se résout.
+A crée 2 jetons Sprite dans sa base (Sprite Burst).
+A déplace Sprite vers le champ de bataille « Forbidding Waste ».
+⚔ Affrontement sur Forbidding Waste : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+The Empyrean gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+B passe.
+A passe.
+A répartit ses 3 dégâts de combat : choisissez quelles unités ennemies détruire.
+⚔ Combat sur Forbidding Waste : A (3) contre B (11).
+☠ Sprite est détruit.
+✦ A lance Deadly Flourish (4 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Jhin, Virtuoso (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Jhin, Virtuoso.
+A utilise Jhin, Virtuoso.
+Deadly Flourish sera banni avec Jhin.
+B ne réagit pas à Deadly Flourish.
+Deadly Flourish est banni avec Jhin (1/4).
+Deadly Flourish (A) se résout.
+A choisit une cible (Deadly Flourish).
+A paie 1 puissance (Deflect de Vex, Apathetic).
+Vex, Apathetic subit 3 dégâts (Deadly Flourish).
+A crée un jeton Gold dans sa base (Deadly Flourish).
+✦ A joue Orb of Regret (1 énergie).
+⚡ A active Orb of Regret : Give a unit -1 force this turn, to a minimum of 1 force.
+A choisit une cible (Orb of Regret).
+A paie 1 puissance (Deflect de Vex, Apathetic).
+Vex, Apathetic gagne -1 force ce tour (Orb of Regret).
+☠ Vex, Apathetic est détruit.
+Fin du tour de A. Tour 21 : B.
+— Tour 21 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+🏆 B atteint 9 points et gagne la partie !
+
+===== partie 34 : Orianna vs Nasus, gagnant p1, 13 tours
+{
+ "held (reactions, normal)": [
+  "Back Off",
+  "Find Your Center",
+  "Discipline",
+  "Temporal Breach",
+  "Stupefy",
+  "Discipline",
+  "Temporal Breach",
+  "Temporal Breach",
+  "Back Off"
+ ],
+ "held": [
+  "Scuttle Crab"
+ ]
+}
+B ne réagit pas à Battle Preparations.
+Battle Preparations (A) se résout.
+A choisit une cible (Battle Preparations).
+Scuttle Crab gagne +2 force ce tour (Battle Preparations).
+A redresse 2 runes (Battle Preparations).
+✦ A lance Charm (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Orianna, Exquisite gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Charm.
+Charm (A) se résout.
+A choisit où déplacer Scuttle Crab (Charm).
+Scuttle Crab se déplace vers sa base (Charm).
+A déplace Orianna, Exquisite vers base.
+Fin du tour de A. Tour 6 : B.
+— Tour 6 · B : réveil, canalise 2, pioche 1.
+✦ B joue Thousand-Tailed Watcher (7 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Nasus, Curator of the Sands.
+B utilise Nasus, Curator of the Sands.
+B redresse 2 runes (Nasus, Curator of the Sands).
+B choisit d’utiliser ou non Thousand-Tailed Watcher.
+B utilise Thousand-Tailed Watcher (paie 1 énergie + 1 puissance Mind).
+Thousand-Tailed Watcher arrive prêt (Accelerate).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+B déplace Scuttle Crab vers le champ de bataille « Forgotten Monument ».
+⚑ Affrontement sans combat sur Forgotten Monument : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B déplace Thousand-Tailed Watcher vers le champ de bataille « Forgotten Monument ».
+B passe.
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Brutalizer gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Brutalizer gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+B passe.
+A passe.
+⚔ B conquiert Forgotten Monument (+1 point, total 1).
+B déplace Strigian Oracle vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+↳ Strigian Oracle (exhausted) : capacité déclenchée.
+B regarde la carte du dessus de son deck (Strigian Oracle).
+B garde la carte du dessus (Strigian Oracle).
+B passe.
+A passe.
+⚔ Combat sur Abandoned Hall : B (2) contre A (1).
+☠ Brutalizer est détruit.
+⚔ B conquiert Abandoned Hall (+1 point, total 2).
+Fin du tour de B. Tour 7 : A.
+— Tour 7 · A : réveil, canalise 2, pioche 1.
+↳ Orianna, Lady of Clockwork (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Orianna, Lady of Clockwork.
+A utilise Orianna, Lady of Clockwork (paie 1 énergie).
+Frigid Jewel devient une unité de force 2 (Orianna, Lady of Clockwork).
+A déplace Orianna, Exquisite vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A déplace Frigid Jewel vers le champ de bataille « Abandoned Hall ».
+A passe.
+B passe.
+B répartit ses 2 dégâts de combat : choisissez quelles unités ennemies détruire.
+B vise d’abord Frigid Jewel.
+⚔ Combat sur Abandoned Hall : A (2) contre B (2).
+☠ Frigid Jewel est détruit.
+☠ Strigian Oracle est détruit.
+⚔ A conquiert Abandoned Hall (+1 point, total 3).
+✦ A joue Irelia, Fervent (5 énergie).
+Fin du tour de A. Tour 8 : B.
+— Tour 8 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+B déplace Scuttle Crab vers base.
+✦ B lance Back Off (3 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Back Off.
+Back Off (B) se résout.
+Orianna, Exquisite est étourdi (Back Off).
+B pioche 1 (Back Off).
+✦ B lance Find Your Center (3 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Find Your Center.
+Find Your Center (B) se résout.
+B pioche 1 (Find Your Center).
+B canalise 1 rune épuisée (Find Your Center).
+B épuise Thousand-Tailed Watcher (coût additionnel de Life from Stone).
+✦ B lance Life from Stone (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Life from Stone.
+Life from Stone (B) se résout.
+B pioche 1 (Life from Stone).
+B canalise 1 rune épuisée (Life from Stone).
+Fin du tour de B. Tour 9 : A.
+— Tour 9 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+A déplace Orianna, Exquisite vers base.
+✦ A joue Thousand-Tailed Watcher (7 énergie, 1 puissance).
+A choisit d’utiliser ou non Thousand-Tailed Watcher.
+A utilise Thousand-Tailed Watcher (paie 1 énergie + 1 puissance Mind).
+Thousand-Tailed Watcher arrive prêt (Accelerate).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+A déplace Thousand-Tailed Watcher vers le champ de bataille « Abandoned Hall ».
+⚑ Affrontement sans combat sur Abandoned Hall : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+A reprend Abandoned Hall (déjà marqué ce tour : pas de point).
+A déplace Irelia, Fervent vers le champ de bataille « Forgotten Monument ».
+⚔ Affrontement sur Forgotten Monument : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Forgotten Monument : A (5) contre B (4).
+☠ Thousand-Tailed Watcher est détruit.
+⚔ A conquiert Forgotten Monument (+1 point, total 5).
+Fin du tour de A. Tour 10 : B.
+— Tour 10 · B : réveil, canalise 2, pioche 1.
+✦ B lance Charm (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+✦ A lance Defy (1 énergie, 1 puissance). En réponse sur la pile.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Thousand-Tailed Watcher gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Defy.
+Defy (A) se résout.
+Charm est contré (Defy).
+✦ B lance Temporal Breach (2 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Temporal Breach.
+Temporal Breach (B) se résout.
+Thousand-Tailed Watcher est banni puis rejoué sur Abandoned Hall (Temporal Breach).
+✦ B joue Thousand-Tailed Watcher (8 énergie, 2 puissance), accéléré.
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Nasus, Curator of the Sands.
+B utilise Nasus, Curator of the Sands.
+B redresse 2 runes (Nasus, Curator of the Sands).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+B déplace Thousand-Tailed Watcher vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Abandoned Hall : B (7) contre A (4).
+☠ Thousand-Tailed Watcher est détruit.
+⚔ B conquiert Abandoned Hall (+1 point, total 4).
+B déplace Scuttle Crab vers le champ de bataille « Forgotten Monument ».
+⚔ Affrontement sur Forgotten Monument : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ B lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, B) : effet du champ de bataille.
+B choisit une cible (Abandoned Hall).
+Thousand-Tailed Watcher gagne +1 force ce tour (Abandoned Hall).
+A ne réagit pas à Discipline.
+Discipline (B) se résout.
+Thousand-Tailed Watcher gagne +2 force ce tour (Discipline).
+B pioche 1 (Discipline).
+A passe.
+B passe.
+⚔ Combat sur Forgotten Monument : B (0) contre A (1).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+A révèle sa main (Scuttle Crab).
+B gagne 1 XP (Scuttle Crab).
+Fin du tour de B. Tour 11 : A.
+— Tour 11 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+✦ A joue Ravenbloom Student (2 énergie).
+✦ A joue Brutalizer (2 énergie).
+A déplace Irelia, Fervent vers base.
+A équipe Orianna, Exquisite de Brutalizer (+1 force).
+A déplace Orianna, Exquisite vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Abandoned Hall : A (7) contre B (7).
+☠ Orianna, Exquisite est détruit.
+☠ Thousand-Tailed Watcher est détruit.
+Fin du tour de A. Tour 12 : B.
+— Tour 12 · B : réveil, canalise 2, pioche 1.
+✦ B joue Nasus, Ascended (8 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Nasus, Curator of the Sands.
+B utilise Nasus, Curator of the Sands.
+B redresse 2 runes (Nasus, Curator of the Sands).
+Fin du tour de B. Tour 13 : A.
+— Tour 13 · A : réveil, canalise 2, pioche 1.
+↳ Orianna, Lady of Clockwork (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Orianna, Lady of Clockwork.
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+A utilise Orianna, Lady of Clockwork (paie 1 énergie).
+Brutalizer devient une unité de force 2 (Orianna, Lady of Clockwork).
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+A déplace Ravenbloom Student vers le champ de bataille « Abandoned Hall ».
+⚑ Affrontement sans combat sur Abandoned Hall : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+✦ B lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Discipline.
+Discipline (B) se résout.
+Ravenbloom Student gagne +2 force ce tour (Discipline).
+B pioche 1 (Discipline).
+A passe.
+B passe.
+⚔ A conquiert Abandoned Hall (+1 point, total 7).
+A déplace Irelia, Fervent vers le champ de bataille « Forgotten Monument ».
+⚑ Affrontement sans combat sur Forgotten Monument : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Forgotten Monument (+1 point, total 8).
+🏆 A atteint 8 points et gagne la partie !
+
+===== partie 35 : Irelia vs Irelia, gagnant p1, 14 tours
+{
+ "held (reactions, normal)": [
+  "Gust",
+  "Defiant Dance",
+  "Defiant Dance",
+  "Gust",
+  "Defiant Dance",
+  "Defiant Dance",
+  "Defiant Dance",
+  "Defiant Dance",
+  "Battle Preparations"
+ ]
+}
+A choisit une cible (Abandoned Hall).
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Irelia, Blade Dancer.
+Tideturner gagne +1 force ce tour (Abandoned Hall).
+A utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Tideturner est redressé (Irelia, Blade Dancer).
+B ne réagit pas à Defy.
+Defy (A) se résout.
+En Garde est contré (Defy).
+✦ B lance Hunker Down (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Hunker Down.
+Hunker Down (B) se résout.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+Scuttle Crab est redressé (il ne peut pas se déplacer ce tour) (Hunker Down).
+B pioche 1 (Hunker Down).
+Fin du tour de B. Tour 6 : A.
+— Tour 6 · A : réveil, +2 points (tenir), canalise 2, pioche 1.
+⚡ A active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+A ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+⚡ A active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+A ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+✦ A lance Defiant Dance (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Tideturner gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Defiant Dance.
+Defiant Dance (A) se résout.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+Scuttle Crab gagne +2 force ce tour (Defiant Dance).
+Tideturner gagne -2 force ce tour (Defiant Dance).
+A choisit d’utiliser ou non Irelia, Blade Dancer.
+A utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Scuttle Crab est redressé (Irelia, Blade Dancer).
+A déplace Tideturner vers base.
+✦ A lance Hunker Down (1 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Scuttle Crab gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Hunker Down.
+Hunker Down (A) se résout.
+Scuttle Crab est redressé (il ne peut pas se déplacer ce tour) (Hunker Down).
+A pioche 1 (Hunker Down).
+Fin du tour de A. Tour 7 : B.
+— Tour 7 · B : réveil, canalise 2, pioche 1.
+✦ B lance Rebuke (2 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Rebuke.
+Rebuke (B) se résout.
+Reckless Innovator retourne dans la main de son propriétaire (Rebuke).
+✦ B joue Reckless Innovator (4 énergie, 1 puissance), accéléré.
+B déplace Reckless Innovator vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+↳ Reckless Innovator (exhausted) : capacité déclenchée.
+B choisit un effet (Reckless Innovator).
+B choisit : Un jeton Gold épuisé (Reckless Innovator).
+B crée un jeton Gold dans sa base (Reckless Innovator).
+B passe.
+A passe.
+⚔ Combat sur Abandoned Hall : B (3) contre A (0).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+B révèle sa main (Scuttle Crab).
+A gagne 1 XP (Scuttle Crab).
+⚔ B conquiert Abandoned Hall (+1 point, total 2).
+B déplace Scuttle Crab vers le champ de bataille « Targon's Peak ».
+⚑ Affrontement sans combat sur Targon's Peak : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Targon's Peak (conquête, B) : effet du champ de bataille.
+B redressera 2 runes à la fin du tour (Targon's Peak).
+⚔ B conquiert Targon's Peak (+1 point, total 3).
+B redresse 2 runes (Targon's Peak).
+Fin du tour de B. Tour 8 : A.
+— Tour 8 · A : réveil, canalise 2, pioche 1.
+✦ A joue Irelia, Fervent (5 énergie).
+A déplace Tideturner vers le champ de bataille « Targon's Peak ».
+⚔ Affrontement sur Targon's Peak : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+✦ B lance Gust (1 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, B) : effet du champ de bataille.
+B choisit une cible (Abandoned Hall).
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Irelia, Blade Dancer.
+Reckless Innovator gagne +1 force ce tour (Abandoned Hall).
+B utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Reckless Innovator est redressé (Irelia, Blade Dancer).
+A ne réagit pas à Gust.
+Gust (B) se résout.
+B choisit une cible (Gust).
+Tideturner retourne dans la main de son propriétaire (Gust).
+✦ A lance Defiant Dance (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+✦ B lance Not So Fast (2 énergie, 1 puissance). En réponse sur la pile.
+↳ Abandoned Hall (sort joué, B) : effet du champ de bataille.
+B choisit une cible (Abandoned Hall).
+Reckless Innovator gagne +1 force ce tour (Abandoned Hall).
+A ne réagit pas à Not So Fast.
+Not So Fast (B) se résout.
+Defiant Dance est contré (Not So Fast).
+A passe.
+B passe.
+Fin du tour de A. Tour 9 : B.
+— Tour 9 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+Fin du tour de B. Tour 10 : A.
+— Tour 10 · A : réveil, canalise 2, pioche 1.
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+A déplace Irelia, Fervent vers le champ de bataille « Targon's Peak ».
+⚔ Affrontement sur Targon's Peak : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B paie 1 puissance en plus pour Deflect (Irelia, Fervent).
+✦ B lance Defiant Dance (1 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, B) : effet du champ de bataille.
+B choisit une cible (Abandoned Hall).
+Reckless Innovator gagne +1 force ce tour (Abandoned Hall).
+✦ A lance Defy (1 énergie, 1 puissance). En réponse sur la pile.
+B paie 1 puissance en plus pour Deflect (Irelia, Fervent).
+✦ B lance Battle Preparations (2 énergie, 1 puissance). En réponse sur la pile.
+↳ Abandoned Hall (sort joué, B) : effet du champ de bataille.
+B choisit une cible (Abandoned Hall).
+Reckless Innovator gagne +1 force ce tour (Abandoned Hall).
+A ne réagit pas à Battle Preparations.
+Battle Preparations (B) se résout.
+Reckless Innovator gagne +2 force ce tour (Battle Preparations).
+B ne réagit pas à Defy.
+Defy (A) se résout.
+Defiant Dance est contré (Defy).
+A passe.
+B passe.
+⚔ Combat sur Targon's Peak : A (5) contre B (0).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+A révèle sa main (Scuttle Crab).
+B gagne 1 XP (Scuttle Crab).
+↳ Targon's Peak (conquête, A) : effet du champ de bataille.
+A redressera 2 runes à la fin du tour (Targon's Peak).
+⚔ A conquiert Targon's Peak (+1 point, total 5).
+✦ A joue Tideturner (2 énergie).
+A choisit une cible (Tideturner).
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Irelia, Blade Dancer.
+↳ Irelia, Fervent (chosen) : capacité déclenchée.
+Tideturner se déplace vers Targon's Peak (Tideturner).
+Irelia, Fervent se déplace vers sa base (Tideturner).
+A utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Irelia, Fervent est redressé (Irelia, Blade Dancer).
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+✦ A joue Vex, Apathetic (4 énergie).
+A déplace Irelia, Fervent vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Abandoned Hall : A (7) contre B (7).
+☠ Irelia, Fervent est détruit.
+☠ Reckless Innovator est détruit.
+A redresse 2 runes (Targon's Peak).
+Fin du tour de A. Tour 11 : B.
+— Tour 11 · B : réveil, canalise 2, pioche 1.
+B paie 1 puissance en plus pour Deflect (Vex, Apathetic).
+✦ B lance Discipline (2 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Discipline.
+Discipline (B) se résout.
+Vex, Apathetic gagne +2 force ce tour (Discipline).
+B pioche 1 (Discipline).
+B paie 1 puissance en plus pour Deflect (Vex, Apathetic).
+✦ B lance Defiant Dance (1 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Defiant Dance.
+Defiant Dance (B) se résout.
+Vex, Apathetic gagne +2 force ce tour (Defiant Dance).
+Tideturner gagne -2 force ce tour (Defiant Dance).
+Fin du tour de B. Tour 12 : A.
+— Tour 12 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ A joue Reckless Innovator (4 énergie, 1 puissance), accéléré.
+A déplace Reckless Innovator vers le champ de bataille « Abandoned Hall ».
+⚑ Affrontement sans combat sur Abandoned Hall : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+↳ Reckless Innovator (exhausted) : capacité déclenchée.
+A choisit un effet (Reckless Innovator).
+A choisit : Un jeton Gold épuisé (Reckless Innovator).
+A crée un jeton Gold dans sa base (Reckless Innovator).
+A passe.
+B passe.
+⚔ A conquiert Abandoned Hall (+1 point, total 7).
+✦ A joue Tideturner (2 énergie).
+A choisit une cible (Tideturner).
+Tideturner se déplace vers Targon's Peak (Tideturner).
+Vex, Apathetic se déplace vers sa base (Tideturner).
+Fin du tour de A. Tour 13 : B.
+— Tour 13 · B : réveil, canalise 2, pioche 1.
+✦ B joue Tideturner (2 énergie).
+Tideturner : aucune cible valide.
+Fin du tour de B. Tour 14 : A.
+— Tour 14 · A : réveil, +2 points (tenir), canalise 2, pioche 1.
+🏆 A atteint 9 points et gagne la partie !
+
+===== partie 31 : Pyke vs Master Yi, Wuju Master, gagnant p2, 18 tours
+{
+ "held (reactions, normal)": [
+  "Sabotage",
+  "Punch First",
+  "Gust",
+  "Punch First",
+  "Punch First",
+  "Punch First",
+  "Punch First",
+  "Discipline"
+ ],
+ "held": [
+  "First Mate"
+ ]
+}
+A choisit un champ de bataille (Amateur Demolitionist).
+A crée un jeton Bomb sur le champ de bataille (Amateur Demolitionist).
+⚡ A active Pyke, Bloodharbor Ripper : Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.
+Pyke, Bloodharbor Ripper : aucune cible valide.
+A crée un jeton Gold dans sa base (Pyke, Bloodharbor Ripper).
+Fin du tour de A. Tour 8 : B.
+— Tour 8 · B : réveil, canalise 2, pioche 1.
+✦ B lance Concentrate (5 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Concentrate.
+Concentrate (B) se résout.
+B pioche 2 (Concentrate).
+B déplace Master Yi, Tempered vers le champ de bataille « Reckoner's Arena ».
+⚑ Affrontement sans combat sur Reckoner's Arena : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+B gagne 2 XP (Hunt, conquête).
+⚔ B conquiert Reckoner's Arena (+1 point, total 1).
+✦ B joue Scuttle Crab (2 énergie).
+B pioche 1 (Scuttle Crab).
+B cache une carte face cachée sur Reckoner's Arena (jouable gratuitement dès le tour suivant).
+Fin du tour de B. Tour 9 : A.
+— Tour 9 · A : réveil, canalise 2, pioche 1.
+A déplace Pyke, Dockside Butcher vers le champ de bataille « Void Gate ».
+⚑ Affrontement sans combat sur Void Gate : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+⚡ A active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+A ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+A déplace Amateur Demolitionist vers le champ de bataille « Void Gate ».
+A passe.
+B passe.
+⚔ A conquiert Void Gate (+1 point, total 6).
+✦ A joue The List (1 énergie).
+A nomme le tag « Master Yi » (The List).
+✦ A lance Gust (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Gust.
+Gust (A) se résout.
+Scuttle Crab retourne dans la main de son propriétaire (Gust).
+Fin du tour de A. Tour 10 : B.
+B gagne 2 XP (Hunt, tenir).
+— Tour 10 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Reckoner's Arena (tenir, B) : effet du champ de bataille.
+Bomb est détruit : B tient ce champ de bataille (Deploy).
+☠ Bomb est détruit.
+↳ Bomb (à sa mort (Deathknell)) : capacité déclenchée.
+Master Yi, Tempered subit 2 dégâts (Bomb).
+✦ B lance Alpha Strike (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Alpha Strike.
+Alpha Strike (B) se résout.
+☠ Amateur Demolitionist est détruit.
+☠ Pyke, Dockside Butcher est détruit.
+Master Yi, Tempered détruit 2 unités (+2 XP) (Alpha Strike).
+✦ B joue First Mate (3 énergie).
+Master Yi, Tempered est redressé (First Mate).
+✦ B joue Scuttle Crab (2 énergie).
+B pioche 1 (Scuttle Crab).
+Fin du tour de B. Tour 11 : A.
+— Tour 11 · A : réveil, canalise 2, pioche 1.
+✦ A joue Mindsplitter (7 énergie, 2 puissance).
+B révèle sa main (Mindsplitter).
+A choisit une carte dans la main adverse (Mindsplitter).
+B défausse Elnuk Herd (Mindsplitter).
+A déplace Ezreal, Prodigy vers le champ de bataille « Void Gate ».
+⚑ Affrontement sans combat sur Void Gate : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+✦ B joue Elnuk Herd (depuis sa carte cachée).
+B choisit une cible (Elnuk Herd).
+Scuttle Crab gagne +3 force ce tour (Elnuk Herd).
+Elnuk Herd est recyclé sous le deck de son propriétaire (Elnuk Herd).
+A passe.
+B passe.
+⚔ A conquiert Void Gate (+1 point, total 7).
+Fin du tour de A. Tour 12 : B.
+B gagne 2 XP (Hunt, tenir).
+— Tour 12 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Reckoner's Arena (tenir, B) : effet du champ de bataille.
+B déplace Master Yi, Tempered vers le champ de bataille « Void Gate ».
+⚔ Affrontement sur Void Gate : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Void Gate : B (6) contre A (3).
+☠ Ezreal, Prodigy est détruit.
+B gagne 2 XP (Hunt, conquête).
+⚔ B conquiert Void Gate (+1 point, total 4).
+✦ B joue Master Yi, Unstoppable (8 énergie, 1 puissance).
+B déplace First Mate vers le champ de bataille « Void Gate ».
+Fin du tour de B. Tour 13 : A.
+— Tour 13 · A : réveil, canalise 2, pioche 1.
+A déplace Mindsplitter vers le champ de bataille « Void Gate ».
+⚔ Affrontement sur Void Gate : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ A lance Gust (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Gust.
+Gust (A) se résout.
+Scuttle Crab retourne dans la main de son propriétaire (Gust).
+B passe.
+A passe.
+A répartit ses 7 dégâts de combat : choisissez quelles unités ennemies détruire.
+A vise d’abord Master Yi, Tempered.
+⚔ Combat sur Void Gate : A (7) contre B (11).
+☠ Mindsplitter est détruit.
+☠ Master Yi, Tempered est détruit.
+✦ A joue Shimmering Swimmer (3 énergie).
+A choisit d’utiliser ou non Shimmering Swimmer.
+A utilise Shimmering Swimmer.
+Shimmering Swimmer : aucune cible valide.
+A choisit une cible (Shimmering Swimmer).
+First Mate subit 3 dégâts (Shimmering Swimmer).
+✦ A joue Lingering Animus (2 énergie).
+⚡ A active Pyke, Bloodharbor Ripper : Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.
+Pyke, Bloodharbor Ripper : aucune cible valide.
+A crée un jeton Gold dans sa base (Pyke, Bloodharbor Ripper).
+A déplace Lingering Animus vers le champ de bataille « Void Gate ».
+⚔ Affrontement sur Void Gate : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Void Gate : A (2) contre B (5).
+☠ Lingering Animus est détruit.
+☠ First Mate est détruit.
+Fin du tour de A. Tour 14 : B.
+— Tour 14 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Reckoner's Arena (tenir, B) : effet du champ de bataille.
+✦ B joue Scuttle Crab (2 énergie).
+B pioche 1 (Scuttle Crab).
+✦ B joue Master Yi, Unstoppable (8 énergie, 1 puissance).
+Fin du tour de B. Tour 15 : A.
+— Tour 15 · A : réveil, canalise 2, pioche 1.
+⚡ A active The List : Give a unit with the named tag -2 force this turn.
+A choisit une cible (The List).
+Master Yi, Unstoppable gagne -2 force ce tour (The List).
+⚡ A active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+A ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+⚡ A active The List : Give a unit with the named tag -2 force this turn.
+A choisit une cible (The List).
+Master Yi, Unstoppable gagne -2 force ce tour (The List).
+A déplace Shimmering Swimmer vers le champ de bataille « Void Gate ».
+⚑ Affrontement sans combat sur Void Gate : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Void Gate. Point final : il faut avoir marqué chaque champ de bataille ce tour, A pioche 1 carte à la place.
+✦ A joue Bilgewater Tracker (3 énergie).
+A choisit une cible (Bilgewater Tracker).
+Scuttle Crab subit 1 dégât (Bilgewater Tracker).
+A choisit une cible (Bilgewater Tracker).
+Master Yi, Unstoppable subit 1 dégât (Bilgewater Tracker).
+✦ A joue Fizz, Trickster (3 énergie, 1 puissance).
+A choisit une carte dans sa défausse (Fizz, Trickster).
+✦ A lance Falling Star grâce à Fizz, Trickster (0 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Falling Star.
+Falling Star (A) se résout.
+A choisit une cible (Falling Star).
+Master Yi, Unstoppable subit 3 dégâts (Falling Star).
+A choisit une cible (Falling Star).
+Master Yi, Unstoppable subit 3 dégâts (Falling Star).
+✦ A lance Perfect Execution depuis sa défausse (Flow) (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Perfect Execution.
+Perfect Execution (A) se résout.
+Master Yi, Unstoppable est redressé (Perfect Execution).
+Fin du tour de A. Tour 16 : B.
+— Tour 16 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Reckoner's Arena (tenir, B) : effet du champ de bataille.
+B déplace Master Yi, Unstoppable vers le champ de bataille « Void Gate ».
+⚔ Affrontement sur Void Gate : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Void Gate : B (14) contre A (6).
+☠ Shimmering Swimmer est détruit.
+☠ Fizz, Trickster est détruit.
+⚔ B conquiert Void Gate (+1 point, total 7).
+✦ B lance Concentrate (3 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Concentrate.
+Concentrate (B) se résout.
+B pioche 2 (Concentrate).
+✦ B joue Scuttle Crab (2 énergie).
+B pioche 1 (Scuttle Crab).
+✦ B lance Rampage (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Rampage.
+Rampage (B) se résout.
+Scuttle Crab gagne +2 force ce tour (Rampage, coût additionnel payé).
+⚔ Scuttle Crab (4) et Bilgewater Tracker (3) s’infligent des dégâts égaux à leur force.
+☠ Bilgewater Tracker est détruit.
+Fin du tour de B. Tour 17 : A.
+— Tour 17 · A : réveil, canalise 2, pioche 1.
+✦ A joue Bilgewater Tracker (3 énergie).
+A choisit une cible (Bilgewater Tracker).
+Master Yi, Unstoppable subit 2 dégâts (Bilgewater Tracker).
+A choisit une cible (Bilgewater Tracker).
+Master Yi, Unstoppable subit 1 dégât (Bilgewater Tracker).
+⚡ A active Pyke, Bloodharbor Ripper : Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.
+Pyke, Bloodharbor Ripper : aucune cible valide.
+A crée un jeton Gold dans sa base (Pyke, Bloodharbor Ripper).
+⚡ A active The List : Give a unit with the named tag -2 force this turn.
+A choisit une cible (The List).
+Master Yi, Unstoppable gagne -2 force ce tour (The List).
+⚡ A active The List : Give a unit with the named tag -2 force this turn.
+A choisit une cible (The List).
+Master Yi, Unstoppable gagne -2 force ce tour (The List).
+Fin du tour de A. Tour 18 : B.
+— Tour 18 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+↳ Reckoner's Arena (tenir, B) : effet du champ de bataille.
+🏆 B atteint 9 points et gagne la partie !
+
+===== partie 18 : Irelia vs Orianna, gagnant p1, 12 tours
+{
+ "passive": [
+  "T5 p2: 1 unit(s) 7 might could hit ['Scuttle Crab'] (0) at bf 0"
+ ],
+ "held": [
+  "Guardian Angel",
+  "Scuttle Crab"
+ ],
+ "held (reactions, normal)": [
+  "Charm",
+  "Star-Crossed",
+  "Ride the Wind",
+  "Charm",
+  "Star-Crossed"
+ ]
+}
+B équipe Orianna, Exquisite de Brutalizer (+1 force).
+Fin du tour de B. Tour 6 : A.
+— Tour 6 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+✦ A joue Boots of Swiftness (3 énergie).
+A équipe Irelia, Fervent de Boots of Swiftness (+2 force).
+A cache une carte face cachée sur Targon's Peak (jouable gratuitement dès le tour suivant).
+A déplace Irelia, Fervent vers le champ de bataille « Ornn's Forge ».
+⚑ Affrontement sans combat sur Ornn's Forge : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Ornn's Forge (+1 point, total 3).
+Fin du tour de A. Tour 7 : B.
+— Tour 7 · B : réveil, canalise 2, pioche 1.
+✦ B joue The Ball (5 énergie, 1 puissance).
+The Ball est déployé sur Targon's Peak.
+The Ball inflige 2 à toutes les unités ennemies sur Targon's Peak.
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+La carte cachée de A (Switcheroo) est révélée et défaussée : champ de bataille perdu.
+B révèle sa main (Scuttle Crab).
+A gagne 1 XP (Scuttle Crab).
+B déplace Frigid Jewel vers le champ de bataille « Targon's Peak ».
+⚑ Affrontement sans combat sur Targon's Peak : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Targon's Peak (conquête, B) : effet du champ de bataille.
+B redressera 2 runes à la fin du tour (Targon's Peak).
+⚔ B conquiert Targon's Peak (+1 point, total 3).
+✦ B joue Brutalizer (2 énergie).
+B équipe Orianna, Exquisite de Brutalizer (+1 force).
+B déplace Orianna, Exquisite vers le champ de bataille « Ornn's Forge ».
+⚔ Affrontement sur Ornn's Forge : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+✦ A lance Ride the Wind (2 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Ride the Wind.
+Ride the Wind (A) se résout.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+↳ Irelia, Fervent (chosen) : capacité déclenchée.
+A choisit le champ de bataille de Irelia, Fervent (Ride the Wind).
+Irelia, Fervent se déplace vers Targon's Peak et se redresse (Ride the Wind).
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+B passe.
+A passe.
+⚔ B conquiert Ornn's Forge (+1 point, total 4).
+⚔ Affrontement sur Targon's Peak : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Targon's Peak : B (2) contre A (8).
+☠ Frigid Jewel est détruit.
+B redresse 2 runes (Targon's Peak).
+Fin du tour de B. Tour 8 : A.
+— Tour 8 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+The Ball est détruit : A tient ce champ de bataille (Deploy).
+☠ The Ball est détruit.
+✦ A joue Guardian Angel (2 énergie).
+Fin du tour de A. Tour 9 : B.
+— Tour 9 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ Orianna, Lady of Clockwork (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Orianna, Lady of Clockwork.
+B utilise Orianna, Lady of Clockwork (paie 1 énergie).
+B choisit une cible (Orianna, Lady of Clockwork).
+Brutalizer devient une unité de force 2 (Orianna, Lady of Clockwork).
+✦ B joue The Ball (4 énergie, 1 puissance).
+The Ball est déployé sur Ornn's Forge.
+B pioche 1 (The Ball).
+B déplace Brutalizer vers le champ de bataille « Ornn's Forge ».
+✦ B joue Ravenbloom Student (2 énergie).
+Fin du tour de B. Tour 10 : A.
+— Tour 10 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+A équipe Irelia, Fervent de Guardian Angel (+1 force).
+A déplace Irelia, Fervent vers le champ de bataille « Ornn's Forge ».
+⚔ Affrontement sur Ornn's Forge : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ A lance Hunker Down (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Hunker Down.
+Hunker Down (A) se résout.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+↳ Irelia, Fervent (chosen) : capacité déclenchée.
+Irelia, Fervent est redressé (il ne peut pas se déplacer ce tour) (Hunker Down).
+A pioche 1 (Hunker Down).
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+B passe.
+A passe.
+⚔ Combat sur Ornn's Forge : A (9) contre B (8).
+☠ Orianna, Exquisite est détruit.
+☠ Brutalizer est détruit.
+⚔ A conquiert Ornn's Forge (+1 point, total 6).
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+✦ A joue Tideturner (2 énergie).
+A choisit une cible (Tideturner).
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Irelia, Blade Dancer.
+A n’utilise pas Irelia, Blade Dancer.
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+Fin du tour de A. Tour 11 : B.
+— Tour 11 · B : réveil, canalise 2, pioche 1.
+↳ Orianna, Lady of Clockwork (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Orianna, Lady of Clockwork.
+B utilise Orianna, Lady of Clockwork (paie 1 énergie).
+B choisit une cible (Orianna, Lady of Clockwork).
+Brutalizer devient une unité de force 2 (Orianna, Lady of Clockwork).
+B déplace Ravenbloom Student vers le champ de bataille « Ornn's Forge ».
+⚔ Affrontement sur Ornn's Forge : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ B lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Discipline.
+Discipline (B) se résout.
+↳ Ravenbloom Student (sort joué) : capacité déclenchée.
+Ravenbloom Student gagne +2 force ce tour (Discipline).
+B pioche 1 (Discipline).
+Ravenbloom Student gagne +1 force ce tour (Ravenbloom Student).
+A passe.
+B montre Brutalizer (Show Off).
+✦ B lance Battle Preparations (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Battle Preparations.
+Battle Preparations (B) se résout.
+↳ Ravenbloom Student (sort joué) : capacité déclenchée.
+Ravenbloom Student gagne +2 force ce tour (Battle Preparations).
+B redresse 2 runes (Battle Preparations).
+Ravenbloom Student gagne +1 force ce tour (Ravenbloom Student).
+A passe.
+B passe.
+⚔ Combat sur Ornn's Forge : B (8) contre A (7).
+Irelia, Fervent ne meurt pas : Guardian Angel est détruit à sa place, l’unité est soignée, épuisée et rappelée à la base.
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+B révèle sa main (Scuttle Crab).
+A gagne 1 XP (Scuttle Crab).
+⚔ B conquiert Ornn's Forge (+1 point, total 6).
+B déplace Brutalizer vers le champ de bataille « Targon's Peak ».
+⚑ Affrontement sans combat sur Targon's Peak : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Targon's Peak (conquête, B) : effet du champ de bataille.
+B redressera 2 runes à la fin du tour (Targon's Peak).
+⚔ B conquiert Targon's Peak (+1 point, total 7).
+✦ B joue Irelia, Fervent (5 énergie).
+B redresse 2 runes (Targon's Peak).
+Fin du tour de B. Tour 12 : A.
+— Tour 12 · A : réveil, canalise 2, pioche 1.
+↳ Irelia, Fervent (readied) : capacité déclenchée.
+Irelia, Fervent gagne +1 force ce tour (Irelia, Fervent).
+✦ A lance Charm (1 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B montre Brutalizer (Show Off).
+✦ B lance Battle Preparations (2 énergie). En réponse sur la pile.
+A ne réagit pas à Battle Preparations.
+Battle Preparations (B) se résout.
+↳ Ravenbloom Student (sort joué) : capacité déclenchée.
+Scuttle Crab gagne +2 force ce tour (Battle Preparations).
+B redresse 2 runes (Battle Preparations).
+Ravenbloom Student gagne +1 force ce tour (Ravenbloom Student).
+✦ B lance Defy (1 énergie, 1 puissance). En réponse sur la pile.
+A ne réagit pas à Defy.
+Defy (B) se résout.
+↳ Ravenbloom Student (sort joué) : capacité déclenchée.
+Charm est contré (Defy).
+Ravenbloom Student gagne +1 force ce tour (Ravenbloom Student).
+A déplace Irelia, Fervent vers le champ de bataille « Ornn's Forge ».
+⚔ Affrontement sur Ornn's Forge : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Ornn's Forge : A (7) contre B (4).
+☠ Ravenbloom Student est détruit.
+⚔ A conquiert Ornn's Forge (+1 point, total 7).
+A déplace Scuttle Crab vers le champ de bataille « Targon's Peak ».
+⚔ Affrontement sur Targon's Peak : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A déplace Tideturner vers le champ de bataille « Targon's Peak ».
+A paie 1 puissance en plus pour Deflect (Irelia, Fervent).
+✦ A lance Defiant Dance (1 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Defiant Dance.
+Defiant Dance (A) se résout.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+Tideturner gagne +2 force ce tour (Defiant Dance).
+Irelia, Fervent gagne -2 force ce tour (Defiant Dance).
+A choisit d’utiliser ou non Irelia, Blade Dancer.
+A utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Tideturner est redressé (Irelia, Blade Dancer).
+B passe.
+A passe.
+B répartit ses 4 dégâts de combat : choisissez quelles unités ennemies détruire.
+B vise d’abord Scuttle Crab.
+⚔ Combat sur Targon's Peak : A (6) contre B (4).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+B révèle sa main (Scuttle Crab).
+A gagne 1 XP (Scuttle Crab).
+☠ Brutalizer est détruit.
+☠ Irelia, Fervent est détruit.
+↳ Targon's Peak (conquête, A) : effet du champ de bataille.
+A redressera 2 runes à la fin du tour (Targon's Peak).
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Irelia, Blade Dancer.
+⚔ A conquiert Targon's Peak (+1 point, total 8).
+🏆 A atteint 8 points et gagne la partie !
+
+===== partie 38 : Seraphine vs Irelia, gagnant p2, 16 tours
+{
+ "held (reactions, normal)": [
+  "Hunker Down",
+  "Hunker Down",
+  "Hunker Down",
+  "Bellows Breath",
+  "Hunker Down",
+  "Hunker Down"
+ ],
+ "held": [
+  "Concert Poster",
+  "Guardian Angel"
+ ]
+}
+Reckless Innovator gagne +1 force ce tour (Abandoned Hall).
+B utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Reckless Innovator est redressé (Irelia, Blade Dancer).
+A ne réagit pas à Battle Preparations.
+Battle Preparations (B) se résout.
+Reckless Innovator gagne +2 force ce tour (Battle Preparations).
+B redresse 2 runes (Battle Preparations).
+A passe.
+B passe.
+⚔ Combat sur Abandoned Hall : B (6) contre A (4).
+☠ Jayce, Man of Progress est détruit.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Irelia, Blade Dancer.
+⚔ B conquiert Abandoned Hall (+1 point, total 4).
+B utilise Irelia, Blade Dancer (paie 1 énergie).
+La légende de B est redressée (Irelia, Blade Dancer).
+✦ B joue Scuttle Crab (2 énergie).
+B pioche 1 (Scuttle Crab).
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+B équipe Reckless Innovator de Boots of Swiftness (+2 force).
+B déplace Reckless Innovator vers le champ de bataille « The Grand Plaza ».
+⚔ Affrontement sur The Grand Plaza : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+↳ Reckless Innovator (exhausted) : capacité déclenchée.
+B choisit un effet (Reckless Innovator).
+B choisit : Un jeton Gold épuisé (Reckless Innovator).
+B crée un jeton Gold dans sa base (Reckless Innovator).
+B passe.
+A passe.
+⚔ Combat sur The Grand Plaza : B (8) contre A (7).
+☠ Seraphine, Inspiring est détruit.
+☠ Jayce, Man of Progress est détruit.
+⚔ B conquiert The Grand Plaza (+1 point, total 5).
+Fin du tour de B. Tour 11 : A.
+— Tour 11 · A : réveil, canalise 2, pioche 1.
+✦ A lance Encore (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Encore.
+Encore (A) se résout.
+A choisit deux effets (Encore).
+A choisit : Jouer deux jetons Recruit 1 force + Regarder les 2 cartes du dessus, en piocher 1 (Encore).
+A crée 2 jetons Recruit dans sa base (Encore).
+A choisit une carte parmi les 2 du dessus de son deck (Encore).
+A prend Sprite Burst en main (Encore).
+✦ A lance Sprite Burst (5 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Sprite Burst.
+Sprite Burst (A) se résout.
+A crée 2 jetons Sprite dans sa base (Sprite Burst).
+A déplace Sprite vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Abandoned Hall : A (3) contre B (0).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+A révèle sa main (Scuttle Crab).
+B gagne 1 XP (Scuttle Crab).
+↳ Concert Poster : capacité déclenchée.
+Concert Poster : A ne peut pas payer (1 énergie).
+⚔ A conquiert Abandoned Hall (+1 point, total 6).
+A déplace Sprite vers le champ de bataille « Abandoned Hall ».
+Fin du tour de A. Tour 12 : B.
+— Tour 12 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+↳ The Grand Plaza (tenir, B) : effet du champ de bataille.
+Concert Poster est détruit : B tient ce champ de bataille (Deploy).
+☠ Concert Poster est détruit.
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+✦ B joue The Good Stuff (3 énergie, 1 puissance).
+The Good Stuff est déployé sur The Grand Plaza.
+B doit défausser 1 carte (The Good Stuff).
+B défausse Twilight Shroud (The Good Stuff).
+B pioche 3 (The Good Stuff).
+B déplace Reckless Innovator vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+↳ Reckless Innovator (exhausted) : capacité déclenchée.
+B choisit un effet (Reckless Innovator).
+B choisit : Un jeton Gold épuisé (Reckless Innovator).
+B crée un jeton Gold dans sa base (Reckless Innovator).
+✦ B lance Gust (1 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, B) : effet du champ de bataille.
+B choisit une cible (Abandoned Hall).
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Irelia, Blade Dancer.
+Reckless Innovator gagne +1 force ce tour (Abandoned Hall).
+B utilise Irelia, Blade Dancer (paie 0 énergie + 1 puissance au choix).
+Reckless Innovator est redressé (Irelia, Blade Dancer).
+A ne réagit pas à Gust.
+Gust (B) se résout.
+B choisit une cible (Gust).
+Sprite retourne dans la main de son propriétaire (Gust).
+A passe.
+B passe.
+⚔ Combat sur Abandoned Hall : B (6) contre A (3).
+☠ Sprite est détruit.
+↳ Irelia, Blade Dancer (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Irelia, Blade Dancer.
+⚔ B conquiert Abandoned Hall (+1 point, total 7).
+B utilise Irelia, Blade Dancer (paie 1 énergie).
+La légende de B est redressée (Irelia, Blade Dancer).
+B déplace Reckless Innovator vers le champ de bataille « The Grand Plaza ».
+⚑ Affrontement sans combat sur The Grand Plaza : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+↳ Reckless Innovator (exhausted) : capacité déclenchée.
+B choisit un effet (Reckless Innovator).
+B choisit : Un jeton Gold épuisé (Reckless Innovator).
+B crée un jeton Gold dans sa base (Reckless Innovator).
+B passe.
+A passe.
+B reprend The Grand Plaza (déjà marqué ce tour : pas de point).
+✦ B joue Guardian Angel (2 énergie).
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+Fin du tour de B. Tour 13 : A.
+— Tour 13 · A : réveil, canalise 2, pioche 1.
+A déplace Recruit vers le champ de bataille « Abandoned Hall ».
+⚑ Affrontement sans combat sur Abandoned Hall : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+↳ Concert Poster : capacité déclenchée.
+A choisit d’utiliser ou non Concert Poster.
+⚔ A conquiert Abandoned Hall (+1 point, total 7).
+A utilise Concert Poster (paie 1 énergie).
+A crée un jeton Recruit dans sa base (Concert Poster).
+✦ A joue Plundering Poro (2 énergie).
+✦ A lance Imperial Decree (5 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Recruit gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Imperial Decree.
+Imperial Decree (A) se résout.
+Ce tour, toute unité qui subit des dégâts est détruite (Imperial Decree).
+A déplace Recruit vers le champ de bataille « The Grand Plaza ».
+⚔ Affrontement sur The Grand Plaza : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur The Grand Plaza : A (1) contre B (5).
+☠ Recruit est détruit.
+☠ Reckless Innovator est détruit.
+Fin du tour de A. Tour 14 : B.
+— Tour 14 · B : réveil, canalise 2, pioche 1.
+✦ B joue Reckless Innovator (4 énergie, 1 puissance), accéléré.
+✦ B lance Twilight Shroud depuis sa défausse (Flow) (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Twilight Shroud.
+Twilight Shroud (B) se résout.
+Reckless Innovator gagne +1 force ce tour (Twilight Shroud).
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+✦ B lance Discipline (2 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Discipline.
+Discipline (B) se résout.
+Reckless Innovator gagne +2 force ce tour (Discipline).
+B pioche 1 (Discipline).
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+B équipe Reckless Innovator de Boots of Swiftness (+2 force).
+B équipe Reckless Innovator de Guardian Angel (+1 force).
+B déplace Reckless Innovator vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+↳ Reckless Innovator (exhausted) : capacité déclenchée.
+B choisit un effet (Reckless Innovator).
+B choisit : Un jeton Gold épuisé (Reckless Innovator).
+B crée un jeton Gold dans sa base (Reckless Innovator).
+B passe.
+A passe.
+⚔ Combat sur Abandoned Hall : B (9) contre A (1).
+☠ Recruit est détruit.
+⚔ B conquiert Abandoned Hall. Point final : il faut avoir marqué chaque champ de bataille ce tour, B pioche 1 carte à la place.
+Fin du tour de B. Tour 15 : A.
+— Tour 15 · A : réveil, canalise 2, pioche 1.
+A déplace Plundering Poro vers le champ de bataille « Abandoned Hall ».
+⚔ Affrontement sur Abandoned Hall : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+↳ Abandoned Hall (sort joué, A) : effet du champ de bataille.
+A choisit une cible (Abandoned Hall).
+Plundering Poro gagne +1 force ce tour (Abandoned Hall).
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Plundering Poro gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+B passe.
+A passe.
+⚔ Combat sur Abandoned Hall : A (2) contre B (6).
+☠ Plundering Poro est détruit.
+✦ A joue Vanguard Armory (7 énergie, 1 puissance).
+⚡ A active Vanguard Armory : Play three 1 force Recruit unit tokens.
+A crée 3 jetons Recruit dans sa base (Vanguard Armory).
+A déplace Recruit vers le champ de bataille « The Grand Plaza ».
+⚑ Affrontement sans combat sur The Grand Plaza : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert The Grand Plaza. Point final : il faut avoir marqué chaque champ de bataille ce tour, A pioche 1 carte à la place.
+Fin du tour de A. Tour 16 : B.
+— Tour 16 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+Concert Poster est détruit : B tient ce champ de bataille (Deploy).
+☠ Concert Poster est détruit.
+🏆 B atteint 8 points et gagne la partie !
+
+===== partie 48 : Nasus vs Pyke, gagnant p1, 14 tours
+{
+ "held": [
+  "Scuttle Crab",
+  "Scuttle Crab"
+ ],
+ "held (reactions, normal)": [
+  "Back Off",
+  "Falling Star",
+  "Perfect Execution",
+  "Find Your Center",
+  "Bellows Breath",
+  "Discipline"
+ ]
+}
+— Tour 1 · B : réveil, canalise 2, pioche 1.
+✦ B joue Lingering Animus (2 énergie).
+B déplace Lingering Animus vers le champ de bataille « Rockfall Path ».
+⚑ Affrontement sans combat sur Rockfall Path : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Rockfall Path (+1 point, total 1).
+Fin du tour de B. Tour 2 : A.
+— Tour 2 · A : réveil, canalise 3, pioche 1.
+Fin du tour de A. Tour 3 : B.
+— Tour 3 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ B joue The List (1 énergie).
+B nomme le tag « Nasus » (The List).
+⚡ B active The List : Give a unit with the named tag -2 force this turn.
+The List : aucune cible valide.
+✦ B joue Pyke, Dockside Butcher (3 énergie, 1 puissance).
+Pyke, Dockside Butcher est redressé (Pyke, Dockside Butcher).
+Pyke, Dockside Butcher gagne +2 force ce tour (Pyke, Dockside Butcher).
+B déplace Pyke, Dockside Butcher vers le champ de bataille « Void Gate ».
+⚑ Affrontement sans combat sur Void Gate : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+✦ A lance Back Off (3 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Back Off.
+Back Off (A) se résout.
+Pyke, Dockside Butcher est étourdi (Back Off).
+A pioche 1 (Back Off).
+B passe.
+A passe.
+⚔ B conquiert Void Gate (+1 point, total 3).
+Fin du tour de B. Tour 4 : A.
+— Tour 4 · A : réveil, canalise 2, pioche 1.
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+✦ A lance Retreat (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Retreat.
+Retreat (A) se résout.
+Scuttle Crab retourne dans la main de son propriétaire (Retreat).
+A canalise 1 rune épuisée (Retreat).
+✦ A joue Scuttle Crab (2 énergie).
+A pioche 1 (Scuttle Crab).
+Fin du tour de A. Tour 5 : B.
+— Tour 5 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+✦ B joue Bewitching Spirit (3 énergie).
+A doit défausser 1 carte (Bewitching Spirit).
+A défausse Scuttle Crab (Bewitching Spirit).
+⚡ B active The List : Give a unit with the named tag -2 force this turn.
+The List : aucune cible valide.
+✦ B joue Pack of Wonders (2 énergie).
+⚡ B active Pack of Wonders : Return another friendly gear, unit, or [Hidden] card to its owner's hand.
+B déplace Pyke, Dockside Butcher vers base.
+B déplace Lingering Animus vers base.
+Fin du tour de B. Tour 6 : A.
+— Tour 6 · A : réveil, canalise 2, pioche 1.
+A montre Defy (Show Off).
+✦ A joue The Empyrean (8 énergie).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A utilise Nasus, Curator of the Sands.
+A redresse 2 runes (Nasus, Curator of the Sands).
+A regarde la carte du dessus de son deck (The Empyrean).
+A garde la carte du dessus (The Empyrean).
+A pioche 2 (The Empyrean).
+A déplace Scuttle Crab vers le champ de bataille « Rockfall Path ».
+⚑ Affrontement sans combat sur Rockfall Path : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Rockfall Path (+1 point, total 1).
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Pyke, Dockside Butcher gagne -1 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+A cache une carte face cachée sur Rockfall Path (jouable gratuitement dès le tour suivant).
+✦ A lance Retreat (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Retreat.
+Retreat (A) se résout.
+Scuttle Crab retourne dans la main de son propriétaire (Retreat).
+La carte cachée de A (Temporal Breach) est révélée et défaussée : champ de bataille perdu.
+A canalise 1 rune épuisée (Retreat).
+Fin du tour de A. Tour 7 : B.
+— Tour 7 · B : réveil, canalise 2, pioche 1.
+B déplace Pyke, Dockside Butcher vers le champ de bataille « Rockfall Path ».
+⚑ Affrontement sans combat sur Rockfall Path : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+⚔ B conquiert Rockfall Path (+1 point, total 6).
+B déplace Lingering Animus vers le champ de bataille « Void Gate ».
+⚑ Affrontement sans combat sur Void Gate : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B déplace Bewitching Spirit vers le champ de bataille « Void Gate ».
+B passe.
+A passe.
+⚔ B conquiert Void Gate (+1 point, total 7).
+✦ B joue Ezreal, Prodigy (3 énergie, 1 puissance).
+B doit défausser 1 carte (Ezreal, Prodigy).
+B défausse Amateur Demolitionist (Ezreal, Prodigy).
+B pioche 2 (Ezreal, Prodigy).
+✦ B joue Bewitching Spirit (3 énergie).
+A doit défausser 1 carte (Bewitching Spirit).
+A défausse Life from Stone (Bewitching Spirit).
+Fin du tour de B. Tour 8 : A.
+— Tour 8 · A : réveil, canalise 2, pioche 1.
+✦ A joue Thousand-Tailed Watcher (8 énergie, 2 puissance), accéléré.
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A utilise Nasus, Curator of the Sands.
+A redresse 2 runes (Nasus, Curator of the Sands).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+A déplace Thousand-Tailed Watcher vers le champ de bataille « Void Gate ».
+⚔ Affrontement sur Void Gate : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Void Gate : A (7) contre B (4).
+☠ Lingering Animus est détruit.
+☠ Bewitching Spirit est détruit.
+☠ Ezreal, Prodigy est détruit.
+☠ Bewitching Spirit est détruit.
+⚔ A conquiert Void Gate (+1 point, total 2).
+A déplace The Empyrean vers le champ de bataille « Rockfall Path ».
+⚔ Affrontement sur Rockfall Path : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Rockfall Path : A (8) contre B (1).
+☠ Pyke, Dockside Butcher est détruit.
+⚔ A conquiert Rockfall Path (+1 point, total 3).
+✦ A joue Ravenbloom Student (2 énergie).
+✦ A joue Steel Paws (1 énergie).
+Fin du tour de A. Tour 9 : B.
+— Tour 9 · B : réveil, canalise 2, pioche 1.
+✦ B lance Void Seeker (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+✦ A lance Defy (1 énergie, 1 puissance). En réponse sur la pile.
+B ne réagit pas à Defy.
+Defy (A) se résout.
+↳ Ravenbloom Student (sort joué) : capacité déclenchée.
+Void Seeker est contré (Defy).
+Ravenbloom Student gagne +1 force ce tour (Ravenbloom Student).
+⚡ B active Pack of Wonders : Return another friendly gear, unit, or [Hidden] card to its owner's hand.
+Fin du tour de B. Tour 10 : A.
+— Tour 10 · A : réveil, +2 points (tenir), canalise 2, pioche 1.
+A montre Thousand-Tailed Watcher (Show Off).
+✦ A joue The Empyrean (8 énergie).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A n’utilise pas Nasus, Curator of the Sands.
+A regarde la carte du dessus de son deck (The Empyrean).
+A garde la carte du dessus (The Empyrean).
+A pioche 2 (The Empyrean).
+✦ A joue Steel Paws (1 énergie).
+A déplace Ravenbloom Student vers le champ de bataille « Rockfall Path ».
+A déplace Thousand-Tailed Watcher vers base.
+A déplace Steel Paws vers le champ de bataille « Void Gate ».
+Fin du tour de A. Tour 11 : B.
+— Tour 11 · B : réveil, canalise 2, pioche 1.
+✦ B lance Falling Star (2 énergie, 2 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Falling Star.
+Falling Star (B) se résout.
+The Empyrean subit 3 dégâts (Falling Star).
+The Empyrean subit 3 dégâts (Falling Star).
+✦ B lance Perfect Execution (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Perfect Execution.
+Perfect Execution (B) se résout.
+The Empyrean est redressé (Perfect Execution).
+✦ B lance Perfect Execution depuis sa défausse (Flow) (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Perfect Execution.
+Perfect Execution (B) se résout.
+The Empyrean est redressé (Perfect Execution).
+⚡ B active Pyke, Bloodharbor Ripper : Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.
+Pyke, Bloodharbor Ripper : aucune cible valide.
+B crée un jeton Gold dans sa base (Pyke, Bloodharbor Ripper).
+⚡ B active The List : Give a unit with the named tag -2 force this turn.
+The List : aucune cible valide.
+⚡ B active Pack of Wonders : Return another friendly gear, unit, or [Hidden] card to its owner's hand.
+Fin du tour de B. Tour 12 : A.
+— Tour 12 · A : réveil, +2 points (tenir), canalise 2, pioche 1.
+✦ A joue Nasus, Ascended (8 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+A choisit d’utiliser ou non Nasus, Curator of the Sands.
+A n’utilise pas Nasus, Curator of the Sands.
+Fin du tour de A. Tour 13 : B.
+— Tour 13 · B : réveil, canalise 2, pioche 1.
+B paie 2 puissance en plus pour Deflect (Nasus, Ascended).
+✦ B lance Falling Star (2 énergie, 4 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Falling Star.
+Falling Star (B) se résout.
+Nasus, Ascended subit 3 dégâts (Falling Star).
+The Empyrean subit 3 dégâts (Falling Star).
+⚡ B active Gold : [Add] 1 puissance au choix.
+☠ Gold est détruit.
+B ajoute 0 énergie + 1 puissance au choix à sa réserve (Gold).
+✦ B joue Pack of Wonders (2 énergie).
+⚡ B active Pyke, Bloodharbor Ripper : Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.
+Pyke, Bloodharbor Ripper : aucune cible valide.
+B crée un jeton Gold dans sa base (Pyke, Bloodharbor Ripper).
+⚡ B active The List : Give a unit with the named tag -2 force this turn.
+B paie 2 puissance (Deflect de Nasus, Ascended).
+Nasus, Ascended gagne -2 force ce tour (The List).
+⚡ B active Pack of Wonders : Return another friendly gear, unit, or [Hidden] card to its owner's hand.
+⚡ B active Pack of Wonders : Return another friendly gear, unit, or [Hidden] card to its owner's hand.
+Fin du tour de B. Tour 14 : A.
+— Tour 14 · A : réveil, +2 points (tenir), canalise 2, pioche 1.
+🏆 A atteint 9 points et gagne la partie !
+
+===== partie 60 : Seraphine vs Nasus, gagnant p2, 12 tours
+{
+ "held (reactions, normal)": [
+  "Temporal Breach",
+  "Temporal Breach",
+  "Bellows Breath",
+  "Stupefy",
+  "Bellows Breath",
+  "Stupefy",
+  "Temporal Breach",
+  "Bellows Breath"
+ ]
+}
+Choix des champs de bataille : chaque joueur en choisit un parmi les 3 de son deck.
+A a choisi son champ de bataille.
+B a choisi son champ de bataille.
+A choisit Trifarian War Camp.
+B choisit Rockfall Path.
+Qui commence ? B choisit pair ou impair.
+B choisit impair ; A a donc pair.
+🎲 B lance le dé : 2 (pair). A commence !
+Mulligan : chaque joueur peut renvoyer jusqu’à 2 cartes de sa main de départ.
+A renvoie 2 cartes et repioche.
+B renvoie 2 cartes et repioche.
+Tour 1 : A. Bonne partie !
+— Tour 1 · A : réveil, canalise 2, pioche 1.
+Fin du tour de A. Tour 2 : B.
+— Tour 2 · B : réveil, canalise 3, pioche 1.
+✦ B lance Find Your Center (3 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Find Your Center.
+Find Your Center (B) se résout.
+B pioche 1 (Find Your Center).
+B canalise 1 rune épuisée (Find Your Center).
+Fin du tour de B. Tour 3 : A.
+— Tour 3 · A : réveil, canalise 2, pioche 1.
+✦ A joue Seraphine, Inspiring (4 énergie, 1 puissance).
+Fin du tour de A. Tour 4 : B.
+— Tour 4 · B : réveil, canalise 2, pioche 1.
+✦ B joue Scuttle Crab (2 énergie).
+B pioche 1 (Scuttle Crab).
+Fin du tour de B. Tour 5 : A.
+— Tour 5 · A : réveil, canalise 2, pioche 1.
+✦ A lance Encore (3 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+✦ B lance Defy (1 énergie, 1 puissance). En réponse sur la pile.
+A ne réagit pas à Defy.
+Defy (B) se résout.
+Encore est contré (Defy).
+A déplace Seraphine, Inspiring vers le champ de bataille « Rockfall Path ».
+⚑ Affrontement sans combat sur Rockfall Path : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A passe.
+B passe.
+⚔ A conquiert Rockfall Path (+1 point, total 1).
+Fin du tour de A. Tour 6 : B.
+— Tour 6 · B : réveil, canalise 2, pioche 1.
+✦ B joue Thousand-Tailed Watcher (7 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Nasus, Curator of the Sands.
+B utilise Nasus, Curator of the Sands.
+B redresse 2 runes (Nasus, Curator of the Sands).
+B choisit d’utiliser ou non Thousand-Tailed Watcher.
+B utilise Thousand-Tailed Watcher (paie 1 énergie + 1 puissance Mind).
+Thousand-Tailed Watcher arrive prêt (Accelerate).
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+B déplace Scuttle Crab vers le champ de bataille « Trifarian War Camp ».
+⚑ Affrontement sans combat sur Trifarian War Camp : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+✦ A lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Stupefy.
+Stupefy (A) se résout.
+Scuttle Crab gagne 0 force ce tour (Stupefy).
+A pioche 1 (Stupefy).
+B passe.
+A passe.
+⚔ B conquiert Trifarian War Camp (+1 point, total 1).
+B déplace Thousand-Tailed Watcher vers le champ de bataille « Rockfall Path ».
+⚔ Affrontement sur Rockfall Path : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Rockfall Path : B (7) contre A (1).
+☠ Seraphine, Inspiring est détruit.
+⚔ B conquiert Rockfall Path (+1 point, total 2).
+Fin du tour de B. Tour 7 : A.
+— Tour 7 · A : réveil, canalise 2, pioche 1.
+✦ A joue Concert Poster (1 énergie).
+Concert Poster est déployé sur Trifarian War Camp.
+A choisit d’utiliser ou non Concert Poster.
+A utilise Concert Poster (paie 1 énergie).
+A crée un jeton Recruit dans sa base (Concert Poster).
+✦ A joue Jayce, Man of Progress (4 énergie).
+Fin du tour de A. Tour 8 : B.
+— Tour 8 · B : réveil, +2 points (tenir), canalise 2, pioche 1.
+Concert Poster est détruit : B tient ce champ de bataille (Deploy).
+☠ Concert Poster est détruit.
+✦ B joue Strigian Oracle (2 énergie).
+B déplace Thousand-Tailed Watcher vers base.
+✦ B lance Stupefy (1 énergie). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Stupefy.
+Stupefy (B) se résout.
+Recruit gagne 0 force ce tour (Stupefy).
+B pioche 1 (Stupefy).
+✦ B lance Temporal Breach (2 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+A ne réagit pas à Temporal Breach.
+Temporal Breach (B) se résout.
+Recruit est banni puis rejoué sur sa base (Temporal Breach).
+Fin du tour de B. Tour 9 : A.
+— Tour 9 · A : réveil, canalise 2, pioche 1.
+✦ A joue Thousand-Tailed Watcher (8 énergie, 2 puissance), accéléré.
+Les unités adverses gagnent -3 force ce tour (Thousand-Tailed Watcher).
+A déplace Jayce, Man of Progress vers le champ de bataille « Trifarian War Camp ».
+⚔ Affrontement sur Trifarian War Camp : A attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+A passe.
+B passe.
+⚔ Combat sur Trifarian War Camp : A (5) contre B (2).
+☠ Scuttle Crab est détruit.
+↳ Scuttle Crab (à sa mort (Deathknell)) : capacité déclenchée.
+A révèle sa main (Scuttle Crab).
+B gagne 1 XP (Scuttle Crab).
+☠ Strigian Oracle est détruit.
+⚔ A conquiert Trifarian War Camp (+1 point, total 2).
+A déplace Thousand-Tailed Watcher vers le champ de bataille « Rockfall Path ».
+⚑ Affrontement sans combat sur Rockfall Path : A arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite A conquiert.
+A déplace Recruit vers le champ de bataille « Rockfall Path ».
+A passe.
+B passe.
+⚔ A conquiert Rockfall Path (+1 point, total 3).
+Fin du tour de A. Tour 10 : B.
+— Tour 10 · B : réveil, canalise 2, pioche 1.
+✦ B joue Nasus, Ascended (8 énergie, 1 puissance).
+↳ Nasus, Curator of the Sands (légende) : capacité déclenchée.
+B choisit d’utiliser ou non Nasus, Curator of the Sands.
+B n’utilise pas Nasus, Curator of the Sands.
+B déplace Thousand-Tailed Watcher vers le champ de bataille « Trifarian War Camp ».
+⚔ Affrontement sur Trifarian War Camp : B attaque. Chacun peut jouer des cartes [Action]/[Reaction], puis passer.
+B passe.
+A passe.
+⚔ Combat sur Trifarian War Camp : B (8) contre A (5).
+☠ Jayce, Man of Progress est détruit.
+⚔ B conquiert Trifarian War Camp (+1 point, total 5).
+Fin du tour de B. Tour 11 : A.
+— Tour 11 · A : réveil, +1 point (tenir), canalise 2, pioche 1.
+✦ A lance Raucous Anthem (7 énergie, 1 puissance). Sur la pile : l’adversaire peut réagir.
+B ne réagit pas à Raucous Anthem.
+Raucous Anthem (A) se résout.
+Les unités de A sont redressées (Raucous Anthem).
+Les unités de A gagnent +3 force ce tour (Raucous Anthem).
+A déplace Recruit vers base.
+A déplace Thousand-Tailed Watcher vers base.
+Fin du tour de A. Tour 12 : B.
+— Tour 12 · B : réveil, +1 point (tenir), canalise 2, pioche 1.
+B rend Nasus, Ascended Empowered.
+Nasus, Ascended devient Empowered.
+B déplace Nasus, Ascended vers le champ de bataille « Rockfall Path ».
+⚑ Affrontement sans combat sur Rockfall Path : B arrive. Chacun peut jouer des cartes [Action]/[Reaction], puis passer ; ensuite B conquiert.
+B passe.
+A passe.
+↳ Nasus, Ascended (conquête) : capacité déclenchée.
+B marque 1 point (Nasus, Ascended, total 7).
+⚔ B conquiert Rockfall Path (+1 point, total 8).
+🏆 B atteint 8 points et gagne la partie !
+

@@ -1,0 +1,50 @@
+{"src": "iter 1", "kind": "passive", "decks": ["Teemo", "Lucian"], "case": "T10 p2: 3 unit(s) 7 might could hit ['Walking Roost'] (6) at bf 0"}
+{"src": "iter 1", "kind": "passive", "decks": ["Rumble", "Lux"], "case": "T11 p2: 2 unit(s) 3 might could hit ['Forecaster'] (2) at bf 1"}
+{"src": "iter 1", "kind": "passive", "decks": ["Ornn", "Orianna"], "case": "T12 p1: 1 unit(s) 2 might could hit ['Cloth Armor'] (1) at bf 1"}
+{"src": "iter 1", "kind": "pointless", "decks": ["Ornn", "Orianna"], "case": "T13 p2: play Charm ['c85']"}
+{"src": "iter 1", "kind": "passive", "decks": ["Lillia", "Orianna"], "case": "T7 p2: 2 unit(s) 6 might could hit ['Sprite'] (3) at bf 0"}
+{"src": "iter 1", "kind": "passive", "decks": ["Lillia", "Orianna"], "case": "T7 p2: 2 unit(s) 6 might could hit ['Sprite'] (3) at bf 1"}
+{"src": "iter 1", "kind": "passive", "decks": ["Poppy", "Kha'Zix"], "case": "T13 p2: 2 unit(s) 6 might could hit ['Shen, Kinkou'] (3) at bf 1"}
+{"src": "iter 2", "kind": "passive", "decks": ["Riven", "Mel"], "case": "T9 p1: 1 unit(s) 5 might could hit ['Vex, Apathetic'] (4) at bf 1"}
+{"src": "iter 2", "kind": "passive", "decks": ["Draven", "Renata Glasc"], "case": "T7 p1: 2 unit(s) 4 might could hit ['Lillia, Fae Fawn'] (3) at bf 0"}
+{"src": "iter 2", "kind": "passive", "decks": ["Draven", "Renata Glasc"], "case": "T7 p1: 2 unit(s) 4 might could hit ['Sprite'] (3) at bf 1"}
+{"src": "iter 2", "kind": "passive", "decks": ["Darius", "Riven"], "case": "T8 p2: 2 unit(s) 6 might could hit ['Hunting Dog'] (3) at bf 0"}
+{"src": "iter 2", "kind": "passive", "decks": ["Darius", "Riven"], "case": "T8 p2: 2 unit(s) 6 might could hit ['Darius, Trifarian'] (5) at bf 1"}
+{"src": "iter 2", "kind": "passive", "decks": ["Orianna", "Jinx"], "case": "T8 p2: 1 unit(s) 5 might could hit ['Orianna, Exquisite'] (4) at bf 1"}
+{"src": "iter 2", "kind": "passive", "decks": ["Ornn", "Ziggs"], "case": "T7 p1: 2 unit(s) 6 might could hit ['Ziggs, Explosive'] (4) at bf 0"}
+{"src": "tournoi 2", "kind": "passive", "decks": ["Irelia", "Orianna"], "case": "T7 p2: 1 unit(s) 4 might could hit ['Irelia, Fervent'] (1) at bf 0"}
+{"src": "tournoi 2", "kind": "passive", "decks": ["Kha'Zix", "Poppy"], "case": "T5 p2: 1 unit(s) 3 might could hit ['Traveling Merchant'] (2) at bf 1"}
+{"src": "iter 3", "kind": "passive", "decks": ["Volibear", "Jhin"], "case": "T12 p1: 2 unit(s) 12 might could hit ['Ferrous Forerunner', 'Noxus Hopeful'] (10) at bf 1"}
+{"src": "iter 3", "kind": "passive", "decks": ["Viktor", "Lux"], "case": "T7 p2: 2 unit(s) 6 might could hit ['Chakram Dancer'] (3) at bf 1"}
+{"src": "iter 3", "kind": "passive", "decks": ["Irelia", "Ambessa"], "case": "T6 p1: 1 unit(s) 5 might could hit ['Noxian Emissary'] (2) at bf 0"}
+{"src": "iter 3", "kind": "passive", "decks": ["K'Sante", "Rumble"], "case": "T14 p2: 2 unit(s) 12 might could hit ['Rengar, Trophy Hunter', 'Pit Rookie'] (10) at bf 1"}
+{"src": "iter 3", "kind": "passive", "decks": ["Ziggs", "Rumble"], "case": "T10 p2: 2 unit(s) 6 might could hit ['Ziggs, Explosive'] (4) at bf 0"}
+{"src": "iter 4", "kind": "passive", "decks": ["Vi", "Ornn"], "case": "T5 p2: 2 unit(s) 6 might could hit ['Honest Broker'] (4) at bf 1"}
+{"src": "iter 4", "kind": "passive", "decks": ["Draven", "Rumble"], "case": "T13 p1: 2 unit(s) 9 might could hit ['Sprite'] (7) at bf 0"}
+{"src": "iter 4", "kind": "pointless", "decks": ["Lillia", "Vi"], "case": "T11 p2: play Cleave ['c74']"}
+{"src": "iter 4", "kind": "passive", "decks": ["Diana", "Garen"], "case": "T9 p2: 2 unit(s) 8 might could hit ['Thousand-Tailed Watcher'] (7) at bf 0"}
+{"src": "iter 5", "kind": "pointless", "decks": ["Rumble", "Orianna"], "case": "T10 p2: play Bellows Breath ['c94']"}
+{"src": "iter 5", "kind": "passive", "decks": ["K'Sante", "Ambessa"], "case": "T7 p2: 2 unit(s) 8 might could hit ['Pit Rookie', 'Akali, Silent'] (6) at bf 0"}
+{"src": "iter 5", "kind": "passive", "decks": ["LeBlanc", "Kha'Zix"], "case": "T9 p1: 2 unit(s) 6 might could hit [\"Kha'Zix, Mutating Horror\"] (5) at bf 0"}
+{"src": "iter 5", "kind": "passive", "decks": ["Ekko", "Renata Glasc"], "case": "T5 p1: 1 unit(s) 4 might could hit ['Lillia, Fae Fawn'] (2) at bf 0"}
+{"src": "iter 5", "kind": "passive", "decks": ["Renekton", "Renata Glasc"], "case": "T7 p2: 2 unit(s) 6 might could hit ['Nidalee, Cat Form'] (4) at bf 0"}
+{"src": "iter 5", "kind": "pointless", "decks": ["Orianna", "Rengar"], "case": "T8 p1: play Battle Preparations ['c28']"}
+{"src": "iter 5", "kind": "pointless", "decks": ["Vi", "Irelia"], "case": "T10 p2: play Charm ['c55']"}
+{"src": "iter 5", "kind": "passive", "decks": ["Vi", "Teemo"], "case": "T8 p1: 2 unit(s) 8 might could hit ['Explosimian'] (6) at bf 1"}
+{"src": "iter 5", "kind": "passive", "decks": ["Teemo", "Mel"], "case": "T7 p2: 1 unit(s) 2 might could hit ['Teemo, Strategist'] (0) at bf 1"}
+{"src": "iter 6", "kind": "passive", "decks": ["Sivir", "Miss Fortune"], "case": "T6 p1: 1 unit(s) 6 might could hit ['Gutter Guardian'] (3) at bf 1"}
+{"src": "iter 6", "kind": "passive", "decks": ["Lux", "Evelynn"], "case": "T9 p2: 3 unit(s) 9 might could hit ['Bubble Bot', 'Noxian Emissary'] (6) at bf 0"}
+{"src": "iter 6", "kind": "pointless", "decks": ["Orianna", "Miss Fortune"], "case": "T9 p1: play Bellows Breath ['c41']"}
+{"src": "iter 6", "kind": "passive", "decks": ["Master Yi, Wuju Master", "Jax"], "case": "T9 p2: 3 unit(s) 9 might could hit ['Master Yi, Tempered'] (6) at bf 1"}
+{"src": "iter 6", "kind": "passive", "decks": ["Renata Glasc", "Vex"], "case": "T8 p2: 2 unit(s) 11 might could hit ['Spectral Matron', 'Kennen, Keeper of Balance', 'Recruit'] (7) at bf 1"}
+{"src": "iter 6", "kind": "passive", "decks": ["Mel", "Miss Fortune"], "case": "T6 p2: 1 unit(s) 7 might could hit ['Traveling Merchant'] (2) at bf 1"}
+{"src": "tournoi 6", "kind": "passive", "decks": ["Seraphine", "Orianna"], "case": "T6 p1: 2 unit(s) 4 might could hit ['Ravenbloom Student'] (2) at bf 0"}
+{"src": "iter 7", "kind": "passive", "decks": ["Master Yi, Wuju Master", "Ezreal"], "case": "T11 p2: 2 unit(s) 7 might could hit ['Master Yi, Tempered'] (6) at bf 1"}
+{"src": "iter 7", "kind": "passive", "decks": ["Garen", "Jayce"], "case": "T7 p2: 2 unit(s) 10 might could hit ['Fallen Feline'] (5) at bf 0"}
+{"src": "iter 7", "kind": "passive", "decks": ["Garen", "Jayce"], "case": "T7 p2: 2 unit(s) 10 might could hit ['Petty Officer'] (5) at bf 1"}
+{"src": "iter 7", "kind": "passive", "decks": ["LeBlanc", "Jinx"], "case": "T7 p2: 2 unit(s) 9 might could hit ['Sprite', 'Sprite'] (6) at bf 1"}
+{"src": "iter 7", "kind": "passive", "decks": ["Zed", "Kha'Zix"], "case": "T7 p1: 2 unit(s) 6 might could hit [\"Kha'Zix, Mutating Horror\"] (4) at bf 0"}
+{"src": "iter 7", "kind": "passive", "decks": ["Master Yi, Wuju Master", "Fiora"], "case": "T6 p2: 1 unit(s) 4 might could hit ['Scuttle Crab'] (0) at bf 0"}
+{"src": "iter 7", "kind": "passive", "decks": ["Annie", "Vex"], "case": "T8 p2: 1 unit(s) 8 might could hit ['Traveling Merchant'] (2) at bf 0"}
+{"src": "iter 7", "kind": "passive", "decks": ["Garen", "Jarvan IV"], "case": "T11 p1: 2 unit(s) 6 might could hit ['Ruin Runner'] (5) at bf 0"}
+{"src": "iter 7", "kind": "passive", "decks": ["Zed", "Kai'Sa"], "case": "T11 p1: 2 unit(s) 9 might could hit ['Thousand-Tailed Watcher'] (7) at bf 1"}

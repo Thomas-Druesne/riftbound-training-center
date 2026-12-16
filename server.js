@@ -41,7 +41,7 @@ const decodeHtml = s => s.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&
 const GEAR_TEXT = /\[Deploy\]|When you play this|kill this|:rb_exhaust:|Your units have|leaves the board/i;
 function fixType(o) {
   if (o.type === 'Unit' && o.might == null) o.type = GEAR_TEXT.test(o.text) ? 'Gear' : 'Spell';
-  else if (o.type === 'Spell' && o.might != null) o.type = 'Unit';
+  else if (o.might != null && (o.type === 'Spell' || (o.type === 'Gear' && !/Equip|Attach/.test(o.text)))) o.type = 'Unit'; // a gear's Might is an equipment bonus
   return o;
 }
 function officialSlim(c) {

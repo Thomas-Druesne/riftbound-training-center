@@ -152,3 +152,46 @@ def test_human_filters():
     unit(s, 'p2', 'e', 0)
     x = AC.idle_end(s, 'p1', O(type='endTurn', seat='p1', p='p1'))
     assert x.type == 'move' and x.iid == 'm' and x.to.bf == 0, 'a 4 against a 3: it attacks'
+
+    # two units that together beat the defender: the first attacks, the second joins the showdown it opens
+    s = base()
+    unit(s, 'p1', 'm', 'base')
+    unit(s, 'p1', 'n', 'base')
+    unit(s, 'p2', 'e', 0, buff=2)
+    x = AC.idle_end(s, 'p1', O(type='endTurn', seat='p1', p='p1'))
+    assert x.type == 'move' and x.to.bf == 0, '3 + 3 against a 5: the attack starts'
+    assert A(s, type='move', seat='p1', iid=x.iid, to=O(bf=0, side='p1')) is None and s.showdown
+    y = AC.idle_end(s, 'p1', O(type='pass', seat='p1', p='p1'))
+    assert y.type == 'move' and y.iid != x.iid, 'the second unit joins'
+
+    # a pump declared on the unit that does not fight: the target moves to the attacker
+    s = base(['Cleave'])
+    unit(s, 'p1', 'm', 'base')
+    unit(s, 'p1', 'k', 'base', ex=True)  # exhausted: it cannot join the attack
+    unit(s, 'p2', 'e', 0)
+    s.players['p1'].zones.hand.append(card(s, 'cl', 'Cleave', 'p1'))
+    assert A(s, type='move', seat='p1', iid='m', to=O(bf=0, side='p1')) is None and s.showdown
+    s.showdown.focus = 'p1'
+
+    class Wrong:  # a targeter that picks the unit left in base
+        def act(self, st, p):
+            return next(x for x in AC.candidates(st, p) if x.iids == ['k'])
+    real = AC.pointless
+    AC.pointless = lambda st, p, a, legacy=False: list(a.targets or []) == ['k']  # the Lillia vs Vi case: k does not fight
+    try:
+        x = AC.declare_targets(Wrong(), s, 'p1', O(type='play', iid='cl', seat='p1', p='p1'))
+    finally:
+        AC.pointless = real
+    assert x.targets == ['m'], f'Cleave goes on the attacker, not {x.targets}'
+    AC.pointless = lambda st, p, a, legacy=False: bool(a.targets)  # no target worth it: the spell is dropped
+    try:
+        assert AC.declare_targets(Wrong(), s, 'p1', O(type='play', iid='cl', seat='p1', p='p1')) is None
+
+        class Agent:
+            ban = set()
+
+            def act(self, st, p):
+                return O(type='pass') if 'cl' in self.ban else O(type='play', iid='cl')
+        assert AC.act_declared(Agent(), Wrong(), s, 'p1').type == 'pass', 'the agent chooses again without Cleave'
+    finally:
+        AC.pointless = real

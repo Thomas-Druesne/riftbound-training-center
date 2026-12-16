@@ -91,9 +91,7 @@ class Logged:
             self._invariants(s)
         except Exception as e:
             self.finds['detector errors'].append(repr(e))
-        a = self.agent.act(s, p)
-        if a is not None and a.type == 'play' and not s.pending:
-            a = AC.declare_targets(self.targeter, s, p, a)
+        a = AC.act_declared(self.agent, self.targeter, s, p)
         self.last = a
         if a is not None and a.type == 'play' and not s.pending:
             try:

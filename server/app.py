@@ -109,8 +109,8 @@ GEAR_TEXT = re.compile(r'\[Deploy\]|When you play this|kill this|:rb_exhaust:|Yo
 def fix_type(o):
     if o['type'] == 'Unit' and o['might'] is None:
         o['type'] = 'Gear' if GEAR_TEXT.search(o['text']) else 'Spell'
-    elif o['type'] == 'Spell' and o['might'] is not None:
-        o['type'] = 'Unit'
+    elif o['might'] is not None and (o['type'] == 'Spell' or (o['type'] == 'Gear' and not re.search(r'Equip|Attach', o['text']))):
+        o['type'] = 'Unit'  # a gear's Might is an equipment bonus; without [Equip] it is a mistyped unit (Meticulous Restorationist)
     return o
 
 
@@ -513,10 +513,8 @@ def ai_next(r, s, peek=False):
                 if r.ai.cache and r.ai.cache[0] == key:
                     a = loads(dumps(r.ai.cache[1]))
                 else:
-                    a = net.act(s, me)
-                    if a is not None and not s.pending:
-                        from actions import declare_targets
-                        a = declare_targets(target_agent(net), s, me, a)  # targets shown as arrows while the spell waits on the stack
+                    from actions import act_declared
+                    a = act_declared(net, target_agent(net), s, me)  # targets shown as arrows while the spell waits on the stack
                     r.ai.cache = (key, a and loads(dumps(a)))
             except Exception:
                 print('Learning AI error:', traceback.format_exc(), file=sys.stderr, flush=True)

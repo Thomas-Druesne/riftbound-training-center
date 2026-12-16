@@ -563,10 +563,20 @@ _QUICK = ('reaction', 'action', 'ambush', 'hidden')
 
 
 def idle_end(s, p, a):
-    """The turn ends while a human would still act: a unit in base that alone outmatches the enemy units of a battlefield
-    attacks them; then, with energy left, a unit or gear in hand it could pay is played (the most expensive first) unless
+    """The turn ends while a human would still act: units in base that together outmatch the enemy units of a battlefield
+    attack them; then, with energy left, a unit or gear in hand it could pay is played (the most expensive first) unless
     that money is kept for a [Reaction] it could no longer afford on the opponent's turn. Returns the action to take
     instead of the end of turn, else a. Cards with [Ambush] / [Hidden] / [Action] / [Reaction] wait on purpose."""
+    sd = s.showdown
+    if a is not None and a.type == 'pass' and sd and sd.fresh and sd.att == p and s.active == p and not s.chain and not s.pending:
+        # the attack opened by the first mover: the others join while the attackers are still short
+        hp = lambda us: sum(G.hp(s, u) for u in us if G.cd(s, u).type == 'Unit')  # noqa: E731
+        short = hp(s.bfs[sd.bf].units[other(p)]) - hp(s.bfs[sd.bf].units[p])
+        if short >= 0:
+            join = sorted((x for x in legal(s, p) if x.type == 'move' and x.to and x.to.bf == sd.bf), key=lambda x: -G.hp(s, G.find(s, x.iid).c))
+            if join and sum(G.hp(s, G.find(s, x.iid).c) for x in join) > short:
+                return join[0]
+        return a
     if a is None or a.type != 'endTurn' or s.active != p or s.stage != 'main' or s.chain or s.showdown or s.pending:
         return a
     acts = legal(s, p)
@@ -582,10 +592,11 @@ def idle_end(s, p, a):
         if not foes:  # (a 0 Might Scuttle Crab is still a unit to kill)
             continue
         need = sum(G.hp(s, u) for u in foes)
-        for x in sorted((x for x in acts if x.type == 'move' and x.to and x.to.bf == i), key=lambda x: -G.hp(s, G.find(s, x.iid).c)):
-            f = G.find(s, x.iid)
-            if f and f.zone == 'base' and G.hp(s, f.c) > need and not _suicide(s, p, x) and not AI.breachBait(s, p, i):
-                return x
+        movers = sorted((x for x in acts if x.type == 'move' and x.to and x.to.bf == i and G.find(s, x.iid) and G.find(s, x.iid).zone == 'base'),
+                        key=lambda x: -G.hp(s, G.find(s, x.iid).c))
+        # together they outmatch the defenders: the strongest goes first, the others join the showdown it opens
+        if movers and sum(G.hp(s, G.find(s, x.iid).c) for x in movers) > need and not _suicide(s, p, movers[0]) and not AI.breachBait(s, p, i):
+            return movers[0]
     devs = [x for x in acts if x.type == 'play' and x.iid in hand and G.cd(s, hand[x.iid]).type in ('Unit', 'Gear') and not quick(hand[x.iid])]
     if not devs:
         return a
@@ -621,7 +632,8 @@ def declare_targets(agent, s, p, a):
     """A spell cast without targets gets them declared up front, like a human player does (the opponent then sees the
     arrows while the spell is on the stack): the cast is tried on a copy, the agent answers the spell's 'target'
     prompts there, and the units it picked become the play's targets. The play is returned unchanged when the spell
-    asks no target, or when the engine refuses the declared ones."""
+    asks no target, or when the engine refuses the declared ones; None when every target it finds makes the spell
+    pointless (Cleave on a unit that does not attack, Charm with no battlefield to take)."""
     if a is None or a.type != 'play' or a.targets:
         return a
     f = G.find(s, a.iid)
@@ -629,7 +641,7 @@ def declare_targets(agent, s, p, a):
         return a
     rng = G.RNG[0]
     G.RNG[0] = random.Random(2).random
-    picks = []
+    picks, first = [], None
     try:
         c = clone(s)
         b = O(a)
@@ -637,12 +649,16 @@ def declare_targets(agent, s, p, a):
         if G.apply(c, b):
             return a
         for _ in range(60):
-            if c.winner or not any(x.iid == a.iid for x in c.chain or []):
+            q = c.pending
+            mine = q and q.kind == 'target' and q.to == p and q.card == G.cd(s, f.c).name  # targets asked as it resolves (off the chain)
+            if c.winner or not (mine or any(x.iid == a.iid for x in c.chain or [])):
                 break
             q = c.pending
             if q:
                 if q.to != p or q.kind != 'target':
                     break  # another kind of choice first (modes, costs...): leave the targets to the prompt
+                if first is None:
+                    first = candidates(c, p)  # the other answers to the first target prompt
                 r = agent.act(c, p)
                 if not r:
                     break
@@ -669,4 +685,34 @@ def declare_targets(agent, s, p, a):
         return a
     t = O(a, targets=picks)
     t.seat = t.p = p
-    return a if refused(s, t) else t
+    if refused(s, t):
+        return a
+    if pointless(s, p, t) and not pointless(s, p, a):  # the search played it for another target (Cleave on a unit that does not attack)
+        for x in first or []:
+            u = O(a, targets=list(x.iids or []) + picks[1:])
+            u.seat = u.p = p
+            if x.iids and not refused(s, u) and not pointless(s, p, u):
+                return u
+        return None  # no target makes it worth casting: the caller drops the spell (act_declared)
+    return t
+
+
+def act_declared(agent, targeter, s, p):
+    """The agent's action, a spell's targets declared up front (declare_targets). A spell whose only targets make it
+    pointless is dropped: the agent chooses again without it (SearchAgent.ban)."""
+    a = agent.act(s, p)
+    if a is None or a.type != 'play' or s.pending:
+        return a
+    t = declare_targets(targeter, s, p, a)
+    if t is not None:
+        return t
+    agent.ban = {a.iid}
+    try:
+        b = agent.act(s, p)
+    finally:
+        agent.ban = set()
+    if b is None or b.type != 'play':
+        return b
+    if b.iid == a.iid:  # an agent without ban (NetAgent): the spell stays, its targets chosen as it resolves
+        return a
+    return declare_targets(targeter, s, p, b) or b
