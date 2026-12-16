@@ -1,8 +1,8 @@
 {
  "profile": "pro",
  "menu": "hard",
- "updated": "2026-12-16T00:30:28.119Z",
- "games": 26112,
+ "updated": "2026-12-16T16:43:32.297Z",
+ "games": 30528,
  "history": [
   {
    "date": "2026-12-08",
@@ -99,6 +99,12 @@
    "change": "margin 1.287 → 1.173, ev_might 0.284 → 0.231, ev_units 0.3 → 0.376",
    "score": 0.56,
    "games": 192
+  },
+  {
+   "date": "2026-12-16",
+   "change": "trap 1.271 → 1.923",
+   "score": 0.552,
+   "games": 192
   }
  ],
  "weights": {
@@ -117,7 +123,7 @@
   "uv_ready": 0.824,
   "uv_adv": 1.146,
   "play": 1.059,
-  "trap": 1.271,
+  "trap": 1.923,
   "margin": 1.173
  }
 }
