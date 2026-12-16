@@ -51,17 +51,58 @@ class Logged:
 
     def __init__(self, agent, targeter, finds):
         self.agent, self.targeter, self.finds, self.s = agent, targeter, finds, None
+        self.last, self.real0, self.seen = None, None, set()
 
     def refused(self, p):
+        """The engine refused the last action: its message says why (a counter with nothing to counter, a bad target...)."""
+        import actions as AC
+        G = AC.G
+        a = self.last
+        try:
+            err = G.apply(AC.clone(self.s), AC.loads(AC.dumps(a))) if a else None
+            f = a and a.iid and G.find(self.s, a.iid)
+            self.finds['refused'].append(f'T{self.s.turn} {p}: {a.type if a else "?"} {G.cd(self.s, f.c).name if f else ""} : {err}')
+        except Exception as e:
+            self.finds['detector errors'].append(repr(e))
         self.agent.refused(p) if hasattr(self.agent, 'refused') else None
+
+    def _invariants(self, s):
+        """Cards in two places, cards gone, gear on a missing unit, negative damage: a card resolved badly."""
+        from hunt_bugs import problems, real_cards
+        from actions import G
+        if s.stage != 'main':
+            return
+        if self.real0 is None:
+            self.real0 = real_cards(s)
+            return
+        for what, iid in problems(s, self.real0):
+            if (what, iid) in self.seen:
+                continue
+            self.seen.add((what, iid))
+            f = G.find(s, iid)
+            cn = G.cd(s, f.c).name if f else (s.cd.get(iid) or {}).get('name') or iid
+            self.finds['invariant'].append(f'T{s.turn} {what}: {cn} ; ' + ' | '.join(m.msg for m in (s.log or [])[-4:]))
 
     def act(self, s, p):
         import actions as AC
         G = AC.G
         self.s = s
+        try:
+            self._invariants(s)
+        except Exception as e:
+            self.finds['detector errors'].append(repr(e))
         a = self.agent.act(s, p)
         if a is not None and a.type == 'play' and not s.pending:
             a = AC.declare_targets(self.targeter, s, p, a)
+        self.last = a
+        if a is not None and a.type == 'play' and not s.pending:
+            try:
+                f = G.find(s, a.iid)
+                d = G.cd(s, f.c) if f else None
+                if d and d.type == 'Spell' and not s.chain and any(e.kind in ('counter', 'counterUnless') for e in AC.R.playFx(d, AC.O(hand=True))):
+                    self.finds['counter on empty stack'].append(f'T{s.turn} {p}: {d.name}')
+            except Exception as e:
+                self.finds['detector errors'].append(repr(e))
         if a is None or s.pending or s.chain:
             return a
         name = lambda iid: G.cd(s, G.find(s, iid).c).name if G.find(s, iid) else iid  # noqa: E731
@@ -94,6 +135,18 @@ class Logged:
         return a
 
 
+def safe_play(agents, d1, d2, seed, finds):
+    """arena.play, but an engine exception is a finding, not a crash of the whole batch."""
+    import traceback
+    from arena import play
+    try:
+        return play(agents, d1, d2, seed=seed)
+    except Exception:
+        s = next((a.s for a in agents.values() if a.s), None)
+        finds['exception'].append(f'seed {seed}: ' + traceback.format_exc().splitlines()[-1] + ' ; ' + ' | '.join(m.msg for m in ((s and s.log) or [])[-4:]))
+        return dict(winner=None, turn=s.turn if s else 0)
+
+
 def _game(i):
     from arena import NetAgent, play
     from common import data
@@ -106,7 +159,7 @@ def _game(i):
     targeter = NetAgent(_W['net'], greedy=True, device=_W['dev'])
     agents = {p: Logged(SearchAgent(_W['net'], _W['dev'], budget_ms=1500, min_guesses=2, max_guesses=8), targeter, finds) for p in ('p1', 'p2')}
     t0 = time.time()
-    res = play(agents, d1, d2, seed=i)
+    res = safe_play(agents, d1, d2, i, finds)
     s = agents['p1'].s or agents['p2'].s
     D = data()['decks']
     log = [e.msg for e in (s.log or [])] if s else []
@@ -140,7 +193,7 @@ def main():
     lines += [f'| {x} | {n} | {n / max(1, len(out)):.2f} |' for x, n in tot.most_common()]
     lines += ['', '## Unités et équipements gardés en main alors que jouables (fins de tour)', '']
     lines += [f'- {n} : {k}' for n, k in held.most_common(25)]
-    for x in ('passive', 'pointless', 'suicide', 'detector errors'):
+    for x in ('exception', 'invariant', 'refused', 'counter on empty stack', 'passive', 'pointless', 'suicide', 'detector errors'):
         ex = [(g, f) for g in out for f in g['finds'].get(x, [])]
         if ex:
             lines += ['', f'## {x} (exemples)', '']

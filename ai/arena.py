@@ -37,7 +37,10 @@ class Bridge:
     def call(self, **m):
         self.p.stdin.write(json.dumps(m, ensure_ascii=False) + '\n')
         self.p.stdin.flush()
-        r = json.loads(self.p.stdout.readline())
+        line = self.p.stdout.readline()
+        if not line:
+            raise RuntimeError(f'jsbridge: Node stopped (exit {self.p.poll()}) on {m.get("cmd")}')
+        r = json.loads(line)
         if r.get('fatal'):
             raise RuntimeError('jsbridge: ' + r['fatal'])
         return r

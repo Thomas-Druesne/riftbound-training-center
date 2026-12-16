@@ -52,16 +52,76 @@ def matchups():
     return pairs
 
 
-def _gen(job):
-    """One Pro vs Pro game; returns, per seat, the searched decisions (encoded, action chosen) and the result."""
-    from arena import play
+def _pros(rec, finds):
+    """Two server Pros (search + targets declared up front), every decision passed to the bug detectors of battery.py."""
+    from arena import NetAgent
+    from battery import Logged
     from search import SearchAgent
+    tg = NetAgent(_W['net'], greedy=True, device=_W['dev'])
+    return {p: Logged(SearchAgent(_W['net'], _W['dev'], record=rec, **_W['kw']), tg, finds) for p in ('p1', 'p2')}
+
+
+def _gen(job):
+    """One Pro vs Pro game; returns, per seat, the searched decisions (encoded, action chosen), the result and the bugs seen."""
+    import collections
+    from battery import safe_play
     i, d1, d2 = job
-    rec = []
-    agents = {p: SearchAgent(_W['net'], _W['dev'], record=rec, **_W['kw']) for p in ('p1', 'p2')}
-    res = play(agents, d1, d2, seed=10 ** 7 + i)
+    rec, finds = [], collections.defaultdict(list)
+    res = safe_play(_pros(rec, finds), d1, d2, 10 ** 7 + i, finds)
     w = res['winner']
-    return dict(steps=[(r[1], r[2], 0.0 if not w else 1.0 if r[0] == w else -1.0) for r in rec], turn=res['turn'], winner=w, d=(d1, d2))
+    return dict(steps=[(r[1], r[2], 0.0 if not w else 1.0 if r[0] == w else -1.0) for r in rec], turn=res['turn'], winner=w, d=(d1, d2), finds=dict(finds))
+
+
+def _tgame(job):
+    """A tournament game: (match, game number, deck a, deck b); returns the match, the winning deck (or None) and the bugs seen."""
+    import collections
+    from battery import safe_play
+    m, k, a, b, seed = job
+    d1, d2 = (a, b) if k % 2 == 0 else (b, a)
+    finds = collections.defaultdict(list)
+    res = safe_play(_pros(None, finds), d1, d2, seed, finds)
+    w = res['winner']
+    return dict(m=m, win=None if not w else d1 if w == 'p1' else d2, d=(d1, d2), finds=dict(finds))
+
+
+def tournament(best, workers, kw, seed):
+    """16 metagame decks (tiers S/A/B), single elimination, best of 3 (all three games played, in parallel per round)."""
+    from battery import meta_decks
+    from common import data
+    D = data()['decks']
+    r = random.Random(seed)
+    field = r.sample(meta_decks(), 16)
+    rounds, games = [], []
+    with Pool(workers, initializer=_init, initargs=(best, kw)) as pool:
+        while len(field) > 1:
+            pairs = [(field[j], field[j + 1]) for j in range(0, len(field), 2)]
+            jobs = [(m, k, a, b, seed * 1000 + len(games) + 3 * m + k) for m, (a, b) in enumerate(pairs) for k in range(3)]
+            res = list(pool.imap_unordered(_tgame, jobs))
+            games += res
+            field = []
+            for m, (a, b) in enumerate(pairs):
+                wa = sum(g['win'] == a for g in res if g['m'] == m)
+                wb = sum(g['win'] == b for g in res if g['m'] == m)
+                field.append(a if wa > wb or (wa == wb and r.random() < 0.5) else b)
+            rounds.append([(D[a].name, D[b].name, D[w].name) for (a, b), w in zip(pairs, field)])
+    return dict(champion=D[field[0]].name, rounds=rounds), games
+
+
+def log_bugs(path, src, games):
+    """Bug counts of a batch of games, plus every case with its matchup in a separate log."""
+    import collections
+    from common import data
+    D = data()['decks']
+    n = collections.Counter()
+    with open(path.replace('.jsonl', '-bugs.jsonl'), 'a', encoding='utf-8') as f:
+        for g in games:
+            for kind, cases in (g.get('finds') or {}).items():
+                n[kind] += len(cases)
+                if kind.startswith('held'):
+                    continue
+                for c in cases:
+                    f.write(json.dumps(dict(src=src, kind=kind, decks=[D[x].name for x in g['d']], case=c), ensure_ascii=False) + '\n')
+    return dict(n)
 
 
 def _duel(job):
@@ -136,6 +196,7 @@ def main():
     ap.add_argument('--gate', type=float, default=0.52, help='new greedy network must beat the previous one (0.48 let 17 slightly worse networks drift in)')
     ap.add_argument('--eval-every', type=int, default=3)
     ap.add_argument('--eval-games', type=int, default=96)
+    ap.add_argument('--tournament-every', type=int, default=2, help='iterations between two 16-deck tournaments (0: none)')
     ap.add_argument('--log', default=os.path.join(HERE, 'runs', 'expert.jsonl'))
     ap.add_argument('--best', default=os.path.join(HERE, 'models', 'best.pt'), help='network trained in place (accepted versions)')
     ap.add_argument('--checkpoints', default=os.path.join(HERE, 'checkpoints'))
@@ -171,6 +232,8 @@ def main():
         save(net, cur, it=it)
         log(a.log, ev='iter', it=it, games=len(games), decisions=sum(len(g['steps']) for g in games), trained_on=D.n if D else 0,
             pl=stats[0], vl=stats[1], agree=stats[2], play_sec=time.time() - t0, covered=min(nxt, len(pairs)), matchups=len(pairs))
+        log(a.log, ev='bugs', it=it, src='training', counts=log_bugs(a.log, f'iter {it}', games),
+            results=[(g['d'][0], g['d'][1], g['winner']) for g in games])
         with Pool(a.workers, initializer=_init_duel, initargs=(cur, best)) as pool:
             sc = float(np.mean(list(pool.imap_unordered(_duel, range(a.gate_games)))))
         kept = sc >= a.gate
@@ -180,10 +243,16 @@ def main():
         else:
             net = load(best, dev)
             opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=0.01)
+        if a.tournament_every and it % a.tournament_every == 0:
+            tr, tg = tournament(best, a.workers, kw, seed=it)
+            log(a.log, ev='tournament', it=it, **tr, bugs=log_bugs(a.log, f'tournoi {it}', tg))
         if it % a.eval_every == 0 or time.time() >= t_end:
             for vs in ('js:hard',):
-                r = evaluate(best, vs, a.eval_games, a.workers, start=50000, pro_ms=600)
-                log(a.log, ev='eval', it=it, vs=vs, rate=r['rate'], games=r['games'], ms=r['ms_per_search'])
+                try:
+                    r = evaluate(best, vs, a.eval_games, a.workers, start=50000 + 1000 * it, pro_ms=600)
+                    log(a.log, ev='eval', it=it, vs=vs, rate=r['rate'], games=r['games'], ms=r['ms_per_search'])
+                except Exception as e:  # ai.js crashing in its Node process must not end hours of training
+                    log(a.log, ev='eval_error', it=it, vs=vs, err=repr(e)[:300])
     log(a.log, ev='end', it=it)
 
 
