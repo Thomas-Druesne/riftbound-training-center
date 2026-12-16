@@ -1,8 +1,8 @@
 # Réglage de l’IA par auto-apprentissage — Pro Player (profil `pro`)
 
-Dernière session : 2026-12-14 19:57 UTC · 33 essais · 1 adopté · 3584 parties · 300 min max · 4 processus.
-Total depuis le début : 22208 parties.
-Poids appris contre poids de départ : **57.0 %** de victoires sur 128 parties.
+Dernière session : 2026-12-16 00:30 UTC · 40 essais · 0 adopté · 4032 parties · 300 min max · 4 processus.
+Total depuis le début : 26112 parties.
+Poids appris contre poids de départ : **50.4 %** de victoires sur 128 parties.
 
 ## Poids actuels (différents des valeurs de départ)
 
@@ -28,7 +28,7 @@ Poids appris contre poids de départ : **57.0 %** de victoires sur 128 parties.
 
 ## Qualité de jeu des poids actuels (toutes les parties de la session)
 
-- Actions refusées par le moteur : 671860 (187.46 par partie)
+- Actions refusées par le moteur : 612248 (151.85 par partie)
 - Parties bloquées : 0
 - Erreurs : 0
 
@@ -36,79 +36,86 @@ Cartes gardées en main en fin de tour alors qu’elles étaient payables (hors 
 
 | Carte | Fins de tour payable en main | Fins de tour en main |
 |---|---|---|
-| Seal of Focus | 53 | 55 |
-| Seal of Discord | 67 | 71 |
-| Seal of Strength | 38 | 43 |
-| Seal of Unity | 68 | 81 |
-| Seal of Rage | 87 | 106 |
-| Charm | 973 | 1539 |
-| Steel Paws | 142 | 228 |
-| Bellows Breath | 764 | 1239 |
-| Acceptable Losses | 44 | 72 |
-| Twilight Shroud | 227 | 385 |
-| Factory Recall | 89 | 182 |
-| Blood Rush | 96 | 202 |
-| Detonate | 101 | 213 |
-| Punch First | 938 | 1983 |
-| Vault Breaker | 52 | 110 |
-| Hextech Ray | 123 | 263 |
-| Nazuman Ntofo | 82 | 178 |
-| The List | 137 | 302 |
-| Cleave | 184 | 413 |
-| Doran's Shield | 17 | 39 |
+| Seal of Focus | 66 | 71 |
+| Seal of Unity | 100 | 109 |
+| Seal of Discord | 76 | 83 |
+| Seal of Rage | 164 | 186 |
+| Seal of Strength | 52 | 62 |
+| Charm | 885 | 1407 |
+| Bellows Breath | 801 | 1306 |
+| Twilight Shroud | 242 | 399 |
+| Steel Paws | 163 | 276 |
+| Detonate | 111 | 192 |
+| Cleave | 240 | 466 |
+| Piercing Light | 96 | 190 |
+| Runeblade Anvil | 71 | 142 |
+| Punch First | 1013 | 2054 |
+| The List | 178 | 370 |
+| Factory Recall | 83 | 173 |
+| Hextech Ray | 132 | 281 |
+| Blood Rush | 89 | 190 |
+| Nazuman Ntofo | 97 | 212 |
+| Sabotage | 309 | 678 |
 
 Ciblages suspects (un pump sur l’ennemi, un sort nuisible sur sa propre unité) — souvent un bug de l’IA :
 
 | Carte : ciblage | Fois |
 |---|---|
-| Gust : hand sur ma propre unité (en combat) | 73 |
-| Blastcone Fae : might sur ma propre unité | 26 |
-| Gust : hand sur ma propre unité | 14 |
-| War Scout : pump sur une unité ennemie | 8 |
-| Solari Shieldbearer : stun sur ma propre unité | 4 |
-| Piercing Light : dmg sur ma propre unité | 3 |
-| Rebuke : hand sur ma propre unité (en combat) | 1 |
-| Wind and Ghosts : hand sur ma propre unité (en combat) | 1 |
-| Fight or Flight : recall sur ma propre unité (en combat) | 1 |
+| Gust : hand sur ma propre unité (en combat) | 76 |
+| Gust : hand sur ma propre unité | 21 |
+| Blastcone Fae : might sur ma propre unité | 11 |
+| Piercing Light : dmg sur ma propre unité | 4 |
+| Solari Shieldbearer : stun sur ma propre unité | 3 |
+| War Scout : pump sur une unité ennemie | 2 |
+| Rebuke : hand sur ma propre unité (en combat) | 2 |
 | Improvised Projectile : dmg sur ma propre unité | 1 |
+| Fight or Flight : recall sur ma propre unité (en combat) | 1 |
+| Fight or Flight : recall sur ma propre unité | 1 |
 
 ## Essais de cette session
 
 | # | Changement | Score du challenger | Résultat |
 |---|---|---|---|
-| 1 | margin 1.287 → 1.422, uv_champ 1 → 0.856, st_hand 0.728 → 0.968 | 49.2 % sur 64 | rejeté |
-| 2 | ev_might 0.284 → 0.224, ev_units 0.3 → 0.203 | 47.7 % sur 64 | rejeté |
-| 3 | margin 1.287 → 1.173, ev_might 0.284 → 0.231, ev_units 0.3 → 0.376 | 56.0 % sur 192 | **adopté** |
-| 4 | ev_might 0.231 → 0.158 | 49.2 % sur 64 | rejeté |
-| 5 | st_hand 0.728 → 1.159, st_near 2.278 → 5.962 | 46.1 % sur 64 | rejeté |
-| 6 | uv_adv 1.146 → 0.977, uv_ready 0.824 → 1.471 | 46.1 % sur 64 | rejeté |
-| 7 | uv_kw 1.202 → 1.406, ev_ctrl 1.14 → 1.556 | 49.2 % sur 64 | rejeté |
-| 8 | ev_ctrl 1.14 → 1.753, ev_drew 0.443 → 0.38 | 51.2 % sur 128 | rejeté |
-| 9 | bv_gank 0.692 → 1.054 | 50.8 % sur 128 | rejeté |
-| 10 | ev_units 0.376 → 0.28, uv_gank 0.5 → 0.477, ev_ctrl 1.14 → 1.031 | 53.6 % sur 192 | rejeté |
-| 11 | uv_adv 1.146 → 1.003, ab 0.4 → 0.4, uv_kw 1.202 → 1.122 | 52.3 % sur 128 | rejeté |
-| 12 | bv_gank 0.692 → 0.837 | 49.2 % sur 64 | rejeté |
-| 13 | ev_units 0.376 → 0.416, uv_adv 1.146 → 1.025 | 45.3 % sur 64 | rejeté |
-| 14 | ab 0.4 → 0.545, bv_gank 0.692 → 0.834, ev_ctrl 1.14 → 1.833 | 52.0 % sur 128 | rejeté |
-| 15 | st_near 2.278 → 1.951 | 46.1 % sur 64 | rejeté |
-| 16 | trap 1.271 → 1.086, margin 1.173 → 1.264 | 48.4 % sur 64 | rejeté |
-| 17 | play 1.059 → 0.806, ev_might 0.231 → 0.286, st_ctrl 1.331 → 1.398 | 49.2 % sur 64 | rejeté |
-| 18 | ev_might 0.231 → 0.189, trap 1.271 → 2.199 | 47.7 % sur 64 | rejeté |
-| 19 | uv_gank 0.5 → 0.346, play 1.059 → 1.213, uv_tank 0.909 → 1.019 | 52.7 % sur 128 | rejeté |
-| 20 | uv_tank 0.909 → 1.377, uv_adv 1.146 → 1.249 | 41.4 % sur 64 | rejeté |
-| 21 | st_near 2.278 → 1.801, ev_drew 0.443 → 0.42 | 52.0 % sur 128 | rejeté |
-| 22 | play 1.059 → 0.81, ev_ctrl 1.14 → 1.061 | 51.3 % sur 192 | rejeté |
-| 23 | st_near 2.278 → 1.801, remPen 0.9 → 0.805 | 50.0 % sur 64 | rejeté |
-| 24 | ev_ctrl 1.14 → 0.776, uv_champ 1 → 1.318, ev_drew 0.443 → 0.648 | 52.3 % sur 192 | rejeté |
-| 25 | ev_ctrl 1.14 → 1.301, uv_adv 1.146 → 0.66, uv_kw 1.202 → 1.571 | 48.4 % sur 64 | rejeté |
-| 26 | uv_adv 1.146 → 1.465, marginLethal 2.5 → 3.331, uv_gank 0.5 → 0.406 | 50.0 % sur 64 | rejeté |
-| 27 | ev_ctrl 1.14 → 1.132, uv_adv 1.146 → 0.97, st_hand 0.728 → 0.878 | 49.2 % sur 64 | rejeté |
-| 28 | uv_tank 0.909 → 1, trap 1.271 → 3.106, ev_units 0.376 → 0.339 | 54.4 % sur 192 | rejeté |
-| 29 | st_ctrl 1.331 → 1.221 | 52.7 % sur 128 | rejeté |
-| 30 | remPen 0.9 → 0.839 | 51.6 % sur 128 | rejeté |
-| 31 | st_hand 0.728 → 0.676, uv_kw 1.202 → 1.637, bv_gank 0.692 → 1.243 | 45.3 % sur 64 | rejeté |
-| 32 | ev_drew 0.443 → 0.494, st_runes 0.117 → 0.083 | 51.6 % sur 128 | rejeté |
-| 33 | st_near 2.278 → 2.066 | 51.3 % sur 192 | rejeté |
+| 1 | uv_champ 1 → 0.52, bv_gank 0.692 → 0.716, uv_tank 0.909 → 0.719 | 39.8 % sur 64 | rejeté |
+| 2 | st_might 0.602 → 0.414, st_hand 0.728 → 1.223 | 47.7 % sur 64 | rejeté |
+| 3 | uv_ready 0.824 → 0.943 | 46.9 % sur 128 | rejeté |
+| 4 | uv_tank 0.909 → 1.129 | 50.0 % sur 64 | rejeté |
+| 5 | st_runes 0.117 → 0.119 | 50.0 % sur 64 | rejeté |
+| 6 | st_runes 0.117 → 0.096, st_might 0.602 → 0.708, uv_adv 1.146 → 1.447 | 46.1 % sur 64 | rejeté |
+| 7 | uv_adv 1.146 → 0.848, st_hand 0.728 → 0.732 | 49.2 % sur 128 | rejeté |
+| 8 | uv_champ 1 → 0.772, ev_ctrl 1.14 → 1.3, trap 1.271 → 2.155 | 50.3 % sur 192 | rejeté |
+| 9 | uv_adv 1.146 → 1.333, ev_might 0.231 → 0.259 | 40.6 % sur 64 | rejeté |
+| 10 | st_might 0.602 → 0.385 | 49.6 % sur 128 | rejeté |
+| 11 | uv_kw 1.202 → 1.368, uv_gank 0.5 → 0.346 | 48.8 % sur 128 | rejeté |
+| 12 | margin 1.173 → 0.793, ev_drew 0.443 → 0.463 | 46.9 % sur 64 | rejeté |
+| 13 | st_hand 0.728 → 0.7, st_near 2.278 → 3.24, ev_drew 0.443 → 0.76 | 48.4 % sur 64 | rejeté |
+| 14 | st_runes 0.117 → 0.153 | 47.7 % sur 64 | rejeté |
+| 15 | uv_ready 0.824 → 0.775, st_runes 0.117 → 0.125, uv_champ 1 → 0.702 | 49.2 % sur 64 | rejeté |
+| 16 | trap 1.271 → 1.73, ev_drew 0.443 → 0.333, ev_ctrl 1.14 → 1.722 | 53.6 % sur 192 | rejeté |
+| 17 | st_runes 0.117 → 0.085 | 44.5 % sur 64 | rejeté |
+| 18 | uv_gank 0.5 → 0.391 | 44.5 % sur 64 | rejeté |
+| 19 | ev_might 0.231 → 0.21, uv_gank 0.5 → 0.378, uv_ready 0.824 → 1.047 | 50.8 % sur 128 | rejeté |
+| 20 | uv_tank 0.909 → 0.903, ev_ctrl 1.14 → 0.805 | 49.2 % sur 64 | rejeté |
+| 21 | st_hand 0.728 → 0.727, ev_might 0.231 → 0.269, ab 0.4 → 0.639 | 49.2 % sur 128 | rejeté |
+| 22 | st_near 2.278 → 1.657, uv_tank 0.909 → 0.582, bv_gank 0.692 → 0.834 | 52.3 % sur 128 | rejeté |
+| 23 | ev_drew 0.443 → 0.356 | 50.4 % sur 128 | rejeté |
+| 24 | st_ctrl 1.331 → 0.888, uv_gank 0.5 → 0.346, trap 1.271 → 0.788 | 48.4 % sur 64 | rejeté |
+| 25 | uv_gank 0.5 → 0.469 | 48.4 % sur 64 | rejeté |
+| 26 | uv_adv 1.146 → 2.056, st_hand 0.728 → 0.52, uv_tank 0.909 → 1.014 | 49.2 % sur 64 | rejeté |
+| 27 | ev_ctrl 1.14 → 1.615, st_hand 0.728 → 1.044 | 41.4 % sur 64 | rejeté |
+| 28 | st_near 2.278 → 3.248, uv_kw 1.202 → 0.806 | 53.9 % sur 192 | rejeté |
+| 29 | ev_drew 0.443 → 0.552, uv_kw 1.202 → 0.93 | 52.0 % sur 128 | rejeté |
+| 30 | st_ctrl 1.331 → 1.396, st_hand 0.728 → 0.992 | 54.2 % sur 192 | rejeté |
+| 31 | st_runes 0.117 → 0.082, uv_kw 1.202 → 1.111 | 50.0 % sur 64 | rejeté |
+| 32 | margin 1.173 → 1.296 | 51.6 % sur 128 | rejeté |
+| 33 | ev_drew 0.443 → 0.396 | 46.1 % sur 64 | rejeté |
+| 34 | ev_units 0.376 → 0.557, ev_ctrl 1.14 → 1.055, uv_gank 0.5 → 0.393 | 49.2 % sur 64 | rejeté |
+| 35 | uv_ready 0.824 → 1.299, margin 1.173 → 1.808, st_near 2.278 → 1.355 | 44.5 % sur 64 | rejeté |
+| 36 | uv_gank 0.5 → 0.59 | 50.8 % sur 64 | rejeté |
+| 37 | remPen 0.9 → 1.224, marginLethal 2.5 → 2.411 | 49.2 % sur 64 | rejeté |
+| 38 | st_hand 0.728 → 0.66, trap 1.271 → 1.225 | 52.3 % sur 128 | rejeté |
+| 39 | st_ctrl 1.331 → 1.452, st_near 2.278 → 3.078, ev_drew 0.443 → 0.217 | 43.0 % sur 64 | rejeté |
+| 40 | ev_might 0.231 → 0.354, ev_units 0.376 → 0.306 | 53.4 % sur 192 | rejeté |
 
 ## Changements adoptés (40 derniers)
 
