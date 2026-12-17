@@ -1,8 +1,8 @@
 {
  "profile": "pro",
  "menu": "hard",
- "updated": "2026-12-16T16:43:32.297Z",
- "games": 30528,
+ "updated": "2026-12-17T11:28:30.454Z",
+ "games": 34304,
  "history": [
   {
    "date": "2026-12-08",
@@ -105,25 +105,58 @@
    "change": "trap 1.271 → 1.923",
    "score": 0.552,
    "games": 192
+  },
+  {
+   "date": "2026-12-17",
+   "change": "ev_ctrl 1.14 → 1.497, ev_drew 0.443 → 0.351, ab 0.4 → 0.3",
+   "score": 0.555,
+   "games": 192
+  },
+  {
+   "date": "2026-12-17",
+   "change": "play 1.059 → 0.765, st_might 0.602 → 0.742, st_ctrl 1.331 → 1.192",
+   "score": 0.547,
+   "games": 192
+  },
+  {
+   "date": "2026-12-17",
+   "change": "ev_ctrl 1.497 → 1.151, st_might 0.742 → 0.607, uv_gank 0.5 → 0.636",
+   "score": 0.557,
+   "games": 192
+  },
+  {
+   "date": "2026-12-17",
+   "change": "uv_champ 1 → 1.32",
+   "score": 0.563,
+   "games": 192
+  },
+  {
+   "date": "2026-12-17",
+   "change": "ev_might 0.231 → 0.275, st_hand 0.728 → 0.602, ab 0.3 → 0.386",
+   "score": 0.589,
+   "games": 192
   }
  ],
  "weights": {
-  "ev_might": 0.231,
+  "ev_might": 0.275,
   "ev_units": 0.376,
-  "ev_ctrl": 1.14,
-  "ev_drew": 0.443,
+  "ev_ctrl": 1.151,
+  "ev_drew": 0.351,
   "st_near": 2.278,
-  "st_ctrl": 1.331,
-  "st_might": 0.602,
-  "st_hand": 0.728,
+  "st_ctrl": 1.192,
+  "st_might": 0.607,
+  "st_hand": 0.602,
   "st_runes": 0.117,
   "uv_kw": 1.202,
   "uv_tank": 0.909,
+  "uv_gank": 0.636,
   "bv_gank": 0.692,
+  "uv_champ": 1.32,
   "uv_ready": 0.824,
   "uv_adv": 1.146,
-  "play": 1.059,
+  "play": 0.765,
   "trap": 1.923,
-  "margin": 1.173
+  "margin": 1.173,
+  "ab": 0.386
  }
 }
