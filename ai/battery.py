@@ -97,6 +97,8 @@ class Logged:
             try:
                 f = G.find(s, a.iid)
                 d = G.cd(s, f.c) if f else None
+                if d and d.type == 'Spell' and len(a.targets or []) > max(1, sum(1 for e in AC.R.playFx(d, AC.O(hand=True)) if e.kind == 'target')):
+                    self.finds['too many targets'].append(f'T{s.turn} {p}: {d.name} {list(a.targets)}')
                 if d and d.type == 'Spell' and not s.chain and any(e.kind in ('counter', 'counterUnless') for e in AC.R.playFx(d, AC.O(hand=True))):
                     self.finds['counter on empty stack'].append(f'T{s.turn} {p}: {d.name}')
             except Exception as e:
@@ -191,7 +193,7 @@ def main():
     lines += [f'| {x} | {n} | {n / max(1, len(out)):.2f} |' for x, n in tot.most_common()]
     lines += ['', '## Unités et équipements gardés en main alors que jouables (fins de tour)', '']
     lines += [f'- {n} : {k}' for n, k in held.most_common(25)]
-    for x in ('exception', 'invariant', 'refused', 'counter on empty stack', 'passive', 'pointless', 'suicide', 'detector errors'):
+    for x in ('exception', 'invariant', 'refused', 'counter on empty stack', 'too many targets', 'passive', 'pointless', 'suicide', 'detector errors'):
         ex = [(g, f) for g in out for f in g['finds'].get(x, [])]
         if ex:
             lines += ['', f'## {x} (exemples)', '']

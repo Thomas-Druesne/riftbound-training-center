@@ -2624,6 +2624,7 @@ function act(s, a, who) {
       let cost = R.kwCost(cd(s, g.c).text, 'Equip') || { e: 0, p: [] };
       if (cd(s, g.c).name === 'Hextech Gauntlets') cost = { ...cost, e: Math.max(0, cost.e - hp(s, u.c)) };
       if (auto(s, who) && !pay(s, who, cost)) return `Pas assez de runes pour équiper (${costText(cost)}).`;
+      if (cost.e) legendTrigger(s, who, 'activate', { cost: cost.e }); // [Equip] is an activated ability too (Nasus, Curator of the Sands)
       g.c.att = u.c.iid; trigger(s, u.c, 'attach', who, bfIdx(s, u.c));
       log(s, `${W} équipe ${name(s, u.c)} de ${name(s, g.c)} (+${cd(s, g.c).might || 0} force).`);
       return null;
@@ -2702,6 +2703,7 @@ function act(s, a, who) {
       const cost = empCost(s, who, f), egg = cd(s, f.c).name === 'Platewyrm Egg'; // its [Empower] cost includes exhausting it
       if (egg && f.c.ex) return 'Platewyrm Egg doit être redressé pour être Empowered.';
       if (auto(s, who) && !pay(s, who, cost)) return `Pas assez de runes pour Empower (${costText(cost)}).`;
+      if (cost.e) legendTrigger(s, who, 'activate', { cost: cost.e }); // [Empower] is an activated ability (Nasus, Curator of the Sands)
       if (egg) f.c.ex = true;
       if (kayle) { f.c.empN = (f.c.empN || 1) + 1; log(s, `${W} rend ${name(s, f.c)} Empowered une fois de plus (${f.c.empN} fois).`); return null; }
       log(s, `${W} rend ${name(s, f.c)} Empowered.`); empower(s, who, f.c);

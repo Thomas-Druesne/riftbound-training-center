@@ -681,6 +681,9 @@ def declare_targets(agent, s, p, a):
         return a
     finally:
         G.RNG[0] = rng
+    # one pick per target the card names: a prompt answered at cast and again as it resolves must not add a second
+    # target (Hunker Down showed two arrows: ['c114', 'c114'])
+    picks = picks[:max(1, sum(1 for e in R.playFx(G.cd(s, f.c), O(hand=f.zone == 'hand')) if e.kind == 'target'))]
     if not picks:
         return a
     t = O(a, targets=picks)

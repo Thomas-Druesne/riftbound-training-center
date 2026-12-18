@@ -759,3 +759,26 @@ def test_nasus_new_cards():
         if s.pending and s.pending.to == H:
             A(s, type='resolve', seat=H, iids=['gr'])
     assert 'gr' in [c.iid for c in s.players[Ai].zones.trash], 'Barbara kills the enemy gear'
+
+
+def test_nasus_legend_sees_empower():
+    """Nasus, Curator of the Sands: an activated ability costing 7+ Energy lets him ready 2 runes; [Empower] is one
+    (Steel Paws, 7 Energy: the user was not offered the runes)."""
+    s = mk()
+    H = 'p1'
+    _bare(s)
+    s.auto = O(p1=True, p2=True)
+    for n in ('Nasus, Curator of the Sands', 'Steel Paws'):
+        s.cd[by(n).id] = by(n)
+    s.players[H].zones.legend = [card(s, 'nl', 'Nasus, Curator of the Sands', H)]
+    s.players[H].zones.base = [card(s, 'sp', 'Steel Paws', H)]
+    z = s.players[H].zones
+    while len(z.runes) < 8 and z.runeDeck:
+        z.runes.append(z.runeDeck.pop())
+    s.players[H].pool = O(e=0, p=[])
+    assert A(s, type='empower', seat=H, iid='sp') is None
+    q = s.pending
+    assert q and 'Nasus' in (q.text or '') + (q.card or ''), f'Nasus offers to ready 2 runes (pending: {q})'
+    ex0 = sum(1 for r in z.runes if r.ex)
+    A(s, type='resolve', seat=H, yes=True)
+    assert sum(1 for r in z.runes if r.ex) == ex0 - 2, 'two runes readied'

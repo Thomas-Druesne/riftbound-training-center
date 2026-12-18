@@ -5772,6 +5772,8 @@ def _act_equip(s, a, who, W):
         cost = O(cost, e=max(0, cost.e - hp(s, u.c)))
     if not charge(s, who, cost):
         return f'Pas assez de runes pour équiper ({costText(cost)}).'
+    if cost.e:  # [Equip] is an activated ability too (Nasus, Curator of the Sands)
+        legendTrigger(s, who, 'activate', O(cost=cost.e))
     g.c.att = u.c.iid
     trigger(s, u.c, 'attach', who, bfIdx(s, u.c))
     log(s, f'{W} équipe {name(s, u.c)} de {name(s, g.c)} (+{S(cd(s, g.c).might or 0)} force).')
@@ -5953,6 +5955,8 @@ def _act_empower(s, a, who, W):
         return 'Platewyrm Egg doit être redressé pour être Empowered.'
     if not charge(s, who, cost):
         return f'Pas assez de runes pour Empower ({costText(cost)}).'
+    if cost.e:  # [Empower] is an activated ability: Nasus, Curator of the Sands sees its Energy cost (Steel Paws, 7)
+        legendTrigger(s, who, 'activate', O(cost=cost.e))
     if egg:
         f.c.ex = True
     if kayle:
