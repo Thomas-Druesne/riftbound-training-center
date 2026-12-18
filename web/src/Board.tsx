@@ -292,24 +292,47 @@ let aimTimer = 0, aimInit = false;
 const cardEl = (iid: string, by?: string) => document.querySelector(`#board [data-iid="${iid}"], #stack [data-iid="${iid}"]`) || (by ? document.querySelector(`[data-pile="${by}:trash"]`) : null);
 export function drawArrows() {
   const g = document.querySelector('#arrows > g'); if (!g) return;
-  g.innerHTML = '';
-  if (!S.v || S.screen !== 'game') return;
+  const shown = new Map<string, SVGPathElement>();
+  g.querySelectorAll<SVGPathElement>('path[data-k]').forEach(p => shown.set(p.dataset.k!, p));
+  const want = !S.v || S.screen !== 'game' ? [] : arrowLinks();
   // redraw when the oldest shown aim expires
   const left = [...aimSeen.values()].map(t => t + AIM_MS - Date.now()).filter(t => t > 0);
   clearTimeout(aimTimer);
   if (left.length) aimTimer = window.setTimeout(drawArrows, Math.min(...left) + 30);
-  for (const [from, to, by, own] of arrowLinks()) {
+  // paths are kept and only reshaped: recreating them restarted their fade-in and dash animation (the arrows blinked)
+  for (const [from, to, by, own] of want) {
+    const k = `${from}>${to}`;
+    let p = shown.get(k);
+    shown.delete(k);
     const a = cardEl(from, by), b = cardEl(to, own); // a target the effect killed: its owner's trash
-    if (!a || !b) continue;
+    if (!a || !b) continue; // a card briefly out of the DOM during a re-render: the arrow keeps its last shape
     const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
     const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2, x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.min(160, Math.hypot(x2 - x1, y2 - y1) * 0.3);
-    const k = by === S.me ? 'me' : 'op';
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    if (!p) {
+      const c = by === S.me ? 'me' : 'op';
+      p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.dataset.k = k;
+      p.setAttribute('class', 'arrow ' + c); p.setAttribute('marker-end', `url(#ah-${c})`);
+      g.append(p);
+    }
+    p.classList.remove('out');
     p.setAttribute('d', `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`);
-    p.setAttribute('class', 'arrow ' + k); p.setAttribute('marker-end', `url(#ah-${k})`);
-    g.append(p);
   }
+  for (const p of shown.values()) { // gone: a short fade-out, then removed
+    if (p.classList.contains('out')) continue;
+    p.classList.add('out');
+    setTimeout(() => { if (p.classList.contains('out')) p.remove(); }, 200);
+  }
+}
+// follows the cards while they slide into place after a state change (one reshape per frame, no new elements)
+let followUntil = 0;
+function followArrows() {
+  const run = !followUntil;
+  followUntil = performance.now() + 650;
+  if (!run) return;
+  const step = () => { drawArrows(); if (performance.now() < followUntil) requestAnimationFrame(step); else followUntil = 0; };
+  requestAnimationFrame(step);
 }
 export const Arrows = () => <svg id="arrows"><defs>{['me', 'op'].map(k => <marker key={k} id={'ah-' + k} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={`var(--${k})`} /></marker>)}</defs><g /></svg>;
 
@@ -354,9 +377,7 @@ export function Game() {
     if (!S.v || S.v.phase !== 'playing') return;
     const moved = playFlip();
     if (moved && S.v.rev !== S.soundRev) { S.soundRev = S.v.rev; sfx.card(); }
-    placeOpHand(); drawArrows();
-    const t = setTimeout(drawArrows, 600);
-    return () => clearTimeout(t);
+    placeOpHand(); drawArrows(); followArrows();
   });
   useEffect(() => { const r = () => { placeOpHand(); drawArrows(); setTick(n => n + 1); }; addEventListener('resize', r); return () => removeEventListener('resize', r); }, []);
   const v = S.v;

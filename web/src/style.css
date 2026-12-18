@@ -661,9 +661,10 @@ body.dragging-card .handwrap.mine { pointer-events: auto; }
 
 /* v8: targets (arrows from the stack) */
 #arrows { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; overflow: visible; }
-#arrows .arrow { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 14 8; animation: arrowflow .8s linear infinite, arrowin .35s ease-out; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 10px currentColor); }
+#arrows .arrow { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 14 8; animation: arrowflow .8s linear infinite, arrowin .15s ease-out; transition: opacity .18s ease-out; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 10px currentColor); }
 #arrows .arrow.me { color: var(--me); } #arrows .arrow.op { color: var(--op); }
 @keyframes arrowin { from { opacity: 0; } to { opacity: 1; } }
+#arrows .arrow.out { opacity: 0; }
 #arrows .arrow.me { stroke: var(--me); }
 #arrows .arrow.op { stroke: var(--op); }
 @keyframes arrowflow { to { stroke-dashoffset: -17; } }
