@@ -430,47 +430,62 @@ def _trial(s, p, a, end_turn=True):
         G.RNG[0] = rng
 
 
-def _affordable_trick(s, p):
-    """p holds an [Action] / [Reaction] spell it can pay now (a pump or removal to play in the showdown)."""
-    pl = s.players[p]
-    for c in pl.zones.hand:
-        d = G.cd(s, c)
-        k = R.kw(d.text)
-        if d.type == 'Spell' and (k.action or k.reaction) and R.planCost(G.runesOf(s, p), pl.pool or G.new_pool(), R.cardCost(d)):
-            return True
-    return False
-
-
 def _suicide(s, p, a):
     """A move into a combat that only loses units: every ready unit of p that could join goes too, the combat is fought
-    with passes, and p kills nothing, takes nothing and loses the mover (Rengar into a bigger Empyrean). Not judged
-    when p holds a trick it can pay: the showdown is where it plays it."""
+    with passes, and p kills nothing, takes nothing and loses the mover (Rengar into a bigger Empyrean; a 3 Might Sprite
+    into a 12). The [Action] / [Reaction] spells p can pay are tried in the showdown, each on every unit there: the
+    attack is only a suicide when none of them saves it (holding any trick used to excuse every attack: Lillia sent
+    Sprites to die while holding Defy or Consult the Past)."""
     to = a.to and a.to.bf
     if to is None or not G.idx(s.bfs, to):
         return False
     foes = [u for u in s.bfs[to].units[other(p)] if G.cd(s, u).type == 'Unit']
-    if not foes or _affordable_trick(s, p):
+    if not foes:
         return False
-    rng = G.RNG[0]
-    try:
-        G.RNG[0] = random.Random(1).random
+    alive = lambda st, iid: bool(G.find(st, iid)) and G.find(st, iid).zone == 'bf'  # noqa: E731
+
+    def fight(trick=None, tg=None):
         t = clone(s)
         b = O(a)
         b.seat = b.p = p
         if G.apply(t, b):
-            return False
+            return None
         for c, at in _units(t, p):  # the whole attack: the others that can still join
             if at != to and not c.ex and c.noMove != t.turn and t.showdown and t.showdown.bf == to:
                 G.apply(t, O(type='move', iid=c.iid, to=O(bf=to, side=p), seat=p, p=p))
+        if trick:
+            if G.apply(t, O(type='play', iid=trick, targets=[tg] if tg else [], seat=p, p=p)):
+                return None
+            _settle(t, p)
         _through(t, p, end_turn=False)
+        return t
+
+    def lost(t):
+        return not alive(t, a.iid) and not any(not alive(t, u.iid) for u in foes) and not (t.bfs[to].ctrl == p and s.bfs[to].ctrl != p)
+    rng = G.RNG[0]
+    try:
+        G.RNG[0] = random.Random(1).random
+        t = fight()
+        if t is None or not lost(t):
+            return False
+        pl = s.players[p]
+        tricks = {}
+        for c in pl.zones.hand:
+            d = G.cd(s, c)
+            k = R.kw(d.text)
+            if d.type == 'Spell' and (k.action or k.reaction) and d.name not in tricks and R.planCost(G.runesOf(s, p), pl.pool or G.new_pool(), R.cardCost(d)):
+                tricks[d.name] = c.iid
+        there = [u.iid for u in foes] + [a.iid] + [u.iid for u in s.bfs[to].units[p] if G.cd(s, u).type == 'Unit']
+        for iid in tricks.values():
+            for tg in [None] + there:
+                r = fight(iid, tg)
+                if r is not None and not lost(r):
+                    return False
+        return True
     except Exception:
         return False
     finally:
         G.RNG[0] = rng
-    alive = lambda st, iid: bool(G.find(st, iid)) and G.find(st, iid).zone == 'bf'  # noqa: E731
-    killed = sum(1 for u in foes if not alive(t, u.iid))
-    took = t.bfs[to].ctrl == p and s.bfs[to].ctrl != p
-    return not alive(t, a.iid) and not killed and not took
 
 
 def _early_equip(s, p, a):
@@ -525,6 +540,13 @@ def pointless(s, p, a, legacy=False):
     if not f or not f.c or G.cd(s, f.c).type != 'Spell':
         return False
     d = G.cd(s, f.c)
+    if a.targets and not legacy:  # a harmful effect aimed at its own unit (Stupefy on its attacking Sprite, for the draw)
+        tfx = [e for e in R.playFx(d, O(hand=f.zone == 'hand')) if e.kind == 'target']
+        for e, iid in zip(tfx, a.targets):
+            u = G.find(s, iid)
+            harm = e.op in AI._HARM_OPS or (e.op == 'might' and AI.lt0(e.n))
+            if harm and e.side != 'friendly' and u and u.p == p and G.cd(s, u.c).type == 'Unit':
+                return True
     t = clone(s)
     rng = G.RNG[0]
     G.RNG[0] = random.Random(1).random
@@ -613,7 +635,7 @@ def idle_end(s, p, a):
             if G.apply(t, b):
                 continue
             _settle(t, p)
-            if keep <= payable(t):
+            if not keep or keep & payable(t):  # one reaction still payable is enough (a hand of reactions kept every gear in hand)
                 return d
     except Exception:
         return a

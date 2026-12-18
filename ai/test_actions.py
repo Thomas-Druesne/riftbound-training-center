@@ -195,3 +195,20 @@ def test_human_filters():
         assert AC.act_declared(Agent(), Wrong(), s, 'p1').type == 'pass', 'the agent chooses again without Cleave'
     finally:
         AC.pointless = real
+
+    # holding a trick no longer excuses a hopeless attack: Defy does not save a 3 into a 5, Punch First does
+    s = base(['Defy', 'Punch First'])
+    unit(s, 'p1', 'm', 'base')
+    unit(s, 'p2', 'e', 0, buff=2)
+    s.players['p1'].zones.hand.append(card(s, 'df', 'Defy', 'p1'))
+    mv = O(type='move', iid='m', to=O(bf=0, side='p1'))
+    assert AC._suicide(s, 'p1', mv), 'a 3 into a 5 with only Defy in hand: suicide'
+    s.players['p1'].zones.hand.append(card(s, 'pf', 'Punch First', 'p1'))
+    assert not AC._suicide(s, 'p1', mv), 'Punch First wins that combat: not a suicide'
+
+    # a harmful spell aimed at its own unit is pointless (Stupefy on its attacking Sprite, just for the draw)
+    s = base(['Stupefy'])
+    unit(s, 'p1', 'm', 0)
+    unit(s, 'p2', 'e', 0)
+    s.players['p1'].zones.hand.append(card(s, 'st', 'Stupefy', 'p1'))
+    assert AC.pointless(s, 'p1', O(type='play', iid='st', targets=['m'])), 'Stupefy on its own unit'

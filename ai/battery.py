@@ -27,14 +27,14 @@ ROOT = os.path.dirname(HERE)
 _W = {}
 
 
-def _init(model):
+def _init(model, legend=''):
     import torch
     torch.set_num_threads(1)
     from model import load
     dev = 'cuda' if torch.cuda.is_available() else 'cpu'
     net = load(model, dev)
     net.eval()
-    _W.update(net=net, dev=dev)
+    _W.update(net=net, dev=dev, legend=legend)
 
 
 def meta_decks():
@@ -155,6 +155,8 @@ def _game(i):
     ds = _W.get('decks') or meta_decks()
     _W['decks'] = ds
     d1, d2 = r.choice(ds), r.choice(ds)
+    if _W.get('legend'):  # one side always plays that legend's deck
+        d1 = next(j for j, d in enumerate(data()['decks']) if _W['legend'].lower() in d.name.lower())
     finds = collections.defaultdict(list)
     targeter = NetAgent(_W['net'], greedy=True, device=_W['dev'])
     agents = {p: Logged(SearchAgent(_W['net'], _W['dev'], budget_ms=1500, min_guesses=2, max_guesses=8), targeter, finds) for p in ('p1', 'p2')}
@@ -172,9 +174,10 @@ def main():
     ap.add_argument('--model', default=os.path.join(HERE, 'models', 'best.pt'))
     ap.add_argument('--games', type=int, default=72)
     ap.add_argument('--workers', type=int, default=12)
+    ap.add_argument('--legend', default='', help="p1 always plays this legend's deck (e.g. Lillia)")
     a = ap.parse_args()
     out = []
-    with Pool(a.workers, initializer=_init, initargs=(a.model,)) as pool:
+    with Pool(a.workers, initializer=_init, initargs=(a.model, a.legend)) as pool:
         for k, g in enumerate(pool.imap_unordered(_game, range(a.games)), 1):
             out.append(g)
             print(f'[{k}/{a.games}] {g["decks"][0]} vs {g["decks"][1]}: {g["winner"]} T{g["turn"]} ({g["sec"]:.0f}s) '
