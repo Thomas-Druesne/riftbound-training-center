@@ -4,17 +4,13 @@
 # reports/ai-tuning-<profile>.md if the test suite still passes. Render redeploys on the push.
 name: AI tuning
 
+# Stopped on 2026-12-18 at the owner's request (nightly runs and failure e-mails): manual runs only.
 on:
-  schedule:
-    - cron: '0 1 * * *'
   workflow_dispatch:
     inputs:
       minutes:
         description: 'Minutes of tuning per profile'
         default: '300'
-  push:
-    branches: [main]
-    paths: ['tune.js', '.github/workflows/ai-tuning.yml']
 
 permissions:
   contents: write
