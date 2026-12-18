@@ -704,3 +704,58 @@ def test_spend_my_buff_abilities():
     g.trigger(s, rv, 'exhausted', H, 0)
     g.runFx(s)
     assert s.pending and s.pending.kind == 'mode' and len(s.pending.opts) == 1, 'no buff: only "Buff me"'
+
+
+def _resolve(s, H='p1'):
+    for _ in range(8):
+        if s.chain:
+            A(s, type='chainPass', seat=other(H)) or A(s, type='chainResolve', seat=H)
+
+
+def test_nasus_new_cards():
+    """The cards of the user's 18 Dec Nasus list: En Garde, Lonely Poro, Siphoning Strike, Tomb-Raider Barbara."""
+    s = mk()
+    H, Ai = 'p1', 'p2'
+    _bare(s)
+    for n in ('En Garde', 'Lonely Poro', 'Siphoning Strike', 'Tomb-Raider Barbara', 'Cloth Armor', 'Shipyard Skulker'):
+        s.cd[by(n).id] = by(n)
+    # En Garde: +1, and +1 more when the unit is alone there
+    u = card(s, 'u1', 'Shipyard Skulker', H)
+    s.bfs[0].units[H] = [u]
+    s.players[H].zones.hand.append(card(s, 'eg', 'En Garde', H))
+    m0 = g.hp(s, u)
+    assert A(s, type='play', seat=H, iid='eg', targets=['u1']) is None
+    _resolve(s)
+    assert g.hp(s, u) == m0 + 2, f'En Garde on a lone unit: +2 (got {g.hp(s, u) - m0})'
+    # Siphoning Strike: 4 damage to a unit at a battlefield (7 with 7 runes); a kill channels 1 rune exhausted
+    e = card(s, 'e1', 'Shipyard Skulker', Ai)
+    s.bfs[0].units[Ai] = [e]
+    s.players[H].zones.hand.append(card(s, 'ss', 'Siphoning Strike', H))
+    runes0 = len(s.players[H].zones.runes)
+    assert A(s, type='play', seat=H, iid='ss', targets=['e1']) is None
+    _resolve(s)
+    assert 'e1' in [c.iid for c in s.players[Ai].zones.trash], 'Siphoning Strike kills a 3 Might unit'
+    assert len(s.players[H].zones.runes) == runes0 + 1, 'the kill channels a rune'
+    # Lonely Poro: dies alone, its owner draws 1
+    lp = card(s, 'lp', 'Lonely Poro', Ai)
+    s.bfs[1].units[Ai] = [lp]
+    hand0 = len(s.players[Ai].zones.hand)
+    s.players[H].pool = O(e=10, p=['any'] * 6)
+    s.players[H].zones.hand.append(card(s, 'ss2', 'Siphoning Strike', H))
+    assert A(s, type='play', seat=H, iid='ss2', targets=['lp']) is None
+    _resolve(s)
+    assert len(s.players[Ai].zones.hand) == hand0 + 1, 'Lonely Poro died alone: draw 1'
+    # Tomb-Raider Barbara: with 7+ runes, kills an enemy gear
+    gr = card(s, 'gr', 'Cloth Armor', Ai)
+    s.players[Ai].zones.base = [gr]
+    z = s.players[H].zones
+    while len(z.runes) < 7 and z.runeDeck:
+        z.runes.append(z.runeDeck.pop())
+    s.players[H].pool = O(e=10, p=['any'] * 6)
+    z.hand.append(card(s, 'tb', 'Tomb-Raider Barbara', H))
+    assert A(s, type='play', seat=H, iid='tb') is None
+    _resolve(s)
+    for _ in range(4):
+        if s.pending and s.pending.to == H:
+            A(s, type='resolve', seat=H, iids=['gr'])
+    assert 'gr' in [c.iid for c in s.players[Ai].zones.trash], 'Barbara kills the enemy gear'
