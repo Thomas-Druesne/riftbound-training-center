@@ -453,7 +453,9 @@ function phaseAttack(s, me, level) {
 function movesToActs(s, me, moves) {
   const acts = [];
   const byBf = {};
-  for (const mv of moves) if (mv.to === 'base') acts.push({ type: 'move', iid: mv.iid, to: { zone: 'base', p: me }, quiet: true }); else (byBf[mv.to] = byBf[mv.to] || []).push(mv.iid);
+  // Vilemaw's Lair: units can't go back to base from there
+  const stuck = id => s.bfs.some(b => b.card && G.cd(s, b.card).name === "Vilemaw's Lair" && b.units[me].some(u => u.iid === id));
+  for (const mv of moves) if (mv.to === 'base') { if (!stuck(mv.iid)) acts.push({ type: 'move', iid: mv.iid, to: { zone: 'base', p: me }, quiet: true }); } else (byBf[mv.to] = byBf[mv.to] || []).push(mv.iid);
   const contested = i => s.bfs[i].units[other(me)].length > 0;
   const order = Object.keys(byBf).sort((a, b) => contested(a) - contested(b));
   let fights = 0;

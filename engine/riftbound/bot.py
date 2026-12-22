@@ -784,6 +784,8 @@ def movesToActs(s, me, moves):
     byBf = {}
     for mv in moves:
         if mv.to == 'base':
+            if any(b.card and G.cd(s, b.card).name == "Vilemaw's Lair" and any(u.iid == mv.iid for u in b.units[me]) for b in s.bfs):
+                continue  # units can't go back to base from there
             acts.append(O(type='move', iid=mv.iid, to=O(zone='base', p=me), quiet=True))
         else:
             byBf.setdefault(mv.to, []).append(mv.iid)

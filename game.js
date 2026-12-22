@@ -896,6 +896,18 @@ function deathWatch(s) {
   for (const p of SEATS) if (auto(s, p)) for (const c of unitsOf(s, p)) if ((c.dmg || 0) > 0 && c.dmg >= lethal(s, c)) { const f = find(s, c.iid); if (f) { kill(s, f); any = true; } }
   if (any) syncCtrl(s);
 }
+// a prompt that nothing on the board can answer any more is dropped (Demacian Illuminators: every unit that could take
+// the buff died in the same fight)
+function staleWatch(s) {
+  for (let q; (q = s.pending) && ['buff', 'sacrifice', 'target'].includes(q.kind);) {
+    const live = id => { const f = find(s, id); return !!f && !['trash', 'hand', 'main', 'banish', 'runeDeck'].includes(f.zone); };
+    const ok = q.kind === 'target' ? q.opts.some(live)
+      : (q.kind === 'sacrifice' && q.bf != null ? s.bfs[q.bf].units[q.to] : unitsOf(s, q.to)).some(u => q.kind === 'sacrifice' ? cd(s, u).type === 'Unit' : (!q.opts || q.opts.includes(u.iid)) && u.iid !== q.exclude && (!q.exOnly || u.ex));
+    if (ok) return;
+    log(s, `${q.card} : plus aucun choix possible.`);
+    s.pending = null; runFx(s);
+  }
+}
 function mightyWatch(s) {
   const was = s.mighty || (s.mighty = {});
   for (const p of SEATS) {
@@ -2390,7 +2402,7 @@ function apply(s, a) {
   snapshot(s, who);
   const err = act(s, a, who);
   if (err) { if (!s.nohist) s.history.pop(); }
-  else { deathWatch(s); mightyWatch(s); exWatch(s); attWatch(s); revealWatch(s); s.rev++; }
+  else { deathWatch(s); staleWatch(s); mightyWatch(s); exWatch(s); attWatch(s); revealWatch(s); s.rev++; }
   return err;
 }
 
@@ -3083,7 +3095,7 @@ function act(s, a, who) {
         if (q.then === 'store') s.fxStore = cd(s, picked[0]).energy || 0; // Get Excited!
       } else {
         const f = find(s, ids[0]);
-        if (!f || !(f.zone === 'base' || f.zone === 'bf') || f.c.owner !== q.to) return 'Choisissez une de vos unités';
+        if (!f || !(f.zone === 'base' || f.zone === 'bf') || f.p !== q.to) return 'Choisissez une de vos unités';
         if (q.kind === 'buff') { if (q.opts && !q.opts.includes(f.c.iid)) return 'Choisissez une autre unité'; if (f.c.iid === q.exclude) return 'Choisissez une autre unité'; if (q.exOnly && !f.c.ex) return 'Choisissez une unité épuisée'; buff(s, f.c); }
         else { if (q.bf != null && !(f.zone === 'bf' && f.bf === q.bf)) return 'Choisissez une unité sur ce champ de bataille'; kill(s, f); syncCtrl(s); }
       }

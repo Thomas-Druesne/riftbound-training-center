@@ -1854,6 +1854,25 @@ def deathWatch(s):
         syncCtrl(s)
 
 
+def staleWatch(s):
+    """a prompt that nothing on the board can answer any more is dropped (Demacian Illuminators: every unit that could take
+    the buff died in the same fight)"""
+    while s.pending and s.pending.kind in ('buff', 'sacrifice', 'target'):
+        q = s.pending
+        if q.kind == 'target':
+            fs = [find(s, i) for i in q.opts]
+            ok = any(f and f.zone not in ('trash', 'hand', 'main', 'banish', 'runeDeck') for f in fs)
+        elif q.kind == 'sacrifice':
+            ok = any(cd(s, u).type == 'Unit' for u in (s.bfs[q.bf].units[q.to] if q.bf is not None else unitsOf(s, q.to)))
+        else:
+            ok = any((not q.opts or inc(q.opts, u.iid)) and u.iid != q.exclude and (not q.exOnly or u.ex) for u in unitsOf(s, q.to))
+        if ok:
+            return
+        log(s, f'{S(q.card)} : plus aucun choix possible.')
+        s.pending = None
+        runFx(s)
+
+
 def mightyWatch(s):
     was = ens(s, 'mighty')
     for p in SEATS:
@@ -5479,6 +5498,7 @@ def apply(s, a):
             s.history.pop()
     else:
         deathWatch(s)
+        staleWatch(s)
         mightyWatch(s)
         exWatch(s)
         attWatch(s)
@@ -6867,7 +6887,7 @@ def _act_resolve(s, a, who, W):
             s.fxStore = cd(s, picked[0]).energy or 0
     else:
         f = find(s, ids[0])
-        if not f or f.zone not in ('base', 'bf') or f.c.owner != q.to:
+        if not f or f.zone not in ('base', 'bf') or f.p != q.to:
             return 'Choisissez une de vos unités'
         if q.kind == 'buff':
             if q.opts and not inc(q.opts, f.c.iid):

@@ -527,3 +527,14 @@ def test_promising_future_each_player_chooses_and_pays_power():
         t.answer(yes=False)
     t.answer(mine)
     assert t.zone(mine) == 'base'
+
+
+def test_prompt_nobody_can_answer_is_dropped():
+    t = T()
+    a, foe = t.put(plain(), 0), t.put(plain(), 1, t.O)
+    t.s.pending = O(kind='buff', to=t.P, n=1, by=t.P, card='Demacian Illuminators', exclude=None, exOnly=False, opts=[a.iid])
+    g.staleWatch(t.s)
+    assert t.s.pending, 'the unit is still there'
+    g.kill(t.s, g.find(t.s, a.iid))
+    g.staleWatch(t.s)
+    assert not t.s.pending
