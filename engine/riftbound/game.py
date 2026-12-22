@@ -379,7 +379,7 @@ def champKw(s, c, k):
     if not p or not s.players.get(p):
         return
     if c.tdf is not None and c.tdf == s.turn:
-        k.deflect += 2
+        k.deflect += c.tdn or 2
     if isToken(s, c) and d.type == 'Unit' and onBoardNamed(s, p, 'Lillia, Protector of Dreams'):
         k.tank = True
     if inc(d.tags or [], 'Mech') and onBoardNamed(s, p, 'Rumble, Hotheaded'):
@@ -415,8 +415,21 @@ def champKw(s, c, k):
         k.last = True
 
 
+def oneOther(s, c, p):
+    """at a battlefield with exactly one other unit you control"""
+    b = bfOf(s, c)
+    return b >= 0 and len([u for u in s.bfs[b].units[p] if u is not c and cd(s, u).type == 'Unit']) == 1
+
+
 def cardMight(s, c, d, p):
     n = 0
+    hh = len([g for g in gearOn(s, c) if cd(s, g).name == 'Hand Hammer'])
+    if hh and oneOther(s, c, p):
+        n += 2 * hh
+    if d.name == 'Spiderling':
+        b0 = bfOf(s, c)
+        if b0 >= 0:
+            n += len([u for u in s.bfs[b0].units[p] if u is not c and cd(s, u).name == d.name])
     if (c.buff or 0) > 0 and d.name == 'Wizened Elder':
         n += 1
     if d.name == 'Trusty Ramhound':
@@ -454,6 +467,10 @@ def cardMight(s, c, d, p):
 
 
 def cardKw(s, c, k, d, p):
+    if d.name == 'Disciple of Shen' and not oneOther(s, c, p):  # its [Shield 3] is conditional
+        k.shield -= 3
+    if d.name == 'Sacred Protector' and not oneOther(s, c, p):
+        k.noDmg = True
     if (c.buff or 0) > 0:
         if d.name == 'Bilgewater Bully':
             k.ganking = True
@@ -783,7 +800,15 @@ def kill(s, f):
             r.ex = True
         if k:
             log(s, f'{seatName(s, dc.p)} canalise 1 rune épuisée (Siphoning Strike).')
+    dg = f.c.deathGold
+    f.c.pop('deathGold', None)
+    f.c.pop('winXp', None)
+    if dg and dg.turn == s.turn:
+        makeTokens(s, dg.p, O(name='Gold', n=1, ex=True), None, 'Deadly Flourish')
+    gearBf = cd(s, f.c).type == 'Gear' and f.p and not isToken(s, f.c) and (f.zone == 'bfgear' or (f.c.att and (find(s, f.c.att) or _EMPTY).get('zone') == 'bf'))  # Battlefield Armorer
     splice(f.arr, f.i, 1)
+    worn = gearOn(s, f.c) if cd(s, f.c).type == 'Unit' else []  # its Equipment's [Deathknell] is its own (Sacred Shears)
+    f.c.diedEmp = bool(f.c.emp)
     detach(s, f.c)
     if f.c.smite is not None and f.c.smite == s.turn and cd(s, f.c).type == 'Unit':
         f.c.pop('smite', None)
@@ -795,13 +820,19 @@ def kill(s, f):
         return
     toTrash(s, f.c)
     log(s, f'☠ {name(s, f.c)} est détruit.')
+    if gearBf:
+        for u in [u for u in unitsOf(s, f.p) if cd(s, u).name == 'Battlefield Armorer']:
+            fxq(s).append(O(who='self', kind='may', text=f'Payer 1 énergie pour reprendre {name(s, f.c)} en main ?', pay=O(e=1, p=[]), fx=[O(who='self', kind='trashHand')], by=f.p, card='Battlefield Armorer', src=u.iid, ctxIid=f.c.iid))
     if f.p and cd(s, f.c).type == 'Unit' and f.zone in ('bf', 'base'):
         legendTrigger(s, other(f.p), 'enemyDies')
     at = f.bf if f.bf is not None else None
     own = f.p or f.c.owner
     twice = 1 + (1 if any(cd(s, u).name == 'Karthus, Eternal' for u in mineOnBoard(s, own)) else 0) + (1 if at is not None and any(cd(s, g).name == 'Detonation Amplifier' for g in gearAt(s, at, own)) else 0)
     for i in range(twice):
-        trigger(s, f.c, 'deathknell', own, at)
+        if not (cd(s, f.c).type == 'Gear' and '[Equip]' in (cd(s, f.c).text or '')):
+            trigger(s, f.c, 'deathknell', own, at)
+        for g in worn:
+            trigger(s, g, 'deathknell', own, at)
     if s.fighting is not None and f.zone == 'bf':
         trigger(s, f.c, 'dieCombat', own, at)
     if wasSt and at is not None and f.p:
@@ -1204,6 +1235,11 @@ def mayCond(s, p, e):
         return e.bfAt is not None and any('[Deploy]' in (cd(s, g).text or '') for g in gearAt(s, e.bfAt, p))
     if k == 'wasOpen':
         return bool(e.wasOpen)
+    if k == 'readyEnemyHere':
+        return e.bfAt is not None and bool(bfx) and any(cd(s, c).type == 'Unit' and not c.ex for c in bfx.units[other(p)])
+    if k == 'chose1':
+        kk = (s.chose or _EMPTY).get(p)
+        return bool(kk) and kk.turn == s.turn
     if k == 'selfAtBf':
         f = e.src and find(s, e.src)
         return bool(f) and f.zone == 'bf'
@@ -1234,7 +1270,7 @@ def trigger(s, c, ev, p, bf=None, ctx=None):
         return
     if (ev == 'hold' or ev == 'conquer') and not ctx.sky and d.type == 'Unit' and any(cd(s, g).name == 'Skyfall of Areion' for g in gearOn(s, c)):
         trigger(s, c, 'conquer' if ev == 'hold' else 'hold', p, bf, O(ctx, sky=True))
-    fx = [e for e in R.triggerFx(d, ev) if not (e.needEmp and not c.emp) and not (e.needLv and xp < e.needLv)]
+    fx = [e for e in R.triggerFx(d, ev) if not (e.needEmp and not c.emp and not (ev == 'deathknell' and c.diedEmp)) and not (e.needLv and xp < e.needLv)]
     if not len(fx):
         return
     alone = O(alone=c.diedAlone) if (ev == 'deathknell' and c.diedAlone is not None) else O()
@@ -1319,6 +1355,13 @@ def makeTokens(s, p, e, bf, why=None):
     if unit:
         unitsEv(s, p, 'playToken')
     return e.n
+
+
+def buffSpent(s, p, n):
+    """buffs p spent: Fae Dragon plays a Gold for each"""
+    k = n * len([u for u in unitsOf(s, p) if cd(s, u).name == 'Fae Dragon'])
+    if k:
+        makeTokens(s, p, O(name='Gold', n=k, ex=True), None, 'Fae Dragon')
 
 
 def buff(s, c):
@@ -1524,7 +1567,20 @@ def jhinBanish(s, c):
 
 
 ABILITY_IF = O(playedEquip='Utilisable seulement si vous avez joué un équipement ce tour.', playedCard='Legion : jouez d’abord une carte ce tour.',
+               selfAtBf='Utilisable seulement sur un champ de bataille.', chose1='Utilisable après avoir choisi une unité ennemie ce tour.',
                chose2='Utilisable après avoir choisi deux fois des unités ou équipements ennemis ce tour.', myTurn='Utilisable seulement pendant votre tour.')
+
+
+def canPayFx(s, p, c, ab):
+    """the first effect of a payFx ability is its cost: is there something to pay it with?"""
+    e = ab.fx[0]
+    z = s.players[p].zones
+    F = e.filter or _EMPTY
+    if e.kind == 'target':
+        return len(candidates(s, p, O(e, src=c.iid))) > 0
+    if e.kind == 'recycleTrash':
+        return len(z.trash) >= e.n
+    return any(not F.get('types') or inc(F.types, cd(s, x).type) for x in z[e['from']])
 
 
 def abilityBlocked(s, p, c, ab):
@@ -1532,7 +1588,9 @@ def abilityBlocked(s, p, c, ab):
         return 'Il faut être Empowered.'
     if ab.notEmp and c.emp:
         return 'Déjà Empowered.'
-    if ab.useIf and not mayCond(s, p, O(cond=ab.useIf)):
+    if ab.payFx and not canPayFx(s, p, c, ab):
+        return 'Rien ne peut payer le coût de cette capacité.'
+    if ab.useIf and not mayCond(s, p, O(cond=ab.useIf, src=c.iid)):
         return ABILITY_IF.get(ab.useIf) or 'Condition non remplie.'
     return None
 
@@ -1727,13 +1785,17 @@ def _fx_counter(s, e, to, T):
         s.silence = O(p=t.cb.by, turn=s.turn)
     s.chain.pop()
     t.pop('cb', None)
-    toTrash(s, t)
-    log(s, f"{name(s, t)} est contré ({S(e.card)}){f' : {seatName(s, s.silence.p)} ne peut plus jouer de sorts ce tour' if e.silence else ''}.")
+    if e.toHand:
+        t.rev = True
+        s.players[t.owner].zones.hand.append(t)
+    else:
+        toTrash(s, t)
+    log(s, f"{name(s, t)} est contré{' et retourne en main' if e.toHand else ''} ({S(e.card)}){f' : {seatName(s, s.silence.p)} ne peut plus jouer de sorts ce tour' if e.silence else ''}.")
 
 
 @fx('target')
 def _fx_target(s, e, to, T):
-    opts = [i for i in candidates(s, to, e) if not deflectBlocked(s, to, i, e.src) and not (e.op in ('duel', 'deathgrip') and i == s.fxMark)]
+    opts = [i for i in candidates(s, to, e) if (e.noDefl or not deflectBlocked(s, to, i, e.src)) and not (e.op in ('duel', 'deathgrip') and i == s.fxMark)]
     hit = (s.fxHit or _EMPTY).get(S(e.src) + '#' + S(e.grp or 0))
     if hit and e.distinct:
         opts = [i for i in opts if i not in hit.ids]
@@ -1883,6 +1945,7 @@ def _fx_wheel(s, e, to, T):
         del h[:]
         for c in xs:
             toTrash(s, c)
+        discarded(s, p, xs)
         draw(s, p, e.n)
     log(s, f'Chaque joueur défausse sa main et pioche {S(e.n)} ({S(e.card)}).')
 
@@ -1996,6 +2059,71 @@ def _fx_buffHere(s, e, to, T):
         src = (s.bfs[me.bf].units.p1 + s.bfs[me.bf].units.p2) if e.all else s.bfs[me.bf].units[to]
         for u in [u for u in src if (e.all or u is not me.c) and cd(s, u).type == 'Unit']:
             buff(s, u)
+
+
+@fx('enterNext')
+def _fx_enterNext(s, e, to, T):
+    ens(s, 'enterNext')[to] = s.turn
+    log(s, f'La prochaine unité que {T} joue ce tour arrive prête ({S(e.card)}).')
+
+
+@fx('fanfare')
+def _fx_fanfare(s, e, to, T):
+    f = s.fanfare
+    s.fanfare = O(p=to, turn=s.turn, n=(f.n if (f and f.p == to and f.turn == s.turn) else 0) + e.n)
+    log(s, f'{T} piochera 1 pour chacune des {S(e.n)} prochaines unités jouées ce tour ({S(e.card)}).')
+
+
+@fx('healHere')
+def _fx_healHere(s, e, to, T):
+    b = idx(s.bfs, e.bfAt) if e.bfAt is not None else None
+    if b:
+        for u in b.units[to]:
+            u.dmg = 0
+        log(s, f'Les unités de {T} ici sont soignées ({S(e.card)}).')
+
+
+@fx('trashHand')
+def _fx_trashHand(s, e, to, T):
+    f = e.ctxIid and find(s, e.ctxIid)
+    if f and f.zone == 'trash':
+        splice(f.arr, f.i, 1)
+        f.c.rev = True
+        s.players[f.c.owner].zones.hand.append(f.c)
+        log(s, f'{name(s, f.c)} revient dans la main de son propriétaire ({S(e.card)}).')
+
+
+def _convCost(to, n):
+    return O(e=0, p=[None] * n) if to == 'e' else O(e=n, p=[])
+
+
+@fx('convert')
+def _fx_convert(s, e, to, T):
+    """Hextech Anomaly (Power into Energy), Ancient Henge (Energy into Power): any amount"""
+    pool = s.players[to].pool or new_pool()
+    opts = []
+    n = 1
+    while n <= 12 and R.planCost(runesOf(s, to), pool, _convCost(e.to, n)):
+        opts.append(O(label=f'{n} puissance → {n} énergie' if e.to == 'e' else f'{n} énergie → {n} puissance', fx=[O(who='self', kind='convertN', n=n, to=e.to)]))
+        n += 1
+    if not opts:
+        log(s, f'{S(e.card)} : {T} n’a rien à convertir.')
+        return
+    s.fxQueue.insert(0, O(e, kind='mode', n=1, opts=opts))
+
+
+@fx('convertN')
+def _fx_convertN(s, e, to, T):
+    if not charge(s, to, _convCost(e.to, e.n)):
+        return
+    pl = s.players[to]
+    if not pl.pool:
+        pl.pool = new_pool()
+    if e.to == 'e':
+        pl.pool.e += e.n
+    else:
+        pl.pool.p.extend(['any'] * e.n)
+    log(s, f"{T} ajoute {S(e.n)} {'énergie' if e.to == 'e' else 'puissance'} à sa réserve ({S(e.card)}).")
 
 
 @fx('namiNext')
@@ -2253,7 +2381,7 @@ def _fx_pick(s, e, to, T):
     if frm == 'top' and nocturne(s, to, _top(s.players[to].zones.main, e.n), e):
         return
     z = s.players[to].zones
-    src = s.players[other(to)].zones.hand if frm == 'oppHand' else s.players[other(to)].zones.trash if frm == 'oppTrash' else \
+    src = s.players[other(to)].zones.hand if frm == 'oppHand' else s.players[other(to)].zones.trash if frm == 'oppTrash' else z.trash + s.players[other(to)].zones.trash if frm == 'anyTrash' else \
         _top(z.main, e.n) if frm == 'top' else z.hand if frm == 'hand' else z.banish if frm == 'banish' else z.trash
     pool = [c for c in src if c.iid != e.src]
     F = e.filter or O()
@@ -2275,7 +2403,7 @@ def _fx_pick(s, e, to, T):
         d = cd(s, c)
         lk = s.lastKill
         return afford(c) and (e.any or frm == 'oppHand' or d.type in ('Unit', 'Gear', 'Spell')) and (not F.notTypes or not inc(F.notTypes, d.type)) and \
-            (not F.ltStored or (d.might or 0) < (s.fxStore or 0)) and (not F.dom or inc(d.domain or [], F.dom)) and \
+            (not F.ltStored or (d.might or 0) < (s.fxStore or 0)) and (not F.dom or inc(d.domain or [], F.dom)) and (not F.get('equip') or '[Equip]' in (d.text or '')) and \
             (F.maxMightKilled is None or (d.might or 0) <= ((lk or _EMPTY).get('m') or 0) + F.maxMightKilled) and (not F.hidden or R.kw(d.text).hidden) and \
             (not F.ltPts or (d.energy or 0) < s.players[to].score) and (not F.types or inc(F.types, d.type)) and (F.maxE is None or (d.energy or 0) <= F.maxE) and \
             (F.maxP is None or (d.power or 0) <= F.maxP) and (F.minE is None or (d.energy or 0) >= F.minE) and (not F.tags or any(inc(d.tags or [], t) for t in F.tags)) and \
@@ -3204,6 +3332,7 @@ def _fx_spendBuff(s, e, to, T):
         return
     c.buff = 0
     log(s, f'{T} dépense le buff de {name(s, c)} ({S(e.card)}).')
+    buffSpent(s, to, 1)
 
 
 @fx('predict')
@@ -3239,6 +3368,8 @@ def _fx_buff(s, e, to, T):
 def _fx_discard(s, e, to, T):
     hand = s.players[to].zones.hand
     if not len(hand):
+        if e.then == 'store':
+            s.fxStore = 0
         return
     if len(hand) <= e.n:
         all_ = hand[:]
@@ -3249,7 +3380,11 @@ def _fx_discard(s, e, to, T):
         discarded(s, to, all_)
         if e.then == 'hwei':
             hwei(s, to, all_[0], e)
+        if e.then == 'store':
+            s.fxStore = cd(s, all_[0]).energy or 0
         return
+    if e.then == 'store':
+        s.fxStore = 0
     s.pending = O(kind='discard', to=to, n=e.n, by=e.by, card=e.card, then=e.then, src=e.src)
     log(s, f"{T} doit défausser {S(e.n)} carte{'s' if e.n > 1 else ''} ({S(e.card)}).")
 
@@ -3279,6 +3414,16 @@ def hiddenHere(s, e):
 
 
 _NO_ENEMY = re.compile(r"can't be chosen by enemy spells and abilities", re.I)
+
+
+def focusOk(s, p, c, where, bf, dom):
+    """Decree of Focus: in combat with an enemy unit of that domain, or being chosen by an enemy spell of that domain"""
+    def of(x):
+        return inc(cd(s, x).domain or [], dom)
+    sd = s.showdown
+    if where == 'bf' and sd and sd.bf == bf and any(cd(s, u).type == 'Unit' and of(u) for u in s.bfs[bf].units[other(p)]):
+        return True
+    return any(x.cb and x.cb.by != p and of(x) and inc(x.cb.targets or [], c.iid) for x in (s.chain or []))
 
 
 def candidates(s, p, e):
@@ -3319,6 +3464,16 @@ def candidates(s, p, e):
             return
         if e.exOnly and not c.ex:
             return
+        if e.readyOnly and c.ex:
+            return
+        if e.minM is not None and not (d.type == 'Unit' and hp(s, c) >= e.minM):
+            return
+        if e.onMark and c.iid != s.fxMark:
+            return
+        if e.unitAtBf and d.type == 'Unit' and where != 'bf':
+            return
+        if e.focus and not focusOk(s, p, c, where, bf, e.focus):
+            return
         if e.notTag and inc(d.tags or [], e.notTag):
             return
         if e.named and d.name != e.named:
@@ -3353,7 +3508,7 @@ def candidates(s, p, e):
             return
         if e.max is not None and hp(s, c) > e.max:
             return
-        if e.maxE is not None and (d.energy or 0) > e.maxE:
+        if e.maxE is not None and (d.energy or 0) > (SRC_N.srcMight(s, (find(s, e.src) or _EMPTY).get('c')) if e.maxE == 'srcMight' else e.maxE):
             return
         if e.dom and not inc(d.domain or [], e.dom):
             return
@@ -3371,7 +3526,7 @@ def candidates(s, p, e):
     return out
 
 
-_IGNORE_DEFLECT = re.compile(r'Ignore [Deflect]', re.I)  # (sic: a character class, as in game.js)
+_IGNORE_DEFLECT = re.compile(r'Ignore \[Deflect\]', re.I)
 
 
 def deflectCost(s, p, iid, src):
@@ -3417,6 +3572,7 @@ def locOf(s, iid):
 
 
 SRC_N = O(
+    srcShield=lambda s, me, c=None: (kwOf(s, me).shield or 0) + (me.ts or 0) if me else 0,
     srcMight=lambda s, me, c=None: hp(s, me) if me else 0,
     srcAssault=lambda s, me, c=None: kwOf(s, me).assault + (me.ta or 0) if me else 0,
     perEquip2=lambda s, me, c=None: 2 * len([g for g in gearOn(s, me) if '[Equip]' in (cd(s, g).text or '')]) if me else 0,
@@ -3451,7 +3607,8 @@ def applyTarget(s, e, iid, p):
             h = fh[k] = O(ids=[], loc=locOf(s, iid))
         h.ids.append(iid)
         ens(h, 'locs', list).append(locOf(s, iid))
-    payDeflect(s, p, iid, e.src)
+    if not e.noDefl:
+        payDeflect(s, p, iid, e.src)
     f = find(s, iid)
     if not f:
         return
@@ -3461,6 +3618,7 @@ def applyTarget(s, e, iid, p):
     elif e.src and not e.self and f.p == p and cd(s, f.c).type == 'Unit' and e.op not in ('kill', 'hand', 'deck'):  # "me" is not a choice
         legendTrigger(s, p, 'chooseFriendly', O(iid=f.c.iid))
         trigger(s, f.c, 'chosen', p, bfIdx(s, f.c))  # "When you choose me" (Irelia, Fervent)
+        unitsEv(s, p, 'chooseFriendly')
     if e.src and f.p == p and f.zone == 'bf' and cd(s, f.c).type == 'Unit' and bfName(s, f.bf) == 'The Dreaming Tree' and ens(s, 'dream').get(p) != s.turn and \
             any(x.name == e.card and x.type == 'Spell' for x in s.cd.values()):
         s.dream[p] = s.turn
@@ -3471,6 +3629,8 @@ def applyTarget(s, e, iid, p):
     if e.spell and f.p == p and cd(s, c).name == 'Jae Medarda':
         k = draw(s, p, 1)
         log(s, f'{seatName(s, p)} pioche {S(k)} (Jae Medarda).')
+    if e.src and f.p and f.p != p and e.op in ('moveTo', 'recall', 'swapPlaces', 'demonShade') and any(cd(s, g).name == 'Jagged Cutlass' for g in gearOn(s, c)):
+        return log(s, f'{N} ne peut pas être déplacé (Jagged Cutlass){src}.')
     if e.setMark:
         s.fxMark = iid
     if e.n == 'marked':
@@ -3514,9 +3674,11 @@ def applyTarget(s, e, iid, p):
     op = e.op
     if op == 'dmg':
         atk = e.nAttacking and f.zone == 'bf' and s.showdown and s.showdown.bf == f.bf and s.showdown.att == f.p
-        n = (e.nAttacking if atk else e.n7 if (e.n7 and len(runesOf(s, p)) >= 7) else e.n) + bonusDmg(s, p, c) + (e.tome or 0)
+        n = (e.nAttacking if atk else e.n7 if (e.n7 and len(runesOf(s, p)) >= 7) else e.n) + (0 if e.noBonus else bonusDmg(s, p, c)) + (e.tome or 0)
         if e.smite:
             c.smite = s.turn
+        if e.deathGold:
+            c.deathGold = O(p=p, turn=s.turn)
         hurt(s, c, n)
         if e.deathChannel:
             c.deathCh = O(p=p, turn=s.turn)
@@ -3573,12 +3735,16 @@ def applyTarget(s, e, iid, p):
         c.tb = (c.tb or 0) + n
         if e.tank:
             c.tt = True
+        if e.winXp:
+            c.winXp = O(p=p, turn=s.turn, n=e.winXp)
         e = O(e, n=n)
         log(s, f"{N} gagne {'+' if e.n > 0 else ''}{S(e.n)} force ce tour{src}.")
     elif op == 'ready':
         if c.ex and f.p == p:
             haven(s, p, c)
         c.ex = False
+        if e.assault:
+            c.ta = (c.ta or 0) + e.assault
         if e.noMove:
             c.noMove = s.turn
         log(s, f"{N} est redressé{' (il ne peut pas se déplacer ce tour)' if e.noMove else ''}{src}.")
@@ -3600,10 +3766,40 @@ def applyTarget(s, e, iid, p):
         c.tb = (c.tb or 0) + n
         if e.dominus:
             c.dom = s.turn
+        if e.tmp:
+            c.tmpT = True
         log(s, f"La force de {N} est doublée ce tour (+{S(n)}){' et il gagne « 2 puissance : redressez-moi »' if e.dominus else ''}{src}.")
     elif op == 'mark':
         s.fxMark = c.iid
         return
+    elif op == 'exMark':  # a cost: exhaust a friendly unit
+        c.ex = True
+        s.fxMark = c.iid
+        log(s, f'{N} est épuisé{src}.')
+        return
+    elif op == 'buffOr2':
+        if (c.buff or 0) > 0:
+            c.tb = (c.tb or 0) + 2
+            log(s, f'{N} gagne +2 force ce tour{src}.')
+        else:
+            buff(s, c)
+    elif op == 'katoGive':  # Kato the Arm: my keywords and my Might
+        me = e.src and find(s, e.src)
+        if not me or me.c is c:
+            return
+        k = kwOf(s, me.c)
+        m = hp(s, me.c)
+        c.tb = (c.tb or 0) + m
+        c.ta = (c.ta or 0) + k.assault + (me.c.ta or 0)
+        c.ts = (c.ts or 0) + k.shield + (me.c.ts or 0)
+        if k.tank or me.c.tt:
+            c.tt = True
+        if k.ganking:
+            c.tg = True
+        if k.deflect:
+            c.tdf = s.turn
+            c.tdn = k.deflect
+        log(s, f'{N} gagne les mots-clés de {name(s, me.c)} et +{S(m)} force ce tour{src}.')
     elif op == 'prevent':
         c.prevent = s.turn
         c.preventN = e.amount or 0
@@ -3861,6 +4057,7 @@ def applyTarget(s, e, iid, p):
         log(s, f"{N} {'devient' if c.emp else 'n’est plus'} Empowered ce tour{src}.")
     elif op == 'kwTurn' and e.kwk == 'deflect':
         c.tdf = s.turn
+        c.pop('tdn', None)
         log(s, f'{N} gagne [Deflect 2] ce tour{src}.')
     elif op == 'kwTurn':
         c.tg = True
@@ -3910,7 +4107,7 @@ def applyTarget(s, e, iid, p):
         if e.buffFirst:
             buff(s, c)
         mk_ = e.to == 'atMark' and s.fxMark and find(s, s.fxMark)
-        if e.to == 'atMark' and not (mk_ and mk_.zone == 'bf'):
+        if e.to == 'atMark' and not (mk_ and mk_.zone in ('bf', 'base')):
             return
         mine = [i for i in range(len(s.bfs)) if any(cd(s, u).type == 'Unit' for u in s.bfs[i].units[p])] if e.toMine else \
             [i for i in range(len(s.bfs)) if s.bfs[i].ctrl == p and not (f.zone == 'bf' and f.bf == i)] if e.toCtrl else None
@@ -3920,7 +4117,7 @@ def applyTarget(s, e, iid, p):
         if mine is not None and not len(mine):
             return
         if mk_:
-            loc = mk_.bf
+            loc = mk_.bf if mk_.zone == 'bf' else 'base'
         elif mine is not None and len(mine) == 1:
             loc = mine[0]
         elif e.to == 'toggle' and f.zone == 'bf':
@@ -4694,7 +4891,8 @@ def startTurn(s, p):
         ptsScored(s, p)
     ens(s, 'holdPts')[p] = O(turn=s.turn, n=held)
     second = s.turn <= 2 and p != s.first
-    ch = channel(s, p, 3 if (second and not s.players[p].channeledBonus) else 2)
+    chim = any(cd(s, u).name == 'Sandstone Chimera' for b in s.bfs for q in SEATS for u in b.units[q])  # players only channel 1
+    ch = channel(s, p, 1 if chim else 3 if (second and not s.players[p].channeledBonus) else 2)
     if second:
         s.players[p].channeledBonus = True
     d = draw(s, p, 1) if (auto(s, p) and s.riches != p) else 0
@@ -5373,6 +5571,13 @@ def playCard(s, who, a, opt=None):
             if u is not c:
                 trigger(s, u, 'playUnit', p, None)
     radiancePlay(s, p, c, d)
+    if d.type == 'Unit' and (s.enterNext or _EMPTY).get(p) == s.turn:  # Sun Disc
+        s.enterNext.pop(p, None)
+        c.ex = False
+    if d.type == 'Unit' and s.fanfare and s.fanfare.p == p and s.fanfare.turn == s.turn and s.fanfare.n > 0:
+        s.fanfare.n -= 1
+        k3 = draw(s, p, 1)
+        log(s, f'{seatName(s, p)} pioche {S(k3)} (Fanfare).')
     if d.type == 'Unit' and s.namiNext and s.namiNext.p == p and s.namiNext.turn == s.turn:
         s.namiNext = None
         c.ex = False
@@ -5465,6 +5670,7 @@ def altPay(s, p, c, d, alt):
         for u in sorted_([u for u in us if (u.buff or 0) > 0], hp_asc(s))[:n]:
             u.buff = 0
             log(s, f'{seatName(s, p)} dépense le buff de {name(s, u)} (coût additionnel de {S(d.name)}).')
+            buffSpent(s, p, 1)
 
 
 def spellCostMod(s, p, d, a, cost):
@@ -5476,6 +5682,10 @@ def spellCostMod(s, p, d, a, cost):
         for i in range(n):
             x = O(x, e=x.e - 1) if x.e > 0 else O(x, p=x.p[1:])
         return x
+
+    ap = len([u for b in s.bfs for u in b.units[p] if cd(s, u).name == 'Eager Apprentice'])  # "reduced by 1, to a minimum of 1"
+    if ap and cost.e > 1:
+        cost = O(cost, e=max(1, cost.e - ap))
 
     def irelia(i_):
         f = find(s, i_)
@@ -5854,6 +6064,7 @@ def _act_activate(s, a, who, W):
     if ab.spendBuff:
         f.c.buff = 0
         log(s, f'{W} dépense le buff de {name(s, f.c)}.')
+        buffSpent(s, who, 1)
     if ab.once:
         ens(s, 'abUsed')[key] = s.turn
     if d.type == 'Gear':
@@ -6019,9 +6230,11 @@ def _act_resolve(s, a, who, W):
         e = q.fx
         z = s.players[q.to].zones
         W2 = seatName(s, q.to)
+        if e.must and not len(ids):
+            return 'Choisissez une carte'
         s.pending = None
         fr = e.get('from')
-        src = s.players[other(q.to)].zones.hand if fr == 'oppHand' else s.players[other(q.to)].zones.trash if fr == 'oppTrash' else z.main if fr == 'top' else \
+        src = s.players[other(q.to)].zones.hand if fr == 'oppHand' else s.players[other(q.to)].zones.trash if (fr == 'oppTrash' or (fr == 'anyTrash' and not any(x.iid == ids[0] for x in z.trash))) else z.main if fr == 'top' else \
             z.hand if fr == 'hand' else z.banish if fr == 'banish' else z.trash
         c = ffind(src, lambda x: x.iid == ids[0]) if (len(ids) and ids[0]) else None
 
@@ -6047,6 +6260,17 @@ def _act_resolve(s, a, who, W):
             _spl(src, c)
             z.main.append(c)
             log(s, f'{W2} met une carte de sa main sous son deck ({S(q.card)}).')
+        elif th == 'recycleOwn':
+            _spl(src, c)
+            z.main.append(c)
+            log(s, f'{W2} recycle {name(s, c)} ({S(q.card)}).')
+            recycled(s, q.to, 1)
+        elif th == 'banish':
+            _spl(src, c)
+            s.players[c.owner].zones.banish.insert(0, c)
+            log(s, f'{W2} bannit {name(s, c)} ({S(q.card)}).')
+            if c.owner == q.to:
+                legendTrigger(s, q.to, 'banishOwn')
         elif th == 'discardDraw':
             o = c.owner
             _spl(src, c)
@@ -6101,6 +6325,12 @@ def _act_resolve(s, a, who, W):
                 log(s, f'{W2} ne peut pas jouer {name(s, c)} : {err}')
                 if fr == 'top':
                     recycle(None)
+            elif e.attachSrc:
+                g = find(s, c.iid)
+                u = find(s, e.src)
+                if g and u and g.zone == 'base':
+                    g.c.att = u.c.iid
+                    log(s, f'{name(s, g.c)} est attaché à {name(s, u.c)} ({S(q.card)}).')
             elif e.thenEmp and '[Empower]' in (cd(s, c).text or ''):
                 empower(s, q.to, c, q.card)
         runFx(s)
@@ -6196,6 +6426,8 @@ def _act_resolve(s, a, who, W):
         discarded(s, q.to, picked)
         if q.then == 'hwei':
             hwei(s, q.to, picked[0], q)
+        if q.then == 'store':  # Get Excited!
+            s.fxStore = cd(s, picked[0]).energy or 0
     else:
         f = find(s, ids[0])
         if not f or f.zone not in ('base', 'bf') or f.c.owner != q.to:
@@ -6381,6 +6613,8 @@ def _act_fight(s, a, who, W):
         for c in [x for x in bf.units[won] if isU(x)]:
             trigger(s, c, 'winCombat', won, a.bf)
             trigger(s, c, 'firstWin', won, a.bf)
+            if c.winXp and c.winXp.turn == s.turn:
+                fxq(s).append(O(who='self', kind='xp', n=c.winXp.n, by=c.winXp.p, card='Grim Resolve'))
     if any(isU(u) for u in A) and not any(isU(u) for u in D):
         syncCtrl(s)
         conquer(s, a.bf, att, ctrl0 is None)

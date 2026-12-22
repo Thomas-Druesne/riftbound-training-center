@@ -95,7 +95,8 @@ def replay_game(tr, upto=None):
     acts = tr.acts if upto is None else tr.acts[:upto + 1]
     for k, (a, rng, err, dig) in enumerate(acts):
         if a.type == 'start':
-            a = O(type='start', cards=D['cards'], decks=O(p1=D['decks'][a.decks.p1], p2=D['decks'][a.decks.p2]))
+            pick = lambda d: d if isinstance(d, dict) else D['decks'][d]  # record.js --random: the deck itself
+            a = O(type='start', cards=D['cards'], decks=O(p1=pick(a.decks.p1), p2=pick(a.decks.p2)))
         feed = list(rng)
         pos = [0]
 

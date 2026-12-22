@@ -87,6 +87,26 @@ const TARGETED = [
 // Target filters: side enemy|friendly|any, where any|bf|base|combat|attacking, max (Might), dom (domain), opt (may skip).
 const T = (op, o = {}) => ({ kind: 'target', who: 'self', op, n: 0, side: 'any', where: 'any', max: null, ...o });
 const CARD_FX = {
+  'Facebreaker': [T('stun', { side: 'friendly', where: 'bf', setMark: true }), T('stun', { side: 'enemy', where: 'bf', atMark: true })],
+  'Heroic Charge': [T('might', { n: 1, side: 'friendly', setMark: true }), T('stun', { side: 'enemy', where: 'bf', atMark: true })],
+  'Get Excited!': [{ who: 'self', kind: 'discard', n: 1, then: 'store' }, T('dmg', { n: 'stored', where: 'bf' })],
+  'Shakedown': [T('mark', { side: 'enemy' }), { who: 'opp', kind: 'may', ai: false, text: 'Laisser l’adversaire piocher 2 ? Sinon votre unité subit 6 dégâts.', fx: [{ who: 'self', kind: 'draw', n: 2 }], elseFx: [T('dmg', { n: 6, onMark: true, noDefl: true })] }],
+  'Stacked Deck': [{ who: 'self', kind: 'pick', from: 'top', n: 3, any: true, must: true, then: 'hand' }],
+  'Called Shot': [{ who: 'self', kind: 'pick', from: 'top', n: 2, any: true, must: true, then: 'hand' }],
+  'Teemo, Strategist': [{ who: 'self', kind: 'teemoReveal', ifHidden: true }],
+  'Fading Memories': [T('tempo', { unitOrGear: 99, unitAtBf: true })],
+  'Last Stand': [T('double', { side: 'friendly', tmp: true })],
+  'Janna, Savior': [{ who: 'self', kind: 'healHere' }, T('recall', { side: 'enemy', where: 'here', atBf: true })],
+  'Square Up': [T('assault', { n: 4 }), { who: 'self', kind: 'may', text: 'Défausser 1 pour relancer Square Up (Repeat) ?', cond: 'hand', ai: false, fx: [{ who: 'self', kind: 'discard', n: 1 }, T('assault', { n: 4 })] }],
+  'Deadly Flourish': [T('dmg', { n: 3, side: 'enemy', deathGold: true })],
+  'Grim Resolve': [T('might', { n: 3, side: 'friendly', winXp: 2 })],
+  'Abandon': [{ who: 'self', kind: 'counter', toHand: true }, { who: 'self', kind: 'predict', n: 1 }],
+  'Perfect Execution': [T('ready', { assault: 3 })],
+  'Gust Monk': [{ who: 'self', kind: 'pick', from: 'anyTrash', any: true, must: true, then: 'banish', cond: 'paidExtra' }, T('assault', { n: 2, cond: 'paidExtra' })],
+  'Decree of Focus': [T('might', { n: 4, side: 'friendly', focus: 'Fury' })],
+  'Twilight Step': [T('recall', { max: 3, anyLoc: true })],
+  'Fanfare': [{ who: 'self', kind: 'fanfare', n: 3 }],
+  'Scorched Earth': [T('dmg', { n: 1, where: 'bf' }), ...[1, 2, 3, 4].map(() => T('dmg', { n: 1, where: 'bf', sameLoc: true, noBonus: true }))],
   'Avalanche': [{ kind: 'aoeAll', n: 3, scope: 'base', side: 'all' }],
   'Deathgrip': [T('mark', { side: 'friendly' }), T('deathgrip', { side: 'friendly', distinct: true }), { kind: 'draw', n: 1 }], // the unit to kill, the one that gets its Might
   'Back to Back': [T('might', { n: 2, side: 'friendly', distinct: true }), T('might', { n: 2, side: 'friendly', distinct: true })],
@@ -122,7 +142,6 @@ const CARD_FX = {
   'Siphon Power, Viktor': [{ kind: 'bfBuff', friendly: 1, enemy: -1, floor1: true }],
   'Moonfall': [{ kind: 'bfBuff', enemy: -2, mine: true, pull: true }], // + "you may move up to one enemy unit there" first
   "Keeper's Verdict": [T('deck', { side: 'enemy', where: 'bf', ownerTop: true })], // its owner picks the top or the bottom
-  'Last Stand': [T('double', { side: 'friendly' })],
   'Dominus': [T('double', { dominus: true })], // + "Pay 2 Power: Ready me." this turn (action 'dominus')
   'On the Hunt': [{ kind: 'readyAll' }],
   'Raucous Anthem': [{ kind: 'readyAll' }, { kind: 'allMight', n: 3 }],
@@ -133,19 +152,15 @@ const CARD_FX = {
   'Ride the Wind': [T('moveTo', { side: 'friendly', ready: true })],
   'Hunker Down': [T('ready', { side: 'friendly', noMove: true }), { kind: 'draw', n: 1 }], // "It can't move this turn."
   'Right of Conquest': [{ kind: 'draw', n: 1, per: 'bfCtrl' }],
-  'Scorched Earth': [T('dmg', { n: 5, where: 'bf' })],
   'Show of Strength': [{ kind: 'draw', n: 0, per: 'mighty' }],
   'Singularity': [T('dmg', { n: 6, opt: true, distinct: true }), T('dmg', { n: 6, opt: true, distinct: true })],
   'Star-Crossed': [T('hand', { side: 'friendly' }), T('hand', { side: 'enemy' })],
   'Thermo Beam': [{ kind: 'killGearAll' }],
-  'Twilight Step': [T('recall', { where: 'bf', max: 3 })],
   'Unchecked Power': [{ kind: 'exhaustAll' }, { kind: 'aoeAll', n: 12, scope: 'bf', side: 'all' }],
   'Wind and Ghosts': [T('hand', { where: 'bf', banishMax: 3 })],
   'Invert Timelines': [{ kind: 'wheel', n: 4 }],
   'Shuriken Flip': [T('dmg', { n: 2, side: 'enemy', where: 'bf', opt: true }), T('moveTo', { side: 'friendly' })],
   'Ntofo Strikes': [T('shield', { n: 2, side: 'friendly', setMark: true }), T('dmg', { n: 'markShield', side: 'enemy' })],
-  'Stacked Deck': [{ kind: 'draw', n: 1 }],
-  'Called Shot': [{ kind: 'draw', n: 1 }],
   'Lightning Rush': [{ kind: 'pick', from: 'top', n: 3, then: 'hand', restTo: 'trash', any: true }],
   'Against the Odds': [T('might', { n: 2, side: 'friendly', where: 'bf', perEnemy: true })],
 };
@@ -154,7 +169,6 @@ Object.assign(CARD_FX, {
   // swap / move / pick from trash or the top of the deck (see game.js runFx 'pick')
   'Switcheroo': [T('mark', { where: 'bf' }), T('swap', { where: 'bf', sameLoc: true, distinct: true })],
   'Tideturner': [T('swapPlaces', { side: 'friendly', notSelf: true, opt: true })],
-  'Decree of Focus': [T('might', { n: 4, side: 'friendly' })],
   'Fizz, Trickster': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Spell'], maxE: 3 }, then: 'playFree', recycle: true, payPower: true }],
   'Bedeviling Stranger': [T('hand', { side: 'enemy', where: 'bf', crowd: 4, opt: true })],
   'Gem Jammer': [T('kwTurn', { kw: 'ganking' })],
@@ -196,7 +210,6 @@ Object.assign(CARD_FX, {
   'Card Sharp': [{ who: 'self', kind: 'token', name: 'Gold', n: 1, ex: true }],
   'Factory Recall': [T('hand', { gear: true })],
   'Ivern, Nurturer': [{ who: 'self', kind: 'pick', from: 'top', n: 3, filter: { types: ['Unit'] }, then: 'hand' }],
-  'Janna, Savior': [T('recall', { side: 'enemy', where: 'here', atBf: true })],
   'Poppy, Paragon': [T('ready', { self: true, cond: 'oppNear' }), { who: 'self', kind: 'xp', n: 3, cond: 'oppNear' }],
   'Tibbers, Annie': [{ who: 'self', kind: 'aoeAll', n: 3, scope: 'bf' }],
   'Cataclysm': [T('moveTo', { side: 'friendly' })],
@@ -210,12 +223,10 @@ Object.assign(CARD_FX, {
   'The Harrowing': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'] }, then: 'playFree' }],
   'Undying Loyalty': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'], maxE: 2, maxP: 1 }, then: 'playFree' }],
   'Temptation': [T('moveTo', { side: 'enemy' })],
-  'Shakedown': [T('dmg', { n: 6, side: 'enemy' })],
   // "You may pay ... as an additional cost to play me. When you play me, if you paid the additional cost, ..."
   'Pyke, Dockside Butcher': [T('ready', { self: true, cond: 'paidExtra' }), T('might', { n: 2, self: true, cond: 'paidExtra' })],
   'Blast Corps Cadet': [T('dmg', { n: 2, where: 'bf', cond: 'paidExtra' })],
   'Sea Monkey': [{ who: 'self', kind: 'buff', me: true, cond: 'paidExtra' }],
-  'Gust Monk': [T('assault', { n: 2, cond: 'paidExtra' })],
   'Akshan, Mischievous': [T('steal', { gear: true, side: 'enemy', cond: 'paidExtra' })],
   'Clockwork Keeper': [{ who: 'self', kind: 'draw', n: 1, cond: 'paidExtra' }],
   'Crescent Guardian': [T('ready', { self: true, cond: 'paidExtra' })], // the extra cost only once a spell was played this turn (game.js)
@@ -257,7 +268,6 @@ Object.assign(CARD_FX, {
   'Double Trouble': [{ who: 'self', kind: 'pick', from: 'top', n: 3, filter: { types: ['Unit'] }, then: 'hand' }],
   'Dropboarder': [T('ready', { self: true, cond: 'gear2' })],
   'Endless Riches': [{ who: 'self', kind: 'riches' }],
-  'Fading Memories': [T('tempo', { where: 'bf' })],
   'Fae Dragon': [{ who: 'self', kind: 'buffN', n: 4 }],
   'Fate Weaver': [{ who: 'self', kind: 'pick', from: 'top', n: 4, filter: { types: ['Spell'], minE: 4 }, then: 'hand' }],
   'Firebrand Raider': [{ who: 'opp', kind: 'readyAll' }],
@@ -468,7 +478,7 @@ function playFx(card, ctx = {}) {
       if (op === 'kill' && /\bkill all\b/i.test(t.slice(Math.max(0, m.index - 1), m.index + 9))) continue;
       add(m.index, {
         kind: 'target', who: 'self', op, n: op === 'dmg' ? +g[0] : op === 'might' ? +g[3] : 0,
-        side: /enemy/.test(who) ? 'enemy' : /friendly|another/.test(who) ? 'friendly' : 'any', notSelf: /another/.test(who),
+        side: /enemy/.test(who) ? 'enemy' : /friendly/.test(who) ? 'friendly' : 'any', notSelf: /another/.test(who), // "another unit": any player's
         where: /battlefield/.test(where) ? 'bf' : /base/.test(where) ? 'base' : /here/.test(where) ? 'here' : 'any', max: max ? +max : null,
         ...(op === 'might' && /^,? to a minimum of 1\b/i.test(t.slice(rx.lastIndex)) ? { min: 1 } : {}),
       });
@@ -526,6 +536,21 @@ const TRIGGER = {
   winCombat: /When I win a combat,\s*/i, playSpell: /When you play a spell,\s*/i, playUnit: /When you play (?:a|another) unit,\s*/i, playGear: /When you play a gear,\s*/i, stunEnemy: /When you stun an enemy unit,\s*/i, recycle: /When you recycle one or more cards,\s*/i, allyDies: /When (?:another|a) friendly unit dies,\s*/i, deathknell: /\[Deathknell\]\s*(?:—|\[(?:>|&gt;)\])?\s*/i,
 };
 const TRIG_FX = {
+  'Dune Drake': { attack: [T('might', { n: 2, side: 'friendly', self: true, cond: 'readyEnemyHere' })] },
+  'Ember Monk': { playHidden: [T('might', { n: 2, side: 'friendly', self: true })] },
+  'Black Market Broker': { playHidden: [{ who: 'self', kind: 'token', name: 'Gold', n: 1, ex: true }] },
+  'Chemtech Cask': { playSpell: [{ who: 'self', kind: 'may', text: 'Épuiser Chemtech Cask pour jouer un jeton Gold épuisé ?', cond: 'notMyTurn', exMe: true, fx: [{ who: 'self', kind: 'token', name: 'Gold', n: 1, ex: true }] }] },
+  'Spirit Wheel': { chooseFriendly: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie et épuiser Spirit Wheel pour piocher 1 ?', pay: { e: 1, p: [] }, exMe: true, fx: [{ who: 'self', kind: 'draw', n: 1 }] }] },
+  'Kato the Arm': { move: [T('katoGive', { side: 'friendly', notSelf: true })] },
+  'Fae Porter': { move: [{ who: 'self', kind: 'may', text: 'Payer 1 puissance Chaos pour déplacer une de vos unités ici ?', pay: { e: 0, p: [['Chaos']] }, fx: [T('moveTo', { side: 'friendly', notSelf: true, notHere: true, to: 'here' })] }] },
+  'Iascylla': { hold: [T('moveTo', { side: 'enemy', notHere: true, to: 'here', opt: true })] },
+  'Mask Mother': { discardMe: [{ who: 'self', kind: 'may', text: 'Payer 1 énergie pour donner +2 force à une unité alliée ce tour ?', pay: { e: 1, p: [] }, cond: 'unitsAny', fx: [T('might', { n: 2, side: 'friendly' })] }] },
+  'Minah Swiftfoot': { move: [{ who: 'self', kind: 'mode', n: 1, opts: [
+    { label: 'Chaque joueur défausse 1', fx: [{ who: 'self', kind: 'discard', n: 1 }, { who: 'opp', kind: 'discard', n: 1 }] },
+    { label: 'Chaque joueur pioche 1', fx: [{ who: 'self', kind: 'draw', n: 1 }, { who: 'opp', kind: 'draw', n: 1 }] }] }] },
+  'Noxian Demolitionist': { conquer: [T('kill', { gear: true, opt: true, maxE: 'srcMight' })] },
+  'Runeblade Anvil': { deathknell: [{ who: 'self', kind: 'anvil' }] },
+  'Armored Tusker': { move: [T('dmg', { n: 'srcShield', where: 'bf', opt: true })] },
   'Lucian, Merciless': { conquer: [T('ready', { self: true })] },
   'Clocktower Guardian': { hold: [{ who: 'self', kind: 'predict', n: 3 }], deathknell: [{ who: 'self', kind: 'pick', from: 'top', n: 1, then: 'playFree', payPower: true, restTo: 'banish' }] },
   'Dramatic Visionary': { deathknell: [{ who: 'self', kind: 'predict', n: 2 }] },
@@ -709,7 +734,7 @@ function combat(A, D, hpA, hpD, ordA, ordD) { // ordA: the attacker's kill order
 // Only base / "here" / unspecified locations are automatic; "to a battlefield" / "there" stay manual.
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5 };
 function tokensIn(text) {
-  const out = [], re = /\bplays? (a|an|one|two|three|four|five|\d+) (ready )?(?:\d+ :rb_might: )?(Recruit|Mech|Sand Soldier|Bird|Sprite|Gold|Bomb|Tentacle|Shadow Clone) (?:unit|gear) tokens?((?: with +\S*)?)( exhausted)?( (?:to|into|in|at) your base| here| to a battlefield| to a single battlefield| there)?/gi;
+  const out = [], re = /\bplays? (a|an|one|two|three|four|five|\d+) (ready )?(?:\d+ :rb_might: )?(Recruit|Mech|Sand Soldier|Bird|Sprite|Gold|Bomb|Tentacle|Shadow Clone) (?:unit|gear) tokens?((?: with +\S*(?: and +\[\S*)*)?)( exhausted)?( (?:to|into|in|at) your base| here| to a battlefield| to a single battlefield| there)?/gi;
   let m;
   while ((m = re.exec(text || ''))) {
     const loc = (m[6] || '').trim();
@@ -861,7 +886,7 @@ const CHAMP_FX = {
   'Pyke, Returned': { enemyDies: [SELF({ kind: 'token', name: 'Gold', n: 1, ex: true, once: true, cond: 'selfAtBf' })] },
   'Qiyana, Victorious': { conquer: [SELF({ kind: 'mode', n: 1, opts: [{ label: 'Piocher 1', fx: [SELF({ kind: 'draw', n: 1 })] }, { label: 'Canaliser 1 rune épuisée', fx: [SELF({ kind: 'channel', n: 1, ex: true })] }] })] },
   "Rek'Sai, Swarm Queen": { attack: [MAY('Révéler les 2 cartes du dessus de votre deck et en jouer une ?', [SELF({ kind: 'pick', from: 'top', n: 2, then: 'playPaid' })])] },
-  'Rell, Magnetic': { attack: [SELF({ kind: 'pick', from: 'hand', filter: { types: ['Gear'], maxE: 2 }, then: 'playFree' })] },
+  'Rell, Magnetic': { attack: [SELF({ kind: 'pick', from: 'hand', filter: { types: ['Gear'], maxE: 2, equip: true }, then: 'playFree', attachSrc: true })] },
   'Renekton, Rage Fueled': { attack: [SELF({ kind: 'aoeEnemyHere', n: 2, cond: 'runes<=4' })] },
   'Riven, Broken Blade': { exhausted: [{ who: 'self', kind: 'mode', n: 1, turnUnique: true, opts: [ // "choose one that hasn't been chosen this turn"
     { label: 'Buffer Riven', fx: [SELF({ kind: 'buff', me: true })] },
@@ -1020,6 +1045,24 @@ const LEGEND_AB = {
 };
 // parsed abilities that only need a flag
 const AB_FLAGS = {
+  // payFx: the first effect is the cost (the player chooses what pays); the ability is unusable when nothing can pay it
+  'Assembly Rig': [{ payFx: true, fx: [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'] }, then: 'recycleOwn', must: true }, { who: 'self', kind: 'token', name: 'Mech', n: 1 }] }],
+  'Forgotten Signpost': [{ payFx: true, fx: [T('exMark', { side: 'friendly', readyOnly: true }), T('moveTo', { side: 'friendly', diffLoc: true, to: 'atMark' })] }],
+  'Malzahar, Fanatic': [{ payFx: true, fx: [T('kill', { side: 'friendly', unitOrGear: 99, notSelf: true }), { who: 'self', kind: 'add', cost: { e: 0, p: [null, null] } }] }],
+  'Sky Cruiser': [{ payFx: true, fx: [{ who: 'self', kind: 'pick', from: 'hand', filter: { types: ['Gear'] }, then: 'discard', must: true }, T('dmg', { n: 4, where: 'bf' })] }],
+  'Whirling Twirligig': [{}, { payFx: true, fx: [T('kill', { gear: true, side: 'friendly' }), { who: 'self', kind: 'token', name: 'Recruit', n: 1 }] }, { payFx: true, fx: [T('kill', { side: 'friendly' }), { who: 'self', kind: 'token', name: 'Mech', n: 1 }] }],
+  'Invigorating Bloom': [{ payFx: true, fx: [T('exMark', { side: 'friendly', readyOnly: true, minM: 5 }), { who: 'self', kind: 'draw', n: 1 }] }],
+  'Garbage Grabber': [{ payFx: true, fx: [{ who: 'self', kind: 'recycleTrash', n: 3 }, { who: 'self', kind: 'draw', n: 1 }] }],
+  'Runeblade Anvil': [{ kill: true }],
+  'Sun Disc': [{ useIf: 'playedCard', fx: [{ who: 'self', kind: 'enterNext' }] }],
+  'Pack of Wonders': [{ fx: [T('hand', { side: 'friendly', notSelf: true, unitOrGear: 99 })] }],
+  'The Syren': [{ fx: [T('moveTo', { side: 'friendly', where: 'bf', to: 'base' })] }],
+  'Caitlyn, Patrolling': [{ useIf: 'selfAtBf', fx: [T('dmg', { n: 'srcMight', where: 'bf' })] }],
+  'Hungry Wolf': [{ useIf: 'chose1', once: true }],
+  'Hextech Anomaly': [{ fx: [{ who: 'self', kind: 'convert', to: 'e' }] }],
+  'Ancient Henge': [{ fx: [{ who: 'self', kind: 'convert', to: 'p' }] }],
+  'Resplendent Rostrum': [{ fx: [{ who: 'self', kind: 'draw', n: 1 }, { who: 'self', kind: 'channel', n: 1, ex: true }, T('might', { n: 3, side: 'friendly' })] }],
+  'Iridescent Avian': [{ fx: [T('buffOr2')] }],
   'Lillia, Bashful Bloom': [{ costLess: 'temporary' }],
   'Darius, Hand of Noxus': [{ useIf: 'playedCard' }],
   'Ezreal, Prodigal Explorer': [{ useIf: 'chose2' }],
@@ -1114,7 +1157,7 @@ function altCost(text) {
 const DATA_FIX = {
   'Consult the Heavens': { type: 'Spell' }, 'Supernova': { type: 'Spell' }, 'Burn Away': { type: 'Spell' }, 'Rally for War': { type: 'Spell' },
   'Command: Attack': { type: 'Spell' }, 'Ephemeral Ward': { type: 'Gear' }, 'Improvised Projectile': { type: 'Spell' }, 'Zero Point Inflection': { type: 'Gear' },
-  'Nazuman Ntofo': { text: t => t.replace(/^Equip /, '[Equip] ') },
+  'Nazuman Ntofo': { text: t => t.replace(/^Equip /, '[Equip] ') }, 'Jagged Cutlass': { text: t => t.replace(/^Equip /, '[Equip] ') }, 'Resplendent Rostrum': { type: 'Gear' },
 };
 const fixCard = c => { const f = c && DATA_FIX[c.name]; return f ? { ...c, ...(f.type ? { type: f.type } : {}), ...(f.text ? { text: f.text(c.text || '') } : {}) } : c; };
 

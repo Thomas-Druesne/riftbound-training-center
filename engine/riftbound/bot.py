@@ -1726,7 +1726,7 @@ def myAbilities(s, me, filt=None):
                 continue
             if ab.payOther == 'recycle1' and not pl.zones.trash:
                 continue
-            if not ab.fx or (ab.other and ab.payOther != 'recycle1') or (ab.level and (pl.xp or 0) < ab.level) or (ab.xp and (pl.xp or 0) < ab.xp):
+            if not ab.fx or (ab.other and ab.payOther != 'recycle1' and not ab.payFx) or (ab.payFx and ab.fx[0].op == 'kill') or (ab.level and (pl.xp or 0) < ab.level) or (ab.xp and (pl.xp or 0) < ab.xp):
                 continue
             if any(e.kind == 'add' for e in ab.fx):
                 continue

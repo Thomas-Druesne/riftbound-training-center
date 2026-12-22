@@ -4,7 +4,9 @@
 // its simulations on cloned states don't touch the replay), the error it returned and a digest of the state after it.
 // Two kinds of games: 'ai' (both seats auto, AI levels drawn per seat) and 'manual' (one seat plays by hand like stress.js:
 // pays rune by rune, readies / scores / channels / draws / fights by hand, sometimes plays any card with random targets).
-// Usage: node engine/parity/record.js [--games 200] [--from 0] [--workers 15] [--out engine/parity/traces]
+// --random 1: decks drawn from every card of the gallery (any legend, its two domains), both seats auto and one of them
+// firing random cards and abilities: every card gets played, not only those of data/decks.json.
+// Usage: node engine/parity/record.js [--games 200] [--from 0] [--workers 15] [--random 1] [--out engine/parity/traces]
 // Output: <out>/games-<from>-<to>-w<k>.jsonl.gz, one game per line.
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), { fork } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
@@ -49,7 +51,7 @@ function main() {
     if (!ids.length) { left--; continue; }
     const file = path.join(out, `games-${from}-${from + games}-w${k}.jsonl.gz`);
     const ch = fork(__filename, [], { stdio: 'inherit' });
-    ch.send({ ids, file });
+    ch.send({ ids, file, random: +arg('random', 0) });
     ch.on('message', m => {
       if (m.game) { done++; for (const x of Object.keys(stats)) stats[x] += m.game[x] || 0; if (done % 50 === 0) console.log(`${done}/${games} games, ${((Date.now() - t0) / 1000).toFixed(0)}s`); }
       if (m.end) { ch.kill(); if (--left === 0) console.log('done', JSON.stringify(stats), `${((Date.now() - t0) / 1000).toFixed(0)}s ->`, out); }
@@ -62,7 +64,18 @@ function worker() {
   const cards = require(path.join(ROOT, 'data', 'cards.json')), decks = require(path.join(ROOT, 'data', 'decks.json'));
   const good = decks.map((d, i) => [d, i]).filter(([d]) => !d.personal && d.cards && d.cards.main && d.cards.main.length).map(([, i]) => i);
   const other = p => (p === 'p1' ? 'p2' : 'p1');
-  process.on('message', ({ ids, file }) => {
+  let RANDOM = 0;
+  // a legal-looking deck of random cards
+  function randomDeck(i, rnd) {
+    const uniq = [...new Map(cards.map(c => [c.name, c])).values()], leg = uniq.filter(c => c.type === 'Legend'), L = leg[rnd(leg.length)], dom = L.domain || [];
+    const fit = uniq.filter(c => ['Unit', 'Gear', 'Spell'].includes(R.fixCard(c).type) && c.supertype !== 'Token' && (c.domain || []).every(d => d === 'Colorless' || dom.includes(d)));
+    const champs = fit.filter(c => c.supertype === 'Champion'), champ = champs[rnd(champs.length)], main = [];
+    while (main.length < 13) { const c = fit[rnd(fit.length)]; if (!main.some(x => x.id === c.id) && c !== champ) main.push({ id: c.id, n: 3 }); }
+    const runes = uniq.filter(c => c.type === 'Rune' && / Rune$/.test(c.name) && (c.domain || []).some(d => dom.includes(d))), bfs = uniq.filter(c => c.type === 'Battlefield');
+    return { name: 'R' + i, cards: { legend: [{ id: L.id, n: 1 }], champion: [{ id: champ.id, n: 1 }], main, runes: runes.map(r => ({ id: r.id, n: 12 / runes.length })), battlefields: [0, 0, 0].map(() => ({ id: bfs[rnd(bfs.length)].id, n: 1 })) } };
+  }
+  process.on('message', ({ ids, file, random }) => {
+    RANDOM = random;
     const gz = zlib.createGzip(), ws = fs.createWriteStream(file); gz.pipe(ws);
     for (const i of ids) {
       const tr = play(i);
@@ -75,8 +88,8 @@ function worker() {
   function play(i) {
     RNG = mulberry32(0x9E3779B9 ^ (i * 2654435761));
     const rnd = n => Math.floor(Math.random() * n);
-    const d1 = good[rnd(good.length)], d2 = good[rnd(good.length)];
-    const mode = i % 3 === 2 ? 'manual' : 'ai', human = rnd(2) ? 'p1' : 'p2';
+    const d1 = RANDOM ? randomDeck(i, rnd) : good[rnd(good.length)], d2 = RANDOM ? randomDeck(i, rnd) : good[rnd(good.length)];
+    const mode = !RANDOM && i % 3 === 2 ? 'manual' : 'ai', human = rnd(2) ? 'p1' : 'p2';
     // the hard level thinks against the clock (~1 min a game): 2% of the seats
     const pick = () => { const r = Math.random(); return r < 0.02 ? 'hard' : r < 0.5 ? 'easy' : 'normal'; };
     const lv = { p1: pick(), p2: pick() };
@@ -96,16 +109,18 @@ function worker() {
     };
     const mem = { p1: {}, p2: {} };
     try {
-      apply({ type: 'start', cards, decks: { p1: decks[d1], p2: decks[d2] } });
+      apply({ type: 'start', cards, decks: { p1: RANDOM ? d1 : decks[d1], p2: RANDOM ? d2 : decks[d2] } });
       tr.cd = cdDigest(s);
       let steps = 0;
       if (mode === 'ai') {
         while (s.stage !== 'main' && steps++ < 60) for (const p of ['p1', 'p2']) { const a = AI.next(s, p, lv[p], mem[p]); if (a) apply({ ...a, seat: p, p }); }
         while (!s.winner && s.turn < 40 && steps++ < 5000) {
-          let p = s.active, a = AI.next(s, p, lv[p], mem[p]);
+          let p = s.active, a = RANDOM && Math.random() < 0.4 ? chaosPlay(s, p) || chaosActivate(s, p) : null;
+          if (mem[p].no) { a = null; mem[p].no = 0; } // refused just now: the AI plays the next one
+          if (!a) a = AI.next(s, p, lv[p], mem[p]);
           if (!a) { p = other(p); a = AI.next(s, p, lv[p], mem[p]); }
           if (!a) break;
-          if (apply({ ...a, seat: p, p })) { mem[p].q = []; AI.forget(); }
+          if (apply({ ...a, seat: p, p })) { mem[p].q = []; mem[p].no = 1; AI.forget(); }
         }
       } else {
         let stall = 0;

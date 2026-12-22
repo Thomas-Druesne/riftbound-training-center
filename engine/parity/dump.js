@@ -13,7 +13,7 @@ const s = g.newState();
 s.seats = tr.seats; s.auto = tr.auto;
 for (let k = 0; k <= +ki && k < tr.acts.length; k++) {
   let [a, rng] = tr.acts[k];
-  if (a.type === 'start') a = { type: 'start', cards, decks: { p1: decks[a.decks.p1], p2: decks[a.decks.p2] } };
+  if (a.type === 'start') a = { type: 'start', cards, decks: { p1: decks[a.decks.p1] || a.decks.p1, p2: decks[a.decks.p2] || a.decks.p2 } };
   let j = 0;
   Math.random = () => { if (j >= rng.length) throw new Error('rng out'); return rng[j++]; };
   try { g.apply(s, a); } catch (e) { /* recorded as THROW: the state is kept as is */ }

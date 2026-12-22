@@ -203,7 +203,7 @@ def playFx(card, ctx=None):
             if op == 'kill' and test(r'\bkill all\b', t[max(0, m.start() - 1):m.start() + 9], 'i'):
                 continue
             e = O(kind='target', who='self', op=op, n=int(g[0]) if op == 'dmg' else int(g[3]) if op == 'might' else 0,
-                  side='enemy' if 'enemy' in who else 'friendly' if re.search('friendly|another', who) else 'any', notSelf='another' in who,
+                  side='enemy' if 'enemy' in who else 'friendly' if 'friendly' in who else 'any', notSelf='another' in who,
                   where='bf' if 'battlefield' in where else 'base' if 'base' in where else 'here' if 'here' in where else 'any', max=int(mx) if mx else None)
             if op == 'might' and test(r'^,? to a minimum of 1\b', t[m.end():], 'i'):
                 e.min = 1
@@ -459,7 +459,7 @@ def combat(A, D, hpA, hpD, ordA=None, ordD=None):
 # ---- tokens ----
 def tokensIn(text):
     out = []
-    for m in jre(r'\bplays? (a|an|one|two|three|four|five|\d+) (ready )?(?:\d+ :rb_might: )?(Recruit|Mech|Sand Soldier|Bird|Sprite|Gold|Bomb|Tentacle|Shadow Clone) (?:unit|gear) tokens?((?: with +\S*)?)( exhausted)?( (?:to|into|in|at) your base| here| to a battlefield| to a single battlefield| there)?', 'gi').finditer(text or ''):
+    for m in jre(r'\bplays? (a|an|one|two|three|four|five|\d+) (ready )?(?:\d+ :rb_might: )?(Recruit|Mech|Sand Soldier|Bird|Sprite|Gold|Bomb|Tentacle|Shadow Clone) (?:unit|gear) tokens?((?: with +\S*(?: and +\[\S*)*)?)( exhausted)?( (?:to|into|in|at) your base| here| to a battlefield| to a single battlefield| there)?', 'gi').finditer(text or ''):
         loc = (m.group(6) or '').strip()
         if re.search('battlefield|there', loc):
             continue

@@ -1,5 +1,362 @@
 {
  "CARD_FX": {
+  "Facebreaker": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "friendly",
+    "where": "bf",
+    "max": null,
+    "setMark": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "atMark": true
+   }
+  ],
+  "Heroic Charge": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 1,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "setMark": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "stun",
+    "n": 0,
+    "side": "enemy",
+    "where": "bf",
+    "max": null,
+    "atMark": true
+   }
+  ],
+  "Get Excited!": [
+   {
+    "who": "self",
+    "kind": "discard",
+    "n": 1,
+    "then": "store"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": "stored",
+    "side": "any",
+    "where": "bf",
+    "max": null
+   }
+  ],
+  "Shakedown": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "mark",
+    "n": 0,
+    "side": "enemy",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "opp",
+    "kind": "may",
+    "ai": false,
+    "text": "Laisser l’adversaire piocher 2 ? Sinon votre unité subit 6 dégâts.",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 2
+     }
+    ],
+    "elseFx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "dmg",
+      "n": 6,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "onMark": true,
+      "noDefl": true
+     }
+    ]
+   }
+  ],
+  "Stacked Deck": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 3,
+    "any": true,
+    "must": true,
+    "then": "hand"
+   }
+  ],
+  "Called Shot": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 2,
+    "any": true,
+    "must": true,
+    "then": "hand"
+   }
+  ],
+  "Teemo, Strategist": [
+   {
+    "who": "self",
+    "kind": "teemoReveal",
+    "ifHidden": true
+   }
+  ],
+  "Fading Memories": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "tempo",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "unitOrGear": 99,
+    "unitAtBf": true
+   }
+  ],
+  "Last Stand": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "double",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "tmp": true
+   }
+  ],
+  "Janna, Savior": [
+   {
+    "who": "self",
+    "kind": "healHere"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "enemy",
+    "where": "here",
+    "max": null,
+    "atBf": true
+   }
+  ],
+  "Square Up": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": 4,
+    "side": "any",
+    "where": "any",
+    "max": null
+   },
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Défausser 1 pour relancer Square Up (Repeat) ?",
+    "cond": "hand",
+    "ai": false,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "discard",
+      "n": 1
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "assault",
+      "n": 4,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Deadly Flourish": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 3,
+    "side": "enemy",
+    "where": "any",
+    "max": null,
+    "deathGold": true
+   }
+  ],
+  "Grim Resolve": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 3,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "winXp": 2
+   }
+  ],
+  "Abandon": [
+   {
+    "who": "self",
+    "kind": "counter",
+    "toHand": true
+   },
+   {
+    "who": "self",
+    "kind": "predict",
+    "n": 1
+   }
+  ],
+  "Perfect Execution": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "ready",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "assault": 3
+   }
+  ],
+  "Gust Monk": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "anyTrash",
+    "any": true,
+    "must": true,
+    "then": "banish",
+    "cond": "paidExtra"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "assault",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Decree of Focus": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "might",
+    "n": 4,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "focus": "Fury"
+   }
+  ],
+  "Twilight Step": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "recall",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": 3,
+    "anyLoc": true
+   }
+  ],
+  "Fanfare": [
+   {
+    "who": "self",
+    "kind": "fanfare",
+    "n": 3
+   }
+  ],
+  "Scorched Earth": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "bf",
+    "max": null
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "sameLoc": true,
+    "noBonus": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "sameLoc": true,
+    "noBonus": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "sameLoc": true,
+    "noBonus": true
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 1,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "sameLoc": true,
+    "noBonus": true
+   }
+  ],
   "Avalanche": [
    {
     "kind": "aoeAll",
@@ -471,17 +828,6 @@
     "ownerTop": true
    }
   ],
-  "Last Stand": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "double",
-    "n": 0,
-    "side": "friendly",
-    "where": "any",
-    "max": null
-   }
-  ],
   "Dominus": [
    {
     "kind": "target",
@@ -602,17 +948,6 @@
     "per": "bfCtrl"
    }
   ],
-  "Scorched Earth": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "dmg",
-    "n": 5,
-    "side": "any",
-    "where": "bf",
-    "max": null
-   }
-  ],
   "Show of Strength": [
    {
     "kind": "draw",
@@ -667,17 +1002,6 @@
   "Thermo Beam": [
    {
     "kind": "killGearAll"
-   }
-  ],
-  "Twilight Step": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "recall",
-    "n": 0,
-    "side": "any",
-    "where": "bf",
-    "max": 3
    }
   ],
   "Unchecked Power": [
@@ -751,18 +1075,6 @@
     "max": null
    }
   ],
-  "Stacked Deck": [
-   {
-    "kind": "draw",
-    "n": 1
-   }
-  ],
-  "Called Shot": [
-   {
-    "kind": "draw",
-    "n": 1
-   }
-  ],
   "Lightning Rush": [
    {
     "kind": "pick",
@@ -829,17 +1141,6 @@
     "max": null,
     "notSelf": true,
     "opt": true
-   }
-  ],
-  "Decree of Focus": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "might",
-    "n": 4,
-    "side": "friendly",
-    "where": "any",
-    "max": null
    }
   ],
   "Fizz, Trickster": [
@@ -1375,18 +1676,6 @@
     "then": "hand"
    }
   ],
-  "Janna, Savior": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "recall",
-    "n": 0,
-    "side": "enemy",
-    "where": "here",
-    "max": null,
-    "atBf": true
-   }
-  ],
   "Poppy, Paragon": [
    {
     "kind": "target",
@@ -1575,17 +1864,6 @@
     "max": null
    }
   ],
-  "Shakedown": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "dmg",
-    "n": 6,
-    "side": "enemy",
-    "where": "any",
-    "max": null
-   }
-  ],
   "Pyke, Dockside Butcher": [
    {
     "kind": "target",
@@ -1627,18 +1905,6 @@
     "who": "self",
     "kind": "buff",
     "me": true,
-    "cond": "paidExtra"
-   }
-  ],
-  "Gust Monk": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "assault",
-    "n": 2,
-    "side": "any",
-    "where": "any",
-    "max": null,
     "cond": "paidExtra"
    }
   ],
@@ -2055,17 +2321,6 @@
    {
     "who": "self",
     "kind": "riches"
-   }
-  ],
-  "Fading Memories": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "tempo",
-    "n": 0,
-    "side": "any",
-    "where": "bf",
-    "max": null
    }
   ],
   "Fae Dragon": [
@@ -4248,6 +4503,252 @@
   ]
  },
  "TRIG_FX": {
+  "Dune Drake": {
+   "attack": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "readyEnemyHere"
+    }
+   ]
+  },
+  "Ember Monk": {
+   "playHidden": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "might",
+     "n": 2,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "self": true
+    }
+   ]
+  },
+  "Black Market Broker": {
+   "playHidden": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Gold",
+     "n": 1,
+     "ex": true
+    }
+   ]
+  },
+  "Chemtech Cask": {
+   "playSpell": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Épuiser Chemtech Cask pour jouer un jeton Gold épuisé ?",
+     "cond": "notMyTurn",
+     "exMe": true,
+     "fx": [
+      {
+       "who": "self",
+       "kind": "token",
+       "name": "Gold",
+       "n": 1,
+       "ex": true
+      }
+     ]
+    }
+   ]
+  },
+  "Spirit Wheel": {
+   "chooseFriendly": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie et épuiser Spirit Wheel pour piocher 1 ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "exMe": true,
+     "fx": [
+      {
+       "who": "self",
+       "kind": "draw",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "Kato the Arm": {
+   "move": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "katoGive",
+     "n": 0,
+     "side": "friendly",
+     "where": "any",
+     "max": null,
+     "notSelf": true
+    }
+   ]
+  },
+  "Fae Porter": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 puissance Chaos pour déplacer une de vos unités ici ?",
+     "pay": {
+      "e": 0,
+      "p": [
+       [
+        "Chaos"
+       ]
+      ]
+     },
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "moveTo",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "notSelf": true,
+       "notHere": true,
+       "to": "here"
+      }
+     ]
+    }
+   ]
+  },
+  "Iascylla": {
+   "hold": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "moveTo",
+     "n": 0,
+     "side": "enemy",
+     "where": "any",
+     "max": null,
+     "notHere": true,
+     "to": "here",
+     "opt": true
+    }
+   ]
+  },
+  "Mask Mother": {
+   "discardMe": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Payer 1 énergie pour donner +2 force à une unité alliée ce tour ?",
+     "pay": {
+      "e": 1,
+      "p": []
+     },
+     "cond": "unitsAny",
+     "fx": [
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "might",
+       "n": 2,
+       "side": "friendly",
+       "where": "any",
+       "max": null
+      }
+     ]
+    }
+   ]
+  },
+  "Minah Swiftfoot": {
+   "move": [
+    {
+     "who": "self",
+     "kind": "mode",
+     "n": 1,
+     "opts": [
+      {
+       "label": "Chaque joueur défausse 1",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "discard",
+         "n": 1
+        },
+        {
+         "who": "opp",
+         "kind": "discard",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "label": "Chaque joueur pioche 1",
+       "fx": [
+        {
+         "who": "self",
+         "kind": "draw",
+         "n": 1
+        },
+        {
+         "who": "opp",
+         "kind": "draw",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Noxian Demolitionist": {
+   "conquer": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "kill",
+     "n": 0,
+     "side": "any",
+     "where": "any",
+     "max": null,
+     "gear": true,
+     "opt": true,
+     "maxE": "srcMight"
+    }
+   ]
+  },
+  "Runeblade Anvil": {
+   "deathknell": [
+    {
+     "who": "self",
+     "kind": "anvil"
+    }
+   ]
+  },
+  "Armored Tusker": {
+   "move": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "dmg",
+     "n": "srcShield",
+     "side": "any",
+     "where": "bf",
+     "max": null,
+     "opt": true
+    }
+   ]
+  },
   "Lucian, Merciless": {
    "conquer": [
     {
@@ -6219,9 +6720,11 @@
       "types": [
        "Gear"
       ],
-      "maxE": 2
+      "maxE": 2,
+      "equip": true
      },
-     "then": "playFree"
+     "then": "playFree",
+     "attachSrc": true
     }
    ]
   },
@@ -8300,6 +8803,334 @@
   ]
  },
  "AB_FLAGS": {
+  "Assembly Rig": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "trash",
+      "filter": {
+       "types": [
+        "Unit"
+       ]
+      },
+      "then": "recycleOwn",
+      "must": true
+     },
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Mech",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Forgotten Signpost": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "exMark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "readyOnly": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "moveTo",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "diffLoc": true,
+      "to": "atMark"
+     }
+    ]
+   }
+  ],
+  "Malzahar, Fanatic": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "unitOrGear": 99,
+      "notSelf": true
+     },
+     {
+      "who": "self",
+      "kind": "add",
+      "cost": {
+       "e": 0,
+       "p": [
+        null,
+        null
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "Sky Cruiser": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "hand",
+      "filter": {
+       "types": [
+        "Gear"
+       ]
+      },
+      "then": "discard",
+      "must": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "dmg",
+      "n": 4,
+      "side": "any",
+      "where": "bf",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Whirling Twirligig": [
+   {},
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "gear": true
+     },
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Recruit",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     },
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Mech",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Invigorating Bloom": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "exMark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "readyOnly": true,
+      "minM": 5
+     },
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Garbage Grabber": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "recycleTrash",
+      "n": 3
+     },
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "Runeblade Anvil": [
+   {
+    "kill": true
+   }
+  ],
+  "Sun Disc": [
+   {
+    "useIf": "playedCard",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "enterNext"
+     }
+    ]
+   }
+  ],
+  "Pack of Wonders": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "hand",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "notSelf": true,
+      "unitOrGear": 99
+     }
+    ]
+   }
+  ],
+  "The Syren": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "moveTo",
+      "n": 0,
+      "side": "friendly",
+      "where": "bf",
+      "max": null,
+      "to": "base"
+     }
+    ]
+   }
+  ],
+  "Caitlyn, Patrolling": [
+   {
+    "useIf": "selfAtBf",
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "dmg",
+      "n": "srcMight",
+      "side": "any",
+      "where": "bf",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Hungry Wolf": [
+   {
+    "useIf": "chose1",
+    "once": true
+   }
+  ],
+  "Hextech Anomaly": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "convert",
+      "to": "e"
+     }
+    ]
+   }
+  ],
+  "Ancient Henge": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "convert",
+      "to": "p"
+     }
+    ]
+   }
+  ],
+  "Resplendent Rostrum": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "draw",
+      "n": 1
+     },
+     {
+      "who": "self",
+      "kind": "channel",
+      "n": 1,
+      "ex": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "might",
+      "n": 3,
+      "side": "friendly",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
+  "Iridescent Avian": [
+   {
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "buffOr2",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null
+     }
+    ]
+   }
+  ],
   "Lillia, Bashful Bloom": [
    {
     "costLess": "temporary"
@@ -9118,6 +9949,14 @@
   "Nazuman Ntofo": {
    "type": null,
    "text": "equipPrefix"
+  },
+  "Jagged Cutlass": {
+   "type": null,
+   "text": "equipPrefix"
+  },
+  "Resplendent Rostrum": {
+   "type": "Gear",
+   "text": null
   }
  }
 }

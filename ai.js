@@ -1062,7 +1062,7 @@ function myAbilities(s, me, filter) {
       if (c.ex && !ab.noEx) continue; // "Recycle 1 from your trash: ..." (Vi, Destructive) needs no exhaust
       if (ab.noEx && (s.abUsed || {})[c.iid + '@' + ab.i] === s.turn) continue; // the AI uses such an ability once a turn
       if (ab.payOther === 'recycle1' && !pl.zones.trash.length) continue;
-      if (!ab.fx.length || (ab.other && ab.payOther !== 'recycle1') || (ab.level && (pl.xp || 0) < ab.level) || (ab.xp && (pl.xp || 0) < ab.xp)) continue;
+      if (!ab.fx.length || (ab.other && ab.payOther !== 'recycle1' && !ab.payFx) || (ab.payFx && ab.fx[0].op === 'kill') || (ab.level && (pl.xp || 0) < ab.level) || (ab.xp && (pl.xp || 0) < ab.xp)) continue;
       if (ab.fx.some(e => e.kind === 'add')) continue; // mana abilities: not planned
       if (G.abilityBlocked(s, me, c, ab) || !R.planCost(G.runesOf(s, me), pl.pool, G.abilityCost(s, me, ab))) continue;
       if (filter && !filter(ab)) continue;
