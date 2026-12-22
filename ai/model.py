@@ -97,9 +97,17 @@ class Data:
 
 def single(rec, device='cpu'):
     """A batch of one decision from encode.encode()."""
-    p = dict(cid=rec['cid'][:rec['nt']], zi=rec['zi'][:rec['nt']], ft=rec['ft'][:rec['nt']], toff=np.array([0, rec['nt']]),
-             g=rec['g'][None], ai=rec['ai'], af=rec['af'], aoff=np.array([0, len(rec['ai'])]))
-    return Data([p]).batch([0], device)
+    return batch([rec], device)
+
+
+def batch(recs, device='cpu'):
+    """A batch of decisions from encode.encode()."""
+    return Data([_part(r) for r in recs]).batch(range(len(recs)), device)
+
+
+def _part(rec):
+    return dict(cid=rec['cid'][:rec['nt']], zi=rec['zi'][:rec['nt']], ft=rec['ft'][:rec['nt']], toff=np.array([0, rec['nt']]),
+                g=rec['g'][None], ai=rec['ai'], af=rec['af'], aoff=np.array([0, len(rec['ai'])]))
 
 
 def save(net, path, **meta):

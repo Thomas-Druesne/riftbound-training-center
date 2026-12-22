@@ -2834,19 +2834,6 @@ def _fx_party(s, e, to, T):
     log(s, f'{seatName(s, other(to))} choisit Cartes : chacun pioche 1 ({S(e.card)}).')
 
 
-@fx('promise')
-def _fx_promise(s, e, to, T):
-    for q in [other(to), to]:
-        z = s.players[q].zones
-        top = z.main[:5]
-        best = idx(sorted_([c for c in top if cd(s, c).type in ('Unit', 'Gear')], en_desc(s)), 0)
-        z.main = [c for c in z.main if not inc(top, c) or c is best] + [c for c in top if c is not best]
-        if best:
-            err = playCard(s, q, O(type='play', iid=best.iid), O(fx=True, free=True, how=f' grâce à {S(e.card)}'))
-            if err:
-                log(s, f'{S(e.card)} : {err}')
-
-
 @fx('entourage')
 def _fx_entourage(s, e, to, T):
     L = legendOf(s, to)
@@ -5414,6 +5401,8 @@ def mullEnd(s):
 
 
 def snapshot(s, by):
+    if s.nohist:  # a simulated copy: nobody will undo there
+        return
     rest = O((k, v) for k, v in s.items() if k != 'history')
     rest._by = by
     s.history.append(dumps(rest))
@@ -5486,7 +5475,8 @@ def apply(s, a):
     snapshot(s, who)
     err = act(s, a, who)
     if err:
-        s.history.pop()
+        if not s.nohist:
+            s.history.pop()
     else:
         deathWatch(s)
         mightyWatch(s)
@@ -5631,10 +5621,7 @@ def playCard1(s, who, a, opt=None):
     ud = s.unitDisc if (not opt.free and d.type == 'Unit' and s.unitDisc and s.unitDisc.p == p and s.unitDisc.turn == s.turn) else None
     alt = R.altCost(d.text) if (not opt.free and not fromHidden and not opt.fx) else None
     nBuffed = len([u for u in unitsOf(s, p) if (u.buff or 0) > 0])
-    altOk = bool(alt) and (((pl.xp or 0) >= alt.xp) if alt.kind == 'xp' else any(x is not c for x in pl.zones.hand) if alt.kind == 'discard' else petInTrash(s, p) if alt.kind == 'pet' else
-                           any(not u.ex for u in unitsOf(s, p)) if alt.kind == 'exhaust' else
-                           any(cd(s, u).type == 'Unit' and hp(s, u) >= 5 for u in unitsOf(s, p)) if alt.kind == 'killMighty' else
-                           len(sacList(s, p, alt, c)) > 0 if alt.kind == 'sac' else nBuffed > 0)
+    altOk = bool(alt) and altPayable(s, p, alt, c)
     sacs = sacList(s, p, alt, c, a.pay) if (alt and alt.kind == 'sac') else []
     if alt and alt.kind == 'sac' and not alt.many:
         sacs = sacs[:1]
@@ -6019,6 +6006,19 @@ def playCard1(s, who, a, opt=None):
 
 def petInTrash(s, p):  # Undying Loyalty
     return any(cd(s, x).type == 'Unit' and (cd(s, x).energy or 0) <= 2 and (cd(s, x).power or 0) <= 1 and any(inc(R.PETS, t) for t in (cd(s, x).tags or [])) for x in s.players[p].zones.trash)
+
+
+def altPayable(s, p, alt, c):  # can p pay this additional cost now?
+    return (((s.players[p].xp or 0) >= alt.xp) if alt.kind == 'xp' else any(x is not c for x in s.players[p].zones.hand) if alt.kind == 'discard' else petInTrash(s, p) if alt.kind == 'pet' else
+            any(not u.ex for u in unitsOf(s, p)) if alt.kind == 'exhaust' else
+            any(cd(s, u).type == 'Unit' and hp(s, u) >= 5 for u in unitsOf(s, p)) if alt.kind == 'killMighty' else
+            len(sacList(s, p, alt, c)) > 0 if alt.kind == 'sac' else any((u.buff or 0) > 0 for u in unitsOf(s, p)))
+
+
+def mustBlocked(s, p, c):
+    """AI: a mandatory additional cost that nothing can pay (Sacrifice without a [Mighty] unit): the card is unplayable."""
+    alt = R.altCost(cd(s, c).text)
+    return bool(alt and alt.must and not altPayable(s, p, alt, c))
 
 
 def sacList(s, p, alt, c, ids=None):

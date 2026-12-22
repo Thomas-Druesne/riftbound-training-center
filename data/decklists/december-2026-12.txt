@@ -116,6 +116,44 @@ Sideboard:
 1 Vi, Peacekeeper
 1 Mordekaiser, Dominating
 
+A Turtle (ASC) - RC Las Vegas, vainqueur
+Legend:
+1 Kennen, Heart of the Tempest
+Champion:
+1 Kennen, Keeper of Balance
+Main Deck:
+1 Bedeviling Stranger
+3 Carrion Dredger
+3 Tideturner
+3 Traveling Merchant
+3 Hunting Dog
+1 Vex, Apathetic
+3 Illaoi, Prophet of the Great Kraken
+1 Soulgorger
+3 Baron Nashor
+1 Gust
+3 Lightning Rush
+2 Rebuke
+2 Ride the Wind
+2 Switcheroo
+3 Up from the Deep
+3 The Harrowing
+2 Edge of Night
+Battlefields:
+1 Minefield
+1 Ruined Monastery
+1 Zaun Warrens
+Rune Pool:
+12 Chaos Rune
+Sideboard:
+1 Gust
+1 Abandon
+3 An Offer You Can't Refuse
+1 Ezreal, Prodigy
+1 Kha'Zix, Mutating Horror
+1 Vex, Apathetic
+2 Soulgorger
+
 ThunderTrees - RC Las Vegas, Top 8
 Legend:
 1 Kennen, Heart of the Tempest

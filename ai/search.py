@@ -42,35 +42,57 @@ class SearchAgent:
             lg, v = self.net(single(rec, self.device))
         return rec, lg[0].float().cpu().numpy(), float(v[0])
 
-    def _value(self, c, me):
-        """Score of a position for me in [-1, 1]: the result, else the value head of the seat to move."""
-        if c.winner:
-            return 1.0 if c.winner == me else -1.0
-        h = float(np.tanh(BOT.evalState(c, me) / 20))
-        if self.leaf == 'heur':
-            return h
-        q = actors(c)
-        who = q[0] if q else me
-        acts = legal(c, who) if q else []
-        _, _, v = self._eval(c, who, acts or [O(type='endTurn', seat=who, p=who)])
-        v = 2 / (1 + np.exp(-v)) - 1  # win logit -> expected result
-        v = v if who == me else -v
-        return (v + h) / 2 if self.leaf == 'mix' else v
+    def _evals(self, asks):
+        """Several positions [(state, seat, actions)] in one network call: [(action logits, win logit)]."""
+        from encode import encode
+        from model import batch
+        if not asks:
+            return []
+        with self.torch.no_grad():
+            lg, v = self.net(batch([encode(*x) for x in asks], self.device))
+        lg, v = lg.float().cpu().numpy(), v.float().cpu().numpy()
+        return [(lg[k], float(v[k])) for k in range(len(asks))]
 
-    def _rollout(self, c, me):
-        for _ in range(self.depth):
+    def _values(self, cs, me):
+        """Score of each position for me in [-1, 1]: the result, else the value head of the seat to move."""
+        out, asks, at = [0.0] * len(cs), [], []
+        for k, c in enumerate(cs):
             if c.winner:
+                out[k] = 1.0 if c.winner == me else -1.0
+                continue
+            out[k] = float(np.tanh(BOT.evalState(c, me) / 20))
+            if self.leaf != 'heur':
+                q = actors(c)
+                who = q[0] if q else me
+                asks.append((c, who, (legal(c, who) if q else []) or [O(type='endTurn', seat=who, p=who)]))
+                at.append(k)
+        for k, (_, who, _), (_, v) in zip(at, asks, self._evals(asks)):
+            v = 2 / (1 + np.exp(-v)) - 1  # win logit -> expected result
+            v = v if who == me else -v
+            out[k] = (v + out[k]) / 2 if self.leaf == 'mix' else v
+        return out
+
+    def _rollouts(self, cs, me):
+        """Each position played on by the network, side by side (one network call per step for all of them), then scored."""
+        live = list(cs)
+        for _ in range(self.depth):
+            asks, go = [], []
+            for c in live:
+                q = None if c.winner else actors(c)
+                acts = legal(c, q[0]) if q else None
+                if not acts:
+                    continue
+                go.append(c)
+                if len(acts) == 1:
+                    self._apply(c, acts[0], q[0])
+                else:
+                    asks.append((c, q[0], acts))
+            for (c, who, acts), (lg, _) in zip(asks, self._evals(asks)):
+                self._apply(c, acts[int(lg[:len(acts)].argmax())], who)
+            live = go
+            if not live:
                 break
-            q = actors(c)
-            if not q:
-                break
-            who = q[0]
-            acts = legal(c, who)
-            if not acts:
-                break
-            a = acts[0] if len(acts) == 1 else acts[int(self._eval(c, who, acts)[1].argmax())]
-            self._apply(c, a, who)
-        return self._value(c, me)
+        return self._values(cs, me)
 
     @staticmethod
     def _apply(c, a, who):
@@ -117,13 +139,14 @@ class SearchAgent:
                     break
                 g = BOT.guess(s, p)
                 g.auto = s.auto
+                js, cs = [], []
                 for j, i in enumerate(order):
-                    if g_i and (time.time() - t0) * 1000 > 2 * self.budget:  # hard cap: a slow guess stops part-way (averages stay per action)
-                        break
                     c = clone(g)
-                    if self._apply(c, loads(dumps(acts[i])), p):
-                        continue
-                    tot[j] += self._rollout(c, p)
+                    if not self._apply(c, loads(dumps(acts[i])), p):
+                        js.append(j)
+                        cs.append(c)
+                for j, v in zip(js, self._rollouts(cs, p)):
+                    tot[j] += v
                     n[j] += 1
                     self.stats['sims'] += 1
         finally:

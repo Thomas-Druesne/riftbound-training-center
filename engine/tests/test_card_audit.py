@@ -26,6 +26,7 @@ class T:
                     for i in range(3):
                         z.runes.append(O(iid=f'{p}r{r.id}{i}', cid=r.id, owner=p, ex=False))
         self.n = 0
+        self.runes0 = len(s.players[self.P].zones.runes)
 
     def put(self, name, where='base', p=None, **kw):
         """where: 'base', 'hand', 'trash', 'main' or a battlefield number"""
@@ -472,3 +473,57 @@ def test_gemdragon_another_dragon():
         r.ex = True
     g.trigger(t.s, t.s.players[t.P].zones.base[0], 'playUnit', t.P, None, O(ctxIid=t.put('Corrupted Dragon').iid))
     assert sum(1 for r in t.s.players[t.P].zones.runes if r.ex) == 7
+
+
+def test_harrowing_still_asks_for_power():
+    t = T()
+    big = t.put('Baron Nashor', 'trash')
+    t.cast('The Harrowing')
+    t.answer(big)
+    runes = t.s.players[t.P].zones.runes
+    assert t.zone(big) != 'trash'
+    assert t.runes0 - len(runes) == 2 + 3  # Power is paid by recycling runes: 2 for the spell, 3 for Baron Nashor
+
+
+def test_ai_skips_a_card_whose_mandatory_cost_cannot_be_paid():
+    from riftbound import bot
+    t = T()
+    c = t.put('Sacrifice', 'hand')
+    weak = t.put(plain())
+    weak.tb = 1 - g.hp(t.s, weak)
+    assert g.mustBlocked(t.s, t.P, c) and bot.noPlay(t.s, t.P, g.cd(t.s, c), c)
+    weak.tb += 5
+    assert not g.mustBlocked(t.s, t.P, c)
+
+
+def test_ai_never_equips_a_weaponmaster_unit():
+    from riftbound import bot
+    t = T()
+    t.put('Lucian, Merciless')
+    assert not [a for a in bot.phaseEquip(t.s, t.P, 'normal') if a.type == 'equip']
+
+
+def test_simulated_copy_keeps_no_undo():
+    from riftbound.jsobj import clone, dumps, loads
+    t = T()
+    u = t.put(plain())
+    c = clone(t.s)
+    assert c == loads(dumps(t.s))
+    c.nohist, c.history = True, []
+    g.apply(c, O(type='move', seat=c.active, iid=u.iid, to=O(bf=0)))
+    assert c.history == []
+
+
+def test_promising_future_each_player_chooses_and_pays_power():
+    t = T()
+    theirs = t.put('Soulgorger', 'main', t.O)
+    mine = t.put(plain(), 'main')
+    t.cast('Promising Future')
+    assert t.s.pending.to == t.O and theirs.iid in t.s.pending.cards, t.s.pending
+    n = len(t.s.players[t.O].zones.runes)
+    t.answer(theirs)
+    assert t.zone(theirs) == 'base' and n - len(t.s.players[t.O].zones.runes) == 2
+    while t.s.pending and t.s.pending.to == t.O:
+        t.answer(yes=False)
+    t.answer(mine)
+    assert t.zone(mine) == 'base'

@@ -1224,7 +1224,7 @@ def phaseMain(s, me, level, post=None):
     for c in [*z.hand, *z.champion, *[x.c for x in hiddenMine], *[x for x in z.banish if x.anvil == me]]:
         d = G.cd(s, c)
         fromHid = any(x.c is c for x in hiddenMine)
-        if d.type not in ('Unit', 'Gear', 'Spell') or noPlay(s, me, d):
+        if d.type not in ('Unit', 'Gear', 'Spell') or noPlay(s, me, d, None if fromHid else c):
             continue
         if d.name == 'Perched Grimwyrm' and grimBf(s, me) is None:
             continue
@@ -1266,7 +1266,7 @@ def phaseMain(s, me, level, post=None):
         d = G.cd(s, c)
         legion = ((s.played or O()).get(me) or 0) > 0
         cost = (O(e=3, p=[['Fury']]) if legion else None) if d.name == 'Undying Legion' else R.kwCost(d.text, 'Flow') if '[Flow]' in (d.text or '') else None
-        if not cost or d.type not in ('Unit', 'Spell', 'Gear') or noPlay(s, me, d) or (d.type == 'Spell' and not R.playFx(d)):
+        if not cost or d.type not in ('Unit', 'Spell', 'Gear') or noPlay(s, me, d, c) or (d.type == 'Spell' and not R.playFx(d)):
             continue
         plan = fxPlan(s, me, d, c.iid)
         if plan.v < w(level, 'play'):
@@ -1683,7 +1683,7 @@ def phaseEquip(s, me, level):
     ready = [c for c in units if not c.ex]
     if not ready:
         return acts
-    for g in [c for c in z.base if not c.att and not c.anim and R.kw(G.cd(s, c).text).equip]:
+    for g in [c for c in z.base if not c.att and not c.anim and G.cd(s, c).type == 'Gear' and R.kw(G.cd(s, c).text).equip]:
         if G.kwBlocked(s, me, g, 'Equip', True):
             continue
         plan = R.planCost(pool, None, R.kwCost(G.cd(s, g).text, 'Equip') or O(e=0, p=[]))
@@ -1695,7 +1695,9 @@ def phaseEquip(s, me, level):
 
 
 # ---------------- interaction: the stack and showdowns ----------------
-def noPlay(s, me, d):
+def noPlay(s, me, d, c=None):
+    if c and G.mustBlocked(s, me, c):
+        return True
     return bool((T(s.muzzle) and s.muzzle.turn == s.turn and s.muzzle.p == me) or (d.type == 'Spell' and T(s.silence) and s.silence.turn == s.turn and s.silence.p == me))
 
 
@@ -1707,7 +1709,7 @@ def quickCards(s, me, reactionOnly):
     out = []
     for c in z.hand:
         d = G.cd(s, c)
-        if noPlay(s, me, d):
+        if noPlay(s, me, d, c):
             continue
         k = R.kw(d.text)
         if (k.reaction or (not reactionOnly and (k.action or k.ambush))) and R.planCost(runes, G.poolFor(s, me, d.type), R.cardCost(d)):
@@ -2153,6 +2155,7 @@ VARIANTS = [O(), O(noAttack=1), O(noSpell=1), O(aggro=1), O(noSpell=1, aggro=1)]
 def guess(s, me):
     c = sclone(O({k: v for k, v in s.items() if k not in ('history', 'log')}), skip=('cd',))  # card data never changes during a game: shared
     c.history = []
+    c.nohist = True
     c.log = []
     c.auto = O(p1=True, p2=True)  # a human in manual mode would stall the simulated game
     op = other(me)

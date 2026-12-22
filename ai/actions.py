@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 from riftbound import game as G  # noqa: E402
 from riftbound import rules as R  # noqa: E402
 from riftbound import bot as AI  # noqa: E402
-from riftbound.jsobj import O, loads, dumps  # noqa: E402
+from riftbound.jsobj import O, loads, dumps, clone as copy_  # noqa: E402
 
 SEATS = ('p1', 'p2')
 MAX_SUBSETS = 64
@@ -36,10 +36,11 @@ def clone(s):
     cd, h, lg = s.cd, s.history, s.log
     s.cd, s.history, s.log = None, [], []
     try:
-        c = loads(dumps(s))
+        c = copy_(s)
     finally:
         s.cd, s.history, s.log = cd, h, lg
     c.cd = cd
+    c.nohist = True
     return c
 
 
@@ -267,11 +268,11 @@ def candidates(s, p):
     return _main_turn(s, p)
 
 
-def refused(s, a):
+def refused(s, a, c=None):
     """The engine's answer to a, tried on a copy of s: None when accepted, else the error. Same checks as
     game.apply (stage, pending prompt, then the action itself) without its undo snapshot and post-action watchers,
-    which never refuse an action (they cost half the time)."""
-    c = clone(s)
+    which never refuse an action (they cost half the time). c: a copy of s to use (only fit for another try if refused)."""
+    c = c or clone(s)
     rng = G.RNG[0]
     G.RNG[0] = random.random  # the trial must not consume a replayed game's random numbers
     who = a.p or a.seat
@@ -289,11 +290,15 @@ def refused(s, a):
 
 def legal(s, p):
     """Legal actions of seat p: the candidates the engine accepts. Each action carries seat / p."""
-    out = []
+    out, c = [], None
     for a in candidates(s, p):
         a.seat = a.p = p
-        if not refused(s, a):
+        c = c or clone(s)
+        err = refused(s, a, c)
+        if not err:
             out.append(a)
+        if not err or err.startswith('raised'):
+            c = None  # used up; an action the engine refuses leaves the copy as it was (test_actions.py checks it)
     return out
 
 

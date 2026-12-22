@@ -574,6 +574,9 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     }
     return s.winner || 'draw';
   };
+  // node test.js bench / node test.js cards: only that half (they don't depend on each other); no argument: everything
+  const part = process.argv[2];
+  if (part !== 'cards') {
   const t0 = Date.now();
   const res = { hard: 0, easy: 0, draw: 0 };
   for (let i = 0; i < 10; i++) {
@@ -586,6 +589,8 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
   // menu levels play profiles normal / hard / pro, close in strength over 10 mirror games (see the bench in the
   // commit notes): only a collapse is a failure here
   assert.ok(res.hard >= 3 && res.draw <= 2, 'Pro Player must not collapse against the beginner');
+  }
+  if (part === 'bench') process.exit(0);
 
   /* ---- real cards: hiding, blink vs a declared target, looking at the top of the deck ---- */
   const by = n => all.find(x => x.name === n);
@@ -1714,8 +1719,8 @@ if (fs.existsSync('./data/cards.json') && fs.existsSync('./data/decks.json')) {
     G3.Z.runes.forEach(r => (r.ex = false)); delete G3.s.heronDisc; G3.Z.hand =[{ iid: 'h2', cid: by('Astral Heron').id, owner: G3.P, ex: false }];
     assert.ok(/Pas assez/.test(g.apply(G3.s, { type: 'play', seat: G3.P, iid: 'h2', to: { bf: 0 } }) || ''), "Hunters' Circle: only the first unit");
     assert.ok(/Pas assez/.test(hunt(null)[1] || ''), "Hunters' Circle: no discount in base");
-    // An Offer You Can't Refuse: a spell (typed as gear in the data) that kills a gear and gives its controller a Gold token
-    assert.deepEqual(require('./rules').playFx({ ...by("An Offer You Can't Refuse"), type: 'Spell' }).map(e => e.op || e.kind), ['kill', 'token']);
+    // An Offer You Can't Refuse: a spell (typed as gear in the data) that kills a gear (its controller gets a Gold token)
+    assert.deepEqual(require('./rules').playFx({ ...by("An Offer You Can't Refuse"), type: 'Spell' }).map(e => e.op || e.kind), ['kill']);
     // AI: a fight spell without [Action] / [Reaction] (Rampage) is cast in the main phase, not kept for a showdown
     G2 = sig('Rampage'); const rbig = G2.unit('rbig'); rbig.tb = 6 - g.hp(G2.s, rbig); const rsm = G2.unit('rsm', 0, G2.O); rsm.tb = 2 - g.hp(G2.s, rsm);
     G2.Z.hand = G2.Z.hand.filter(c => c.iid === 'sg');

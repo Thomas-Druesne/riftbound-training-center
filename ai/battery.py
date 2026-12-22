@@ -91,7 +91,7 @@ class Logged:
             self._invariants(s)
         except Exception as e:
             self.finds['detector errors'].append(repr(e))
-        a = AC.act_declared(self.agent, self.targeter, s, p)
+        a = AC.act_declared(self.agent, self.targeter, s, p) if self.targeter else self.agent.act(s, p)  # ai.js declares its own targets
         self.last = a
         if a is not None and a.type == 'play' and not s.pending:
             try:

@@ -42,12 +42,12 @@ def _cards(x, out):
 
 def problems(s, real0):
     """Broken invariants of state s; real0: iids of the non-token cards at the start."""
-    cd = s.cd
-    s.cd = None
+    cd, h, lg = s.cd, s.history, s.log
+    s.cd, s.history, s.log = None, [], []
     try:
         d = json.loads(dumps(s))
     finally:
-        s.cd = cd
+        s.cd, s.history, s.log = cd, h, lg
     cs = []
     _cards(d, cs)
     out = []

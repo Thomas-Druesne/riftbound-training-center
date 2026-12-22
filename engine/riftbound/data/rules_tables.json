@@ -1963,7 +1963,8 @@
       "Unit"
      ]
     },
-    "then": "playFree"
+    "then": "playFree",
+    "payPower": true
    }
   ],
   "Temptation": [
@@ -2729,8 +2730,20 @@
   ],
   "Promising Future": [
    {
+    "who": "opp",
+    "kind": "pick",
+    "from": "top",
+    "n": 5,
+    "then": "playFree",
+    "payPower": true
+   },
+   {
     "who": "self",
-    "kind": "promise"
+    "kind": "pick",
+    "from": "top",
+    "n": 5,
+    "then": "playFree",
+    "payPower": true
    }
   ],
   "Reinforce": [

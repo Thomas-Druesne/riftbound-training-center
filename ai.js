@@ -315,7 +315,7 @@ function enemyTargets(s, me, bfOnly) {
 
 function phaseRemoval(s, me, level, pool) {
   const acts = [], z = s.players[me].zones, op = other(me);
-  const spells = z.hand.filter(c => G.cd(s, c).type === 'Spell').map(c => ({ c, d: G.cd(s, c), fx: R.spellFx(G.cd(s, c).text) })).filter(x => x.fx && x.fx.kind !== 'draw');
+  const spells = z.hand.filter(c => G.cd(s, c).type === 'Spell' && !G.mustBlocked(s, me, c)).map(c => ({ c, d: G.cd(s, c), fx: R.spellFx(G.cd(s, c).text) })).filter(x => x.fx && x.fx.kind !== 'draw');
   const killed = new Set();
   for (const sp of spells) {
     const plan = R.planPay(pool, sp.d);
@@ -375,7 +375,7 @@ function phaseDraw(s, me, level, pool) {
   const z = s.players[me].zones, acts = [];
   for (const c of z.hand) {
     const d = G.cd(s, c), fx = d.type === 'Spell' && R.spellFx(d.text);
-    if (!fx || fx.kind !== 'draw') continue;
+    if (!fx || fx.kind !== 'draw' || G.mustBlocked(s, me, c)) continue;
     const units = z.hand.filter(x => isUnit(s, x) && R.planPay(pool, G.cd(s, x)));
     if (level !== 'easy' && units.length >= 2 && pool.filter(r => !r.ex).length < (d.energy || 0) + 3) continue; // tempo first
     const plan = R.planPay(pool, d);
@@ -389,7 +389,7 @@ function phaseDraw(s, me, level, pool) {
 function phaseDeploy(s, me, level, pool) {
   const z = s.players[me].zones;
   // units first; gear is a cheap filler (its Equip/abilities stay manual)
-  const cands = [...z.hand, ...z.champion].filter(c => isUnit(s, c) || G.cd(s, c).type === 'Gear')
+  const cands = [...z.hand, ...z.champion].filter(c => (isUnit(s, c) || G.cd(s, c).type === 'Gear') && !G.mustBlocked(s, me, c))
     .map(c => { const d = G.cd(s, c); return { c, d, v: d.type === 'Gear' ? 0.6 + (d.might || 0) * 0.3 : unitValue(d) }; });
   let chosen = [];
   const affordSeq = (list, p) => {
@@ -717,7 +717,7 @@ function phaseMain(s, me, level, post) {
   const hidFree = s.bfs.map((b, i) => i).filter(i => s.bfs[i].ctrl === me && hideRoom(s, me, i) && !noUnitsHere(s, i));
   for (const c of [...z.hand, ...z.champion, ...hiddenMine.map(x => x.c), ...z.banish.filter(x => x.anvil === me)]) { // Runeblade Anvil, Akali: banished cards I may play
     const d = G.cd(s, c), fromHid = hiddenMine.some(x => x.c === c);
-    if (!['Unit', 'Gear', 'Spell'].includes(d.type) || noPlay(s, me, d)) continue;
+    if (!['Unit', 'Gear', 'Spell'].includes(d.type) || noPlay(s, me, d, fromHid ? null : c)) continue;
     if (d.name === 'Perched Grimwyrm' && grimBf(s, me) == null) continue; // only to a battlefield conquered this turn
     if (d.name === 'Glowstone') continue; // explodes on my own units unless given away the same turn: not played by the AI
     if (d.type === 'Spell' && !R.playFx(d).length) continue; // effect not understood: not cast
@@ -749,7 +749,7 @@ function phaseMain(s, me, level, post) {
   if (level !== 'easy') for (const c of z.trash) {
     const d = G.cd(s, c), legion = (s.played && s.played[me]) > 0;
     const cost = d.name === 'Undying Legion' ? (legion ? { e: 3, p: [['Fury']] } : null) : /\[Flow\]/.test(d.text || '') ? R.kwCost(d.text, 'Flow') : null;
-    if (!cost || !['Unit', 'Spell', 'Gear'].includes(d.type) || noPlay(s, me, d) || (d.type === 'Spell' && !R.playFx(d).length)) continue;
+    if (!cost || !['Unit', 'Spell', 'Gear'].includes(d.type) || noPlay(s, me, d, c) || (d.type === 'Spell' && !R.playFx(d).length)) continue;
     const plan = fxPlan(s, me, d, c.iid);
     if (plan.v < w(level, 'play')) continue;
     cands.push({ c, d, v: plan.v, plan, flow: true, cost, pri: d.type === 'Unit' ? 1 : 2 });
@@ -1044,12 +1044,12 @@ function phaseEquip(s, me, level) {
 const TRICKS = ['dmg', 'kill', 'stun', 'might', 'recall', 'hand'];
 // cards in hand the AI could play right now with this timing, and can afford
 // Brynhir Thundersong: no more cards this turn; Lilting Lullaby: no more spells this turn
-const noPlay = (s, me, d) => (s.muzzle && s.muzzle.turn === s.turn && s.muzzle.p === me) || (d.type === 'Spell' && s.silence && s.silence.turn === s.turn && s.silence.p === me);
+const noPlay = (s, me, d, c) => (c && G.mustBlocked(s, me, c)) || (s.muzzle && s.muzzle.turn === s.turn && s.muzzle.p === me) || (d.type === 'Spell' && s.silence && s.silence.turn === s.turn && s.silence.p === me);
 function quickCards(s, me, reactionOnly) {
   const z = s.players[me].zones, runes = G.runesOf(s, me);
   const hid = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !b.units[other(me)].some(u => G.cd(s, u).name === 'Noxus Saboteur')).map(c => ({ c, d: G.cd(s, c), hidBf: i })));
-  return [...z.hand.map(c => ({ c, d: G.cd(s, c) })).filter(({ d }) => {
-    if (noPlay(s, me, d)) return false;
+  return [...z.hand.map(c => ({ c, d: G.cd(s, c) })).filter(({ c, d }) => {
+    if (noPlay(s, me, d, c)) return false;
     const k = R.kw(d.text);
     return (k.reaction || (!reactionOnly && (k.action || k.ambush))) && R.planCost(runes, G.poolFor(s, me, d.type), R.cardCost(d));
   }), ...hid.filter(x => !noPlay(s, me, x.d))];
@@ -1305,7 +1305,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i 
 // a copy of the game where what I can't see (opponent's hand, both decks' order) is guessed at random
 function guess(s, me) {
   const { history, log, ...rest } = s, c = structuredClone(rest), op = other(me);
-  c.history = []; c.log = [];
+  c.history = []; c.nohist = true; c.log = [];
   c.auto = { p1: true, p2: true }; // a human in manual mode would stall the simulated game (no payment, no ready)
   const zo = c.players[op].zones, all = shuffle([...zo.hand.filter(x => !x.rev), ...zo.main]), k = zo.hand.filter(x => !x.rev).length;
   zo.hand = [...zo.hand.filter(x => x.rev), ...all.slice(0, k)]; zo.main = all.slice(k);

@@ -227,7 +227,7 @@ Object.assign(CARD_FX, {
   'Ornn, Blacksmith': [{ who: 'self', kind: 'pick', from: 'top', n: 4, filter: { types: ['Gear'] }, then: 'hand' }],
   'Remember the Fallen': [1, 2, 3].map(() => ({ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit', 'Gear'], maxE: 3, maxP: 1 }, then: 'playFree' })),
   'Spectral Matron': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'], maxE: 3, maxP: 1 }, then: 'playFree' }],
-  'The Harrowing': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'] }, then: 'playFree' }],
+  'The Harrowing': [{ who: 'self', kind: 'pick', from: 'trash', filter: { types: ['Unit'] }, then: 'playFree', payPower: true }],
   'Temptation': [T('moveTo', { side: 'enemy' })],
   // "You may pay ... as an additional cost to play me. When you play me, if you paid the additional cost, ..."
   'Pyke, Dockside Butcher': [T('ready', { self: true, cond: 'paidExtra' }), T('might', { n: 2, self: true, cond: 'paidExtra' })],
@@ -300,7 +300,7 @@ Object.assign(CARD_FX, {
   'Overt Operation': [{ who: 'self', kind: 'overt' }],
   'Party Favors': [{ who: 'self', kind: 'party' }],
   'Possession': [T('conscript', { side: 'enemy', where: 'bf' })],
-  'Promising Future': [{ who: 'self', kind: 'promise' }],
+  'Promising Future': ['opp', 'self'].map(who => ({ who, kind: 'pick', from: 'top', n: 5, then: 'playFree', payPower: true })),
   'Reinforce': [{ who: 'self', kind: 'pick', from: 'top', n: 5, filter: { types: ['Unit'] }, then: 'playDisc', disc: 5 }],
   'Wild Claw': [{ who: 'self', kind: 'pick', from: 'top', n: 5, filter: { types: ['Unit', 'Gear'] }, then: 'playDisc', disc: 5, thenEmp: true }],
   'Resonating Strike': [T('moveTo', { side: 'friendly', toCtrl: true, plusMight: 2 })],
