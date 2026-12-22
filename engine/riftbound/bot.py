@@ -784,7 +784,8 @@ def movesToActs(s, me, moves):
     byBf = {}
     for mv in moves:
         if mv.to == 'base':
-            if any(b.card and G.cd(s, b.card).name == "Vilemaw's Lair" and any(u.iid == mv.iid for u in b.units[me]) for b in s.bfs):
+            if any(G.cd(s, u).name == 'Minotaur Reckoner' or (u.iid == mv.iid and G.cd(s, u).name == 'Determined Sentry') for p in ('p1', 'p2') for u in unitsAll(s, p)) or \
+                    any(b.card and G.cd(s, b.card).name == "Vilemaw's Lair" and any(u.iid == mv.iid for u in b.units[me]) for b in s.bfs):
                 continue  # units can't go back to base from there
             acts.append(O(type='move', iid=mv.iid, to=O(zone='base', p=me), quiet=True))
         else:
