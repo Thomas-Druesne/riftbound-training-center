@@ -192,8 +192,9 @@ def encode_global(s, me):
         g[o + 11] = len(z.runeDeck) / 12
         g[o + 12] = (P[p].xp or 0) / 10
         pool = P[p].pool or {}
-        g[o + 13] = (pool.get('e') or 0) / 4
-        g[o + 14] = len(pool.get('p') or []) / 4
+        r = pool.get('r') or []  # resources for spells / gear only count too
+        g[o + 13] = ((pool.get('e') or 0) + sum(x['e'] for x in r)) / 4
+        g[o + 14] = (len(pool.get('p') or []) + sum(x['p'] for x in r)) / 4
         g[o + 15] = sum(1 for b in s.bfs if b.ctrl == p) / 2
     g[63] = 1
     return g

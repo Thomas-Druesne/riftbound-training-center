@@ -1,4 +1,5 @@
 // Playing cards (targets, additional costs), context menus, pile viewer: ported from public/app.js.
+import { useState } from 'react';
 import { S, T, bump, other, openModal, closeModal, cardOf, pname, local } from './lib';
 import { HIDDEN_RE, EXTRA_RE, ALT_RE, ALT_FR, noReminder, rbText, costLabel, repeatLabels, targetCount } from './cards';
 import { CardView, menu, hideMenu, showPreview, type MenuItem } from './ui';
@@ -51,8 +52,51 @@ export function activate(iid: string, k: number) {
   S.cast = { iid, extra: { k }, n: ab.nt, picks: [], kind: 'activate', label: rbText(ab.text) };
   hideMenu(); bump();
 }
+// a cost paid with cards (kill / return / discard / exhaust one of them): the player picks which; none: an optional way out
+function PickPay({ title, list, many, none, go }: { title: string; list: any[]; many?: boolean; none?: [string, () => void]; go: (ids: string[]) => void }) {
+  const [on, set] = useState<string[]>([]);
+  const click = (id: string) => (many ? set(on.includes(id) ? on.filter(x => x !== id) : [...on, id]) : go([id]));
+  return <div className="pg">
+    <h2>{T(title)}</h2>
+    <div className="pg-cards">{list.map(c => <CardView key={c.iid} c={cardOf(c)} cls={on.includes(c.iid) ? 'picked' : ''} role="button" style={{ cursor: 'pointer' }} onClick={() => click(c.iid)} />)}</div>
+    <div className="pg-actions"><button className="btn big" onClick={closeModal}>{T('Annuler')}</button>
+      {none ? <button className="btn big" onClick={none[1]}>{T(none[0])}</button> : null}
+      {many ? <button className="btn gold big" disabled={!on.length} onClick={() => go(on)}>{T('Valider')}</button> : null}</div>
+  </div>;
+}
+const pickPay = (p: any) => openModal(() => <PickPay {...p} go={(ids: string[]) => { closeModal(); p.go(ids); }} />);
+const mineOf = (what: string) => { const me = S.v.players[S.me]; return [...me.zones.base, ...S.v.bfs.flatMap((b: any) => b.units[S.me])].filter((c: any) => { const t = (cardOf(c) || {} as any).type; return what === 'any' ? t === 'Unit' || t === 'Gear' : t === (what === 'gear' ? 'Gear' : 'Unit'); }); };
+// the cards that can pay an additional cost of kind 'sac' (or the discard of a spell)
+function payers(iid: string, d: any): any[] | null {
+  const a = d.altc;
+  if (a.kind === 'sac') return mineOf(a.what).filter((c: any) => c.iid !== iid && (!a.tags || a.tags.some((t: string) => ((cardOf(c) || {} as any).tags || []).includes(t))));
+  if (a.kind === 'discard' && d.type === 'Spell') return S.v.players[S.me].zones.hand.filter((c: any) => c.iid !== iid);
+  return null;
+}
+const ALT_TITLE = (a: any) => (a.kind === 'discard' ? 'Défausser une carte' : a.kind === 'xp' ? `Dépenser ${a.xp} XP` : a.kind === 'pet' ? 'Choisir un Bird, Cat, Dog ou Poro' : a.how === 'return' ? 'Reprendre une de vos cartes en main' : a.many ? 'Détruire vos unités au choix' : 'Détruire une de vos cartes');
+// [Equip] / [Empower] costs paid with a card
+export function kwAct(msg: any, d: any, k: 'Equip' | 'Empower') {
+  const x = d && d.kx && d.kx[k];
+  if (!x || !(x.kill || x.disc || x.orEx)) return send(msg);
+  const list = x.disc ? S.v.players[S.me].zones.hand.filter((c: any) => x.disc === 'any' || (cardOf(c) || {} as any).type === x.disc) : mineOf('unit').filter((c: any) => c.iid !== msg.iid && (!x.orEx || !c.ex));
+  if (!list.length) return send(msg);
+  pickPay({ title: x.kill ? 'Détruire quelle unité ?' : x.disc ? 'Défausser quelle carte ?' : 'Épuiser quelle unité ?', list, none: x.orEx ? ['Payer la puissance', () => { closeModal(); send(msg); }] : undefined, go: (pay: string[]) => send({ ...msg, pay }) });
+}
 // "you may pay <runes> / discard a card... as an additional cost": asked once the targets are chosen
 export function askExtra(iid: string, d: any, extra: any, then: (x: any) => void) {
+  const a = d && extra.extra === undefined ? d.altc : null, by = a && payers(iid, d);
+  if (a && a.must && by) return by.length ? pickPay({ title: ALT_TITLE(a) + ' (coût)', list: by, go: (pay: string[]) => then({ ...extra, pay }) }) : then(extra);
+  if (a && (by || ['xp', 'pet'].includes(a.kind))) {
+    if (by && !by.length) return then({ ...extra, extra: false });
+    const gain = (/(?:if you do|if you paid the additional cost),\s*([^.]*\.)|(Reduce my cost by [^.]*\.)|(This costs [^.]* if you choose [^.]*\.)/i.exec(noReminder(d.text)) || []).slice(1).find(Boolean) || '';
+    const go = (yes: boolean) => { closeModal(); if (!yes || !by) return then({ ...extra, extra: yes }); pickPay({ title: ALT_TITLE(a), list: by, many: a.many, go: (pay: string[]) => then({ ...extra, extra: true, pay }) }); };
+    return openModal(() => <div className="pg">
+      <div className="pg-step">{d.name}</div><h2>{`Coût additionnel : ${ALT_TITLE(a).toLowerCase()} ?`}</h2>
+      {gain ? <p>{'Si oui : ' + rbText(gain)}</p> : null}
+      <div className="pg-cards"><CardView c={d} /></div>
+      <div className="pg-actions"><button className="btn big" onClick={() => go(false)}>Non</button><button className="btn gold big" onClick={() => go(true)}>Oui</button></div>
+    </div>);
+  }
   const alt = d && extra.extra === undefined && ALT_RE.exec(noReminder(d.text));
   if (alt) {
     const what = (alt[1] || alt[2]).toLowerCase(), gain = (/if you do,\s*([^.]*\.)|(Reduce my cost by [^.]*\.)/i.exec(noReminder(d.text)) || []).slice(1).find(Boolean) || '';
@@ -140,9 +184,9 @@ export function cardMenu(e: { clientX: number; clientY: number }, iid: string) {
     L.zone === 'trash' && mine && d && d.name === 'Undying Legion' ? ['✦ Jouer depuis la défausse ([Legion] : 3 énergie + 1 Fury)', () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     L.zone === 'trash' && mine && /\[Flow\]/.test(txt) ? [`✦ Jouer depuis la défausse (Flow : ${costLabel(txt, 'Flow')})`, () => { closeModal(); send({ type: 'play', iid, flow: true }); }] : null,
     onBoard && mine && d && d.type === 'Gear' && /\[Equip\]/.test(txt) ? (c.att ? ['Détacher l’équipement', () => send({ type: 'unequip', iid })]
-      : { sub: `Équiper (${costLabel(txt, 'Equip')})`, items: myUnits.length ? myUnits.map((u: any): MenuItem => [(cardOf(u) || {} as any).name || 'unité', () => send({ type: 'equip', iid, unit: u.iid })]) : [['Aucune unité', () => {}]] }) : null,
+      : { sub: `Équiper (${costLabel(txt, 'Equip')})`, items: myUnits.length ? myUnits.map((u: any): MenuItem => [(cardOf(u) || {} as any).name || 'unité', () => kwAct({ type: 'equip', iid, unit: u.iid }, d, 'Equip')]) : [['Aucune unité', () => {}]] }) : null,
     ...(onBoard && mine && d && d.ab ? d.ab.map((ab, k): MenuItem => [`⚡ ${rbText(ab.text)}${ab.e || ab.p || ab.kill || ab.xp || ab.disemp ? ` (${[ab.e ? ab.e + ' ⚡' : '', ab.p ? ab.p + ' ◆' : '', ab.xp ? ab.xp + ' XP' : '', ab.kill ? 'détruire cette carte' : '', ab.disemp ? 'retirer Empowered' : ''].filter(Boolean).join(' + ')})` : ''}${c.ex ? ' — épuisé' : ''}`, () => activate(iid, k)]) : []),
-    onBoard && mine && /\[Empower\]/.test(txt) ? [c.emp ? 'Retirer le renfort (Empowered)' : `Renforcer (Empower ${costLabel(txt, 'Empower')})`, () => send({ type: 'empower', iid })] : null,
+    onBoard && mine && /\[Empower\]/.test(txt) ? [c.emp ? 'Retirer le renfort (Empowered)' : `Renforcer (Empower ${costLabel(txt, 'Empower')})`, () => (c.emp ? send({ type: 'empower', iid }) : kwAct({ type: 'empower', iid }, d, 'Empower'))] : null,
     onBoard && mine && c.dom === v.turn ? [`⚡ Dominus : payer 2 ◆ pour le redresser${c.ex ? '' : ' — déjà prêt'}`, () => send({ type: 'dominus', iid })] : null,
     onBoard && mine && d && d.name === 'Gold' && d.supertype === 'Token' ? ['Utiliser le Gold (+1 puissance au choix)', () => send({ type: 'gold', iid })] : null,
     inHand && mine && d && ['Unit', 'Spell', 'Gear'].includes(d.type) ? [d.type === 'Spell' ? '✦ Lancer (sur la pile)' : '✦ Jouer', () => playCard(iid), 'P'] : null,

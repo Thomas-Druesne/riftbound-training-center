@@ -258,3 +258,217 @@ def test_shakedown_opponent_chooses():
         t.answer(yes=yes)
         assert len(t.hand()) == n + (2 if yes else 0)
         assert t.zone(u) == ('bf' if yes else 'trash')
+
+
+# ---- part 2: additional costs, restricted resources, static rules ----
+def test_kaisa_power_pays_only_spells():
+    t = T()
+    k = t.put("Kai'Sa, Daughter of the Void", 'legend') if not t.s.players[t.P].zones.legend else t.s.players[t.P].zones.legend[0]
+    d = by("Kai'Sa, Daughter of the Void")
+    t.s.cd[d.id] = d
+    k.cid = d.id
+    k.ex = False
+    assert t.use(k) is None
+    pool = t.s.players[t.P].pool
+    assert pool.p == [] and pool.r == [O(k='spell', e=0, p=1)]
+    assert g.poolFor(t.s, t.P, 'Unit').p == [] and g.poolFor(t.s, t.P, 'Spell').p == ['any']
+    u = t.put(plain(), 0, t.O)
+    n = len(t.s.players[t.P].zones.runes)
+    t.cast('Dancing Grenade', u)  # 2 energy + 1 power
+    assert not t.s.players[t.P].pool.r and len(t.s.players[t.P].zones.runes) == n, 'the Power paid, no rune recycled'
+
+
+def test_ruthless_strike_discard_deals_5():
+    for extra, dmg in ((True, 5), (False, 3)):
+        t = T()
+        u = t.put(plain(), 0, t.O)
+        u.tb = 5
+        x = t.put('Dune Drake', 'hand')
+        t.cast('Ruthless Strike', u, extra=extra)
+        assert u.dmg == dmg and t.zone(x) == ('trash' if extra else 'hand')
+
+
+def test_undying_loyalty_cheaper_with_a_pet():
+    t = T()
+    pet = next(c for c in real()[0] if c.type == 'Unit' and 'Poro' in (c.tags or []) and (c.energy or 0) <= 2 and not c.power and 'When you play' not in (c.text or ''))
+    p = t.put(pet.name, 'trash')
+    t.cast('Undying Loyalty', extra=True)
+    if t.s.pending:
+        t.answer(p)
+    assert t.zone(p) == 'base' and all(not r.ex for r in t.s.players[t.P].zones.runes), 'costs 0 energy'
+
+
+def test_cataclysm_only_occupied_enemy_battlefields():
+    t = T()
+    me = t.put(plain())
+    foe = t.put(plain(), 1, t.O)
+    t.cast('Cataclysm', me)
+    assert t.s.silence.p == t.O
+    assert not t.s.pending and me in t.s.bfs[1].units[t.P] or foe.dmg or t.zone(me) != 'base'
+
+
+def test_offer_you_cant_refuse_gold_to_the_controller():
+    t = T()
+    gear = t.put("Zhonya's Hourglass", 'base', t.O)
+    t.cast("An Offer You Can't Refuse", gear)
+    assert t.zone(gear) == 'trash' and t.tokens('Gold', t.O) and not t.tokens('Gold')
+
+
+def test_maduli_never_readies():
+    t = T()
+    m = t.put('Maduli the Gatekeeper', ex=True)
+    g.readyAll(t.s, t.P)
+    assert m.ex
+    assert 'plus faibles' in t.use(m)
+    t.put(BODY, 0, t.O)
+    assert t.use(m) is None and t.zone(m) == 'bf' and m.ex
+
+
+def test_firebrand_raider_units_stay_exhausted_in_awaken():
+    t = T()
+    t.put('Firebrand Raider', 'base', t.O)
+    u = t.put(plain(), ex=True)
+    r = t.s.players[t.P].zones.runes[0]
+    r.ex = True
+    g.readyAll(t.s, t.P)
+    assert u.ex and not r.ex
+    c = t.put(plain(), 'hand')
+    assert t.do(type='play', iid=c.iid, to={'zone': 'base', 'p': t.P}) is None and not c.ex
+
+
+def test_warden_blocks_effects_not_awaken():
+    t = T()
+    t.put('Mageseeker Warden', 0, t.O)
+    u = t.put(plain(), ex=True)
+    g.applyTarget(t.s, O(op='ready', card='x'), u.iid, t.P)
+    assert u.ex
+    g.readyAll(t.s, t.P)
+    assert not u.ex
+
+
+def test_tianna_stops_points():
+    t = T()
+    t.put('Tianna Crownguard', 0, t.O)
+    n = t.s.players[t.P].score
+    assert g.addScore(t.s, t.P, 1) == 0 and t.s.players[t.P].score == n
+    assert g.addScore(t.s, t.O, 1) == 1
+
+
+def test_zilean_and_heimerdinger_tokens():
+    t = T()
+    t.put('Zilean, Time Mage', 0)
+    g.makeTokens(t.s, t.P, O(name='Recruit', n=1), None, 'x')
+    assert len(t.tokens('Recruit')) == 2
+    g.makeTokens(t.s, t.P, O(name='Recruit', n=1), None, 'x')
+    assert len(t.tokens('Recruit')) == 3, 'once each turn'
+    t = T()
+    t.put('Heimerdinger, Academy Instructor', 0)
+    g.makeTokens(t.s, t.P, O(name='Recruit', n=1), None, 'x')
+    assert t.tokens('Mech') and not t.tokens('Recruit')
+
+
+def test_equip_and_empower_extra_costs():
+    t = T()
+    z = t.s.players[t.P].zones
+    gb = t.put('Escaped Grayback')
+    assert 'détruire' in t.do(type='empower', iid=gb.iid)
+    fod = t.put(BODY)
+    assert t.do(type='empower', iid=gb.iid) is None and gb.emp and t.zone(fod) == 'trash'
+    lr = t.put('Last Rites')
+    z.trash = z.trash[:1]
+    assert 'défausse' in t.do(type='equip', iid=lr.iid, unit=gb.iid)
+    t.put(BODY, 'trash')
+    assert t.do(type='equip', iid=lr.iid, unit=gb.iid) is None and lr.att == gb.iid and not z.trash
+    ex = t.put('Blade of the Exile')
+    idle = t.put(BODY)
+    n = len(z.runes)
+    assert t.do(type='equip', iid=ex.iid, unit=gb.iid, pay=[idle.iid]) is None and idle.ex and len(z.runes) == n
+    mel = t.put('Mel, Defiant Soul')
+    t.put(BODY, 'hand')
+    assert 'sort' in t.do(type='empower', iid=mel.iid)
+
+
+def test_questionable_tome_disempowers():
+    t = T()
+    tm = t.put('Questionable Tome')
+    assert t.do(type='empower', iid=tm.iid) is None and tm.emp and tm.ex
+    tm.ex = False
+    n = len(t.hand())
+    assert t.use(tm) is None and not tm.emp and tm.ex and len(t.hand()) == n + 1
+
+
+def test_shady_spectacles_copy():
+    t = T()
+    a, b = t.put(BODY), t.put('Dune Drake')
+    sp = t.put('Shady Spectacles')
+    assert t.do(type='equip', iid=sp.iid, unit=a.iid) is None
+    if t.s.pending:
+        t.answer(b)
+    assert g.cd(t.s, a).name == 'Dune Drake'
+    sp.att = None
+    assert g.cd(t.s, a).name == BODY
+
+
+def test_vilemaw_silences_weaker_attackers():
+    t = T()
+    v = t.put('Vilemaw', 0, t.O)
+    a = t.put(plain(), 0)
+    t.s.bfs[0].ctrl = t.O
+    t.do(type='fight', bf=0, att=t.P)
+    assert not v.dmg and t.zone(a) == 'trash'
+
+
+def test_riven_deserter():
+    t = T()
+    r = t.put('Riven, Deserter')
+    a, b = t.put(plain(), exW=False), t.put(BODY, ex=True)
+    assert t.use(r, a, b) is None
+    assert a.ex and not b.ex and r.tb == 1
+
+
+def test_coalesced_energy():
+    t = T()
+    t.put('Coalesced Energy')
+    z = t.s.players[t.P].zones
+    t.s.fxQueue = []
+    g.unitsEv(t.s, t.P, 'endTurn')
+    assert len(z.runes) == 4 and all(r.ex for r in z.runes)
+
+
+def test_ravenbloom_prefect_banishes_the_gear():
+    t = T()
+    p = t.put('Ravenbloom Prefect', 'base', t.O)
+    c = t.put("Zhonya's Hourglass", 'hand')
+    assert t.do(type='play', iid=c.iid) is None
+    t.answer(yes=True)
+    assert t.zone(p) == 'banish' and t.zone(c) == 'banish'
+
+
+def test_zero_drive_brings_the_dead_back():
+    t = T()
+    u = t.put(plain())
+    z = t.put('The Zero Drive', att=u.iid)
+    g.kill(t.s, g.find(t.s, u.iid))
+    g.runFx(t.s)
+    assert t.zone(u) == 'banish' and u.zd == z.iid
+    assert t.use(z) is None and t.zone(u) == 'base' and t.zone(z) == 'banish'
+
+
+def test_dancing_grenade_can_come_back():
+    t = T()
+    u = t.put(plain(), 0, t.O)
+    foe = t.put(plain(), 1)
+    t.cast('Dancing Grenade', u)
+    assert u.dmg == 2 and t.s.pending.to == t.O
+    t.answer(yes=True)
+    t.answer(foe)
+    assert foe.dmg == 3
+
+
+def test_gemdragon_another_dragon():
+    t = T()
+    t.put('Gentle Gemdragon')
+    for r in t.s.players[t.P].zones.runes[:9]:
+        r.ex = True
+    g.trigger(t.s, t.s.players[t.P].zones.base[0], 'playUnit', t.P, None, O(ctxIid=t.put('Corrupted Dragon').iid))
+    assert sum(1 for r in t.s.players[t.P].zones.runes if r.ex) == 7

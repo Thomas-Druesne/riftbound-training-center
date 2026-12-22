@@ -473,7 +473,7 @@ def _suicide(s, p, a):
         for c in pl.zones.hand:
             d = G.cd(s, c)
             k = R.kw(d.text)
-            if d.type == 'Spell' and (k.action or k.reaction) and d.name not in tricks and R.planCost(G.runesOf(s, p), pl.pool or G.new_pool(), R.cardCost(d)):
+            if d.type == 'Spell' and (k.action or k.reaction) and d.name not in tricks and R.planCost(G.runesOf(s, p), G.poolFor(s, p, d.type), R.cardCost(d)):
                 tricks[d.name] = c.iid
         there = [u.iid for u in foes] + [a.iid] + [u.iid for u in s.bfs[to].units[p] if G.cd(s, u).type == 'Unit']
         for iid in tricks.values():

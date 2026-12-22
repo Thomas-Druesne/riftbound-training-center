@@ -148,6 +148,46 @@ def new_pool():
     return O(e=0, p=[])
 
 
+POOL_FOR = O(Spell=['spell'], Unit=['ug', 'unit'], Gear=['ug', 'gear'])
+
+
+def withPool(s, p, kinds, fn):
+    """pool.r: resources that only pay for some things (R.addOnly); fn runs with those allowed for `kinds` in the pool, spent first"""
+    pool = s.players.get(p) and s.players[p].pool
+    r = [x for x in pool.r if x.k in kinds] if (pool and pool.r) else []
+    if not r:
+        return fn()
+    E = sum(x.e for x in r)
+    Q = sum(x.p for x in r)
+    pool.r = [x for x in pool.r if x.k not in kinds]
+    pool.e += E
+    pool.p = ['any'] * Q + pool.p
+    e0, n0 = pool.e, len(pool.p)
+    ret = fn()
+    if s.players[p].pool is not pool:
+        return ret
+    ue = min(E, max(0, e0 - pool.e))
+    uq = min(Q, max(0, n0 - len(pool.p)))
+    pool.e -= E - ue
+    del pool.p[:Q - uq]
+    for x in r:
+        a, b = min(x.e, ue), min(x.p, uq)
+        ue -= a
+        uq -= b
+        if x.e - a or x.p - b:
+            pool.r.append(O(k=x.k, e=x.e - a, p=x.p - b))
+    if not pool.r:
+        pool.pop('r', None)
+    return ret
+
+
+def poolFor(s, p, type_):
+    """the pool as a card of this type sees it (AI planning)"""
+    pool = s.players[p].pool or new_pool()
+    r = [x for x in (pool.r or []) if x.k in (POOL_FOR.get(type_) or [])]
+    return O(e=pool.e + sum(x.e for x in r), p=[y for x in r for y in ['any'] * x.p] + pool.p) if r else pool
+
+
 def newState():
     return O(
         phase='lobby',
@@ -185,6 +225,8 @@ def cd(s, c):
     d = (s.cd and s.cd.get(c.cid)) or None
     if d is None:
         d = _EMPTY
+    if c.cpy and s.cd.get(c.cpy) and any(g.att == c.iid and g.spec for p in SEATS for g in s.players[p].zones.base):  # Shady Spectacles
+        d = s.cd[c.cpy]
     if not c.anim or d.type != 'Gear':
         return d
     x = _anim.get(id(d))
@@ -202,10 +244,14 @@ KW_ADD = ['assault', 'shield', 'deflect', 'disarm', 'hunt']
 KW_OR = ['tank', 'ganking', 'backline']
 
 
+def isMech(s, c):
+    return inc(cd(s, c).tags or [], 'Mech') or (cd(s, c).type == 'Unit' and any(cd(s, g).name == 'Experimental Hexplate' for g in gearOn(s, c)))
+
+
 def kwOf(s, c):
     k = O(R.kw(cd(s, c).text))
     for g in gearOn(s, c):
-        x = R.kw(cd(s, g).text)
+        x = R.kw(cd(s, c).text if cd(s, g).name == 'Svellsongur' else cd(s, g).text)
         for n in ['assault', 'shield', 'hunt', 'deflect', 'disarm']:
             k[n] += x[n]
         for n in KW_OR:
@@ -238,7 +284,7 @@ def kwOf(s, c):
                 add(R.deployKw(cd(s, g).text))
     L = c.owner and legendOf(s, c.owner)
     ln = L and cd(s, L).name
-    if ln == 'Rumble, Mechanized Menace' and inc(cd(s, c).tags or [], 'Mech'):
+    if ln == 'Rumble, Mechanized Menace' and isMech(s, c):
         k.shield += 1
     if ln == 'Lucian, Purifier':
         k.assault += len([g for g in gearOn(s, c) if re.search(r'\[Equip\]', cd(s, g).text or '')])
@@ -623,6 +669,15 @@ def toTrash(s, c):
     s.players[c.owner].zones.trash.insert(0, c)
 
 
+def attached(s, p, g, u):  # "As this is attached to a unit"
+    if cd(s, g).name != 'Shady Spectacles':
+        return
+    g.spec = False
+    fxq(s).append(O(who='self', kind='target', op='copyMark', n=0, side='friendly', where='any', max=None, notIid=u.iid, by=p, card='Shady Spectacles', src=g.iid))
+    if not s.fxRun:
+        runFx(s)
+
+
 def detach(s, c):
     for g in gearOn(s, c):
         g.att = None
@@ -677,10 +732,23 @@ def conquer(s, b, p, open=None):
         k = draw(s, p, 1)
         log(s, f'⚔ {seatName(s, p)} conquiert {nm} : Otterpus, il pioche {S(k)} au lieu de marquer.')
         return
-    pl.score += 1
-    ptsScored(s, p)
+    if not addScore(s, p, 1):
+        return
     log(s, f'⚔ {seatName(s, p)} conquiert {nm} (+1 point, total {S(pl.score)}).')
     winCheck(s, p)
+
+
+def noScore(s, p):  # Tianna Crownguard: "opponents can't score points"
+    return any(cd(s, u).name == 'Tianna Crownguard' for b in s.bfs for u in b.units[other(p)])
+
+
+def addScore(s, p, n):
+    if noScore(s, p):
+        log(s, f'Tianna Crownguard : {seatName(s, p)} ne marque pas.')
+        return 0
+    s.players[p].score += n
+    ptsScored(s, p)
+    return n
 
 
 def winCheck(s, p):
@@ -818,6 +886,8 @@ def kill(s, f):
         log(s, f'{name(s, f.c)} est banni au lieu de mourir (Smite).')
         syncCtrl(s)
         return
+    if cd(s, f.c).type == 'Gear' and f.p:
+        ens(s, 'gearT')[f.p] = s.turn
     toTrash(s, f.c)
     log(s, f'☠ {name(s, f.c)} est détruit.')
     if gearBf:
@@ -832,7 +902,7 @@ def kill(s, f):
         if not (cd(s, f.c).type == 'Gear' and '[Equip]' in (cd(s, f.c).text or '')):
             trigger(s, f.c, 'deathknell', own, at)
         for g in worn:
-            trigger(s, g, 'deathknell', own, at)
+            trigger(s, g, 'deathknell', own, at, O(wearer=f.c.iid))
     if s.fighting is not None and f.zone == 'bf':
         trigger(s, f.c, 'dieCombat', own, at)
     if wasSt and at is not None and f.p:
@@ -860,6 +930,11 @@ def afterDeath(s, q, c, wasBuff, wasSt):
     o = other(q)
     Q = fxq(s)
     n_0 = len(Q)
+    if s.inBegin is not None and s.inBegin == s.turn and q == s.active and (s.shard or _EMPTY).get(q) != s.turn:
+        g = ffind(s.players[q].zones.base, lambda g: cd(s, g).name == 'Shard of Undoing')
+        if g:
+            ens(s, 'shard')[q] = s.turn
+            Q.append(O(who='opp', kind='sacrifice', n=1, by=q, card='Shard of Undoing', src=g.iid))
     if wasBuff:
         for g in [g for g in s.players[q].zones.base if cd(s, g).name == 'Vanguard Helm']:
             Q.append(O(who='self', kind='buff', by=q, card='Vanguard Helm', src=g.iid))
@@ -919,6 +994,13 @@ def bfName(s, b):
 
 
 def showCards(s, p, cards, why=None):
+    for c in cards:
+        if cd(s, c).name == 'Undertitan' and c.owner == p:
+            pl = s.players[p]
+            if not pl.pool:
+                pl.pool = new_pool()
+            pl.pool.e += 2
+            log(s, f'Undertitan révélé : {seatName(s, p)} ajoute 2 énergie à sa réserve.')
     s.shown = O(by=p, cids=[c.cid for c in cards], why=why or '', seq=((s.shown and s.shown.seq) or 0) + 1)
 
 
@@ -941,9 +1023,21 @@ def monument(s, b, p):
     return bfName(s, b) == 'Forgotten Monument' and ownTurn(s, p) < 3
 
 
+def oriDisc(s, p, d):  # Orianna, Mechanical Marvel at a battlefield: once each turn, a gear costs 1 Energy and 1 Power less
+    return d.type == 'Gear' and (s.oriT or _EMPTY).get(p) != s.turn and any(cd(s, u).name == 'Orianna, Mechanical Marvel' for b in s.bfs for u in b.units[p])
+
+
 def bfCostMod(s, p, d, k, a, toBf, cost, o):
     e = cost.e
     pw = list(cost.p)
+    if not o.free and not o.fromHidden and d.name == 'Jhin, Meticulous Killer' and (s.spell4 or _EMPTY).get(p) == s.turn and e + len(pw) > 1:
+        e = 0
+        pw = [['Mind']]
+    if not o.free and not o.fromHidden and d.name == "Hold 'Em" and (s.bfPlay or _EMPTY).get(p) == s.turn:
+        e = max(0, e - 2)
+    if not o.free and not o.fromHidden and oriDisc(s, p, d):
+        e = max(0, e - 1)
+        pw = pw[1:]
     tok = d.supertype == 'Token'
     if not o.free and d.type == 'Unit' and not tok and s.vaults and s.vaults.p == p and s.vaults.turn == s.turn:
         e += 1
@@ -1076,6 +1170,16 @@ def _xp(s, p):
     return s.players[p].xp or 0
 
 
+def occBfs(s, p, f, weaker):
+    """occupied enemy battlefields (weaker: whose enemy units have less total Might than the unit f)"""
+    out = []
+    for i, b in enumerate(s.bfs):
+        us = [u for u in b.units[other(p)] if cd(s, u).type == 'Unit']
+        if us and not (f.zone == 'bf' and f.bf == i) and (not weaker or sum(hp(s, u) for u in us) < hp(s, f.c)):
+            out.append(i)
+    return out
+
+
 def mayCond(s, p, e):
     bfx = idx(s.bfs, e.bfAt) if e.bfAt is not None else None
     here = [c for c in bfx.units[p] if cd(s, c).type == 'Unit'] if bfx else []
@@ -1111,6 +1215,24 @@ def mayCond(s, p, e):
         return not len(pl.zones.runeDeck)
     if k == 'paidExtra':
         return bool(e.paidExtra)
+    if k == 'notPaidExtra':
+        return not e.paidExtra
+    if k == 'hiddenMyTurn':
+        return e.hidBf is not None and s.active == p
+    if k == 'notHiddenMyTurn':
+        return not (e.hidBf is not None and s.active == p)
+    if k == 'weakBf':
+        f = e.src and find(s, e.src)
+        return bool(f) and len(occBfs(s, p, f, True)) > 0
+    if k == 'ctxAtBf':
+        f = e.ctxIid and find(s, e.ctxIid)
+        return bool(f) and f.zone == 'bf'
+    if k == 'ctxDragon':
+        f = e.ctxIid and find(s, e.ctxIid)
+        return bool(f) and inc(cd(s, f.c).tags or [], 'Dragon')
+    if k == 'firstGear':
+        g = (s.gearN or _EMPTY).get(p)
+        return bool(g) and g.turn == s.turn and g.n == 1
     if k == 'units4here':
         return e.bfAt is not None and len([c for c in s.bfs[e.bfAt].units[p] if cd(s, c).type == 'Unit']) >= 4
     if k == 'legendEx':
@@ -1174,7 +1296,7 @@ def mayCond(s, p, e):
         f = e.src and find(s, e.src)
         return bool(f) and f.c.hurtT != s.turn
     if k == 'rumble':
-        return any(cd(s, c).type == 'Unit' and inc(cd(s, c).tags or [], 'Mech') for c in pl.zones.trash) and any(u.iid != e.src for u in unitsOf(s, p))
+        return any(cd(s, c).type == 'Unit' and isMech(s, c) for c in pl.zones.trash) and any(u.iid != e.src for u in unitsOf(s, p))
     if k == 'inBegin':
         return s.inBegin is not None and s.inBegin == s.turn
     if k == 'hiddenAtBf':
@@ -1270,12 +1392,20 @@ def trigger(s, c, ev, p, bf=None, ctx=None):
         return
     if (ev == 'hold' or ev == 'conquer') and not ctx.sky and d.type == 'Unit' and any(cd(s, g).name == 'Skyfall of Areion' for g in gearOn(s, c)):
         trigger(s, c, 'conquer' if ev == 'hold' else 'hold', p, bf, O(ctx, sky=True))
+    if not ctx.svell and d.type == 'Unit' and any(cd(s, g).name == 'Svellsongur' for g in gearOn(s, c)):
+        trigger(s, c, ev, p, bf, O(ctx, svell=True))
     fx = [e for e in R.triggerFx(d, ev) if not (e.needEmp and not c.emp and not (ev == 'deathknell' and c.diedEmp)) and not (e.needLv and xp < e.needLv)]
     if not len(fx):
         return
     alone = O(alone=c.diedAlone) if (ev == 'deathknell' and c.diedAlone is not None) else O()
     if all(e.cond and e.cond != 'oncePerTurn' and e.kind != 'may' and not mayCond(s, other(p) if e.who == 'opp' else p, mg(e, O(src=c.iid, bfAt=bf), ctx, alone)) for e in fx):
         return
+    if any(e.batch for e in fx):
+        o = ens(s, 'batchT')
+        k = S(c.iid) + ev
+        if o.get(k) == s.rev:
+            return
+        o[k] = s.rev
     if any(e.once for e in fx):
         o = ens(s, 'champOnce')
         k = S(c.iid) + ev
@@ -1312,6 +1442,85 @@ def empower(s, p, c, why=None):
         trigger(s, c, 'empowered', p, bfIdx(s, c))
 
 
+def kwBlocked(s, p, c, kw, bot=False):
+    """costs of [Equip] / [Empower] that are not runes: None when payable, an error text otherwise. bot: refuse to give up something valuable"""
+    x = R.kwExtra(cd(s, c).text, kw)
+    if not x:
+        return None
+    z = s.players[p].zones
+    N = cd(s, c).name
+    if x.ex and c.ex:
+        return f'{N} doit être redressé pour être Empowered.'
+    if x.kill:
+        l_ = sacList(s, p, O(what='unit'), c)
+        if not l_:
+            return f'{N} : il faut une unité alliée à détruire.'
+        if bot and not isToken(s, l_[0]):
+            return N
+    if x.disc and not any(x.disc == 'any' or cd(s, h).type == x.disc for h in z.hand):
+        return f"{N} : il faut {'une carte' if x.disc == 'any' else 'un sort'} en main à défausser."
+    if x.disc and bot and len(z.hand) < 3:
+        return N
+    if x.rec and len(z.trash) < x.rec:
+        return f'{N} : il faut {S(x.rec)} cartes dans votre défausse.'
+    if x.xp and (s.players[p].xp or 0) < x.xp:
+        return f'Il faut {S(x.xp)} XP.'
+    return None
+
+
+def kwPay(s, p, c, kw, cost, ids=None):
+    """pays an [Equip] / [Empower] cost (runes, then the rest); ids: the cards the player chose to pay with. An error text, or None"""
+    blk = kwBlocked(s, p, c, kw)
+    if blk:
+        return blk
+    x = R.kwExtra(cd(s, c).text, kw) or O()
+    z = s.players[p].zones
+    N = name(s, c)
+    W = seatName(s, p)
+    ids = ids if _isarr(ids) else []
+
+    def pick(l_):
+        return ffind(l_, lambda u: inc(ids, u.iid))
+    if auto(s, p):
+        def can(k):
+            return R.planCost(runesOf(s, p), poolFor(s, p, 'none'), k)
+        idle = sorted([u for u in unitsOf(s, p) if not u.ex and cd(s, u).type == 'Unit'], key=lambda u: hp(s, u)) if x.orEx else []
+        u = pick(idle) or (idle[0] if idle and not can(cost) else None)
+        if u:
+            u.ex = True
+            log(s, f'{W} épuise {name(s, u)} (coût de {N}).')
+        else:
+            if x.get('or') and not can(cost):
+                cost = x.get('or')
+            if not withPool(s, p, ['unit'] if cd(s, c).type == 'Unit' else ['gear'], lambda: pay(s, p, cost)):
+                return f"Pas assez de runes pour {'équiper' if kw == 'Equip' else 'Empower'} ({costText(cost)})."
+    else:
+        poolPay(s, p, cost)
+    if x.ex:
+        c.ex = True
+    if x.xp:
+        s.players[p].xp -= x.xp
+        log(s, f'{W} dépense {S(x.xp)} XP (coût de {N}).')
+    if x.rec:
+        for _ in range(x.rec):
+            z.main.append(z.trash.pop())
+        log(s, f'{W} recycle {S(x.rec)} cartes de sa défausse (coût de {N}).')
+        recycled(s, p, x.rec)
+    if x.disc:
+        l_ = sorted([h for h in z.hand if x.disc == 'any' or cd(s, h).type == x.disc], key=lambda h: cd(s, h).energy or 0)
+        h = pick(l_) or l_[0]
+        splice(z.hand, index_of(z.hand, h), 1)
+        toTrash(s, h)
+        log(s, f'{W} défausse {name(s, h)} (coût de {N}).')
+        discarded(s, p, [h])
+    if x.kill:
+        l_ = sacList(s, p, O(what='unit'), c, ids)
+        log(s, f'{W} détruit {name(s, l_[0])} (coût de {N}).')
+        kill(s, find(s, l_[0].iid))
+        syncCtrl(s)
+    return None
+
+
 def empCost(s, p, f):
     d = cd(s, f.c)
     cost = R.kwCost(d.text, 'Empower') or O(e=0, p=[])
@@ -1332,6 +1541,16 @@ def tokenCid(s, nm):
 
 
 def makeTokens(s, p, e, bf, why=None):
+    def atBf(n):
+        return any(cd(s, u).name == n for b in s.bfs for u in b.units[p])
+    d0 = s.cd.get(tokenCid(s, e.name)) if tokenCid(s, e.name) else None
+    if d0 and d0.type == 'Unit' and (d0.might or 0) < 3 and atBf('Heimerdinger, Academy Instructor') and tokenCid(s, 'Mech'):
+        log(s, f"Heimerdinger : {'des jetons' if (e.n or 0) > 1 else 'un jeton'} Mech à la place ({S(e.name)}).")
+        e = O(e, name='Mech')
+    if d0 and d0.type == 'Unit' and atBf('Zilean, Time Mage') and (s.zilT or _EMPTY).get(p) != s.turn:
+        ens(s, 'zilT')[p] = s.turn
+        e = O(e, n=(e.n or 1) + 1)
+        log(s, 'Zilean, Time Mage : un jeton de plus.')
     cid = tokenCid(s, e.name)
     if not cid:
         return 0
@@ -1339,7 +1558,7 @@ def makeTokens(s, p, e, bf, why=None):
     onbf = bf is not None and idx(s.bfs, bf)
     dest = (s.bfs[bf].units[p] if unit else bgear(s.bfs[bf], p)) if onbf else s.players[p].zones.base
     renata = unit and onBoardNamed(s, p, 'Renata Glasc, Industrialist')
-    rdy = unit and ((s.enterReady or _EMPTY).get(p) == s.turn or onBoardNamed(s, p, 'Magma Wurm'))
+    rdy = unit and ((s.enterReady or _EMPTY).get(p) == s.turn or onBoardNamed(s, p, 'Magma Wurm') or raider(s))
     for i in range(e.n or 1):
         c = mk(s, cid, p)
         c.ex = False if renata else (e.ex or (unit and not e.ready and not rdy))
@@ -1566,7 +1785,7 @@ def jhinBanish(s, c):
     log(s, f'Jhin : 4 sorts bannis vont à la défausse, {seatName(s, p)} canalise {S(k)} runes et pioche {S(n)}.')
 
 
-ABILITY_IF = O(playedEquip='Utilisable seulement si vous avez joué un équipement ce tour.', playedCard='Legion : jouez d’abord une carte ce tour.',
+ABILITY_IF = O(weakBf='Aucun champ de bataille ennemi occupé par des unités plus faibles.', playedEquip='Utilisable seulement si vous avez joué un équipement ce tour.', playedCard='Legion : jouez d’abord une carte ce tour.',
                selfAtBf='Utilisable seulement sur un champ de bataille.', chose1='Utilisable après avoir choisi une unité ennemie ce tour.',
                chose2='Utilisable après avoir choisi deux fois des unités ou équipements ennemis ce tour.', myTurn='Utilisable seulement pendant votre tour.')
 
@@ -1903,9 +2122,14 @@ def _fx_add(s, e, to, T):
         pool = s.players[to].pool = new_pool()
     srcF = e.empCost and e.src and find(s, e.src)
     cst = e.empCost if (srcF and srcF.c.emp) else e.cost
-    pool.e += cst.e
-    for x in cst.p:
-        pool.p.append(x[0] if x else 'any')
+    fk = e.src and find(s, e.src)
+    k = fk and R.addOnly(cd(s, fk.c).text)
+    if k:
+        ens(pool, 'r', list).append(O(k=k, e=cst.e, p=len(cst.p)))
+    else:
+        pool.e += cst.e
+        for x in cst.p:
+            pool.p.append(x[0] if x else 'any')
     log(s, f'{T} ajoute {costText(cst)} à sa réserve ({S(e.card)}).')
 
 
@@ -1922,6 +2146,8 @@ def _fx_allKw(s, e, to, T):
 @fx('readyAll', 'exhaustAll')
 def _fx_readyAll(s, e, to, T):
     for c in unitsOf(s, to):
+        if e.kind == 'readyAll' and c.ex and cantReady(s, c, to):
+            continue
         if e.kind == 'readyAll' and c.ex:
             haven(s, to, c)
         c.ex = e.kind == 'exhaustAll'
@@ -2261,8 +2487,8 @@ def _fx_constellation(s, e, to, T):
         if f:
             kill(s, f)
     syncCtrl(s)
-    s.players[to].score += 1
-    ptsScored(s, to)
+    if not addScore(s, to, 1):
+        return
     log(s, f'{T} détruit 3 de ses permanents et marque 1 point ({S(e.card)}).')
     winCheck(s, to)
 
@@ -2711,6 +2937,86 @@ def _fx_pursuit(s, e, to, T):
         s.fxQueue.insert(0, O(who='self', kind='may', text=f'Attacher un de vos équipements à {name(s, u.c)} ?', fx=[O(who='self', kind='equipBest', free=True)], by=e.by, card=e.card, src=u.c.iid))
 
 
+@fx('silence')
+def _fx_silence(s, e, to, T):
+    s.silence = O(p=to, turn=s.turn)
+    log(s, f'{T} ne peut plus jouer de sorts ce tour ({S(e.card)}).')
+
+
+@fx('coalesce')
+def _fx_coalesce(s, e, to, T):
+    z = s.players[to].zones
+    n = len(z.runes)
+    for r in z.runes:
+        r.ex = False
+    z.runeDeck.extend(z.runes)
+    z.runes = []
+    if n:
+        legendTrigger(s, to, 'recycleRune')
+    k = channel(s, to, 4)
+    for r in z.runes:
+        r.ex = True
+    log(s, f"{T} recycle {n} rune{'s' if n > 1 else ''} et en canalise {S(k)} épuisée{'s' if k > 1 else ''} ({S(e.card)}).")
+
+
+@fx('sweepHere')
+def _fx_sweepHere(s, e, to, T):
+    if e.bfAt is None or not idx(s.bfs, e.bfAt):
+        return
+    for i_ in [u.iid for u in s.bfs[e.bfAt].units[other(to)] if cd(s, u).type == 'Unit' and hp(s, u) <= e.max]:
+        placeUnit(s, i_, 'base', O(op='moveTo', card=e.card, by=to))
+
+
+@fx('moveToCtx')
+def _fx_moveToCtx(s, e, to, T):
+    f = e.ctxIid and find(s, e.ctxIid)
+    me = e.src and find(s, e.src)
+    if f and f.zone == 'bf' and me and me.zone in ('base', 'bf') and not (me.zone == 'bf' and me.bf == f.bf):
+        placeUnit(s, e.src, f.bf, O(op='moveTo', card=e.card))
+
+
+@fx('stunCtx')
+def _fx_stunCtx(s, e, to, T):
+    f = e.ctxIid and find(s, e.ctxIid)
+    g = e.src and find(s, e.src)
+    if f and f.zone in ('base', 'bf') and g and not g.c.ex:
+        g.c.ex = True
+        f.c.st = True
+        log(s, f'{name(s, f.c)} est étourdi ({S(e.card)}).')
+        legendTrigger(s, to, 'stunEnemy')
+        unitsEv(s, to, 'stunEnemy', O(ctxIid=f.c.iid))
+
+
+@fx('prefect')
+def _fx_prefect(s, e, to, T):
+    for i_ in [e.src, e.ctxIid]:
+        f = find(s, i_)
+        if not f or f.zone not in ('base', 'bf', 'bfgear'):
+            continue
+        splice(f.arr, f.i, 1)
+        detach(s, f.c)
+        if not isToken(s, f.c):
+            s.players[f.c.owner].zones.banish.insert(0, f.c)
+        log(s, f'{name(s, f.c)} est banni ({S(e.card)}).')
+    syncCtrl(s)
+
+
+@fx('zeroPlay')
+def _fx_zeroPlay(s, e, to, T):
+    g = find(s, e.src)
+    if not g:
+        return
+    splice(g.arr, g.i, 1)
+    g.c.att = None
+    s.players[g.c.owner].zones.banish.insert(0, g.c)
+    log(s, f'{S(e.card)} est banni.')
+    for c in [c for q in SEATS for c in s.players[q].zones.banish if c.zd == e.src]:
+        c.pop('zd', None)
+        err = playCard(s, to, O(type='play', iid=c.iid), O(fx=True, free=True, how=f' grâce à {S(e.card)}'))
+        if err:
+            log(s, f'{T} ne peut pas jouer {name(s, c)} : {err}')
+
+
 @fx('selfBase')
 def _fx_selfBase(s, e, to, T):
     f = e.src and find(s, e.src)
@@ -2832,9 +3138,11 @@ def _fx_recycleDead(s, e, to, T):
 
 @fx('banishDead')
 def _fx_banishDead(s, e, to, T):
-    f = e.src and find(s, e.src)
+    f = find(s, e.wearer or e.src)
     if f and f.zone == 'trash':
         splice(f.arr, f.i, 1)
+        if e.wearer:
+            f.c.zd = e.src
         s.players[f.c.owner].zones.banish.insert(0, f.c)
         log(s, f'{name(s, f.c)} est banni ({S(e.card)}).')
 
@@ -2886,7 +3194,7 @@ def _fx_seq(s, e, to, T):
 @fx('readyIid')
 def _fx_readyIid(s, e, to, T):
     f = e.ctxIid and find(s, e.ctxIid)
-    if _onb(f):
+    if _onb(f) and not cantReady(s, f.c, f.p):
         if f.c.ex and f.p == to:
             haven(s, to, f.c)
         f.c.ex = False
@@ -3081,9 +3389,10 @@ def _fx_equipBest(s, e, to, T):
     for g in gear:
         cost = R.kwCost(cd(s, g).text, 'Equip') or O(e=0, p=[])
         less = O(e=cost.e, p=cost.p[1:])
-        if not e.free and not charge(s, to, less):
+        if not e.free and kwPay(s, to, g, 'Equip', less):
             continue
         g.att = u.c.iid
+        attached(s, to, g, u.c)
         log(s, f"{name(s, g)} est attaché à {name(s, u.c)} ({S(e.card)}{'' if e.free else ', Weaponmaster'}).")
         trigger(s, u.c, 'attach', to, bfIdx(s, u.c))
         break
@@ -3163,8 +3472,8 @@ def _fx_scorePt(s, e, to, T):
     if e.cond == 'runeDeckEmpty' and len(s.players[to].zones.runeDeck):
         return
     k = e.n or 1
-    s.players[to].score += k
-    ptsScored(s, to)
+    if not addScore(s, to, k):
+        return
     log(s, f"{T} marque {S(k)} point{'s' if k > 1 else ''} ({S(e.card)}, total {S(s.players[to].score)}).")
     winCheck(s, to)
 
@@ -3633,6 +3942,14 @@ def applyTarget(s, e, iid, p):
         return log(s, f'{N} ne peut pas être déplacé (Jagged Cutlass){src}.')
     if e.setMark:
         s.fxMark = iid
+    if e.nPaid and e.paidExtra:
+        e = O(e, n=e.nPaid)
+    if e.gren:  # Dancing Grenade: +1 for each time it dealt damage this turn; its target's controller may play it again
+        k = s.gren.n if (s.gren and s.gren.turn == s.turn) else 0
+        s.gren = O(turn=s.turn, n=k + 1)
+        e = O(e, n=2 + k)
+        if f.p:
+            fxq(s).append(O(who='self', kind='may', text=f'Payer 1 puissance pour relancer {S(e.card)} ({3 + k} dégâts) ?', pay=O(e=0, p=[None]), ai=False, fx=[O(who='self', kind='target', op='dmg', n=2, side='any', where='any', max=None, gren=True)], by=f.p, card=e.card, src=e.src))
     if e.n == 'marked':
         e = O(e, n=c.dmg or 0)
     if isinstance(e.n, str) and SRC_N.get(e.n):
@@ -3690,6 +4007,8 @@ def applyTarget(s, e, iid, p):
         if e.ctrlDraw and q:
             k = draw(s, q, e.ctrlDraw)
             log(s, f'{seatName(s, q)} pioche {S(k)} ({S(e.card)}).')
+        if e.ctrlGold and q:
+            makeTokens(s, q, O(name='Gold', n=1, ex=True), None, e.card)
         if e.gold:
             makeTokens(s, p, O(name='Gold', n=2 if q == p else 1, ex=True), None, e.card)
         _ifKill(s, e, iid)
@@ -3717,7 +4036,7 @@ def applyTarget(s, e, iid, p):
         log(s, f'{N} est étourdi{src}.')
         if f.p and f.p != p:
             legendTrigger(s, p, 'stunEnemy')
-            unitsEv(s, p, 'stunEnemy')
+            unitsEv(s, p, 'stunEnemy', O(ctxIid=c.iid))
     elif op == 'might' and e.perTags:
         n = len([t for t in e.perTags if any(inc(cd(s, u).tags or [], t) for u in unitsOf(s, p))])
         c.tb = (c.tb or 0) + n
@@ -3739,6 +4058,8 @@ def applyTarget(s, e, iid, p):
             c.winXp = O(p=p, turn=s.turn, n=e.winXp)
         e = O(e, n=n)
         log(s, f"{N} gagne {'+' if e.n > 0 else ''}{S(e.n)} force ce tour{src}.")
+    elif op == 'ready' and c.ex and f.p and cantReady(s, c, f.p):
+        log(s, f'{N} ne peut pas être redressé{src}.')
     elif op == 'ready':
         if c.ex and f.p == p:
             haven(s, p, c)
@@ -4109,7 +4430,8 @@ def applyTarget(s, e, iid, p):
         mk_ = e.to == 'atMark' and s.fxMark and find(s, s.fxMark)
         if e.to == 'atMark' and not (mk_ and mk_.zone in ('bf', 'base')):
             return
-        mine = [i for i in range(len(s.bfs)) if any(cd(s, u).type == 'Unit' for u in s.bfs[i].units[p])] if e.toMine else \
+        occ = occBfs(s, p, f, e.weaker) if e.occ else None
+        mine = ([e.preBf] if inc(occ, e.preBf) else occ) if occ is not None else [i for i in range(len(s.bfs)) if any(cd(s, u).type == 'Unit' for u in s.bfs[i].units[p])] if e.toMine else \
             [i for i in range(len(s.bfs)) if s.bfs[i].ctrl == p and not (f.zone == 'bf' and f.bf == i)] if e.toCtrl else None
         if e.plusMight:
             c.tb = (c.tb or 0) + e.plusMight
@@ -4148,7 +4470,17 @@ def applyTarget(s, e, iid, p):
         g = e.src and find(s, e.src)
         if g:
             g.c.att = c.iid
+            attached(s, p, g.c, c)
             log(s, f'{name(s, g.c)} est attaché à {N}{src}.')
+        return
+    elif op == 'copyMark':  # Shady Spectacles: the equipped unit becomes a copy of this one
+        g = e.src and find(s, e.src)
+        u = g and g.c.att and find(s, g.c.att)
+        if u:
+            nm = name(s, u.c)
+            g.c.spec = True
+            u.c.cpy = c.cpy if (c.cpy and cd(s, c) is not s.cd.get(c.cid)) else c.cid
+            log(s, f'{nm} devient une copie de {N}{src}.')
         return
     elif op == 'recall' and e.anyLoc:
         if f.zone not in ('base', 'bf'):
@@ -4231,7 +4563,7 @@ def placeUnit(s, iid, loc, e):
             log(s, f'{N} est banni et ne peut pas être rejoué sur Rockfall Path ({S(e.card)}).')
             syncCtrl(s)
             return
-    elif e.ready:
+    elif e.ready and not cantReady(s, c, o):
         c.ex = False
     if f.zone == 'bf' and e.op != 'blink':
         leftBf(s, c, f.bf)
@@ -4249,6 +4581,9 @@ def placeUnit(s, iid, loc, e):
             for u in mine:
                 u.tb = (u.tb or 0) + 1
             log(s, f'Vos deux unités là-bas gagnent +1 force ce tour ({S(e.card)}).')
+    if e.by and e.by != o and e.op == 'moveTo':
+        for g in [g for g in s.players[e.by].zones.base if not g.ex and cd(s, g).name == 'Blast Cone']:
+            fxq(s).append(O(who='self', kind='may', text=f'Épuiser Blast Cone pour étourdir {N} ?', fx=[O(who='self', kind='stunCtx')], by=e.by, card='Blast Cone', src=g.iid, ctxIid=iid))
     if loc != 'base':
         arrive(s, loc, o)
 
@@ -4687,8 +5022,7 @@ def draw(s, p, n):
         f = find(s, zpi.iid)
         if f:
             kill(s, f)
-        s.players[other(p)].score += 1
-        ptsScored(s, other(p))
+        addScore(s, other(p), 1)
         log(s, f'Zero Point Inflection : {seatName(s, p)} défausse sa main et {seatName(s, other(p))} marque 1 point.')
         winCheck(s, other(p))
     if s.drawnT and s.drawnT.turn == s.turn:
@@ -4725,12 +5059,18 @@ def channel(s, p, n):
     return k
 
 
+def cantReady(s, c, p):
+    return cd(s, c).name == 'Maduli the Gatekeeper' or (cd(s, c).type != 'Legend' and any(cd(s, u).name == 'Mageseeker Warden' for b in s.bfs for u in b.units[other(p)]))
+
+
+def raider(s):
+    return any(onBoardNamed(s, q, 'Firebrand Raider') for q in SEATS)
+
+
 def readyAll(s, p):
-    for zz in s.players[p].zones.values():
-        for c in zz:
-            c.ex = False
-    for b in s.bfs:
-        for c in b.units[p]:
+    fr = raider(s)
+    for c in [c for zz in s.players[p].zones.values() for c in zz] + [c for b in s.bfs for c in b.units[p]]:
+        if cd(s, c).name != 'Maduli the Gatekeeper' and not (fr and cd(s, c).type == 'Unit'):
             c.ex = False
 
 
@@ -4887,8 +5227,7 @@ def startTurn(s, p):
             if auto(s, p):
                 huntXp(s, i, p, 'tenir')
     if held:
-        s.players[p].score += held
-        ptsScored(s, p)
+        held = addScore(s, p, held)
     ens(s, 'holdPts')[p] = O(turn=s.turn, n=held)
     second = s.turn <= 2 and p != s.first
     chim = any(cd(s, u).name == 'Sandstone Chimera' for b in s.bfs for q in SEATS for u in b.units[q])  # players only channel 1
@@ -5191,6 +5530,13 @@ def _bfset(t):
 
 
 def playCard(s, who, a, opt=None):
+    f = find(s, a.iid)
+    d = f and cd(s, f.c)
+    p = f.c.owner if (f and f.zone == 'hidden') else who
+    return withPool(s, p, (d and POOL_FOR.get(d.type)) or [], lambda: playCard1(s, who, a, opt))
+
+
+def playCard1(s, who, a, opt=None):
     opt = opt or O()
     f = find(s, a.iid)
     flow = a.flow and f and f.zone == 'trash'
@@ -5251,6 +5597,8 @@ def playCard(s, who, a, opt=None):
         bf = idx(s.bfs, toBf)
         if not bf:
             return 'champ de bataille inconnu'
+        if any(cd(s, u).name == 'Mageseeker Warden' for b in s.bfs for u in b.units[other(p)]):
+            return 'Mageseeker Warden : vos unités ne se jouent que dans votre base.'
         if bfName(s, toBf) == 'Rockfall Path':
             return 'Rockfall Path : aucune unité ne peut y être jouée.'
         if fromHidden and toBf != f.bf:
@@ -5283,11 +5631,15 @@ def playCard(s, who, a, opt=None):
     ud = s.unitDisc if (not opt.free and d.type == 'Unit' and s.unitDisc and s.unitDisc.p == p and s.unitDisc.turn == s.turn) else None
     alt = R.altCost(d.text) if (not opt.free and not fromHidden and not opt.fx) else None
     nBuffed = len([u for u in unitsOf(s, p) if (u.buff or 0) > 0])
-    altOk = bool(alt) and (((pl.xp or 0) >= alt.xp) if alt.kind == 'xp' else any(x is not c for x in pl.zones.hand) if alt.kind == 'discard' else
+    altOk = bool(alt) and (((pl.xp or 0) >= alt.xp) if alt.kind == 'xp' else any(x is not c for x in pl.zones.hand) if alt.kind == 'discard' else petInTrash(s, p) if alt.kind == 'pet' else
                            any(not u.ex for u in unitsOf(s, p)) if alt.kind == 'exhaust' else
-                           any(cd(s, u).type == 'Unit' and hp(s, u) >= 5 for u in unitsOf(s, p)) if alt.kind == 'killMighty' else nBuffed > 0)
+                           any(cd(s, u).type == 'Unit' and hp(s, u) >= 5 for u in unitsOf(s, p)) if alt.kind == 'killMighty' else
+                           len(sacList(s, p, alt, c)) > 0 if alt.kind == 'sac' else nBuffed > 0)
+    sacs = sacList(s, p, alt, c, a.pay) if (alt and alt.kind == 'sac') else []
+    if alt and alt.kind == 'sac' and not alt.many:
+        sacs = sacs[:1]
     if alt and alt.must and not altOk:
-        return f"{S(d.name)} : coût additionnel impossible ({'aucune unité alliée prête à épuiser' if alt.kind == 'exhaust' else 'aucune unité alliée [Mighty] à tuer'})."
+        return f"{S(d.name)} : coût additionnel impossible ({'aucune unité alliée prête à épuiser' if alt.kind == 'exhaust' else 'aucune de vos cartes en jeu ne peut le payer' if alt.kind == 'sac' else 'aucune unité alliée [Mighty] à tuer'})."
     altUse = alt if (altOk and (a.extra is True or alt.must)) else None
 
     def dropP(ps, dom, n):
@@ -5302,7 +5654,9 @@ def playCard(s, who, a, opt=None):
     def alt_cost(cost):
         if not altUse:
             return cost
-        if altUse.kind in ('discard', 'xp'):
+        if altUse.kind == 'sac':
+            return sacCost(s, altUse, sacs, cost, dropP)
+        if altUse.kind in ('discard', 'xp', 'pet'):
             return O(cost, e=max(0, cost.e - altUse.disc))
         if altUse.free:
             return O(e=0, p=[])
@@ -5368,11 +5722,18 @@ def playCard(s, who, a, opt=None):
             cost = O(cost, e=max(0, cost.e - 1))
         cost = bfCostMod(s, p, d, k, a, toBf, cost, O(fromHidden=fromHidden, repN=repN, free=opt.free))
         if altOk and a.get('extra') is None and not alt.must:
+            if alt.kind == 'sac' and (alt.by or alt.many) and not a.pay:  # the least valuable cards that make it payable
+                all_ = sacList(s, p, alt, c)
+                if alt.many:
+                    i = next((i for i in range(len(all_)) if plan(sacCost(s, alt, all_[:i + 1], cost, dropP))), -1)
+                    sacs = all_[:max(1, i + 1)]
+                else:
+                    sacs = [next((x for x in all_ if plan(sacCost(s, alt, [x], cost, dropP))), all_[0])]
             full = cost
             altUse = alt
             cheap = alt_cost(full)
             altUse = None
-            if (any(cd(s, u).type == 'Unit' and not u.ex for u in pl.zones.base) if alt.kind == 'exhaust' else ((not plan(full) and plan(cheap)) or (alt.free and full.e >= 3))):
+            if (any(cd(s, u).type == 'Unit' and not u.ex for u in pl.zones.base) if alt.kind == 'exhaust' else ((not plan(full) and plan(cheap)) or (alt.free and full.e >= 3) or altWorth(s, p, a, alt, sacs, pl))):
                 altUse = alt
         cost = alt_cost(cost)
         if not plan(cost):
@@ -5424,7 +5785,7 @@ def playCard(s, who, a, opt=None):
             log(s, f'{seatName(s, p)} montre {name(s, cand)} (Show Off).')
     if altUse:
         paidExtra = True
-        altPay(s, p, c, d, altUse)
+        altPay(s, p, c, d, altUse, sacs, a.pay)
     if not s.played:
         s.played = O(p1=0, p2=0)
     s.played[p] = (s.played.get(p) or 0) + 1
@@ -5461,7 +5822,12 @@ def playCard(s, who, a, opt=None):
         c.killEnd = s.turn
     if d.type == 'Gear' and _EQUIP.search(d.text or ''):
         ens(s, 'playedEq')[p] = s.turn
-    splice(f.arr, f.i, 1)
+    if d.type == 'Gear':
+        if not opt.free and not fromHidden and oriDisc(s, p, d):
+            ens(s, 'oriT')[p] = s.turn
+        g = ens(s, 'gearN').get(p)
+        s.gearN[p] = O(turn=s.turn, n=g.n + 1 if (g and g.turn == s.turn) else 1)
+    splice(f.arr, index_of(f.arr, c), 1)
     c.rev = False
     c.fd = False
     if d.type == 'Spell' and paid and paid.e >= 4:
@@ -5510,9 +5876,9 @@ def playCard(s, who, a, opt=None):
         c.ex = bool(_ENTERS_EX.search(d.text or ''))
     if d.type == 'Unit' and c.ex and champReady(s, p, c, d):
         c.ex = False
-    if d.type == 'Unit' and c.ex and ((s.enterReady or _EMPTY).get(p) == s.turn or onBoardNamed(s, p, 'Magma Wurm')):
+    if d.type == 'Unit' and c.ex and ((s.enterReady or _EMPTY).get(p) == s.turn or onBoardNamed(s, p, 'Magma Wurm') or raider(s)):
         c.ex = False
-    if d.type == 'Unit' and c.ex and ((d.name == 'Dunebreaker' and len(pl.zones.hand) <= 2) or (d.name == 'Breakneck Mech' and any(inc(cd(s, u).tags or [], 'Mech') for u in unitsOf(s, p)))
+    if d.type == 'Unit' and c.ex and ((d.name == 'Dunebreaker' and len(pl.zones.hand) <= 2) or (d.name == 'Breakneck Mech' and any(isMech(s, u) for u in unitsOf(s, p)))
                                       or (d.name == 'Direwing' and any(inc(cd(s, u).tags or [], 'Dragon') for u in unitsOf(s, p)))
                                       or (d.name == 'Towering Pairofant' and any((s.diedT or _EMPTY).get(q) == s.turn for q in SEATS))
                                       or (d.name == 'Shadow Watcher' and (s.diedBegin or _EMPTY).get(p) == s.turn) or (d.name == 'Monch' and stunnedEnemy(s, p))
@@ -5554,6 +5920,7 @@ def playCard(s, who, a, opt=None):
             trigger(s, c, 'attack' if s.showdown.att == p else 'defend', p, toBf)
     at_ = deployAt if deployAt is not None else toBf if (toBf is not None and d.type == 'Unit') else None
     if at_ is not None and idx(s.bfs, at_):
+        ens(s, 'bfPlay')[p] = s.turn
         bfPlayed(s, at_, p, c, d)
     if s.showdown and s.showdown.last == p:
         s.showdown.focus = other(p)
@@ -5569,7 +5936,7 @@ def playCard(s, who, a, opt=None):
     if d.type == 'Unit':
         for u in mineOnBoard(s, p):
             if u is not c:
-                trigger(s, u, 'playUnit', p, None)
+                trigger(s, u, 'playUnit', p, None, O(ctxIid=c.iid))
     radiancePlay(s, p, c, d)
     if d.type == 'Unit' and (s.enterNext or _EMPTY).get(p) == s.turn:  # Sun Disc
         s.enterNext.pop(p, None)
@@ -5584,6 +5951,8 @@ def playCard(s, who, a, opt=None):
         buff(s, c)
         log(s, f'{S(d.name)} est redressée et buffée (Nami, Headstrong).')
     if d.type == 'Gear':
+        for u in [u for u in unitsOf(s, other(p)) if cd(s, u).name == 'Ravenbloom Prefect']:
+            fxq(s).append(O(who='self', kind='may', text=f'Bannir Ravenbloom Prefect pour bannir {S(d.name)} ?', ai=(d.energy or 0) >= 3, fx=[O(who='self', kind='prefect')], by=other(p), card='Ravenbloom Prefect', src=u.iid, ctxIid=c.iid))
         for u in mineOnBoard(s, p):
             if u is not c and cd(s, u).type != 'Legend':
                 trigger(s, u, 'playGear', p, bfIdx(s, u))
@@ -5648,7 +6017,68 @@ def playCard(s, who, a, opt=None):
     return None
 
 
-def altPay(s, p, c, d, alt):
+def petInTrash(s, p):  # Undying Loyalty
+    return any(cd(s, x).type == 'Unit' and (cd(s, x).energy or 0) <= 2 and (cd(s, x).power or 0) <= 1 and any(inc(R.PETS, t) for t in (cd(s, x).tags or [])) for x in s.players[p].zones.trash)
+
+
+def sacList(s, p, alt, c, ids=None):
+    """what can pay "kill / return one of your cards", the least valuable first; ids: the player's choice"""
+    def v(x):
+        return (0 if isToken(s, x) else 1 + (cd(s, x).energy or 0) + (cd(s, x).power or 0)) + (2 if x.att else 0) + (hp(s, x) / 10 if cd(s, x).type == 'Unit' else 0)
+    us = [] if alt.what == 'gear' else [u for u in unitsOf(s, p) if cd(s, u).type == 'Unit']
+    gs = [] if alt.what == 'unit' else [g for g in s.players[p].zones.base if cd(s, g).type == 'Gear']
+    all_ = sorted([x for x in us + gs if x is not c and (not alt.tags or any(inc(alt.tags, t) for t in (cd(s, x).tags or [])))], key=v)
+    mine = [x for x in all_ if inc(ids, x.iid)] if _isarr(ids) else []
+    return mine or all_
+
+
+def sacCost(s, alt, xs, cost, dropP):
+    if alt.by:
+        return O(cost, e=max(0, cost.e - (cd(s, xs[0]).energy or 0)), p=dropP(cost.p, 'Order', cd(s, xs[0]).power or 0))
+    if alt.pDisc:
+        return O(cost, p=dropP(cost.p, alt.pDisc[0].upper() + alt.pDisc[1:], len(xs)))
+    return O(cost, e=max(0, cost.e - alt.disc))
+
+
+def altWorth(s, p, a, alt, sacs, pl):
+    """optional costs that buy an effect, not a discount: does the AI pay them?"""
+    if alt.disc or alt.by or alt.pDisc or alt.free:
+        return False
+    if alt.kind == 'xp':
+        return True
+    if alt.kind == 'sac':
+        return bool(sacs) and isToken(s, sacs[0]) and len(unitsOf(s, other(p))) > 0
+    t = find(s, a.targets[0]) if (alt.kind == 'discard' and _isarr(a.targets) and len(a.targets)) else None
+    if not t or cd(s, t.c).type != 'Unit':
+        return False
+    left = lethal(s, t.c) - (t.c.dmg or 0)
+    return 3 < left <= 5 and len(pl.zones.hand) >= 3
+
+
+def altPay(s, p, c, d, alt, sacs=(), pay=None):
+    if alt.kind == 'sac':
+        for x in sacs:
+            f = find(s, x.iid)
+            if not f:
+                continue
+            log(s, f"{seatName(s, p)} {'détruit' if alt.how == 'kill' else 'reprend en main'} {name(s, x)} (coût additionnel de {S(d.name)}).")
+            if alt.how == 'kill':
+                kill(s, f)
+            else:
+                splice(f.arr, index_of(f.arr, x), 1)
+                detach(s, x)
+                x.update(ex=False, dmg=0, buff=0, tb=0, ta=0, ts=0, tt=False, st=False, emp=False, att=None)
+                if not isToken(s, x):
+                    s.players[x.owner].zones.hand.append(x)
+            syncCtrl(s)
+    if alt.kind == 'discard' and d.type == 'Spell':
+        h = s.players[p].zones.hand
+        mine = [x for x in h if x is not c]
+        x = ffind(mine, lambda x: _isarr(pay) and inc(pay, x.iid)) or sorted(mine, key=lambda x: cd(s, x).energy or 0)[0]
+        splice(h, index_of(h, x), 1)
+        toTrash(s, x)
+        log(s, f'{seatName(s, p)} défausse {name(s, x)} (coût additionnel de {S(d.name)}).')
+        discarded(s, p, [x])
     us = [u for u in unitsOf(s, p) if u is not c]
     if alt.kind == 'xp':
         s.players[p].xp = max(0, (s.players[p].xp or 0) - alt.xp)
@@ -5780,6 +6210,11 @@ def _act_move(s, a, who, W):
         why2 = why or ('un affrontement est en cours (passez ou résolvez-le d’abord)' if (sd and not (sd.fresh and sd.att == who and toZone == 'bf' and a.to.bf == sd.bf)) else None)
         if why2:
             return f'Déplacement impossible : {why2}. (Maj + glisser pour forcer)'
+        inv = len([u for u in s.bfs[a.to.bf].units[other(who)] if cd(s, u).name == 'Mageseeker Investigator']) if (toZone == 'bf' and sd and sd.bf == a.to.bf) else 0
+        if inv and not auto(s, who):
+            log(s, f'↳ Mageseeker Investigator : {W} paie {inv} puissance pour cette unité de plus (à la main).')
+        elif inv and not pay(s, who, O(e=0, p=[None] * inv)):
+            return f'Mageseeker Investigator : il faut payer {inv} puissance pour chaque unité après la première.'
         if toZone == 'bf' and any(cd(s, g).name == 'Gravity Field' for g in gearAt(s, a.to.bf, other(who))):
             if not auto(s, who):
                 log(s, f'↳ Gravity Field : {W} paie 1 énergie et 1 puissance pour ce déplacement (à la main).')
@@ -5980,11 +6415,15 @@ def _act_equip(s, a, who, W):
     cost = R.kwCost(cd(s, g.c).text, 'Equip') or O(e=0, p=[])
     if cd(s, g.c).name == 'Hextech Gauntlets':
         cost = O(cost, e=max(0, cost.e - hp(s, u.c)))
-    if not charge(s, who, cost):
-        return f'Pas assez de runes pour équiper ({costText(cost)}).'
+    err = kwPay(s, who, g.c, 'Equip', cost, a.pay)
+    if err:
+        return err
+    if (find(s, a.unit) or _EMPTY).get('zone') not in ('base', 'bf'):
+        return None
     if cost.e:  # [Equip] is an activated ability too (Nasus, Curator of the Sands)
         legendTrigger(s, who, 'activate', O(cost=cost.e))
     g.c.att = u.c.iid
+    attached(s, who, g.c, u.c)
     trigger(s, u.c, 'attach', who, bfIdx(s, u.c))
     log(s, f'{W} équipe {name(s, u.c)} de {name(s, g.c)} (+{S(cd(s, g.c).might or 0)} force).')
     return None
@@ -6046,7 +6485,7 @@ def _act_activate(s, a, who, W):
     if auto(s, who):
         if ab.xp and (pl.xp or 0) < ab.xp:
             return f'Il faut {S(ab.xp)} XP.'
-        if (abCost.e or len(abCost.p)) and not pay(s, who, abCost):
+        if (abCost.e or len(abCost.p)) and not withPool(s, who, ['unit'] if d.type == 'Unit' else ['gear'] if d.type == 'Gear' else [], lambda: pay(s, who, abCost)):
             return f'Pas assez de runes ({costText(abCost)}).'
     elif abCost.e or len(abCost.p):
         poolPay(s, who, abCost)
@@ -6161,15 +6600,11 @@ def _act_empower(s, a, who, W):
         log(s, f'{name(s, f.c)} n’est plus Empowered.')
         return None
     cost = empCost(s, who, f)
-    egg = cd(s, f.c).name == 'Platewyrm Egg'
-    if egg and f.c.ex:
-        return 'Platewyrm Egg doit être redressé pour être Empowered.'
-    if not charge(s, who, cost):
-        return f'Pas assez de runes pour Empower ({costText(cost)}).'
+    err = kwPay(s, who, f.c, 'Empower', cost, a.pay)
+    if err:
+        return err
     if cost.e:  # [Empower] is an activated ability: Nasus, Curator of the Sands sees its Energy cost (Steel Paws, 7)
         legendTrigger(s, who, 'activate', O(cost=cost.e))
-    if egg:
-        f.c.ex = True
     if kayle:
         f.c.empN = (f.c.empN or 1) + 1
         log(s, f'{W} rend {name(s, f.c)} Empowered une fois de plus ({S(f.c.empN)} fois).')
@@ -6315,6 +6750,8 @@ def _act_resolve(s, a, who, W):
             if _REVEAL.search(cc.get('text') or ''):
                 c.rev = True
             log(s, f'{W2} prend {name(s, c)} en main ({S(q.card)}).')
+            if e.petBuff and any(inc(R.PETS, t) for t in (cd(s, c).tags or [])):
+                fxq(s).insert(0, O(who='self', kind='buff', by=q.to, card=q.card, src=e.src))
         else:
             ctl = e.bfAt if (e.here and e.bfAt is not None and idx(s.bfs, e.bfAt)) else find_index(s.bfs, lambda b: b.ctrl == q.to) if e.toCtrlBf else -1
             pa = O(type='play', iid=c.iid)
@@ -6548,9 +6985,13 @@ def _act_fight(s, a, who, W):
                 t.tb = (t.tb or 0) - n
                 log(s, f'{name(s, c)} désarme {name(s, t)} (−{S(n)} force ce tour).')
 
+    def vile(c):  # "Enemy units here with less Might than me don't deal combat damage"
+        mine = inc(A, c)
+        return any(cd(s, u).name == 'Vilemaw' and hp(s, c, 'a' if mine else 'd') < hp(s, u, 'd' if mine else 'a') for u in (D if mine else A))
+
     def wrap(c):
         k = kwOf(s, c)
-        return O(c=c, dmg=c.dmg or 0, stun=bool(c.st) or bool(k.noDmg), tank=k.tank or bool(c.tt), backline=k.backline or bool(k.last))
+        return O(c=c, dmg=c.dmg or 0, stun=bool(c.st) or bool(k.noDmg) or vile(c), tank=k.tank or bool(c.tt), backline=k.backline or bool(k.last))
 
     def surf(side):
         return any(isU(u) and cd(s, u).name == 'Dune Surfer' for u in side)
@@ -6965,6 +7406,8 @@ def viewFor(s, seat, showHand=None):
             return
         role = roleOf(s, p, bf)
         k = kwOf(s, c)
+        if c.cpy and cd(s, c) is s.cd.get(c.cpy):
+            vc.cid = c.cpy  # Shady Spectacles: shown as the copied unit
         vc.m = hp(s, c, role)
         if role:
             vc.role = role
@@ -6990,10 +7433,9 @@ def kaisaReact(s, p, d):
 def canRespond(s, p):
     pl = s.players[p]
     runes = runesOf(s, p)
-    pool = pl.pool or new_pool()
     for c in pl.zones.hand:
         d = cd(s, c)
-        if (R.kw(d.text).reaction or kaisaReact(s, p, d)) and R.planCost(runes, pool, R.cardCost(d)):
+        if (R.kw(d.text).reaction or kaisaReact(s, p, d)) and R.planCost(runes, poolFor(s, p, d.type), R.cardCost(d)):
             return True
     if any(c.owner == p and s.turn > (c.hidT or 0) for b in s.bfs for c in (b.hidden or [])):
         return True
@@ -7005,7 +7447,9 @@ def costNow(s, p, d):
     disc = discount(s, p, d, ((s.played or _EMPTY).get(p) or 0) > 0)
 
     def bfMod(c):
-        return bfCostMod(s, p, d, R.kw(d.text), O(), None, c, O())
+        c = bfCostMod(s, p, d, R.kw(d.text), O(), None, c, O())
+        r = [x for x in ((s.players[p].pool or _EMPTY).get('r') or []) if x.k in (POOL_FOR.get(d.type) or [])]  # counted as paid
+        return O(c, e=max(0, c.e - sum(x.e for x in r)), p=c.p[sum(x.p for x in r):]) if r else c
     if not disc:
         return bfMod(base)
     left = list(base.p)

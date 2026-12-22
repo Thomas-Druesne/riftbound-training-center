@@ -785,7 +785,7 @@ def test_hunters_circle():
 
 def test_an_offer_you_cant_refuse_parse():
     fx = R.playFx(O(by("An Offer You Can't Refuse"), type='Spell'))
-    assert [e.op or e.kind for e in fx] == ['kill', 'token']
+    assert [e.op for e in fx] == ['kill'] and fx[0].ctrlGold  # the Gold goes to the gear's controller
 
 
 def test_riven_accelerate_unit_enters_ready_at_held_bf():

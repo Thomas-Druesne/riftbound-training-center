@@ -87,6 +87,7 @@ function Half({ p, cls, tg }: { p: string; cls: string; tg: Set<string> }) {
     {zb('z-runes', 'Réserve de runes', { p, zone: 'runes' }, <>
       <div className="pool" data-pool={p}>
         {pool.e ? <span className="pe" title="Énergie en réserve">{`⚡ ${pool.e}`}</span> : null}
+        {(pool.r || []).map((r: any, i: number) => <span key={'r' + i} className="pp" style={{ ['--dc' as any]: '#f5c84b' }} title={'Réservé : ' + ({ spell: 'sorts', ug: 'unités et équipements', gear: 'équipements', unit: 'unités' } as any)[r.k]}>{`${r.e ? `⚡ ${r.e} ` : ''}${r.p ? `◆ ${r.p} ` : ''}${({ spell: 'sorts', ug: 'unités/équip.', gear: 'équip.', unit: 'unités' } as any)[r.k]}`}</span>)}
         {doms.map(([dom, n]) => <span key={dom} className="pp" style={{ ['--dc' as any]: DOM_COLORS[dom] || '#f5c84b' }} title={`Puissance ${dom === 'any' ? 'de n’importe quel domaine' : dom}`}>{`◆ ${n} ${dom === 'any' ? 'au choix' : dom}`}</span>)}
       </div>
       <div className="row" data-z={p + ':runes'} title={isMe ? 'Clic : épuiser / redresser une rune (+1 énergie en réserve)' : ''} style={nVar(z.runes.length)}>{list(z.runes, 'runes', tg)}</div></>)}

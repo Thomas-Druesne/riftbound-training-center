@@ -367,6 +367,45 @@ def repeatCosts(text):
     return [parseCost(x) for x in (y.strip() for y in m.group(1).split('/')) if x] if m else []
 
 
+def addOnly(text):
+    """what an added resource may pay for ("only to play spells"), or None"""
+    t = text or ''
+    for rx, k in ((r'only to play spells', 'spell'), (r'only to play units or gear', 'ug'), (r'only to play gear', 'gear'), (r'only to play units', 'unit')):
+        if test(rx, t, 'i'):
+            return k
+    return None
+
+
+PETS = ['Bird', 'Cat', 'Dog', 'Poro']
+
+
+def kwExtra(text, k):
+    """the part of an [Equip] / [Empower] cost that is not runes, or None"""
+    m = jre(r'\[' + k + r'\]\s*—\s*([^(]*)\(').search(text or '')
+    if not m:
+        return None
+    t = m.group(1)
+    x = O()
+    if ':rb_exhaust:' in t:
+        x.ex = True
+    if test(r'kill a friendly unit', t, 'i'):
+        x.kill = True
+    if test(r'discard a spell', t, 'i'):
+        x.disc = 'Spell'
+    elif test(r'discard 1', t, 'i'):
+        x.disc = 'any'
+    for key, rx in (('rec', r'recycle (\d+)'), ('xp', r'spend (\d+) XP')):
+        n = ex(rx, t, 'i')
+        if n:
+            x[key] = int(n.group(1))
+    if test(r' or exhaust a friendly unit', t, 'i'):
+        x.orEx = True
+    o = ex(r'^((?::rb_\w+:)+) or ((?::rb_\w+:)+)', t.strip())
+    if o:
+        x['or'] = parseCost(o.group(2))
+    return x if len(x) else None
+
+
 def kwCost(text, k):
     m = jre(r'\[' + k + r'\]\s*(?:—\s*)?((?::rb_(?:energy_\d+|rune_\w+):)+)').search(text or '')
     return parseCost(m.group(1)) if m else None
@@ -613,6 +652,26 @@ def altCost(text):
     m = ex(r'You may spend (\d+) XP as an additional cost to play me\. If you do, I cost :rb_energy_(\d+): less', t, 'i')
     if m:
         return O(kind='xp', xp=int(m.group(1)), disc=int(m.group(2)))
+    m = ex(r'This costs :rb_energy_(\d+): less if you choose a Bird, Cat, Dog, or Poro', t, 'i')
+    if m:
+        return O(kind='pet', disc=int(m.group(1)))
+    if test(r'than the killed unit|gear you returned', t, 'i'):
+        return None
+    if test(r'As an additional cost to play this, you may discard 1\b', t, 'i'):
+        return O(kind='discard', disc=0)
+    m = ex(r'You may spend (\d+) XP as an additional cost to play me\.', t, 'i')
+    if m:
+        return O(kind='xp', xp=int(m.group(1)), disc=0)
+    m = ex(r"you may (kill|return) (a|any number of) friendly (units? or gear|units?|gear)(?: to its owner's hand)? as an additional cost", t, 'i')
+    if m:
+        l = ex(r'If you do, I cost :rb_energy_(\d+): less(?! for)', t, 'i')
+        each = ex(r'Reduce my cost by :rb_rune_(\w+): for each killed', t, 'i')
+        w = m.group(3).lower()
+        return O(kind='sac', how=m.group(1).lower(), what='any' if 'or gear' in w else 'gear' if 'gear' in w else 'unit', disc=int(l.group(1)) if l else 0,
+                 by=test(r'less for each Energy it costs', t, 'i'), many=test(r'any number', m.group(2), 'i'), pDisc=each.group(1) if each else None)
+    m = ex(r'As an additional cost to play (?:me|this), (kill|return) a (?:friendly (unit|gear)\b|([A-Z]\w+(?:, (?:or )?[A-Z]\w+)+) you control)', t)
+    if m:
+        return O(kind='sac', how=m.group(1), what=m.group(2) or 'unit', disc=0, must=True, tags=re.split(r', (?:or )?', m.group(3)) if m.group(3) else None)
     m = ex(r'you may spend any number of buffs as an additional cost\. Reduce my cost by :rb_rune_(\w+): for each', t, 'i')
     if m:
         return O(kind='buffs', pDisc=m.group(1))

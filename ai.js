@@ -652,7 +652,7 @@ function fxPlan(s, me, d, src, loc) {
   const sim = { dmg: new Map(), gone: new Set(), mark: null }, targets = [];
   let v = 0, bf, dfl = 0;
   // [Deflect] targets cost extra Power: only the ones I can still pay for, and they count as a cost
-  const dc = id => G.deflectCost(s, me, id, src), canPay = n => !!R.planCost(G.runesOf(s, me), s.players[me].pool || { e: 0, p: [] }, R.sumCost(R.cardCost(d), { e: 0, p: Array(n).fill(null) }));
+  const dc = id => G.deflectCost(s, me, id, src), canPay = n => !!R.planCost(G.runesOf(s, me), G.poolFor(s, me, d.type), R.sumCost(R.cardCost(d), { e: 0, p: Array(n).fill(null) }));
   const copy = x => ({ dmg: new Map(x.dmg), gone: new Set(x.gone), mark: x.mark });
   for (let i = 0; i < fx.length; i++) {
     const e = { ...fx[i], src };
@@ -1022,7 +1022,7 @@ function phaseEquip(s, me, level) {
   for (const c of [...z.base, ...z.legend, ...s.bfs.flatMap(b => b.units[me])]) {
     const d = G.cd(s, c), f = G.find(s, c.iid), cost = !c.emp && (d.text || '').includes('[Empower]') && f && G.empCost(s, me, f);
     if (!cost || level === 'easy' || (!(d.text || '').includes('[Empowered]') && !R.triggerFx(d, 'empowered').length)) continue;
-    if (d.name === 'Platewyrm Egg' && c.ex) continue; // its cost exhausts it
+    if (G.kwBlocked(s, me, c, 'Empower', true)) continue; // exhausted, or its cost is worth more than the effect
     const plan = R.planCost(pool, null, cost); if (!plan) continue;
     spend(pool, plan); acts.push({ type: 'empower', iid: c.iid });
   }
@@ -1031,6 +1031,7 @@ function phaseEquip(s, me, level) {
   const ready = units.filter(c => !c.ex);
   if (!ready.length && level !== 'easy') return acts;
   for (const g of z.base.filter(c => !c.att && !c.anim && G.cd(s, c).type === 'Gear' && R.kw(G.cd(s, c).text).equip)) {
+    if (G.kwBlocked(s, me, g, 'Equip', true)) continue;
     const plan = R.planCost(pool, null, R.kwCost(G.cd(s, g).text, 'Equip') || { e: 0, p: [] });
     if (!plan) continue;
     spend(pool, plan);
@@ -1045,12 +1046,12 @@ const TRICKS = ['dmg', 'kill', 'stun', 'might', 'recall', 'hand'];
 // Brynhir Thundersong: no more cards this turn; Lilting Lullaby: no more spells this turn
 const noPlay = (s, me, d) => (s.muzzle && s.muzzle.turn === s.turn && s.muzzle.p === me) || (d.type === 'Spell' && s.silence && s.silence.turn === s.turn && s.silence.p === me);
 function quickCards(s, me, reactionOnly) {
-  const z = s.players[me].zones, runes = G.runesOf(s, me), pool = s.players[me].pool;
+  const z = s.players[me].zones, runes = G.runesOf(s, me);
   const hid = s.bfs.flatMap((b, i) => (b.hidden || []).filter(c => c.owner === me && s.turn > (c.hidT || 0) && !b.units[other(me)].some(u => G.cd(s, u).name === 'Noxus Saboteur')).map(c => ({ c, d: G.cd(s, c), hidBf: i })));
   return [...z.hand.map(c => ({ c, d: G.cd(s, c) })).filter(({ d }) => {
     if (noPlay(s, me, d)) return false;
     const k = R.kw(d.text);
-    return (k.reaction || (!reactionOnly && (k.action || k.ambush))) && R.planCost(runes, pool, R.cardCost(d));
+    return (k.reaction || (!reactionOnly && (k.action || k.ambush))) && R.planCost(runes, G.poolFor(s, me, d.type), R.cardCost(d));
   }), ...hid.filter(x => !noPlay(s, me, x.d))];
 }
 function myAbilities(s, me, filter) {
@@ -1179,7 +1180,7 @@ function trickPlan(s, m, i, att, me, d, src) {
   const fx = R.playFx(d);
   if (!fx.length || fx.some(e => ['counter', 'wipe', 'wheel', 'killGearAll'].includes(e.kind))) return null;
   let t = clone(m); const targets = [];
-  const dc = id => G.deflectCost(s, me, id, src), canPay = n => !!R.planCost(G.runesOf(s, me), s.players[me].pool || { e: 0, p: [] }, R.sumCost(R.cardCost(d), { e: 0, p: Array(n).fill(null) }));
+  const dc = id => G.deflectCost(s, me, id, src), canPay = n => !!R.planCost(G.runesOf(s, me), G.poolFor(s, me, d.type), R.sumCost(R.cardCost(d), { e: 0, p: Array(n).fill(null) }));
   if (fx.length === 2 && fx[0].op === 'mark' && ['duel', 'swap'].includes(fx[1].op)) {
     let best = null;
     for (const a of G.candidates(s, me, { ...fx[0], src })) for (const b of G.candidates(s, me, { ...fx[1], src })) {

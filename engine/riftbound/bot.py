@@ -1107,7 +1107,7 @@ def fxPlan(s, me, d, src, loc=_U):
         return G.deflectCost(s, me, x, src)
 
     def canPay(n):
-        return bool(R.planCost(G.runesOf(s, me), s.players[me].pool or O(e=0, p=[]), R.sumCost(R.cardCost(d), O(e=0, p=[None] * n))))
+        return bool(R.planCost(G.runesOf(s, me), G.poolFor(s, me, d.type), R.sumCost(R.cardCost(d), O(e=0, p=[None] * n))))
     i = 0
     while i < len(fx):
         e = O(fx[i], src=src)
@@ -1672,7 +1672,7 @@ def phaseEquip(s, me, level):
         cost = (not c.emp) and ('[Empower]' in (d.text or '')) and f and G.empCost(s, me, f)
         if not cost or ('[Empowered]' not in (d.text or '') and not R.triggerFx(d, 'empowered')):
             continue
-        if d.name == 'Platewyrm Egg' and c.ex:
+        if G.kwBlocked(s, me, c, 'Empower', True):
             continue
         plan = R.planCost(pool, None, cost)
         if not plan:
@@ -1684,6 +1684,8 @@ def phaseEquip(s, me, level):
     if not ready:
         return acts
     for g in [c for c in z.base if not c.att and not c.anim and R.kw(G.cd(s, c).text).equip]:
+        if G.kwBlocked(s, me, g, 'Equip', True):
+            continue
         plan = R.planCost(pool, None, R.kwCost(G.cd(s, g).text, 'Equip') or O(e=0, p=[]))
         if not plan:
             continue
@@ -1700,7 +1702,6 @@ def noPlay(s, me, d):
 def quickCards(s, me, reactionOnly):
     z = s.players[me].zones
     runes = G.runesOf(s, me)
-    pool = s.players[me].pool
     hid = [O(c=c, d=G.cd(s, c), hidBf=i) for i, b in enumerate(s.bfs) for c in (b.hidden or [])
            if c.owner == me and s.turn > (c.hidT or 0) and not any(G.cd(s, u).name == 'Noxus Saboteur' for u in b.units[other(me)])]
     out = []
@@ -1709,7 +1710,7 @@ def quickCards(s, me, reactionOnly):
         if noPlay(s, me, d):
             continue
         k = R.kw(d.text)
-        if (k.reaction or (not reactionOnly and (k.action or k.ambush))) and R.planCost(runes, pool, R.cardCost(d)):
+        if (k.reaction or (not reactionOnly and (k.action or k.ambush))) and R.planCost(runes, G.poolFor(s, me, d.type), R.cardCost(d)):
             out.append(O(c=c, d=d))
     return out + [x for x in hid if not noPlay(s, me, x.d)]
 
@@ -1944,7 +1945,7 @@ def trickPlan(s, m, i, att, me, d, src):
         return G.deflectCost(s, me, x, src)
 
     def canPay(n):
-        return bool(R.planCost(G.runesOf(s, me), s.players[me].pool or O(e=0, p=[]), R.sumCost(R.cardCost(d), O(e=0, p=[None] * n))))
+        return bool(R.planCost(G.runesOf(s, me), G.poolFor(s, me, d.type), R.sumCost(R.cardCost(d), O(e=0, p=[None] * n))))
     if len(fx) == 2 and fx[0].op == 'mark' and fx[1].op in ('duel', 'swap'):
         best = None
         for a in G.candidates(s, me, O(fx[0], src=src)):

@@ -1,5 +1,229 @@
 {
  "CARD_FX": {
+  "Sprite Queen": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Sprite",
+    "n": 1,
+    "ready": true
+   }
+  ],
+  "Mordekaiser, Dominating": [
+   {
+    "who": "self",
+    "kind": "may",
+    "text": "Défausser 1 carte pour détruire une unité ou un équipement ?",
+    "cond": "hand",
+    "fx": [
+     {
+      "who": "self",
+      "kind": "discard",
+      "n": 1
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "kill",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "unitOrGear": 99
+     }
+    ]
+   }
+  ],
+  "An Offer You Can't Refuse": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gear": true,
+    "ctrlGold": true
+   }
+  ],
+  "Card Sharp": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Gold",
+    "n": 1,
+    "ex": true
+   },
+   {
+    "who": "opp",
+    "kind": "may",
+    "text": "Créer un jeton Gold épuisé ? (l’adversaire en crée un de plus)",
+    "ai": false,
+    "fx": [
+     {
+      "who": "opp",
+      "kind": "token",
+      "name": "Gold",
+      "n": 1,
+      "ex": true
+     },
+     {
+      "who": "self",
+      "kind": "token",
+      "name": "Gold",
+      "n": 1,
+      "ex": true
+     }
+    ]
+   }
+  ],
+  "Ivern, Nurturer": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "top",
+    "n": 3,
+    "filter": {
+     "types": [
+      "Unit"
+     ]
+    },
+    "then": "hand",
+    "petBuff": true
+   }
+  ],
+  "Cataclysm": [
+   {
+    "who": "opp",
+    "kind": "silence"
+   },
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "moveTo",
+    "n": 0,
+    "side": "friendly",
+    "where": "any",
+    "max": null,
+    "occ": true
+   }
+  ],
+  "Undying Loyalty": [
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ],
+     "maxE": 2,
+     "maxP": 1,
+     "tags": [
+      "Bird",
+      "Cat",
+      "Dog",
+      "Poro"
+     ]
+    },
+    "then": "playFree",
+    "cond": "paidExtra"
+   },
+   {
+    "who": "self",
+    "kind": "pick",
+    "from": "trash",
+    "filter": {
+     "types": [
+      "Unit"
+     ],
+     "maxE": 2,
+     "maxP": 1
+    },
+    "then": "playFree",
+    "cond": "notPaidExtra"
+   }
+  ],
+  "Dancing Grenade": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gren": true
+   }
+  ],
+  "Shimmering Swimmer": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 2,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "cond": "paidExtra"
+   }
+  ],
+  "Zaun Punk": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "kill",
+    "n": 0,
+    "side": "any",
+    "where": "any",
+    "max": null,
+    "gear": true,
+    "cond": "paidExtra"
+   }
+  ],
+  "Safety Inspector": [
+   {
+    "who": "self",
+    "kind": "sacrifice",
+    "cond": "notPaidExtra"
+   },
+   {
+    "who": "opp",
+    "kind": "sacrifice"
+   }
+  ],
+  "Ruthless Strike": [
+   {
+    "kind": "target",
+    "who": "self",
+    "op": "dmg",
+    "n": 3,
+    "side": "any",
+    "where": "bf",
+    "max": null,
+    "nPaid": 5
+   }
+  ],
+  "The Waters' Wage": [
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Gold",
+    "n": 3,
+    "ready": true,
+    "cond": "hiddenMyTurn"
+   },
+   {
+    "who": "self",
+    "kind": "token",
+    "name": "Gold",
+    "n": 1,
+    "ex": true,
+    "cond": "notHiddenMyTurn"
+   }
+  ],
+  "Corrupted Dragon": [],
   "Facebreaker": [
    {
     "kind": "target",
@@ -1404,15 +1628,6 @@
     "ifHidden": true
    }
   ],
-  "Sprite Queen": [
-   {
-    "who": "self",
-    "kind": "token",
-    "name": "Sprite",
-    "n": 1,
-    "ready": true
-   }
-  ],
   "Annie, Stubborn": [
    {
     "who": "self",
@@ -1503,30 +1718,6 @@
     "cond": "notMyTurn"
    }
   ],
-  "Mordekaiser, Dominating": [
-   {
-    "who": "self",
-    "kind": "may",
-    "text": "Défausser 1 carte pour détruire une unité ?",
-    "cond": "hand",
-    "fx": [
-     {
-      "who": "self",
-      "kind": "discard",
-      "n": 1
-     },
-     {
-      "kind": "target",
-      "who": "self",
-      "op": "kill",
-      "n": 0,
-      "side": "any",
-      "where": "any",
-      "max": null
-     }
-    ]
-   }
-  ],
   "Poro Herder": [
    {
     "who": "self",
@@ -1564,16 +1755,6 @@
    {
     "who": "self",
     "kind": "pursuit"
-   }
-  ],
-  "Safety Inspector": [
-   {
-    "who": "self",
-    "kind": "sacrifice"
-   },
-   {
-    "who": "opp",
-    "kind": "sacrifice"
    }
   ],
   "Shadow Dash": [
@@ -1622,34 +1803,6 @@
     "then": "hand"
    }
   ],
-  "An Offer You Can't Refuse": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "kill",
-    "n": 0,
-    "side": "enemy",
-    "where": "any",
-    "max": null,
-    "gear": true
-   },
-   {
-    "who": "opp",
-    "kind": "token",
-    "name": "Gold",
-    "n": 1,
-    "ex": true
-   }
-  ],
-  "Card Sharp": [
-   {
-    "who": "self",
-    "kind": "token",
-    "name": "Gold",
-    "n": 1,
-    "ex": true
-   }
-  ],
   "Factory Recall": [
    {
     "kind": "target",
@@ -1660,20 +1813,6 @@
     "where": "any",
     "max": null,
     "gear": true
-   }
-  ],
-  "Ivern, Nurturer": [
-   {
-    "who": "self",
-    "kind": "pick",
-    "from": "top",
-    "n": 3,
-    "filter": {
-     "types": [
-      "Unit"
-     ]
-    },
-    "then": "hand"
    }
   ],
   "Poppy, Paragon": [
@@ -1701,17 +1840,6 @@
     "kind": "aoeAll",
     "n": 3,
     "scope": "bf"
-   }
-  ],
-  "Cataclysm": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "moveTo",
-    "n": 0,
-    "side": "friendly",
-    "where": "any",
-    "max": null
    }
   ],
   "Cemetery Attendant": [
@@ -1834,21 +1962,6 @@
      "types": [
       "Unit"
      ]
-    },
-    "then": "playFree"
-   }
-  ],
-  "Undying Loyalty": [
-   {
-    "who": "self",
-    "kind": "pick",
-    "from": "trash",
-    "filter": {
-     "types": [
-      "Unit"
-     ],
-     "maxE": 2,
-     "maxP": 1
     },
     "then": "playFree"
    }
@@ -2717,36 +2830,6 @@
     "then": "hand"
    }
   ],
-  "Shimmering Swimmer": [
-   {
-    "who": "self",
-    "kind": "may",
-    "text": "Détruire une de vos unités ou équipements pour infliger 2 à une unité ?",
-    "cond": "unitsAny",
-    "ai": false,
-    "fx": [
-     {
-      "kind": "target",
-      "who": "self",
-      "op": "kill",
-      "n": 0,
-      "side": "friendly",
-      "where": "any",
-      "max": null,
-      "notSelf": true
-     },
-     {
-      "kind": "target",
-      "who": "self",
-      "op": "dmg",
-      "n": 2,
-      "side": "any",
-      "where": "any",
-      "max": null
-     }
-    ]
-   }
-  ],
   "Siren's Song": [
    {
     "kind": "target",
@@ -2906,37 +2989,6 @@
     "max": 3,
     "notSelf": true,
     "opt": true
-   }
-  ],
-  "Zaun Punk": [
-   {
-    "who": "self",
-    "kind": "may",
-    "text": "Détruire un de vos équipements pour détruire un équipement ?",
-    "cond": "anyGearMine",
-    "ai": false,
-    "fx": [
-     {
-      "kind": "target",
-      "who": "self",
-      "op": "kill",
-      "n": 0,
-      "side": "friendly",
-      "where": "any",
-      "max": null,
-      "gear": true
-     },
-     {
-      "kind": "target",
-      "who": "self",
-      "op": "kill",
-      "n": 0,
-      "side": "any",
-      "where": "any",
-      "max": null,
-      "gear": true
-     }
-    ]
    }
   ],
   "Zed, From the Shadows": [
@@ -3599,6 +3651,8 @@
     "side": "any",
     "where": "any",
     "max": null,
+    "unitOrGear": 99,
+    "exOnly": true,
     "notSelf": true,
     "opt": true
    }
@@ -3943,17 +3997,6 @@
     "where": "bf",
     "max": null,
     "nHidden": 4
-   }
-  ],
-  "Dancing Grenade": [
-   {
-    "kind": "target",
-    "who": "self",
-    "op": "dmg",
-    "n": 2,
-    "side": "any",
-    "where": "any",
-    "max": null
    }
   ],
   "Combat Experience": [
@@ -4503,6 +4546,98 @@
   ]
  },
  "TRIG_FX": {
+  "Demacian Illuminators": {
+   "allyDies": [
+    {
+     "who": "self",
+     "kind": "buff",
+     "batch": true
+    }
+   ]
+  },
+  "Ornn, Blacksmith": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "top",
+     "n": 4,
+     "filter": {
+      "types": [
+       "Gear"
+      ]
+     },
+     "then": "hand"
+    }
+   ]
+  },
+  "Ivern, Nurturer": {
+   "hold": [
+    {
+     "who": "self",
+     "kind": "pick",
+     "from": "top",
+     "n": 3,
+     "filter": {
+      "types": [
+       "Unit"
+      ]
+     },
+     "then": "hand",
+     "petBuff": true
+    }
+   ]
+  },
+  "Sprite Queen": {
+   "begin": [
+    {
+     "who": "self",
+     "kind": "token",
+     "name": "Sprite",
+     "n": 1,
+     "ready": true
+    }
+   ]
+  },
+  "Coalesced Energy": {
+   "endTurn": [
+    {
+     "who": "self",
+     "kind": "coalesce"
+    }
+   ]
+  },
+  "Revna the Lorekeeper": {
+   "playSpell": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "any",
+     "where": "any",
+     "max": null,
+     "self": true,
+     "cond": "spent4"
+    }
+   ]
+  },
+  "Corrupted Dragon": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Renvoyer à leur base les unités ennemies d’ici avec 5 de force ou moins ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "sweepHere",
+       "max": 5
+      }
+     ]
+    }
+   ]
+  },
   "Dune Drake": {
    "attack": [
     {
@@ -5303,14 +5438,6 @@
     }
    ]
   },
-  "Demacian Illuminators": {
-   "allyDies": [
-    {
-     "who": "self",
-     "kind": "buff"
-    }
-   ]
-  },
   "Fretful Feline": {
    "readied": [
     {
@@ -5901,6 +6028,92 @@
   }
  },
  "CHAMP_FX": {
+  "Jayce, Brilliant Inventor": {
+   "playGear": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "ready",
+     "n": 0,
+     "side": "any",
+     "where": "any",
+     "max": null,
+     "unitOrGear": 99,
+     "exOnly": true,
+     "notSelf": true,
+     "opt": true,
+     "cond": "firstGear"
+    }
+   ]
+  },
+  "Gentle Gemdragon": {
+   "playUnit": [
+    {
+     "who": "self",
+     "kind": "readyRunes",
+     "n": 2,
+     "cond": "ctxDragon"
+    }
+   ]
+  },
+  "Mordekaiser, Dominating": {
+   "attack": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Défausser 1 carte pour détruire une unité ou un équipement ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "discard",
+       "n": 1
+      },
+      {
+       "kind": "target",
+       "who": "self",
+       "op": "kill",
+       "n": 0,
+       "side": "any",
+       "where": "any",
+       "max": null,
+       "unitOrGear": 99
+      }
+     ],
+     "cond": "hand"
+    }
+   ]
+  },
+  "Mel, Defiant Soul": {
+   "empowered": [
+    {
+     "kind": "target",
+     "who": "self",
+     "op": "hand",
+     "n": 0,
+     "side": "enemy",
+     "where": "bf",
+     "max": 3,
+     "banishMax": 3
+    }
+   ]
+  },
+  "Vex, Mocking": {
+   "stunEnemy": [
+    {
+     "who": "self",
+     "kind": "may",
+     "text": "Déplacer Vex sur le champ de bataille de l’unité étourdie ?",
+     "fx": [
+      {
+       "who": "self",
+       "kind": "moveToCtx"
+      }
+     ],
+     "ai": false,
+     "cond": "ctxAtBf"
+    }
+   ]
+  },
   "Akali, Brash": {
    "move1": [
     {
@@ -6602,32 +6815,6 @@
     }
    ]
   },
-  "Mordekaiser, Dominating": {
-   "attack": [
-    {
-     "who": "self",
-     "kind": "may",
-     "text": "Défausser 1 carte pour tuer une unité ?",
-     "fx": [
-      {
-       "who": "self",
-       "kind": "discard",
-       "n": 1
-      },
-      {
-       "kind": "target",
-       "who": "self",
-       "op": "kill",
-       "n": 0,
-       "side": "any",
-       "where": "any",
-       "max": null
-      }
-     ],
-     "cond": "hand"
-    }
-   ]
-  },
   "Nami, Headstrong": {
    "hold": [
     {
@@ -7119,8 +7306,14 @@
      "text": "Tuer un de vos équipements pour +2 force ce tour ?",
      "fx": [
       {
+       "kind": "target",
        "who": "self",
-       "kind": "sacGear"
+       "op": "kill",
+       "n": 0,
+       "side": "friendly",
+       "where": "any",
+       "max": null,
+       "gear": true
       },
       {
        "kind": "target",
@@ -8373,6 +8566,61 @@
   }
  },
  "LEGEND_AB": {
+  "Riven, Deserter": [
+   {
+    "text": "Exhaust a friendly unit: Ready a unit. Use this ability only once each turn.",
+    "cost": {
+     "e": 0,
+     "p": []
+    },
+    "noEx": true,
+    "once": true,
+    "payFx": true,
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "exMark",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "readyOnly": true
+     },
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "ready",
+      "n": 0,
+      "side": "any",
+      "where": "any",
+      "max": null,
+      "exOnly": true
+     }
+    ]
+   }
+  ],
+  "The Zero Drive": [
+   {
+    "text": "Banish this: Play all units banished with this, ignoring their costs.",
+    "cost": {
+     "e": 3,
+     "p": [
+      [
+       "Mind"
+      ]
+     ]
+    },
+    "noEx": true,
+    "once": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "zeroPlay"
+     }
+    ]
+   }
+  ],
   "Miss Fortune, Bounty Hunter": [
    {
     "text": "Give a unit [Ganking] this turn.",
@@ -8762,7 +9010,7 @@
        ],
        "sarco": true
       },
-      "then": "playFree"
+      "then": "playPaid"
      }
     ]
    }
@@ -8803,6 +9051,121 @@
   ]
  },
  "AB_FLAGS": {
+  "Maduli the Gatekeeper": [
+   {
+    "useIf": "weakBf",
+    "fx": [
+     {
+      "kind": "target",
+      "who": "self",
+      "op": "moveTo",
+      "n": 0,
+      "side": "friendly",
+      "where": "any",
+      "max": null,
+      "self": true,
+      "occ": true,
+      "weaker": true
+     }
+    ]
+   }
+  ],
+  "Xerath, Freed": [
+   {
+    "useIf": "selfAtBf"
+   }
+  ],
+  "Ultrasoft Poro": [
+   {
+    "useIf": "selfAtBf"
+   }
+  ],
+  "Renata Glasc, Mastermind": [
+   {
+    "useIf": "selfAtBf"
+   },
+   {
+    "useIf": "selfAtBf"
+   }
+  ],
+  "Ezreal, Dashing": [
+   {
+    "action": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "selfBase"
+     }
+    ]
+   }
+  ],
+  "Lux, Crownguard": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "add",
+      "cost": {
+       "e": 2,
+       "p": []
+      }
+     }
+    ]
+   }
+  ],
+  "Mordekaiser, Iron Revenant": [
+   {
+    "payFx": true,
+    "fx": [
+     {
+      "who": "self",
+      "kind": "pick",
+      "from": "trash",
+      "filter": {
+       "types": [
+        "Unit",
+        "Gear"
+       ]
+      },
+      "then": "banish",
+      "must": true
+     },
+     {
+      "who": "self",
+      "kind": "add",
+      "cost": {
+       "e": 0,
+       "p": [
+        null
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "Questionable Tome": [
+   {
+    "disemp": true,
+    "other": false
+   }
+  ],
+  "Hextech Disc": [
+   {
+    "disemp": true,
+    "other": false
+   }
+  ],
+  "Ziggs, Explosive": [
+   {
+    "fx": [
+     {
+      "who": "self",
+      "kind": "bomb",
+      "n": 1
+     }
+    ]
+   }
+  ],
   "Assembly Rig": [
    {
     "payFx": true,
@@ -9599,7 +9962,7 @@
     {
      "who": "self",
      "kind": "may",
-     "text": "Détruire une autre de vos unités pour piocher 1 ?",
+     "text": "Détruire une autre de vos unités ou un équipement pour piocher 1 ?",
      "fx": [
       {
        "kind": "target",
@@ -9608,7 +9971,9 @@
        "n": 0,
        "side": "friendly",
        "where": "any",
-       "max": null
+       "max": null,
+       "unitOrGear": 99,
+       "notSelf": true
       },
       {
        "who": "self",
@@ -9616,8 +9981,7 @@
        "n": 1
       }
      ],
-     "ai": false,
-     "cond": "unitsAny"
+     "ai": false
     }
    ]
   },

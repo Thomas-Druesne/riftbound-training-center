@@ -291,6 +291,8 @@ http.createServer(async (req, res) => {
         const x = c.type === 'Spell' ? { nt: R.playFx(c).filter(e => e.kind === 'target').length } : {};
         const ab = R.abilities(c);
         if (ab.length) x.ab = ab.map(a => ({ text: a.text, e: a.cost.e, p: a.cost.p.length, nt: a.fx.filter(e => e.kind === 'target').length, kill: a.kill, xp: a.xp, other: a.other, disemp: a.disemp }));
+        const alt = R.altCost(c.text), kx = { Equip: R.kwExtra(c.text, 'Equip'), Empower: R.kwExtra(c.text, 'Empower') };
+        if (alt) x.altc = alt; if (kx.Equip || kx.Empower) x.kx = kx; // costs paid with cards: the client asks which ones
         return Object.keys(x).length ? { ...c, ...x } : c;
       };
       return json(res, 200, [...(await loadCards(false)).map(extra), ...R.SYNTH_TOKENS]);

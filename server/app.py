@@ -669,6 +669,12 @@ def with_extra(c):
     if ab:
         x['ab'] = [{k: v for k, v in (('text', a.text), ('e', a.cost.e), ('p', len(a.cost.p)), ('nt', len([e for e in a.fx if e.kind == 'target'])),
                                       ('kill', a.kill), ('xp', a.xp), ('other', a.other), ('disemp', a.disemp)) if v is not None} for a in ab]
+    alt = R.altCost(c.get('text'))
+    kx = {k: R.kwExtra(c.get('text'), k) for k in ('Equip', 'Empower')}
+    if alt:
+        x['altc'] = alt
+    if any(kx.values()):
+        x['kx'] = kx  # costs paid with cards: the client asks which ones
     return {**c, **x} if x else c
 
 
